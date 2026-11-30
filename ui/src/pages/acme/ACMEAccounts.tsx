@@ -213,14 +213,13 @@ const ACMEAccounts = () => {
   ];
 
   return (
-    <div>
+    <div className="px-6 py-4">
+      <div className="container mb-6">
+        <h1 className="text-2xl font-medium text-foreground/80">{t("settings.acmeaccounts.title")}</h1>
+        <p className="mt-1 text-sm text-foreground/70">{t("settings.acmeaccounts.tips")}</p>
+      </div>
+
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="mb-1!">{t("settings.acmeaccounts.title")}</h2>
-          <Typography.Paragraph type="secondary" className="mb-0!">
-            {t("settings.acmeaccounts.tips")}
-          </Typography.Paragraph>
-        </div>
         <Space wrap>
           <Select
             allowClear

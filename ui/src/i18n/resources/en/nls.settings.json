@@ -147,17 +147,6 @@
 
   "acme": {
     "tab": "ACME",
-    "ca": {
-      "title": "System-wide CA",
-      "tips": "You can use different CAs for each workflow as well. If you want to do this, please visit the \"Credentials\" page.",
-      "form": {
-        "provider": {
-          "label": "ACME CA provider",
-          "help": "Notes: The certificate validity lifetime, certificate algorithm, domain names count, and support for wildcard domain names are allowed may vary among different providers. After switching service providers, please check whether the configuration of the workflows needs to be adjusted."
-        },
-        "letsencryptstaging_alert": "The staging environment can reduce the chance of your running up against rate limits. <br><br>Learn more:<br><a href=\"https://letsencrypt.org/docs/staging-environment/\" target=\"_blank\">https://letsencrypt.org/docs/staging-environment/</a>"
-      }
-    },
     "others": {
       "title": "Others",
       "form": {

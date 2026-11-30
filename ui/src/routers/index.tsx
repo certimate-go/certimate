@@ -4,7 +4,7 @@ import AccessList from "@/pages/accesses/AccessList";
 import AccessNew from "@/pages/accesses/AccessNew";
 import ACME from "@/pages/acme/ACME";
 import ACMEAccounts from "@/pages/acme/ACMEAccounts";
-import ACMECA from "@/pages/acme/ACMEAuthorities";
+import ACMEAuthorities from "@/pages/acme/ACMEAuthorities";
 import ACMEConfigurations from "@/pages/acme/ACMEConfigurations";
 import AuthLayout from "@/pages/AuthLayout";
 import CertificateList from "@/pages/certificates/CertificateList";
@@ -56,7 +56,7 @@ export const router = createHashRouter([
           },
           {
             path: "/acme/ca",
-            element: <ACMECA />,
+            element: <ACMEAuthorities />,
           },
           {
             path: "/acme/configs",

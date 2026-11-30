@@ -15,7 +15,7 @@ import { useSSLProviderSettingsStore } from "@/stores/settings";
 import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
-const ACMECA = () => {
+const ACMEAuthorities = () => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
@@ -43,13 +43,26 @@ const ACMECA = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <h2>{t("settings.acme.ca.title")}</h2>
-      <ACMECACA />
+      <div className="px-6 py-4">
+        <div className="container mb-6">
+          <h1 className="text-2xl font-medium text-foreground/80">{t("acme.ca.heading")}</h1>
+          <p className="mt-1 text-sm text-foreground/70">{t("acme.ca.subheading")}</p>
+        </div>
+
+        <div className="min-w-0 space-y-6 overflow-hidden">
+          <div>
+            <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.tips") }}></span>} />
+          </div>
+          <div>
+            <InternalSettings />
+          </div>
+        </div>
+      </div>
     </InternalSettingsContext.Provider>
   );
 };
 
-const ACMECACA = ({ className, style }: { className?: string; style?: React.CSSProperties }) => {
+const InternalSettings = () => {
   const { t } = useTranslation();
 
   const { loading, settings } = useContext(InternalSettingsContext);
@@ -79,14 +92,21 @@ const ACMECACA = ({ className, style }: { className?: string; style?: React.CSSP
   }, [settings.provider]);
 
   return (
-    <div className={className} style={style}>
+    <Card
+      title={
+        <div className="mt-2 mb-0 overflow-hidden">
+          <h2 className="truncate text-base font-semibold">{t("acme.ca.sslprovider.title")}</h2>
+        </div>
+      }
+    >
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form form={formInst} layout="vertical" initialValues={{ provider: providerValue }}>
-          <Form.Item>
-            <Tips message={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.ca.tips") }}></span>} />
-          </Form.Item>
-
-          <Form.Item name="provider" label={t("settings.acme.ca.form.provider.label")} extra={t("settings.acme.ca.form.provider.help")} rules={[formRule]}>
+          <Form.Item
+            name="provider"
+            label={t("acme.ca.sslprovider.form.provider.label")}
+            extra={t("acme.ca.sslprovider.form.provider.help")}
+            rules={[formRule]}
+          >
             <div className="flex w-full flex-wrap items-center gap-4">
               {providers.map((provider) => (
                 <Card
@@ -121,34 +141,34 @@ const ACMECACA = ({ className, style }: { className?: string; style?: React.CSSP
           {(() => {
             switch (providerValue) {
               case CA_PROVIDERS.LETSENCRYPT:
-                return <InternalCASettingsFormProviderLetsEncrypt />;
+                return <InternalFormProviderLetsEncrypt />;
               case CA_PROVIDERS.LETSENCRYPTSTAGING:
-                return <InternalCASettingsFormProviderLetsEncryptStaging />;
+                return <InternalFormProviderLetsEncryptStaging />;
               case CA_PROVIDERS.ACTALISSSL:
-                return <InternalCASettingsFormProviderActalisSSL />;
+                return <InternalFormProviderActalisSSL />;
               case CA_PROVIDERS.DIGICERT:
-                return <InternalCASettingsFormProviderDigiCert />;
+                return <InternalFormProviderDigiCert />;
               case CA_PROVIDERS.GLOBALSIGNATLAS:
-                return <InternalCASettingsFormProviderGlobalSignAtlas />;
+                return <InternalFormProviderGlobalSignAtlas />;
               case CA_PROVIDERS.GOOGLETRUSTSERVICES:
-                return <InternalCASettingsFormProviderGoogleTrustServices />;
+                return <InternalFormProviderGoogleTrustServices />;
               case CA_PROVIDERS.LITESSL:
-                return <InternalCASettingsFormProviderLiteSSL />;
+                return <InternalFormProviderLiteSSL />;
               case CA_PROVIDERS.SECTIGO:
-                return <InternalCASettingsFormProviderSectigo />;
+                return <InternalFormProviderSectigo />;
               case CA_PROVIDERS.SSLCOM:
-                return <InternalCASettingsFormProviderSSLCom />;
+                return <InternalFormProviderSSLCom />;
               case CA_PROVIDERS.ZEROSSL:
-                return <InternalCASettingsFormProviderZeroSSL />;
+                return <InternalFormProviderZeroSSL />;
               case CA_PROVIDERS.ACMECA:
-                return <InternalCASettingsFormProviderACMECA />;
+                return <InternalFormProviderACMECA />;
               default:
                 return null;
             }
           })()}
         </div>
       </Show>
-    </div>
+    </Card>
   );
 };
 
@@ -160,7 +180,7 @@ const InternalSettingsContext = createContext(
   }
 );
 
-const InternalCASharedForm = ({ children, provider }: { children?: React.ReactNode; provider: CAProviderType }) => {
+const InternalSharedForm = ({ children, provider }: { children?: React.ReactNode; provider: CAProviderType }) => {
   const { t } = useTranslation();
 
   const { settings, updateSettings } = useContext(InternalSettingsContext);
@@ -198,8 +218,7 @@ const InternalCASharedForm = ({ children, provider }: { children?: React.ReactNo
   return (
     <Form {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
       {children}
-
-      <Form.Item>
+      <Form.Item noStyle>
         <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
           {t("common.button.save")}
         </Button>
@@ -208,7 +227,7 @@ const InternalCASharedForm = ({ children, provider }: { children?: React.ReactNo
   );
 };
 
-const InternalCASharedFormEabFields = ({ provider }: { provider: CAProviderType }) => {
+const InternalSharedFormEabFields = ({ provider }: { provider: CAProviderType }) => {
   const { t, i18n } = useTranslation();
 
   const accessOptional = caProvidersMap.get(provider)?.accessOptional ?? false;
@@ -256,63 +275,63 @@ const InternalCASharedFormEabFields = ({ provider }: { provider: CAProviderType 
   );
 };
 
-const InternalCASettingsFormProviderLetsEncrypt = () => {
-  return <InternalCASharedForm provider={CA_PROVIDERS.LETSENCRYPT} />;
+const InternalFormProviderLetsEncrypt = () => {
+  return <InternalSharedForm provider={CA_PROVIDERS.LETSENCRYPT} />;
 };
 
-const InternalCASettingsFormProviderLetsEncryptStaging = () => {
+const InternalFormProviderLetsEncryptStaging = () => {
   const { t } = useTranslation();
 
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.LETSENCRYPTSTAGING}>
+    <InternalSharedForm provider={CA_PROVIDERS.LETSENCRYPTSTAGING}>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.ca.form.letsencryptstaging_alert") }}></span>} />
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging_alert") }}></span>} />
       </Form.Item>
-    </InternalCASharedForm>
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderActalisSSL = () => {
+const InternalFormProviderActalisSSL = () => {
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.ACTALISSSL}>
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.ACTALISSSL} />
-    </InternalCASharedForm>
+    <InternalSharedForm provider={CA_PROVIDERS.ACTALISSSL}>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.ACTALISSSL} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderDigiCert = () => {
+const InternalFormProviderDigiCert = () => {
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.DIGICERT}>
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.DIGICERT} />
-    </InternalCASharedForm>
+    <InternalSharedForm provider={CA_PROVIDERS.DIGICERT}>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.DIGICERT} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderGlobalSignAtlas = () => {
+const InternalFormProviderGlobalSignAtlas = () => {
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.GLOBALSIGNATLAS}>
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.GLOBALSIGNATLAS} />
-    </InternalCASharedForm>
+    <InternalSharedForm provider={CA_PROVIDERS.GLOBALSIGNATLAS}>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.GLOBALSIGNATLAS} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderGoogleTrustServices = () => {
+const InternalFormProviderGoogleTrustServices = () => {
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.GOOGLETRUSTSERVICES}>
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.GOOGLETRUSTSERVICES} />
-    </InternalCASharedForm>
+    <InternalSharedForm provider={CA_PROVIDERS.GOOGLETRUSTSERVICES}>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.GOOGLETRUSTSERVICES} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderLiteSSL = () => {
+const InternalFormProviderLiteSSL = () => {
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.LITESSL}>
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.LITESSL} />
-    </InternalCASharedForm>
+    <InternalSharedForm provider={CA_PROVIDERS.LITESSL}>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.LITESSL} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderSectigo = () => {
+const InternalFormProviderSectigo = () => {
   const { t } = useTranslation();
 
   const formSchema = z.object({
@@ -321,7 +340,7 @@ const InternalCASettingsFormProviderSectigo = () => {
   const formRule = createSchemaFieldRule(formSchema);
 
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.SECTIGO}>
+    <InternalSharedForm provider={CA_PROVIDERS.SECTIGO}>
       <Form.Item name="validationType" initialValue="dv" label={t("access.form.sectigo_validation_type.label")} rules={[formRule]}>
         <Select
           options={["dv", "ov", "ev"].map((s) => ({
@@ -332,28 +351,28 @@ const InternalCASettingsFormProviderSectigo = () => {
         />
       </Form.Item>
 
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.SECTIGO} />
-    </InternalCASharedForm>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.SECTIGO} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderSSLCom = () => {
+const InternalFormProviderSSLCom = () => {
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.SSLCOM}>
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.SSLCOM} />
-    </InternalCASharedForm>
+    <InternalSharedForm provider={CA_PROVIDERS.SSLCOM}>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.SSLCOM} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderZeroSSL = () => {
+const InternalFormProviderZeroSSL = () => {
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.ZEROSSL}>
-      <InternalCASharedFormEabFields provider={CA_PROVIDERS.ZEROSSL} />
-    </InternalCASharedForm>
+    <InternalSharedForm provider={CA_PROVIDERS.ZEROSSL}>
+      <InternalSharedFormEabFields provider={CA_PROVIDERS.ZEROSSL} />
+    </InternalSharedForm>
   );
 };
 
-const InternalCASettingsFormProviderACMECA = () => {
+const InternalFormProviderACMECA = () => {
   const { t } = useTranslation();
 
   const formSchema = z.object({
@@ -364,7 +383,7 @@ const InternalCASettingsFormProviderACMECA = () => {
   const formRule = createSchemaFieldRule(formSchema);
 
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.ACMECA}>
+    <InternalSharedForm provider={CA_PROVIDERS.ACMECA}>
       <Form.Item
         name="endpoint"
         label={t("access.form.acmeca_endpoint.label")}
@@ -391,8 +410,8 @@ const InternalCASettingsFormProviderACMECA = () => {
       >
         <Input.Password autoComplete="new-password" placeholder={t("access.form.acmeca_eab_hmac_key.placeholder")} />
       </Form.Item>
-    </InternalCASharedForm>
+    </InternalSharedForm>
   );
 };
 
-export default ACMECA;
+export default ACMEAuthorities;

@@ -30,9 +30,9 @@ export interface LogViewerProps {
   showLineBreaks?: boolean;
 }
 
-const LEVELS = new Map<LogLevel, { cn: string | string[]; cn2?: string | string[] }>([
-  ["debug", { cn: "text-stone-400" }],
-  ["info", { cn: "text-stone-200" }],
+const LEVELS = new Map<LogLevel, { cn: string | string[]; cn2: string | string[] }>([
+  ["debug", { cn: "text-stone-400", cn2: "border-stone-400/30" }],
+  ["info", { cn: "text-stone-200", cn2: "border-stone-200/30" }],
   ["warn", { cn: ["text-warning", "bg-warning/6"], cn2: "border-warning/30" }],
   ["error", { cn: ["text-error", "bg-error/6"], cn2: "border-error/30" }],
 ]);

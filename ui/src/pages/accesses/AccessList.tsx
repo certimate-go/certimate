@@ -401,12 +401,12 @@ const AccessList = () => {
               label: t("access.props.usage.dns_hosting"),
             },
             {
-              key: "ca",
-              label: t("access.props.usage.ca"),
-            },
-            {
               key: "notification",
               label: t("access.props.usage.notification"),
+            },
+            {
+              key: "ca",
+              label: t("access.props.usage.ca"),
             },
           ]}
           size="large"
