@@ -6,10 +6,10 @@ import { Button, Card, Divider, Empty, List, Pagination, Statistic, Tag, Tooltip
 import dayjs from "dayjs";
 
 import { getStats as getWorkflowStats } from "@/api/workflows";
+import LogsViewer from "@/components/LogsViewer";
 import Show from "@/components/Show";
 import { listCronJobs, listLogs } from "@/repository/system";
 import { getNextCronExecutions } from "@/utils/cron";
-import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
 const SettingsDiagnostics = () => {
@@ -64,49 +64,6 @@ const SettingsDiagnosticsLogs = () => {
     }
   );
 
-  const renderLogRecord = (record: Log) => {
-    let message = <>{record.message}</>;
-    if (record.data != null && Object.keys(record.data).length > 0) {
-      message = (
-        <details>
-          <summary>{record.message}</summary>
-          {Object.entries(record.data).map(([key, value]) => (
-            <div key={key} className="flex space-x-2" style={{ wordBreak: "break-word" }}>
-              <div>{key}:</div>
-              <div>{JSON.stringify(value)}</div>
-            </div>
-          ))}
-        </details>
-      );
-    }
-
-    enum LogLevel {
-      Info = 0,
-      Warn = 4,
-      Error = 8,
-    }
-
-    return (
-      <div className="flex space-x-2">
-        <div className="font-mono whitespace-nowrap text-stone-400">[{dayjs(record.created).format("YYYY-MM-DD HH:mm:ss")}]</div>
-        <div
-          className={mergeCls(
-            "flex-1 font-mono",
-            +record.level < LogLevel.Info
-              ? "text-stone-400"
-              : +record.level < LogLevel.Warn
-                ? ""
-                : +record.level < LogLevel.Error
-                  ? "text-warning"
-                  : "text-error"
-          )}
-        >
-          {message}
-        </div>
-      </div>
-    );
-  };
-
   const handleReloadClick = () => {
     refreshData();
   };
@@ -127,8 +84,9 @@ const SettingsDiagnosticsLogs = () => {
           <h2 className="truncate text-base font-semibold">{t("settings.diagnostics.logs.title")}</h2>
         </div>
       }
+      extra={<Button icon={<IconReload size="1.25em" stroke="1.25" />} size="small" type="text" onClick={handleRefreshClick}></Button>}
     >
-      <div className="size-full overflow-hidden rounded-md bg-black text-stone-200">
+      <div className="size-full overflow-hidden rounded-md bg-stone-950 text-stone-200">
         <div className="relative">
           <Show>
             <Show.Case when={loading}>
@@ -153,27 +111,30 @@ const SettingsDiagnosticsLogs = () => {
             </Show.Case>
 
             <Show.Default>
-              <div className="px-4 py-2">
-                <div className="flex w-full flex-col overflow-hidden">
-                  {listData.map((record) => {
-                    return (
-                      <div key={record.id} className="text-xs/relaxed">
-                        {renderLogRecord(record)}
-                      </div>
-                    );
+              <div className="py-2">
+                <LogsViewer
+                  items={listData.map((record) => {
+                    enum LogLevel {
+                      Info = 0,
+                      Warn = 4,
+                      Error = 8,
+                    }
+
+                    return {
+                      id: record.id,
+                      level:
+                        +record.level < LogLevel.Info ? "debug" : +record.level < LogLevel.Warn ? "info" : +record.level < LogLevel.Error ? "warn" : "error",
+                      time: dayjs(record.created).valueOf(),
+                      message: record.message,
+                      data: record.data,
+                    };
                   })}
-                </div>
-                <div className="flex w-full items-center">
-                  <a onClick={handleRefreshClick}>
-                    <span className="text-xs">{t("settings.diagnostics.logs.button.refresh.label")}</span>
-                  </a>
+                />
+                <div className="flex w-full items-center px-3">
                   {hasMore && (
-                    <>
-                      <Divider orientation="vertical" />
-                      <a onClick={handleLoadMoreClick}>
-                        <span className="text-xs">{t("settings.diagnostics.logs.button.load_more.label")}</span>
-                      </a>
-                    </>
+                    <a onClick={handleLoadMoreClick}>
+                      <span className="text-xs">{t("settings.diagnostics.logs.button.load_more.label")}</span>
+                    </a>
                   )}
                 </div>
               </div>

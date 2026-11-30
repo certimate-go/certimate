@@ -145,7 +145,7 @@
     }
   },
 
-  "sslprovider": {
+  "acme": {
     "tab": "ACME",
     "ca": {
       "title": "System-wide CA",
@@ -165,6 +165,7 @@
           "label": "Certificate obtaining timeout",
           "placeholder": "Please enter certificate obtaining timeout",
           "unit": "seconds",
+          "help": "Note: Set to <b>0</b> to use the system default.",
           "tooltip": "If you don't understand this option, just keep it by default."
         }
       }

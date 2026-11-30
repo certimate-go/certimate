@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { EditorState, FlowLayoutDefault } from "@flowgram.ai/fixed-layout-editor";
 import { IconBrowserShare, IconBug, IconCheck, IconDots, IconDownload, IconSettings2, IconTransferOut } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { Alert, App, Button, Card, Divider, Dropdown, Empty, Skeleton, Table, type TableProps, Tag, Tooltip, Typography, theme } from "antd";
+import { Alert, App, Button, Card, Divider, Dropdown, Empty, Skeleton, Table, type TableProps, Tooltip, Typography, theme } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import CertificateDetailDrawer from "@/components/certificate/CertificateDetailDrawer";
+import LogsViewer from "@/components/LogsViewer";
 import Show from "@/components/Show";
 import { type CertificateModel } from "@/domain/certificate";
 import { WorkflowLogLevel, type WorkflowLogModel } from "@/domain/workflowLog";
@@ -16,17 +17,12 @@ import { useBrowserTheme } from "@/hooks";
 import { listByWorkflowRunId as listCertificatesByWorkflowRunId } from "@/repository/certificate";
 import { listByWorkflowRunId as listLogsByWorkflowRunId } from "@/repository/workflowLog";
 import { subscribe as subscribeWorkflowRun } from "@/repository/workflowRun";
-import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
 import WorkflowDesigner from "./designer/Designer";
 import WorkflowToolbar from "./designer/Toolbar";
 import WorkflowGraphExportModal from "./WorkflowGraphExportModal";
 import WorkflowStatus from "./WorkflowStatus";
-
-const RENEWAL_TRIGGER_ARI_PATTERN = "ARI suggestedWindow";
-const RENEWAL_TRIGGER_THRESHOLD_PATTERN = "SkipBeforeExpiryDays threshold";
-
 export interface WorkflowRunDetailProps {
   className?: string;
   style?: React.CSSProperties;
@@ -195,7 +191,7 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
   const { id: runId, status: runStatus } = runData;
 
   type Log = Pick<WorkflowLogModel, "timestamp" | "level" | "message" | "data">;
-  type LogGroup = { id: string; name: string; records: Log[] };
+  type LogGroup = { id: string; group: string; items: Log[] };
   const [listData, setListData] = useState<LogGroup[]>([]);
   const { loading, ...req } = useRequest(
     () => {
@@ -207,16 +203,16 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
       pollingWhenHidden: false,
       throttleWait: 500,
       onSuccess: (res) => {
-        if (res.items.length === listData.flatMap((e) => e.records).length) return;
+        if (res.items.length === listData.flatMap((e) => e.items).length) return;
 
         setListData(
           res.items.reduce((acc, e) => {
             let group = acc.at(-1);
             if (!group || group.id !== e.nodeId) {
-              group = { id: e.nodeId, name: e.nodeName, records: [] };
+              group = { id: e.nodeId, group: e.nodeName, items: [] };
               acc.push(group);
             }
-            group.records.push({ timestamp: e.timestamp, level: e.level, message: e.message, data: e.data });
+            group.items.push({ timestamp: e.timestamp, level: e.level, message: e.message, data: e.data });
             return acc;
           }, [] as LogGroup[])
         );
@@ -241,86 +237,15 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
   const [showTimestamp, setShowTimestamp] = useState(true);
   const [showWhitespace, setShowWhitespace] = useState(true);
 
-  const renderRenewalTriggerTags = (message: string) => {
-    const tags = [];
-    if (message.includes(RENEWAL_TRIGGER_ARI_PATTERN)) {
-      tags.push(
-        <Tag key="ari" color="blue" className="ms-2">
-          {t("workflow_run.logs.renewal_trigger.ari")}
-        </Tag>
-      );
-    }
-
-    if (message.includes(RENEWAL_TRIGGER_THRESHOLD_PATTERN)) {
-      tags.push(
-        <Tag key="threshold" color="gold" className="ms-2">
-          {t("workflow_run.logs.renewal_trigger.threshold")}
-        </Tag>
-      );
-    }
-
-    return tags.length > 0 ? tags : null;
-  };
-
-  const renderLogRecord = (record: Log) => {
-    let timestamp = dayjs(record.timestamp).format("YYYY-MM-DD HH:mm:ss");
-    timestamp = `[${timestamp}]`;
-
-    const renewalTriggerTags = renderRenewalTriggerTags(record.message);
-    let message = (
-      <>
-        {record.message}
-        {renewalTriggerTags}
-      </>
-    );
-    if (record.data != null && Object.keys(record.data).length > 0) {
-      message = (
-        <details>
-          <summary>
-            {record.message}
-            {renewalTriggerTags}
-          </summary>
-          {Object.entries(record.data).map(([key, value]) => (
-            <div key={key} className="flex space-x-2" style={{ wordBreak: "break-word" }}>
-              <div className="whitespace-nowrap">{key}:</div>
-              <div className={showWhitespace ? "whitespace-normal" : "whitespace-pre-line"}>{JSON.stringify(value)}</div>
-            </div>
-          ))}
-        </details>
-      );
-    }
-
-    return (
-      <div className="flex space-x-2" style={{ wordBreak: "break-word" }}>
-        {showTimestamp && <div className="font-mono whitespace-nowrap text-stone-400">{timestamp}</div>}
-        <div
-          className={mergeCls(
-            "flex-1 font-mono",
-            { ["whitespace-pre-line"]: !showWhitespace },
-            record.level < WorkflowLogLevel.Info
-              ? "text-stone-400"
-              : record.level < WorkflowLogLevel.Warn
-                ? ""
-                : record.level < WorkflowLogLevel.Error
-                  ? "text-warning"
-                  : "text-error"
-          )}
-        >
-          {message}
-        </div>
-      </div>
-    );
-  };
-
   const handleDownloadClick = () => {
     const NEWLINE = "\n";
     const logstr = listData
       .map((group) => {
         const escape = (str: string) => str.replaceAll("\r", "\\r").replaceAll("\n", "\\n");
         return (
-          `#${group.id} ${group.name}` +
+          `#${group.id} ${group.group}` +
           NEWLINE +
-          group.records
+          group.items
             .map((record) => {
               const datetime = dayjs(record.timestamp).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
               const level =
@@ -350,7 +275,7 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
   };
 
   return (
-    <div className="rounded-md bg-black text-stone-200">
+    <div className="rounded-md bg-stone-950 text-stone-200">
       <div className="flex items-center gap-2 p-4">
         <div className="grow overflow-hidden">
           <WorkflowStatus value={runStatus} />
@@ -391,19 +316,38 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
 
       <Divider className="my-0 bg-stone-800" />
 
-      <div className="min-h-8 px-4 py-2">
+      <div className="min-h-8 p-2">
         <Show when={!loading || listData.length > 0} fallback={<Skeleton />}>
-          {listData.map((group, index) => {
-            return (
-              <div key={index} className="mb-3">
-                <div className="truncate text-xs/loose">
-                  <span className="font-mono text-stone-400">{`#${group.id}\u00A0`}</span>
-                  <span>{group.name}</span>
-                </div>
-                <div className="flex flex-col text-xs/relaxed">{group.records.map((record) => renderLogRecord(record))}</div>
-              </div>
-            );
-          })}
+          <LogsViewer
+            items={listData.map((group) => {
+              enum LogLevel {
+                Info = WorkflowLogLevel.Info,
+                Warn = WorkflowLogLevel.Warn,
+                Error = WorkflowLogLevel.Error,
+              }
+
+              return {
+                id: group.id,
+                group: (
+                  <div className="flex items-center overflow-hidden">
+                    <div className="flex-1 truncate">{group.group}</div>
+                    <div className="font-mono text-xs text-stone-400">{`#${group.id}`}</div>
+                  </div>
+                ),
+                items: group.items?.map((record, index) => {
+                  return {
+                    id: `${group.id}-${index}`,
+                    level: +record.level < LogLevel.Info ? "debug" : +record.level < LogLevel.Warn ? "info" : +record.level < LogLevel.Error ? "warn" : "error",
+                    time: record.timestamp,
+                    message: record.message,
+                    data: record.data,
+                  };
+                }),
+              };
+            })}
+            showTime={showTimestamp}
+            showLineBreaks={showWhitespace}
+          />
         </Show>
       </div>
     </div>

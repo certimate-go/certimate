@@ -547,7 +547,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
             <Form.Item className="relative" label={t("workflow_node.apply.form.ca_provider.label")}>
               <div className="absolute -top-1.5 right-0 -translate-y-full">
                 <Show when={!fieldCAProvider}>
-                  <Link className="ant-typography" to="/settings/ssl-provider" target="_blank">
+                  <Link className="ant-typography" to="/acme/ca" target="_blank">
                     <Button size="small" type="link">
                       {t("workflow_node.apply.form.ca_provider.button")}
                       <IconChevronRight size="1.25em" />
