@@ -1,11 +1,12 @@
 import { createContext, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMount } from "ahooks";
-import { App, Button, Card, Form, Input, Skeleton } from "antd";
+import { App, Button, Form, Input, Skeleton } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import Section from "@/components/Section";
 import Show from "@/components/Show";
 import { type SSLProviderSettingsContent } from "@/domain/settings";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
@@ -40,9 +41,9 @@ const SettingsACME = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <div>
+      <Section.Grid>
         <SettingsACMEOthers />
-      </div>
+      </Section.Grid>
     </InternalSettingsContext.Provider>
   );
 };
@@ -81,13 +82,7 @@ const SettingsACMEOthers = () => {
   };
 
   return (
-    <Card
-      title={
-        <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.acme.others.title")}</h2>
-        </div>
-      }
-    >
+    <Section.Card title={t("settings.acme.others.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
           <Form.Item
@@ -114,7 +109,7 @@ const SettingsACMEOthers = () => {
           </Form.Item>
         </Form>
       </Show>
-    </Card>
+    </Section.Card>
   );
 };
 

@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 
 import { getStats as getWorkflowStats } from "@/api/workflows";
 import LogsViewer from "@/components/LogsViewer";
+import Section from "@/components/Section";
 import Show from "@/components/Show";
 import { listCronJobs, listLogs } from "@/repository/system";
 import { getNextCronExecutions } from "@/utils/cron";
@@ -14,19 +15,13 @@ import { unwrapErrMsg } from "@/utils/error";
 
 const SettingsDiagnostics = () => {
   return (
-    <>
-      <div>
-        <SettingsDiagnosticsLogs />
-      </div>
+    <Section.Grid>
+      <SettingsDiagnosticsLogs />
 
-      <div>
-        <SettingsDiagnosticsCrons />
-      </div>
+      <SettingsDiagnosticsCrons />
 
-      <div>
-        <SettingsDiagnosticsWorkflowDispatcher />
-      </div>
-    </>
+      <SettingsDiagnosticsWorkflowDispatcher />
+    </Section.Grid>
   );
 };
 
@@ -78,12 +73,8 @@ const SettingsDiagnosticsLogs = () => {
   };
 
   return (
-    <Card
-      title={
-        <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.diagnostics.logs.title")}</h2>
-        </div>
-      }
+    <Section.Card
+      title={t("settings.diagnostics.logs.title")}
       extra={<Button icon={<IconReload size="1.25em" stroke="1.25" />} size="small" type="text" onClick={handleRefreshClick}></Button>}
     >
       <div className="size-full overflow-hidden rounded-md bg-stone-950 text-stone-200">
@@ -142,7 +133,7 @@ const SettingsDiagnosticsLogs = () => {
           </Show>
         </div>
       </div>
-    </Card>
+    </Section.Card>
   );
 };
 
@@ -198,13 +189,7 @@ const SettingsDiagnosticsCrons = () => {
   };
 
   return (
-    <Card
-      title={
-        <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.diagnostics.crons.title")}</h2>
-        </div>
-      }
-    >
+    <Section.Card title={t("settings.diagnostics.crons.title")}>
       <List<CronJob>
         bordered
         dataSource={listData}
@@ -265,7 +250,7 @@ const SettingsDiagnosticsCrons = () => {
           <Pagination current={page} pageSize={pageSize} size="small" total={listTotal} onChange={handlePaginationChange} />
         </div>
       </Show>
-    </Card>
+    </Section.Card>
   );
 };
 
@@ -296,13 +281,7 @@ const SettingsDiagnosticsWorkflowDispatcher = () => {
   );
 
   return (
-    <Card
-      title={
-        <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.diagnostics.workflow_dispatcher.title")}</h2>
-        </div>
-      }
-    >
+    <Section.Card title={t("settings.diagnostics.workflow_dispatcher.title")}>
       <div className="flex w-full flex-wrap items-stretch justify-center gap-4 sm:flex-nowrap">
         <Card className="w-full sm:flex-1 md:w-1/3" loading={loading && !statistics}>
           <Statistic title={t("settings.diagnostics.workflow_dispatcher.statistics.concurrency")} value={statistics?.concurrency ?? "-"} />
@@ -344,7 +323,7 @@ const SettingsDiagnosticsWorkflowDispatcher = () => {
           </Card>
         </Tooltip>
       </div>
-    </Card>
+    </Section.Card>
   );
 };
 

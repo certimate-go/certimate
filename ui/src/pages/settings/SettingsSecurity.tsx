@@ -1,25 +1,22 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { App, Button, Card, Flex, Form, Input } from "antd";
+import { App, Button, Flex, Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import Section from "@/components/Section";
 import { useAntdForm } from "@/hooks";
 import { authWithPassword, getAuthStore, save as saveAdmin } from "@/repository/admin";
 import { unwrapErrMsg } from "@/utils/error";
 
 const SettingsSecurity = () => {
   return (
-    <>
-      <div>
-        <SettingsSecurityUsername />
-      </div>
+    <Section.Grid>
+      <SettingsSecurityUsername />
 
-      <div>
-        <SettingsSecurityPassword />
-      </div>
-    </>
+      <SettingsSecurityPassword />
+    </Section.Grid>
   );
 };
 
@@ -77,14 +74,7 @@ const SettingsSecurityUsername = () => {
   };
 
   return (
-    <Card
-      title={
-        <div className="mt-4 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.security.username.title")}</h2>
-          <p className="text-sm font-normal whitespace-normal text-foreground/70">{t("settings.security.username.subtitle")}</p>
-        </div>
-      }
-    >
+    <Section.Card title={t("settings.security.username.title")} subtitle={t("settings.security.username.subtitle")}>
       <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
         {formVisible ? (
           <>
@@ -115,7 +105,7 @@ const SettingsSecurityUsername = () => {
           </>
         )}
       </Form>
-    </Card>
+    </Section.Card>
   );
 };
 
@@ -184,14 +174,7 @@ const SettingsSecurityPassword = () => {
   };
 
   return (
-    <Card
-      title={
-        <div className="mt-4 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.security.password.title")}</h2>
-          <p className="text-sm font-normal whitespace-normal text-foreground/70">{t("settings.security.password.subtitle")}</p>
-        </div>
-      }
-    >
+    <Section.Card title={t("settings.security.password.title")} subtitle={t("settings.security.password.subtitle")}>
       <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
         {formVisible ? (
           <>
@@ -226,7 +209,7 @@ const SettingsSecurityPassword = () => {
           </>
         )}
       </Form>
-    </Card>
+    </Section.Card>
   );
 };
 

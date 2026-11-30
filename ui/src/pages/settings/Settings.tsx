@@ -63,7 +63,7 @@ const Settings = () => {
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-6 lg:mt-0 lg:grid-cols-[1fr_280px]">
-          <div className="min-w-0 space-y-6 overflow-hidden">
+          <div className="overflow-hidden">
             <Outlet />
           </div>
 

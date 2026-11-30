@@ -1,11 +1,12 @@
 import { createContext, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMount } from "ahooks";
-import { App, Button, Card, Form, InputNumber, Skeleton } from "antd";
+import { App, Button, Form, InputNumber, Skeleton } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import Section from "@/components/Section";
 import Show from "@/components/Show";
 import { type PersistenceSettingsContent } from "@/domain/settings";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
@@ -40,13 +41,11 @@ const SettingsPersistence = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <div>
+      <Section.Grid>
         <SettingsPersistenceAlerting />
-      </div>
 
-      <div>
         <SettingsPersistenceDataRetention />
-      </div>
+      </Section.Grid>
     </InternalSettingsContext.Provider>
   );
 };
@@ -84,13 +83,7 @@ const SettingsPersistenceAlerting = () => {
   };
 
   return (
-    <Card
-      title={
-        <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.persistence.alerting.title")}</h2>
-        </div>
-      }
-    >
+    <Section.Card title={t("settings.persistence.alerting.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
           <Form.Item
@@ -116,7 +109,7 @@ const SettingsPersistenceAlerting = () => {
           </Form.Item>
         </Form>
       </Show>
-    </Card>
+    </Section.Card>
   );
 };
 
@@ -158,13 +151,7 @@ const SettingsPersistenceDataRetention = () => {
   };
 
   return (
-    <Card
-      title={
-        <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.persistence.data_retention.title")}</h2>
-        </div>
-      }
-    >
+    <Section.Card title={t("settings.persistence.data_retention.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
           <Form.Item
@@ -206,7 +193,7 @@ const SettingsPersistenceDataRetention = () => {
           </Form.Item>
         </Form>
       </Show>
-    </Card>
+    </Section.Card>
   );
 };
 

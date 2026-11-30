@@ -6,6 +6,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import Section from "@/components/Section";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type CAProviderType, CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
@@ -49,14 +50,13 @@ const ACMEAuthorities = () => {
           <p className="mt-1 text-sm text-foreground/70">{t("acme.ca.subheading")}</p>
         </div>
 
-        <div className="min-w-0 space-y-6 overflow-hidden">
+        <Section.Grid>
           <div>
             <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.tips") }}></span>} />
           </div>
-          <div>
-            <InternalSettings />
-          </div>
-        </div>
+
+          <InternalSettings />
+        </Section.Grid>
       </div>
     </InternalSettingsContext.Provider>
   );
@@ -92,13 +92,7 @@ const InternalSettings = () => {
   }, [settings.provider]);
 
   return (
-    <Card
-      title={
-        <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("acme.ca.sslprovider.title")}</h2>
-        </div>
-      }
-    >
+    <Section.Card title={t("acme.ca.sslprovider.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form form={formInst} layout="vertical" initialValues={{ provider: providerValue }}>
           <Form.Item
@@ -168,7 +162,7 @@ const InternalSettings = () => {
           })()}
         </div>
       </Show>
-    </Card>
+    </Section.Card>
   );
 };
 

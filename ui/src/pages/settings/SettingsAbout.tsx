@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { IconBook, IconBrandGithub, IconBrandTelegram, IconCoin, IconMessageChatbot } from "@tabler/icons-react";
 import { Badge, Button, Card, Tooltip } from "antd";
 
+import Section from "@/components/Section";
 import { APP_DOCUMENT_URL, APP_DOWNLOAD_URL, APP_REPO_URL, APP_VERSION } from "@/domain/app";
 import { useVersionChecker } from "@/hooks";
 
@@ -35,8 +36,8 @@ const SettingsAbout = () => {
   };
 
   return (
-    <>
-      <div>
+    <Section.Grid>
+      <Section>
         <Card>
           <h2 className="text-center text-2xl font-semibold">Certimate</h2>
           <div className="mt-6 mb-4">
@@ -60,9 +61,9 @@ const SettingsAbout = () => {
             </Tooltip>
           </div>
         </Card>
-      </div>
+      </Section>
 
-      <div>
+      <Section>
         <Card style={{ background: "transparent" }} size="small">
           <div className="flex items-center gap-4 px-4">
             <span className="relative -top-2.5">
@@ -79,8 +80,8 @@ const SettingsAbout = () => {
             </div>
           </div>
         </Card>
-      </div>
-    </>
+      </Section>
+    </Section.Grid>
   );
 };
 
