@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router-dom";
-import { IconRefresh, IconServerOff } from "@tabler/icons-react";
+import { IconReload, IconServerOff } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
 import { Button, Card, Spin, Typography, theme } from "antd";
 
@@ -81,7 +81,7 @@ const InstallerGuard = ({ children }: InstallerGuardProps) => {
                   </div>
                 )}
               </div>
-              <Button block icon={<IconRefresh size="1.25em" />} loading={loading} size="large" type="primary" onClick={handleClickReload}>
+              <Button block icon={<IconReload size="1.25em" />} loading={loading} size="large" type="primary" onClick={handleClickReload}>
                 {t("common.button.reload")}
               </Button>
               <div className="mt-12">

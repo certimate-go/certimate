@@ -27,7 +27,7 @@ import { APP_DOCUMENT_URL, APP_REPO_URL } from "@/domain/app";
 import { useTriggerElement } from "@/hooks";
 import { getAuthStore } from "@/repository/admin";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
-import { isBrowserHappy } from "@/utils/browser";
+import { SUPPORTED_CHROMIUM_MIN_VERSION, isBrowserHappy } from "@/utils/browser";
 import { mergeCls } from "@/utils/css";
 import { withBasePath } from "@/utils/url";
 
@@ -61,7 +61,7 @@ const ConsoleLayout = () => {
   return (
     <Layout className="h-screen bg-background text-foreground">
       <Show when={!isBrowserHappy()}>
-        <Alert banner closable showIcon title={t("common.text.happy_browser")} type="warning" />
+        <Alert banner closable showIcon title={t("common.text.happy_browser", { minver: SUPPORTED_CHROMIUM_MIN_VERSION })} type="warning" />
       </Show>
 
       <Layout className="h-screen" hasSider>

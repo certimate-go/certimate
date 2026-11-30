@@ -4,7 +4,7 @@ import AccessList from "@/pages/accesses/AccessList";
 import AccessNew from "@/pages/accesses/AccessNew";
 import ACME from "@/pages/acme/ACME";
 import ACMEAccounts from "@/pages/acme/ACMEAccounts";
-import ACMEAuthorities from "@/pages/acme/ACMEAuthorities";
+import ACMECA from "@/pages/acme/ACMEAuthorities";
 import ACMEConfigurations from "@/pages/acme/ACMEConfigurations";
 import AuthLayout from "@/pages/AuthLayout";
 import CertificateList from "@/pages/certificates/CertificateList";
@@ -18,11 +18,11 @@ import PluginList from "@/pages/plugins/PluginList";
 import PresetList from "@/pages/presets/PresetList";
 import Settings from "@/pages/settings/Settings";
 import SettingsAbout from "@/pages/settings/SettingsAbout";
+import SettingsACME from "@/pages/settings/SettingsACME";
 import SettingsAppearance from "@/pages/settings/SettingsAppearance";
 import SettingsDiagnostics from "@/pages/settings/SettingsDiagnostics";
 import SettingsPersistence from "@/pages/settings/SettingsPersistence";
 import SettingsSecurity from "@/pages/settings/SettingsSecurity";
-import SettingsSSLProvider from "@/pages/settings/SettingsSSLProvider";
 import WorkflowDetail from "@/pages/workflows/WorkflowDetail";
 import WorkflowDetailDesign from "@/pages/workflows/WorkflowDetailDesign";
 import WorkflowDetailRuns from "@/pages/workflows/WorkflowDetailRuns";
@@ -56,7 +56,7 @@ export const router = createHashRouter([
           },
           {
             path: "/acme/ca",
-            element: <ACMEAuthorities />,
+            element: <ACMECA />,
           },
           {
             path: "/acme/configs",
@@ -115,8 +115,8 @@ export const router = createHashRouter([
             element: <SettingsAppearance />,
           },
           {
-            path: "/settings/ssl-provider",
-            element: <SettingsSSLProvider />,
+            path: "/settings/acme",
+            element: <SettingsACME />,
           },
           {
             path: "/settings/persistence",

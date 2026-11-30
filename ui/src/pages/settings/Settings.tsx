@@ -14,7 +14,7 @@ const Settings = () => {
   const menus = [
     ["account", "settings.security.tab", <IconShieldLock size="1em" />],
     ["appearance", "settings.appearance.tab", <IconPalette size="1em" />],
-    ["ssl-provider", "settings.sslprovider.tab", <IconRobot size="1em" />],
+    ["acme", "settings.acme.tab", <IconRobot size="1em" />],
     ["persistence", "settings.persistence.tab", <IconDatabaseCog size="1em" />],
     ["diagnostics", "settings.diagnostics.tab", <IconHeartRateMonitor size="1em" />],
     ["about", "settings.about.tab", <IconInfoCircle size="1em" />],

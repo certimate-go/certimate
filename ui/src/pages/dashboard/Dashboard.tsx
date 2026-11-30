@@ -234,7 +234,7 @@ const Shortcuts = ({ className, style }: { className?: string; style?: React.CSS
           icon={<IconPlugConnected color="var(--color-info)" size="1.25em" />}
           shape="round"
           size="large"
-          onClick={() => navigate("/settings/ssl-provider")}
+          onClick={() => navigate("/acme/ca")}
         >
           <span className="text-sm">{t("dashboard.shortcut.configure_ca")}</span>
         </Button>

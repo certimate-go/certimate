@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { IconBook, IconBrandGithub, IconBrandTelegram, IconCoin, IconMessageChatbot } from "@tabler/icons-react";
-import { Badge, Button, Card, List, Tooltip, Typography } from "antd";
+import { Badge, Button, Card, Tooltip } from "antd";
 
 import { APP_DOCUMENT_URL, APP_DOWNLOAD_URL, APP_REPO_URL, APP_VERSION } from "@/domain/app";
 import { useVersionChecker } from "@/hooks";

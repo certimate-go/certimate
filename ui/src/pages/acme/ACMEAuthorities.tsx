@@ -15,7 +15,7 @@ import { useSSLProviderSettingsStore } from "@/stores/settings";
 import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
-const ACMEAuthorities = () => {
+const ACMECA = () => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
@@ -43,13 +43,13 @@ const ACMEAuthorities = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <h2>{t("settings.sslprovider.ca.title")}</h2>
-      <ACMEAuthoritiesCA />
+      <h2>{t("settings.acme.ca.title")}</h2>
+      <ACMECACA />
     </InternalSettingsContext.Provider>
   );
 };
 
-const ACMEAuthoritiesCA = ({ className, style }: { className?: string; style?: React.CSSProperties }) => {
+const ACMECACA = ({ className, style }: { className?: string; style?: React.CSSProperties }) => {
   const { t } = useTranslation();
 
   const { loading, settings } = useContext(InternalSettingsContext);
@@ -83,15 +83,10 @@ const ACMEAuthoritiesCA = ({ className, style }: { className?: string; style?: R
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form form={formInst} layout="vertical" initialValues={{ provider: providerValue }}>
           <Form.Item>
-            <Tips message={<span dangerouslySetInnerHTML={{ __html: t("settings.sslprovider.ca.tips") }}></span>} />
+            <Tips message={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.ca.tips") }}></span>} />
           </Form.Item>
 
-          <Form.Item
-            name="provider"
-            label={t("settings.sslprovider.ca.form.provider.label")}
-            extra={t("settings.sslprovider.ca.form.provider.help")}
-            rules={[formRule]}
-          >
+          <Form.Item name="provider" label={t("settings.acme.ca.form.provider.label")} extra={t("settings.acme.ca.form.provider.help")} rules={[formRule]}>
             <div className="flex w-full flex-wrap items-center gap-4">
               {providers.map((provider) => (
                 <Card
@@ -145,8 +140,8 @@ const ACMEAuthoritiesCA = ({ className, style }: { className?: string; style?: R
                 return <InternalCASettingsFormProviderSSLCom />;
               case CA_PROVIDERS.ZEROSSL:
                 return <InternalCASettingsFormProviderZeroSSL />;
-              case CA_PROVIDERS.ACMEAuthorities:
-                return <InternalCASettingsFormProviderACMEAuthorities />;
+              case CA_PROVIDERS.ACMECA:
+                return <InternalCASettingsFormProviderACMECA />;
               default:
                 return null;
             }
@@ -271,7 +266,7 @@ const InternalCASettingsFormProviderLetsEncryptStaging = () => {
   return (
     <InternalCASharedForm provider={CA_PROVIDERS.LETSENCRYPTSTAGING}>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("settings.sslprovider.ca.form.letsencryptstaging_alert") }}></span>} />
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.ca.form.letsencryptstaging_alert") }}></span>} />
       </Form.Item>
     </InternalCASharedForm>
   );
@@ -358,7 +353,7 @@ const InternalCASettingsFormProviderZeroSSL = () => {
   );
 };
 
-const InternalCASettingsFormProviderACMEAuthorities = () => {
+const InternalCASettingsFormProviderACMECA = () => {
   const { t } = useTranslation();
 
   const formSchema = z.object({
@@ -369,7 +364,7 @@ const InternalCASettingsFormProviderACMEAuthorities = () => {
   const formRule = createSchemaFieldRule(formSchema);
 
   return (
-    <InternalCASharedForm provider={CA_PROVIDERS.ACMEAuthorities}>
+    <InternalCASharedForm provider={CA_PROVIDERS.ACMECA}>
       <Form.Item
         name="endpoint"
         label={t("access.form.acmeca_endpoint.label")}
@@ -400,4 +395,4 @@ const InternalCASettingsFormProviderACMEAuthorities = () => {
   );
 };
 
-export default ACMEAuthorities;
+export default ACMECA;

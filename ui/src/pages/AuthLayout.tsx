@@ -4,7 +4,7 @@ import { Alert, Layout } from "antd";
 
 import Show from "@/components/Show";
 import { getAuthStore } from "@/repository/admin";
-import { isBrowserHappy } from "@/utils/browser";
+import { SUPPORTED_CHROMIUM_MIN_VERSION, isBrowserHappy } from "@/utils/browser";
 
 const AuthLayout = () => {
   const { t } = useTranslation();
@@ -17,7 +17,7 @@ const AuthLayout = () => {
   return (
     <Layout className="h-screen">
       <Show when={!isBrowserHappy()}>
-        <Alert banner closable showIcon title={t("common.text.happy_browser")} type="warning" />
+        <Alert banner closable showIcon title={t("common.text.happy_browser", { minver: SUPPORTED_CHROMIUM_MIN_VERSION })} type="warning" />
       </Show>
 
       <div className="relative">

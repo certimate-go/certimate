@@ -12,7 +12,7 @@ import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { useSSLProviderSettingsStore } from "@/stores/settings";
 import { unwrapErrMsg } from "@/utils/error";
 
-const SettingsSSLProvider = () => {
+const SettingsACME = () => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
@@ -41,19 +41,19 @@ const SettingsSSLProvider = () => {
       }}
     >
       <div>
-        <SettingsSSLProviderOthers />
+        <SettingsACMEOthers />
       </div>
     </InternalSettingsContext.Provider>
   );
 };
 
-const SettingsSSLProviderOthers = () => {
+const SettingsACMEOthers = () => {
   const { t } = useTranslation();
 
   const { loading, settings, updateSettings } = useContext(InternalSettingsContext);
 
   const formSchema = z.object({
-    timeout: z.union([z.string(), z.int().positive()]).nullish(),
+    timeout: z.coerce.number().int().positive().or(z.literal("")).nullish(),
   });
   const formRule = createSchemaFieldRule(formSchema);
   const { form: formInst, formProps } = useAntdForm<z.infer<typeof formSchema>>({
@@ -84,7 +84,7 @@ const SettingsSSLProviderOthers = () => {
     <Card
       title={
         <div className="mt-2 mb-0 overflow-hidden">
-          <h2 className="truncate text-base font-semibold">{t("settings.sslprovider.others.title")}</h2>
+          <h2 className="truncate text-base font-semibold">{t("settings.acme.others.title")}</h2>
         </div>
       }
     >
@@ -92,17 +92,18 @@ const SettingsSSLProviderOthers = () => {
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
           <Form.Item
             name="timeout"
-            label={t("settings.sslprovider.others.form.timeout.label")}
+            label={t("settings.acme.others.form.timeout.label")}
+            extra={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.help") }}></span>}
             rules={[formRule]}
-            tooltip={<span dangerouslySetInnerHTML={{ __html: t("settings.sslprovider.others.form.timeout.tooltip") }}></span>}
+            tooltip={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.tooltip") }}></span>}
           >
             <Input
               type="number"
               allowClear
               min={0}
               max={3600}
-              placeholder={t("settings.sslprovider.others.form.timeout.placeholder")}
-              suffix={t("settings.sslprovider.others.form.timeout.unit")}
+              placeholder={t("settings.acme.others.form.timeout.placeholder")}
+              suffix={t("settings.acme.others.form.timeout.unit")}
             />
           </Form.Item>
 
@@ -125,4 +126,4 @@ const InternalSettingsContext = createContext(
   }
 );
 
-export default SettingsSSLProvider;
+export default SettingsACME;
