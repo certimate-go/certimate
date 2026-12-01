@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -93,27 +94,42 @@ func (a marketAPI) login(email string) marketAPI {
 
 func (a marketAPI) assertMarketIcon(iconURL string, expected int) {
 	a.t.Helper()
-	req, err := http.NewRequest("GET", a.base+iconURL, nil)
-	if err != nil {
-		a.t.Fatal(err)
-	}
-	req.Header.Set("Authorization", a.token)
-	resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
-	if err != nil {
-		a.t.Fatal(err)
-	}
+	resp := a.iconResponse(iconURL, "")
 	defer resp.Body.Close()
 	if resp.StatusCode != expected {
 		a.t.Fatalf("icon returned %d; want %d", resp.StatusCode, expected)
 	}
 	if expected == http.StatusOK {
-		if resp.Header.Get("Content-Type") != "image/png" || resp.Header.Get("Cache-Control") != "private, no-store" {
+		etag := resp.Header.Get("ETag")
+		if resp.Header.Get("Content-Type") != "image/png" || resp.Header.Get("Cache-Control") != "private, no-cache" || etag == "" {
 			a.t.Fatalf("unexpected verified icon response headers: %v", resp.Header)
 		}
 		if _, err := png.Decode(resp.Body); err != nil {
 			a.t.Fatal(err)
 		}
+		revalidated := a.iconResponse(iconURL, etag)
+		defer revalidated.Body.Close()
+		if revalidated.StatusCode != http.StatusNotModified {
+			a.t.Fatalf("icon revalidation returned %d; want 304", revalidated.StatusCode)
+		}
 	}
+}
+
+func (a marketAPI) iconResponse(iconURL, ifNoneMatch string) *http.Response {
+	a.t.Helper()
+	req, err := http.NewRequest("GET", a.base+iconURL, nil)
+	if err != nil {
+		a.t.Fatal(err)
+	}
+	req.Header.Set("Authorization", a.token)
+	if ifNoneMatch != "" {
+		req.Header.Set("If-None-Match", ifNoneMatch)
+	}
+	resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+	if err != nil {
+		a.t.Fatal(err)
+	}
+	return resp
 }
 
 func startMarketFixture(t *testing.T, state string) (marketAPI, func()) {
@@ -303,8 +319,17 @@ func TestE2E_OfficialMirrorSettingsAndIcons(t *testing.T) {
 	}
 	var settings pluginhost.MarketMirrorSettings
 	api.market("GET", path, nil, 0, "", &settings)
-	if settings.Mirror.Mode != "default" || settings.DefaultBase != plugin.OfficialMarketDefaultBase || len(settings.Presets) != 1 {
+	if settings.Mirror.Mode != "default" || settings.DefaultBase != "https://cdn.jsdmirror.com" {
 		t.Fatalf("default settings: %+v", settings)
+	}
+	for _, preset := range []pluginhost.MarketMirrorPreset{
+		{ID: "jsdmirror", Name: "JSDMirror", BaseURL: "https://cdn.jsdmirror.com"},
+		{ID: "jsdelivr", Name: "jsDelivr", BaseURL: "https://cdn.jsdelivr.net"},
+		{ID: "fixture", Name: "Fixture CDN", BaseURL: "https://preset.fixture.example/mirror"},
+	} {
+		if !slices.Contains(settings.Presets, preset) {
+			t.Fatalf("mirror preset %+v missing from %+v", preset, settings.Presets)
+		}
 	}
 	for _, rejected := range []pluginhost.MarketMirror{
 		{Mode: "custom", BaseURL: "http://custom.fixture.example"},
@@ -339,6 +364,18 @@ func TestE2E_OfficialMirrorSettingsAndIcons(t *testing.T) {
 	defaultCard := card(false)
 	api.assertMarketIcon(defaultCard.IconURL, 200)
 	regular.assertMarketIcon(defaultCard.IconURL, 403)
+	switchTo(pluginhost.MarketMirror{Mode: "preset", Preset: "jsdelivr"})
+	jsDelivrCard := card(false)
+	if jsDelivrCard.IconURL == defaultCard.IconURL {
+		t.Fatal("jsDelivr selection did not change the default mirror")
+	}
+	api.assertMarketIcon(jsDelivrCard.IconURL, 200)
+	switchTo(pluginhost.MarketMirror{Mode: "preset", Preset: "jsdmirror"})
+	jsdMirrorCard := card(false)
+	if jsdMirrorCard.IconURL != defaultCard.IconURL {
+		t.Fatal("JSDMirror selection differs from the default mirror")
+	}
+	api.assertMarketIcon(jsdMirrorCard.IconURL, 200)
 	switchTo(pluginhost.MarketMirror{Mode: "preset", Preset: "fixture"})
 	presetCard := card(false)
 	if presetCard.IconURL == defaultCard.IconURL {

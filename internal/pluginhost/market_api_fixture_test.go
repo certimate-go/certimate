@@ -227,9 +227,9 @@ func TestMarketBrowserFixture(t *testing.T) {
 				_, _ = w.Write(body)
 				return
 			}
-		case "cdn.jsdelivr.net", "preset.fixture.example", "custom.fixture.example", "tampered.fixture.example", "redirected.fixture.example":
+		case "cdn.jsdmirror.com", "cdn.jsdelivr.net", "preset.fixture.example", "custom.fixture.example", "tampered.fixture.example", "redirected.fixture.example":
 			prefix := ""
-			if r.URL.Host != "cdn.jsdelivr.net" {
+			if r.URL.Host != "cdn.jsdelivr.net" && r.URL.Host != "cdn.jsdmirror.com" {
 				prefix = "/mirror"
 			}
 			path, _ := strings.CutPrefix(r.URL.Path, prefix)

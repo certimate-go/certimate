@@ -71,12 +71,18 @@ func (h *PluginMarketHandler) putOfficialMirror(e *core.RequestEvent) error {
 }
 
 func (h *PluginMarketHandler) getOfficialIcon(e *core.RequestEvent) error {
-	icon, format, err := h.service.OfficialIcon(e.Request.Context(), e.Request.PathValue("providerType"), e.Request.PathValue("digest"))
+	digest := e.Request.PathValue("digest")
+	icon, format, err := h.service.OfficialIcon(e.Request.Context(), e.Request.PathValue("providerType"), digest)
 	if err != nil {
 		return e.NoContent(http.StatusNotFound)
 	}
-	e.Response.Header().Set("Cache-Control", "private, no-store")
+	etag := `"` + digest + `"`
+	e.Response.Header().Set("Cache-Control", "private, no-cache")
+	e.Response.Header().Set("ETag", etag)
 	e.Response.Header().Set("X-Content-Type-Options", "nosniff")
+	if e.Request.Header.Get("If-None-Match") == etag {
+		return e.NoContent(http.StatusNotModified)
+	}
 	return e.Blob(http.StatusOK, "image/"+format, icon)
 }
 

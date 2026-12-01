@@ -162,6 +162,7 @@ func TestE2E_SignedOfficialMarketInstallAndRejectTampering(t *testing.T) {
 	t.Cleanup(func() { pluginhost.SetGlobalReloader(previousReloader) })
 	market := pluginhost.NewMarketService(pluginhost.MarketConfig{
 		PluginDir: root, OfficialTrust: signed.trust, CatalogTransport: transport, DownloadTransport: transport,
+		IndexURL:       plugin.OfficialMarketJSDelivrBase + plugin.OfficialMarketIndexPath,
 		DownloadMirror: "https://third-party-only.test",
 	})
 	setMode := func(value string) {
@@ -325,7 +326,7 @@ func TestE2E_OfficialMirrorRetiresPendingRefreshAfterPersisting(t *testing.T) {
 		CatalogTransport: fixtureTransport(func(request *http.Request) (*http.Response, error) {
 			writer := httptest.NewRecorder()
 			switch request.URL.Host {
-			case "cdn.jsdelivr.net":
+			case "cdn.jsdmirror.com":
 				close(started)
 				<-resume
 				writer.Write(old.files[request.URL.Path])

@@ -62,6 +62,7 @@ type MarketService struct {
 	leases      map[string]int
 	jobs        *jobStore
 	ops         *pluginOps
+	icons       *officialIconCache
 }
 
 type marketCatalog struct {
@@ -107,6 +108,10 @@ type MarketConfig struct {
 }
 
 func NewMarketService(cfg MarketConfig) *MarketService {
+	cfg.MirrorPresets = append([]MarketMirrorPreset{
+		{ID: "jsdmirror", Name: "JSDMirror", BaseURL: plugin.OfficialMarketJSDMirrorBase},
+		{ID: "jsdelivr", Name: "jsDelivr", BaseURL: plugin.OfficialMarketJSDelivrBase},
+	}, cfg.MirrorPresets...)
 	return newMarketService(cfg, plugin.OfficialMarketSource())
 }
 
@@ -120,6 +125,7 @@ func newMarketService(cfg MarketConfig, source plugin.MarketSource) *MarketServi
 		leases:        make(map[string]int),
 		jobs:          newJobStore(),
 		ops:           newPluginOps(),
+		icons:         newOfficialIconCache(),
 	}
 }
 

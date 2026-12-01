@@ -95,7 +95,7 @@ func (s *marketCatalog) officialArtifactURL(release *plugin.OfficialMarketReleas
 
 func officialArchiveRedirect(req *http.Request, via []*http.Request) error {
 	first := via[0].URL
-	if len(via) == 1 && first.Scheme+"://"+first.Host == plugin.OfficialMarketDefaultBase {
+	if len(via) == 1 && first.Scheme+"://"+first.Host == plugin.OfficialMarketJSDelivrBase {
 		if archive, ok := strings.CutPrefix(first.EscapedPath(), "/gh/"); ok {
 			repository, path, ok := strings.Cut(archive, "@")
 			if ok && req.URL.String() == plugin.GitHubRawBase+"/"+repository+"/"+path {

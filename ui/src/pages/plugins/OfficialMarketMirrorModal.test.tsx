@@ -8,7 +8,7 @@ vi.mock("@/api/pluginmarket", () => ({ fetchOfficialMirror: vi.fn(), saveOfficia
 vi.mock("react-i18next", () => ({ useTranslation: () => locale }));
 
 const locale = { t: (key: string) => key };
-const defaultSettings = { mirror: { mode: "default" }, defaultBase: "https://cdn.jsdelivr.net", presets: [] } satisfies MarketMirrorSettings;
+const defaultSettings = { mirror: { mode: "default" }, defaultBase: "https://cdn.jsdmirror.com", presets: [] } satisfies MarketMirrorSettings;
 
 beforeAll(() => {
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -40,21 +40,22 @@ it("edits an existing custom mirror and saves its trimmed address", async () => 
   expect(saveOfficialMirror).toHaveBeenCalledWith({ mode: "custom", baseUrl: "https://second.example/path" });
 });
 
-it("loads a previously saved preset as a custom HTTPS mirror", async () => {
-  const baseUrl = "https://mirror.example";
-  vi.mocked(fetchOfficialMirror).mockResolvedValue({
-    ...defaultSettings,
-    mirror: { mode: "preset", preset: "example" },
-    presets: [{ id: "example", name: "Example", baseUrl }],
-  });
-  vi.mocked(saveOfficialMirror).mockResolvedValue({ ...defaultSettings, mirror: { mode: "custom", baseUrl } });
+it("keeps the saved preset selected and saves another preset by ID", async () => {
+  const presets = [
+    { id: "jsdelivr", name: "jsDelivr", baseUrl: "https://cdn.jsdelivr.net" },
+    { id: "jsdmirror", name: "JSDMirror", baseUrl: "https://cdn.jsdmirror.com" },
+  ];
+  vi.mocked(fetchOfficialMirror).mockResolvedValue({ ...defaultSettings, mirror: { mode: "preset", preset: "jsdelivr" }, presets });
+  vi.mocked(saveOfficialMirror).mockResolvedValue({ ...defaultSettings, mirror: { mode: "preset", preset: "jsdmirror" }, presets });
   const onSaved = vi.fn();
   render(<OfficialMarketMirrorModal onClose={vi.fn()} onSaved={onSaved} />);
-  expect(await screen.findByLabelText("plugin.market.mirror.base")).toHaveProperty("value", baseUrl);
-  expect(screen.queryByRole("radio", { name: "plugin.market.mirror.preset" })).toBeNull();
+  expect(await screen.findByRole("radio", { name: "jsDelivr" })).toHaveAttribute("aria-checked", "true");
+  fireEvent.click(screen.getByRole("radio", { name: "JSDMirror" }));
+  expect(screen.getByRole("radio", { name: "JSDMirror" })).toHaveAttribute("aria-checked", "true");
+  expect(screen.getAllByText("https://cdn.jsdmirror.com").length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: "plugin.market.mirror.save" }));
   await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
-  expect(saveOfficialMirror).toHaveBeenCalledWith({ mode: "custom", baseUrl });
+  expect(saveOfficialMirror).toHaveBeenCalledWith({ mode: "preset", preset: "jsdmirror" });
 });
 
 it("can restore the default when the saved mirror reports an error", async () => {

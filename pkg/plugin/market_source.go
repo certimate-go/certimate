@@ -15,7 +15,9 @@ type MarketSource struct {
 
 const (
 	GitHubRawBase                = "https://raw.githubusercontent.com"
-	OfficialMarketDefaultBase    = "https://cdn.jsdelivr.net"
+	OfficialMarketJSDelivrBase   = "https://cdn.jsdelivr.net"
+	OfficialMarketJSDMirrorBase  = "https://cdn.jsdmirror.com"
+	OfficialMarketDefaultBase    = OfficialMarketJSDMirrorBase
 	OfficialMarketIndexPath      = "/gh/certimate-go/plugins@latest/registry/index.json"
 	OfficialMarketGitHubIndexURL = GitHubRawBase + "/certimate-go/plugins/refs/heads/main/registry/index.json"
 )

@@ -59,7 +59,7 @@ func TestMirrorDialOnlyUsesPinnedPublicAddresses(t *testing.T) {
 
 func TestOfficialTransportRejectsCrossOriginRedirect(t *testing.T) {
 	transport := sourceRoundTripper(func(req *http.Request) (*http.Response, error) {
-		if req.URL.Host != "cdn.jsdelivr.net" {
+		if req.URL.Host != "cdn.jsdmirror.com" {
 			t.Fatalf("followed a cross-origin redirect to %s", req.URL.Host)
 		}
 		return &http.Response{StatusCode: 302, Header: http.Header{"Location": {"https://example.com/elsewhere"}}, Body: http.NoBody}, nil
