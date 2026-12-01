@@ -276,7 +276,7 @@ const WorkflowTemplatePreviewModal = ({ template, onOpenChange }: { template?: W
           ))}
 
           <Typography.Title level={5}>{t("preset.workflow.preview.graph")}</Typography.Title>
-          <div className="rounded-lg border border-gray-200 p-2 dark:border-gray-700">{renderNodes(template.graph?.nodes)}</div>
+          <div className="rounded-xl border border-gray-200 p-2 dark:border-gray-700">{renderNodes(template.graph?.nodes)}</div>
         </div>
       )}
     </Modal>

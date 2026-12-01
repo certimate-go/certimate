@@ -5,9 +5,8 @@ import { App, Button, Card, Form, Input, Space } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import AuthBackdrop from "@/components/AuthBackdrop";
-import AuthFooter from "@/components/AuthFooter";
 import { useAntdForm } from "@/hooks";
+import { AuthBackdrop, AuthFooter } from "@/pages/AuthLayout";
 import { authWithPassword } from "@/repository/admin";
 import { unwrapErrMsg } from "@/utils/error";
 import { withBasePath } from "@/utils/url";
@@ -50,7 +49,7 @@ const Login = () => {
       <AuthBackdrop />
 
       <div className="flex h-screen w-full flex-col items-center justify-center">
-        <Card className="w-120 max-w-full rounded-md shadow-md max-sm:size-full max-sm:rounded-none">
+        <Card className="w-120 max-w-full rounded-xl shadow-md max-sm:size-full max-sm:rounded-none">
           <div className="px-4 py-8">
             <div className="mb-12 flex items-center justify-center">
               <img src={withBasePath("/logo.svg")} className="w-16" />

@@ -6,8 +6,7 @@ import { useRequest } from "ahooks";
 import { Button, Card, Spin, Typography, theme } from "antd";
 
 import { getStatus as getInstallerStatus } from "@/api/installer";
-import AuthBackdrop from "@/components/AuthBackdrop";
-import AuthFooter from "@/components/AuthFooter";
+import { AuthBackdrop, AuthFooter } from "@/pages/AuthLayout";
 import { getAuthStore } from "@/repository/admin";
 import { unwrapErrMsg } from "@/utils/error";
 import { withBasePath } from "@/utils/url";
@@ -64,7 +63,7 @@ const InstallerGuard = ({ children }: InstallerGuardProps) => {
       <>
         <AuthBackdrop />
         <div className="flex h-screen w-full items-center justify-center p-4">
-          <Card className="w-120 max-w-full rounded-md shadow-md max-sm:size-full max-sm:rounded-none">
+          <Card className="w-120 max-w-full rounded-xl shadow-md max-sm:size-full max-sm:rounded-none">
             <div className="px-4 py-8">
               <div className="mb-8 text-center" role="alert">
                 <div className="mb-6 flex justify-center">

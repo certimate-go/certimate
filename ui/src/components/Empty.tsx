@@ -31,7 +31,7 @@ const Empty = (props: EmptyProps) => {
             <div className="flex flex-col gap-2 text-center">
               <Show when={!!icon}>
                 <div className="mx-auto">
-                  <div className="flex size-12 items-center justify-center overflow-hidden rounded-md border text-gray-600 shadow-sm dark:text-gray-200">
+                  <div className="flex size-12 items-center justify-center overflow-hidden rounded-xl border text-gray-600 shadow-sm dark:text-gray-200">
                     {icon}
                   </div>
                 </div>

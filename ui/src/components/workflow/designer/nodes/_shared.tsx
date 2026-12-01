@@ -313,7 +313,7 @@ export const BaseNode = ({ className, style, children, description }: BaseNodePr
   const renderNodeIcon = () => {
     return NodeIcon == null ? null : (
       <div
-        className="mr-2 flex size-9 items-center justify-center rounded-lg bg-white text-primary shadow-md dark:bg-stone-200"
+        className="mr-2 flex size-9 items-center justify-center rounded-xl bg-white text-primary shadow-md dark:bg-stone-200"
         style={{
           color: nodeRegistry.meta?.iconColor,
           backgroundColor: nodeRegistry.meta?.iconBgColor,

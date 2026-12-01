@@ -75,9 +75,16 @@ const SettingsDiagnosticsLogs = () => {
   return (
     <Section.Card
       title={t("settings.diagnostics.logs.title")}
-      extra={<Button icon={<IconReload size="1.25em" stroke="1.25" />} size="small" type="text" onClick={handleRefreshClick}></Button>}
+      extra={<Button icon={<IconReload size="1.25em" stroke="1.25" />} type="text" onClick={handleRefreshClick}></Button>}
     >
-      <div className="size-full overflow-hidden rounded-md bg-stone-950 text-stone-200">
+      <Card
+        className="size-full overflow-hidden bg-stone-950 text-stone-200"
+        styles={{
+          body: {
+            padding: "0.25rem",
+          },
+        }}
+      >
         <div className="relative">
           <Show>
             <Show.Case when={loading}>
@@ -132,7 +139,7 @@ const SettingsDiagnosticsLogs = () => {
             </Show.Default>
           </Show>
         </div>
-      </div>
+      </Card>
     </Section.Card>
   );
 };
@@ -183,13 +190,18 @@ const SettingsDiagnosticsCrons = () => {
     refreshData();
   };
 
+  const handleRefreshClick = handleReloadClick;
+
   const handlePaginationChange = (page: number, pageSize: number) => {
     setPage(page);
     setPageSize(pageSize);
   };
 
   return (
-    <Section.Card title={t("settings.diagnostics.crons.title")}>
+    <Section.Card
+      title={t("settings.diagnostics.crons.title")}
+      extra={<Button icon={<IconReload size="1.25em" stroke="1.25" />} type="text" onClick={handleRefreshClick}></Button>}
+    >
       <List<CronJob>
         bordered
         dataSource={listData}

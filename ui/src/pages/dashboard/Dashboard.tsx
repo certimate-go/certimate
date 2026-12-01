@@ -223,26 +223,18 @@ const Shortcuts = ({ className, style }: { className?: string; style?: React.CSS
         <Button
           className="shadow-sm"
           icon={<IconCirclePlus color="var(--color-primary)" size="1.25em" />}
-          shape="round"
           size="large"
           onClick={() => navigate("/workflows/new")}
         >
           <span className="text-sm">{t("dashboard.shortcut.create_workflow")}</span>
         </Button>
-        <Button
-          className="shadow-sm"
-          icon={<IconPlugConnected color="var(--color-info)" size="1.25em" />}
-          shape="round"
-          size="large"
-          onClick={() => navigate("/acme/ca")}
-        >
+        <Button className="shadow-sm" icon={<IconPlugConnected color="var(--color-info)" size="1.25em" />} size="large" onClick={() => navigate("/acme/ca")}>
           <span className="text-sm">{t("dashboard.shortcut.configure_ca")}</span>
         </Button>
         {hasUpdate && (
           <Button
             className="shadow-sm"
             icon={<IconConfetti className="animate-bounce" color="var(--color-error)" size="1.25em" />}
-            shape="round"
             size="large"
             onClick={() => window.open(APP_DOWNLOAD_URL, "_blank")}
           >

@@ -275,8 +275,8 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
   };
 
   return (
-    <div className="rounded-md bg-stone-950 text-stone-200">
-      <div className="flex items-center gap-2 p-4">
+    <Card className="bg-stone-950 text-stone-200">
+      <div className="flex items-center gap-2">
         <div className="grow overflow-hidden">
           <WorkflowStatus value={runStatus} />
         </div>
@@ -314,9 +314,9 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
         </div>
       </div>
 
-      <Divider className="my-0 bg-stone-800" />
+      <Divider className="my-4 bg-stone-800" />
 
-      <div className="min-h-8 p-2">
+      <div className="min-h-8">
         <Show when={!loading || listData.length > 0} fallback={<Skeleton />}>
           <LogsViewer
             items={listData.map((group) => {
@@ -350,7 +350,7 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
           />
         </Show>
       </div>
-    </div>
+    </Card>
   );
 };
 

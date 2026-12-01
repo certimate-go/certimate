@@ -32,7 +32,19 @@ const SectionGrid = ({ className, style, children }: SectionGridProps) => {
 
 export interface SectionCardProps {
   className?: string;
+  classNames?: {
+    root?: string;
+    header?: string;
+    extra?: string;
+    body?: string;
+  };
   style?: React.CSSProperties;
+  styles?: {
+    root?: React.CSSProperties;
+    header?: React.CSSProperties;
+    extra?: React.CSSProperties;
+    body?: React.CSSProperties;
+  };
   children?: React.ReactNode;
   extra?: React.ReactNode;
   size?: "small" | "medium";
@@ -40,11 +52,22 @@ export interface SectionCardProps {
   title?: React.ReactNode;
 }
 
-const SectionCard = ({ className, style, children, extra, size = "medium", subtitle, title }: SectionCardProps) => {
+const SectionCard = ({ className, classNames, style, styles, children, extra, size = "medium", subtitle, title }: SectionCardProps) => {
   return (
     <Section className={className} style={style}>
       <Card
-        className="size-full"
+        className={mergeCls("size-full", classNames?.root)}
+        classNames={{
+          header: classNames?.header,
+          extra: classNames?.extra,
+          body: classNames?.body,
+        }}
+        style={styles?.root}
+        styles={{
+          header: styles?.header,
+          extra: styles?.extra,
+          body: styles?.body,
+        }}
         size={size}
         title={
           (title || subtitle) && (

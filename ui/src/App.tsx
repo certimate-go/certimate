@@ -48,14 +48,15 @@ const RootApp = () => {
         ...antdTheme,
         token: {
           /* @see global.css, YOU MUST MODIFY BOTH DEFINITIONS AT THE SAME TIME! */
-          colorBgBase: browserTheme === "dark" ? "#17191c" : "#ffffff",
-          colorTextBase: browserTheme === "dark" ? "#fafaf9" : "#141414",
+          colorBgBase: browserTheme === "dark" ? "#0d0d0d" : "#f9f9f9",
+          colorTextBase: browserTheme === "dark" ? "#fffffff2" : "#000000eb",
           colorPrimary: browserTheme === "dark" ? "#f97316" : "#ea580c",
           colorLink: browserTheme === "dark" ? "#f97316" : "#ea580c",
-          colorInfo: browserTheme === "dark" ? "#478be6" : "#0969da",
-          colorSuccess: browserTheme === "dark" ? "#57ab5a" : "#1a7f37",
-          colorWarning: browserTheme === "dark" ? "#daaa3f" : "#eac54f",
-          colorError: browserTheme === "dark" ? "#e5534b" : "#d1242f",
+          colorInfo: browserTheme === "dark" ? "#60a5fa" : "#2563eb",
+          colorSuccess: browserTheme === "dark" ? "#34d399" : "#059669",
+          colorWarning: browserTheme === "dark" ? "#fbbf24" : "#d97706",
+          colorError: browserTheme === "dark" ? "#f04848" : "#dc2626",
+          borderRadius: 12,
 
           /* @see https://tailwindcss.com/docs/responsive-design#overview */
           screenXS: 30 * 16,

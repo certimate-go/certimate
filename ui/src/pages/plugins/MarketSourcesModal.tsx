@@ -65,7 +65,7 @@ const MarketSourcesModal = ({ sources, onClose, onChange }: MarketSourcesModalPr
       {error && <Alert className="mb-3" type="error" title={error} />}
       <ul className="m-0 list-none space-y-3 p-0">
         {sources.map((source) => (
-          <li key={source.id} className="rounded-lg border border-solid border-gray-200 p-3 dark:border-gray-700">
+          <li key={source.id} className="rounded-xl border border-solid border-gray-200 p-3 dark:border-gray-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium wrap-anywhere">
                 {source.repository} {source.official && <OfficialBadge />}

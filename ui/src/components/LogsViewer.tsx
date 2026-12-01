@@ -86,7 +86,7 @@ const InternalLogGroup = ({ group, showTime, showLineBreaks }: { group: LogGroup
 
   return (
     <details className="text-stone-200" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary className={mergeCls("mb-1 list-none rounded-md px-2 py-2 hover:bg-stone-200/6 cursor-pointer transition-colors", { "bg-stone-200/6": open })}>
+      <summary className={mergeCls("mb-1 list-none rounded-xl px-2 py-2 hover:bg-stone-200/6 cursor-pointer transition-colors", { "bg-stone-200/6": open })}>
         <div className="flex items-center gap-2 overflow-hidden">
           {open ? <IconChevronDown size="1.25em" /> : <IconChevronRight size="1.25em" />}
           <div className={mergeCls("flex-1 text-sm", { truncate: typeof group.group === "string" })}>{group.group}</div>

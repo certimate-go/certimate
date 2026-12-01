@@ -75,7 +75,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
   const renderNodeIcon = () =>
     NodeIcon == null ? null : (
       <div
-        className="flex size-6 items-center justify-center rounded-lg bg-white text-primary shadow-md dark:bg-stone-200"
+        className="flex size-6 items-center justify-center rounded-xl bg-white text-primary shadow-md dark:bg-stone-200"
         style={{
           color: nodeRegistry?.meta?.iconColor,
           backgroundColor: nodeRegistry?.meta?.iconBgColor,

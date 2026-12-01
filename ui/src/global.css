@@ -22,23 +22,23 @@
 
 @layer base {
   :root {
-    ---twColorBackground: #ffffff;
-    ---twColorForeground: #141414;
+    ---twColorBackground: #f9f9f9;
+    ---twColorForeground: #000000eb;
     ---twColorPrimary: #f97316;
-    ---twColorInfo: #478ce6;
-    ---twColorSuccess: #59ab5c;
-    ---twColorWarning: #daa93e;
-    ---twColorError: #e5534b;
+    ---twColorInfo: #2563eb;
+    ---twColorSuccess: #059669;
+    ---twColorWarning: #d97706;
+    ---twColorError: #dc2626;
   }
 
   .dark {
-    ---twColorBackground: #17191c;
-    ---twColorForeground: #fafaf9;
+    ---twColorBackground: #0d0d0d;
+    ---twColorForeground: #fffffff2;
     ---twColorPrimary: #ea580c;
-    ---twColorInfo: #0969da;
-    ---twColorSuccess: #1a7f37;
-    ---twColorWarning: #eac54f;
-    ---twColorError: #d1242f;
+    ---twColorInfo: #60a5fa;
+    ---twColorSuccess: #34d399;
+    ---twColorWarning: #fbbf24;
+    ---twColorError: #f04848;
   }
 }
 

@@ -342,7 +342,7 @@ const TemplateParamGroup = ({ formRule, getAccessOptionFilter, param, paramErr, 
   const showProviderAccess = !!provider && !providerInfo?.builtin;
 
   return (
-    <div className="mt-4 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+    <div className="mt-4 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
       <Divider className="mt-0" size="small" titlePlacement="left">
         <span className="font-medium">{param.title}</span>
         <Tag className="ms-2" color="default">

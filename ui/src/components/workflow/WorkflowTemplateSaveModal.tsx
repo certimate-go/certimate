@@ -396,12 +396,12 @@ const SaveModalContent = ({ formInst, getGraph, initialTemplateId, mode, onOpenC
             )}
           </div>
 
-          <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+          <div className="rounded-xl border border-gray-200 p-3 dark:border-gray-700">
             <div className="mb-2 text-xs font-semibold text-gray-500">{t("workflow.template.save.preview.title")}</div>
             <Show when={bound.applyNodeIds.length > 0}>
               <div className="mb-3">
                 <div className="text-sm font-medium">{bound.domainsTitle || t("workflow.template.apply.form.domains.label")}</div>
-                <div className="mt-1 rounded-sm border border-dashed border-gray-300 px-2 py-1.5 text-xs text-gray-400 dark:border-gray-600">
+                <div className="mt-1 rounded-md border border-dashed border-gray-300 px-2 py-1.5 text-xs text-gray-400 dark:border-gray-600">
                   {t("workflow.template.apply.form.domains.placeholder")}
                 </div>
                 <div className="mt-1 text-xs text-gray-400">{t("workflow.template.save.preview.apply_nodes", { count: bound.applyNodeIds.length })}</div>
@@ -413,7 +413,7 @@ const SaveModalContent = ({ formInst, getGraph, initialTemplateId, mode, onOpenC
               return (
                 <div key={nodeId} className="mb-3">
                   <div className="text-sm font-medium">{bound.deployTitles[nodeId]}</div>
-                  <div className="mt-1 rounded-sm border border-dashed border-gray-300 px-2 py-1.5 text-xs text-gray-400 dark:border-gray-600">
+                  <div className="mt-1 rounded-md border border-dashed border-gray-300 px-2 py-1.5 text-xs text-gray-400 dark:border-gray-600">
                     {t("workflow.template.apply.form.provider_access.placeholder")}
                   </div>
                   <div className="mt-1 text-xs text-gray-400">{t("workflow.template.save.preview.deploy_provider", { provider: provider ?? "" })}</div>

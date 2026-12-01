@@ -15,7 +15,7 @@ import { createMinimapPlugin } from "@flowgram.ai/minimap-plugin";
 import "@flowgram.ai/fixed-layout-editor/index.css";
 import { theme } from "antd";
 
-import { isTouchSupported } from "@/utils/browser";
+import { isBrowserSupportedTouch } from "@/utils/browser";
 
 import { DegisnerContextProvider } from "./_context";
 import { getAllElements } from "./elements";
@@ -128,7 +128,7 @@ const Designer = forwardRef<DesignerInstance, DesignerProps>(
       onInit: (ctx) => {
         if (defaultEditorState != null) {
           ctx.playground.editorState.changeState(defaultEditorState);
-        } else if (isTouchSupported()) {
+        } else if (isBrowserSupportedTouch()) {
           ctx.playground.editorState.changeState(EditorState.STATE_MOUSE_FRIENDLY_SELECT.id);
         }
       },

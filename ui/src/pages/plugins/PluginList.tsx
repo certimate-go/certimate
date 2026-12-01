@@ -771,7 +771,7 @@ const PluginMarket = () => {
                 styles={{ body: { padding: 16 } }}
               >
                 <div className="flex items-start gap-3 sm:min-h-15">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-lg p-2" style={{ background: token.colorFillQuaternary }}>
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl p-2" style={{ background: token.colorFillQuaternary }}>
                     {entry.icon_url ? (
                       entry.official ? (
                         <OfficialMarketIcon path={entry.icon_url} fallbackColor={token.colorTextTertiary} />

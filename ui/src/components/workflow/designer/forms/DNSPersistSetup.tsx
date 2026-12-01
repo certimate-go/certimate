@@ -171,7 +171,7 @@ export default function DNSPersistSetup({ enabled, form, value, id }: { enabled:
           {preparation.records.map((record) => {
             const result = state.kind === "checked" ? state.result.records.find((item) => item.name === record.name && item.value === record.value) : undefined;
             return (
-              <div key={`${record.name}:${record.value}`} className="rounded-lg border border-solid border-gray-200 p-3 dark:border-gray-700">
+              <div key={`${record.name}:${record.value}`} className="rounded-xl border border-solid border-gray-200 p-3 dark:border-gray-700">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <Typography.Text strong>{record.domain}</Typography.Text>
                   <Tag>TXT</Tag>
