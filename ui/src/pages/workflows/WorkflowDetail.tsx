@@ -112,12 +112,12 @@ const WorkflowDetail = () => {
   return (
     <div className="flex size-full flex-col">
       <div className="px-6 py-4" ref={divHeaderRef}>
-        <div className="relative z-11 container flex justify-between gap-4 not-md:flex-wrap">
-          <div className="flex-1 not-md:w-full not-md:flex-none">
+        <div className="relative z-11 container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
+          <div className="w-full flex-1 md:flex-auto">
             <WorkflowDetailBaseName />
             <WorkflowDetailBaseDescription />
 
-            <div className="absolute -bottom-12 left-1/2 z-1 -translate-x-1/2">
+            <div className="absolute -bottom-16 left-1/2 z-1 -translate-x-1/2">
               <Segmented
                 className="shadow-sm"
                 options={tabs.map(([key, label, icon]) => ({
@@ -135,14 +135,21 @@ const WorkflowDetail = () => {
               />
             </div>
           </div>
-          <div className="not-md:mb-2 not-md:w-full">
+          <div className="flex w-full justify-start gap-2 md:w-auto md:flex-1 md:justify-end">
             <Show when={initialized}>
-              <div className="flex items-center gap-2 not-md:justify-end">
-                <Button onClick={handleActiveClick}>{workflow.enabled ? t("workflow.action.disable.button") : t("workflow.action.enable.button")}</Button>
-                <Button disabled={runButtonDisabled} icon={<IconPlayerPlay size="1.25em" />} loading={runButtonLoading} type="primary" onClick={handleRunClick}>
-                  {t("workflow.action.execute.button")}
-                </Button>
-              </div>
+              <Button size="large" onClick={handleActiveClick}>
+                {workflow.enabled ? t("workflow.action.disable.button") : t("workflow.action.enable.button")}
+              </Button>
+              <Button
+                disabled={runButtonDisabled}
+                icon={<IconPlayerPlay size="1.25em" />}
+                loading={runButtonLoading}
+                size="large"
+                type="primary"
+                onClick={handleRunClick}
+              >
+                {t("workflow.action.execute.button")}
+              </Button>
             </Show>
           </div>
         </div>
@@ -218,7 +225,7 @@ const WorkflowDetailBaseName = () => {
 
   return (
     <div className="group/input relative flex items-center gap-1">
-      <h1 className={mergeCls("break-all", { invisible: editing })} onDoubleClick={handleEditClick}>
+      <h1 className={mergeCls("text-2xl/normal font-medium text-foreground/80", { invisible: editing })} onDoubleClick={handleEditClick}>
         <Show when={initialized} fallback={<Spin />}>
           {workflow.name || t("workflow.detail.baseinfo.name.placeholder")}
         </Show>
@@ -298,7 +305,7 @@ const WorkflowDetailBaseDescription = () => {
 
   return (
     <div className="group/input relative flex items-center gap-1">
-      <p className={mergeCls("text-base text-gray-500", { invisible: editing })} onDoubleClick={handleEditClick}>
+      <p className={mergeCls("text-sm text-foreground/70", { invisible: editing })} onDoubleClick={handleEditClick}>
         <Show when={initialized} fallback={"\u00A0"}>
           {workflow.description || t("workflow.detail.baseinfo.description.placeholder")}
         </Show>

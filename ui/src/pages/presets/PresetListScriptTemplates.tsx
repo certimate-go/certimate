@@ -111,7 +111,7 @@ const PresetListScriptTemplates = () => {
 
   return (
     <>
-      <Tips className="mb-4" message={<span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.script.tips") }}></span>} />
+      <Tips className="my-4" message={<span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.script.tips") }}></span>} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <div className="h-40">
@@ -129,7 +129,7 @@ const PresetListScriptTemplates = () => {
             onClick={handleCreateClick}
           >
             <div className="flex size-full flex-col items-center justify-center gap-4 py-4">
-              <IconPlus size={36} stroke="1.25" />
+              <IconPlus size={36} stroke="1" />
               <div>{t("preset.action.create.button")}</div>
             </div>
           </Card>

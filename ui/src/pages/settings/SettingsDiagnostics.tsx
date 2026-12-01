@@ -60,10 +60,6 @@ const SettingsDiagnosticsLogs = () => {
   );
 
   const handleReloadClick = () => {
-    refreshData();
-  };
-
-  const handleRefreshClick = () => {
     setPage(1);
     refreshData();
   };
@@ -75,7 +71,7 @@ const SettingsDiagnosticsLogs = () => {
   return (
     <Section.Card
       title={t("settings.diagnostics.logs.title")}
-      extra={<Button icon={<IconReload size="1.25em" stroke="1.25" />} type="text" onClick={handleRefreshClick}></Button>}
+      extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} type="text" onClick={handleReloadClick}></Button>}
     >
       <Card
         className="size-full overflow-hidden bg-stone-950 text-stone-200"
@@ -148,7 +144,7 @@ const SettingsDiagnosticsCrons = () => {
   const { t } = useTranslation();
 
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(1);
 
   type CronJob = Awaited<ReturnType<typeof listCronJobs>>["items"][number] & {
     nextTriggerTime: string;
@@ -190,8 +186,6 @@ const SettingsDiagnosticsCrons = () => {
     refreshData();
   };
 
-  const handleRefreshClick = handleReloadClick;
-
   const handlePaginationChange = (page: number, pageSize: number) => {
     setPage(page);
     setPageSize(pageSize);
@@ -200,68 +194,72 @@ const SettingsDiagnosticsCrons = () => {
   return (
     <Section.Card
       title={t("settings.diagnostics.crons.title")}
-      extra={<Button icon={<IconReload size="1.25em" stroke="1.25" />} type="text" onClick={handleRefreshClick}></Button>}
+      extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} type="text" onClick={handleReloadClick}></Button>}
     >
-      <List<CronJob>
-        bordered
-        dataSource={listData}
-        loading={loading}
-        locale={{
-          emptyText: (
-            <Empty description={loadError ? unwrapErrMsg(loadError) : t("common.text.nodata")}>
-              {loadError && (
-                <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
-                  {t("common.button.reload")}
-                </Button>
-              )}
-            </Empty>
-          ),
-        }}
-        rowKey={(record) => record.id}
-        renderItem={(record) => (
-          <List.Item>
-            <Tooltip
-              title={
-                <>
-                  {t("settings.diagnostics.crons.props.next_trigger_time")}
-                  <br />
-                  {record.nextTriggerTime}
-                </>
-              }
-              mouseEnterDelay={1}
-              placement="topRight"
-            >
-              <div className="flex w-full items-center justify-between gap-4 overflow-hidden xl:hidden">
-                <div className="flex-1 truncate">
-                  <Typography.Text>{record.id}</Typography.Text>
-                </div>
-                <div className="text-right">
-                  <Typography.Text type="secondary">{record.cron}</Typography.Text>
-                </div>
-              </div>
-            </Tooltip>
+      <div className="space-y-4">
+        <div>
+          <List<CronJob>
+            bordered
+            dataSource={listData}
+            loading={loading}
+            locale={{
+              emptyText: (
+                <Empty description={loadError ? unwrapErrMsg(loadError) : t("common.text.nodata")}>
+                  {loadError && (
+                    <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
+                      {t("common.button.reload")}
+                    </Button>
+                  )}
+                </Empty>
+              ),
+            }}
+            rowKey={(record) => record.id}
+            renderItem={(record) => (
+              <List.Item>
+                <Tooltip
+                  title={
+                    <>
+                      {t("settings.diagnostics.crons.props.next_trigger_time")}
+                      <br />
+                      {record.nextTriggerTime}
+                    </>
+                  }
+                  mouseEnterDelay={1}
+                  placement="topRight"
+                >
+                  <div className="flex w-full items-center justify-between gap-4 overflow-hidden xl:hidden">
+                    <div className="flex-1 truncate">
+                      <Typography.Text>{record.id}</Typography.Text>
+                    </div>
+                    <div className="text-right">
+                      <Typography.Text type="secondary">{record.cron}</Typography.Text>
+                    </div>
+                  </div>
+                </Tooltip>
 
-            <div className="hidden w-full items-center justify-between gap-4 overflow-hidden xl:flex">
-              <div className="flex-1 truncate">
-                <Typography.Text>{record.id}</Typography.Text>
-              </div>
-              <div className="flex items-center justify-end">
-                <Typography.Text type="secondary">{record.cron}</Typography.Text>
-                <Divider orientation="vertical" />
-                <Typography.Text type="secondary">
-                  {t("settings.diagnostics.crons.props.next_trigger_time")}
-                  {record.nextTriggerTime}
-                </Typography.Text>
-              </div>
-            </div>
-          </List.Item>
-        )}
-      />
-      <Show when={page > 1 || listTotal > pageSize}>
-        <div className="mt-4 flex justify-end">
-          <Pagination current={page} pageSize={pageSize} size="small" total={listTotal} onChange={handlePaginationChange} />
+                <div className="hidden w-full items-center justify-between gap-4 overflow-hidden xl:flex">
+                  <div className="flex-1 truncate">
+                    <Typography.Text>{record.id}</Typography.Text>
+                  </div>
+                  <div className="flex items-center justify-end">
+                    <Typography.Text type="secondary">{record.cron}</Typography.Text>
+                    <Divider orientation="vertical" />
+                    <Typography.Text type="secondary">
+                      {t("settings.diagnostics.crons.props.next_trigger_time")}
+                      {record.nextTriggerTime}
+                    </Typography.Text>
+                  </div>
+                </div>
+              </List.Item>
+            )}
+          />
         </div>
-      </Show>
+        <Show when={page > 1 || listTotal > pageSize}>
+          <div className="flex justify-end">
+            <Pagination current={page} pageSize={pageSize} total={listTotal} onChange={handlePaginationChange} />
+          </div>
+        </Show>
+      </div>
     </Section.Card>
   );
 };

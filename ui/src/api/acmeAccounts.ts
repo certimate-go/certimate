@@ -26,7 +26,7 @@ export const list = (params?: ListACMEAccountsParams) => {
   const qs = new URLSearchParams();
   if (params?.page != null) qs.set("page", String(params.page));
   if (params?.perPage != null) qs.set("perPage", String(params.perPage));
-  if (params?.ca) qs.set("ca", params.ca);
+  if (params?.ca != null) qs.set("ca", params.ca);
   const query = qs.toString();
 
   return httpGet<RespData>({

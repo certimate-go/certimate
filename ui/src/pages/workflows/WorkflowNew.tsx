@@ -346,9 +346,11 @@ const WorkflowNew = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container">
-        <h1>{t("workflow.new.heading")}</h1>
-        <p className="text-base text-gray-500">{t("workflow.new.subheading")}</p>
+      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
+        <div className="w-full flex-1 md:flex-auto">
+          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("workflow.new.heading")}</h1>
+          <p className="text-sm text-foreground/70">{t("workflow.new.subheading")}</p>
+        </div>
       </div>
 
       <div className="container">

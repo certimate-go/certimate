@@ -37,8 +37,8 @@ const Dashboard = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-6">
-        <h1 className="text-2xl font-medium text-foreground/80">{t("dashboard.page.heading")}</h1>
+      <div className="container mb-4">
+        <h1 className="text-2xl/normal font-medium text-foreground/80">{t("dashboard.page.heading")}</h1>
       </div>
 
       <div className="container">

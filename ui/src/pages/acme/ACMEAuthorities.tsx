@@ -50,13 +50,15 @@ const ACMEAuthorities = () => {
           <p className="mt-1 text-sm text-foreground/70">{t("acme.ca.subheading")}</p>
         </div>
 
-        <Section.Grid>
-          <div>
-            <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.tips") }}></span>} />
-          </div>
+        <div className="container">
+          <Section.Grid>
+            <div>
+              <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.tips") }}></span>} />
+            </div>
 
-          <InternalSettings />
-        </Section.Grid>
+            <InternalSettings />
+          </Section.Grid>
+        </div>
       </div>
     </InternalSettingsContext.Provider>
   );

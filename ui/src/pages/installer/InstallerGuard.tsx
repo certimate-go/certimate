@@ -68,7 +68,7 @@ const InstallerGuard = ({ children }: InstallerGuardProps) => {
               <div className="mb-8 text-center" role="alert">
                 <div className="mb-6 flex justify-center">
                   <div className="flex size-16 items-center justify-center rounded-full" style={{ backgroundColor: themeToken.colorErrorBg }}>
-                    <IconServerOff size={28} stroke={1.5} style={{ color: themeToken.colorError }} />
+                    <IconServerOff size={28} stroke="1.5" style={{ color: themeToken.colorError }} />
                   </div>
                 </div>
                 <Typography.Title className="mb-2" level={4}>

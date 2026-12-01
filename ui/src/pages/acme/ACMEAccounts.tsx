@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconDownload, IconPlus, IconRefresh } from "@tabler/icons-react";
+import { IconDownload, IconPlus, IconRefresh, IconReload } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
 import { App, Button, Empty, Form, Input, Modal, Select, Space, Table, type TableProps, Typography } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
@@ -102,8 +102,8 @@ const ACMEAccounts = () => {
 
   const handleExport = (record: ACMEAccountView) => {
     modal.confirm({
-      title: t("settings.acmeaccounts.export.confirm.title"),
-      content: t("settings.acmeaccounts.export.confirm.content"),
+      title: t("acme.accounts.export.confirm.title"),
+      content: t("acme.accounts.export.confirm.content"),
       okText: t("common.button.confirm"),
       cancelText: t("common.button.cancel"),
       okButtonProps: { danger: true },
@@ -120,8 +120,8 @@ const ACMEAccounts = () => {
 
   const handleRotate = (record: ACMEAccountView) => {
     modal.confirm({
-      title: t("settings.acmeaccounts.rotate.confirm.title"),
-      content: t("settings.acmeaccounts.rotate.confirm.content"),
+      title: t("acme.accounts.rotate.confirm.title"),
+      content: t("acme.accounts.rotate.confirm.content"),
       okText: t("common.button.confirm"),
       cancelText: t("common.button.cancel"),
       okButtonProps: { danger: true },
@@ -155,7 +155,7 @@ const ACMEAccounts = () => {
   const columns: TableProps<ACMEAccountView>["columns"] = [
     {
       key: "ca",
-      title: t("settings.acmeaccounts.table.ca"),
+      title: t("acme.accounts.table.ca"),
       dataIndex: "ca",
       width: 180,
       ellipsis: true,
@@ -163,13 +163,13 @@ const ACMEAccounts = () => {
     },
     {
       key: "email",
-      title: t("settings.acmeaccounts.table.email"),
+      title: t("acme.accounts.table.email"),
       dataIndex: "email",
       ellipsis: true,
     },
     {
       key: "acmeAcctUrl",
-      title: t("settings.acmeaccounts.table.account_uri"),
+      title: t("acme.accounts.table.account_uri"),
       dataIndex: "acmeAcctUrl",
       ellipsis: true,
       render: (v: string) => (
@@ -180,14 +180,14 @@ const ACMEAccounts = () => {
     },
     {
       key: "acmeDirUrl",
-      title: t("settings.acmeaccounts.table.directory"),
+      title: t("acme.accounts.table.directory"),
       dataIndex: "acmeDirUrl",
       ellipsis: true,
       responsive: ["lg"],
     },
     {
       key: "created",
-      title: t("settings.acmeaccounts.table.created"),
+      title: t("acme.accounts.table.created"),
       dataIndex: "created",
       width: 160,
       responsive: ["xl"],
@@ -195,17 +195,17 @@ const ACMEAccounts = () => {
     },
     {
       key: "$action",
-      title: t("settings.acmeaccounts.table.actions"),
+      title: t("acme.accounts.table.actions"),
       width: 200,
       align: "end",
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
           <Button type="link" size="small" icon={<IconDownload size="1em" />} onClick={() => handleExport(record)}>
-            {t("settings.acmeaccounts.action.export")}
+            {t("acme.accounts.action.export")}
           </Button>
           <Button type="link" size="small" danger icon={<IconRefresh size="1em" />} onClick={() => handleRotate(record)}>
-            {t("settings.acmeaccounts.action.rotate")}
+            {t("acme.accounts.action.rotate")}
           </Button>
         </Space>
       ),
@@ -214,54 +214,62 @@ const ACMEAccounts = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-6">
-        <h1 className="text-2xl font-medium text-foreground/80">{t("settings.acmeaccounts.title")}</h1>
-        <p className="mt-1 text-sm text-foreground/70">{t("settings.acmeaccounts.tips")}</p>
+      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
+        <div className="w-full flex-1 md:flex-auto">
+          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("acme.accounts.heading")}</h1>
+          <p className="text-sm text-foreground/70">{t("acme.accounts.subheading")}</p>
+        </div>
+        <div className="flex w-full justify-start gap-2 md:w-auto md:flex-1 md:justify-end">
+          <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={() => refresh()}></Button>
+          <Button icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={() => setImportOpen(true)}>
+            <span className="text-sm">{t("acme.accounts.action.import.button")}</span>
+          </Button>
+        </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Space wrap>
-          <Select
-            allowClear
-            className="min-w-48"
-            options={caOptions}
-            placeholder={t("settings.acmeaccounts.filter.ca_placeholder")}
-            showSearch
-            optionFilterProp="label"
-            value={caFilter}
-            onChange={handleCaFilterChange}
+      <div className="container">
+        <div className="flex items-center justify-between gap-2 md:gap-4">
+          <div>
+            <Select
+              className="min-w-48"
+              classNames={{
+                input: "!text-sm !placeholder:text-sm",
+              }}
+              allowClear
+              options={caOptions}
+              placeholder={t("acme.accounts.filter.ca_placeholder")}
+              optionFilterProp="label"
+              value={caFilter}
+              size="large"
+              onChange={handleCaFilterChange}
+            />
+          </div>
+        </div>
+
+        <div className="relative mt-4">
+          <Table
+            rowKey="id"
+            loading={loading}
+            columns={columns}
+            dataSource={tableData}
+            scroll={{ x: "max(100%, 960px)" }}
+            locale={{
+              emptyText: <Empty description={!loading ? t("acme.accounts.empty") : " "} image={Empty.PRESENTED_IMAGE_SIMPLE} />,
+            }}
+            pagination={{
+              current: page,
+              pageSize: pageSize,
+              total: tableTotal,
+              showSizeChanger: true,
+              onChange: handlePaginationChange,
+              onShowSizeChange: handlePaginationChange,
+            }}
           />
-          <Button icon={<IconRefresh size="1.1em" />} onClick={() => refresh()} loading={loading}>
-            {t("common.button.reload")}
-          </Button>
-          <Button type="primary" icon={<IconPlus size="1.1em" />} onClick={() => setImportOpen(true)}>
-            {t("settings.acmeaccounts.action.import")}
-          </Button>
-        </Space>
+        </div>
       </div>
-
-      <Table
-        rowKey="id"
-        size="small"
-        loading={loading}
-        columns={columns}
-        dataSource={tableData}
-        scroll={{ x: "max(100%, 960px)" }}
-        locale={{
-          emptyText: <Empty description={!loading ? t("settings.acmeaccounts.empty") : " "} image={Empty.PRESENTED_IMAGE_SIMPLE} />,
-        }}
-        pagination={{
-          current: page,
-          pageSize: pageSize,
-          total: tableTotal,
-          showSizeChanger: true,
-          onChange: handlePaginationChange,
-          onShowSizeChange: handlePaginationChange,
-        }}
-      />
 
       <Modal
-        title={t("settings.acmeaccounts.import.modal.title")}
+        title={t("acme.accounts.import.modal.title")}
         open={importOpen}
         onCancel={() => {
           setImportOpen(false);
@@ -273,35 +281,30 @@ const ACMEAccounts = () => {
         width={640}
       >
         <Form {...importFormProps} form={importForm} layout="vertical" className="mt-4">
-          <Form.Item name="ca" label={t("settings.acmeaccounts.import.form.ca")} rules={[importRule]}>
-            <Select options={caOptions} showSearch optionFilterProp="label" placeholder={t("settings.acmeaccounts.import.form.ca_placeholder")} />
+          <Form.Item name="ca" label={t("acme.accounts.import.form.ca")} rules={[importRule]}>
+            <Select options={caOptions} showSearch optionFilterProp="label" placeholder={t("acme.accounts.import.form.ca_placeholder")} />
           </Form.Item>
           <Show when={caWatch === CA_PROVIDERS.ACMECA}>
-            <Form.Item name="acmeDirUrl" label={t("settings.acmeaccounts.import.form.directory")} rules={[importRule]}>
-              <Input placeholder={t("settings.acmeaccounts.import.form.directory_placeholder")} />
+            <Form.Item name="acmeDirUrl" label={t("acme.accounts.import.form.directory")} rules={[importRule]}>
+              <Input placeholder={t("acme.accounts.import.form.directory_placeholder")} />
             </Form.Item>
           </Show>
           <Form.Item
             name="privateKeyPem"
-            label={t("settings.acmeaccounts.import.form.private_key")}
+            label={t("acme.accounts.import.form.private_key")}
             rules={[importRule]}
-            extra={t("settings.acmeaccounts.import.form.private_key_extra")}
+            extra={t("acme.accounts.import.form.private_key_extra")}
           >
-            <Input.TextArea autoSize={{ minRows: 6, maxRows: 12 }} placeholder={t("settings.acmeaccounts.import.form.private_key_placeholder")} />
+            <Input.TextArea autoSize={{ minRows: 6, maxRows: 12 }} placeholder={t("acme.accounts.import.form.private_key_placeholder")} />
           </Form.Item>
-          <Form.Item
-            name="email"
-            label={t("settings.acmeaccounts.import.form.email")}
-            rules={[importRule]}
-            extra={t("settings.acmeaccounts.import.form.email_extra")}
-          >
-            <Input placeholder={t("settings.acmeaccounts.import.form.email_placeholder")} />
+          <Form.Item name="email" label={t("acme.accounts.import.form.email")} rules={[importRule]} extra={t("acme.accounts.import.form.email_extra")}>
+            <Input placeholder={t("acme.accounts.import.form.email_placeholder")} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title={t("settings.acmeaccounts.export.modal.title")}
+        title={t("acme.accounts.export.modal.title")}
         open={!!exportPem}
         onCancel={() => setExportPem(null)}
         footer={[
@@ -329,7 +332,7 @@ const ACMEAccounts = () => {
         ]}
         width={640}
       >
-        <Typography.Paragraph type="secondary">{t("settings.acmeaccounts.export.modal.tips")}</Typography.Paragraph>
+        <Typography.Paragraph type="secondary">{t("acme.accounts.export.modal.tips")}</Typography.Paragraph>
         <Input.TextArea value={exportPem?.pem ?? ""} readOnly autoSize={{ minRows: 8, maxRows: 16 }} />
       </Modal>
     </div>

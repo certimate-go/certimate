@@ -12,12 +12,12 @@ const Settings = () => {
   const subpath = location.pathname.split("/")[2];
 
   const menus = [
-    ["account", "settings.security.tab", <IconShieldLock size="1em" />],
-    ["appearance", "settings.appearance.tab", <IconPalette size="1em" />],
-    ["acme", "settings.acme.tab", <IconRobot size="1em" />],
-    ["persistence", "settings.persistence.tab", <IconDatabaseCog size="1em" />],
-    ["diagnostics", "settings.diagnostics.tab", <IconHeartRateMonitor size="1em" />],
-    ["about", "settings.about.tab", <IconInfoCircle size="1em" />],
+    ["account", "settings.security.tab", <IconShieldLock size="1em" stroke="1.5" />],
+    ["appearance", "settings.appearance.tab", <IconPalette size="1em" stroke="1.5" />],
+    ["acme", "settings.acme.tab", <IconRobot size="1em" stroke="1.5" />],
+    ["persistence", "settings.persistence.tab", <IconDatabaseCog size="1em" stroke="1.5" />],
+    ["diagnostics", "settings.diagnostics.tab", <IconHeartRateMonitor size="1em" stroke="1.5" />],
+    ["about", "settings.about.tab", <IconInfoCircle size="1em" stroke="1.5" />],
   ] satisfies [string, string, React.ReactElement<unknown>][];
   const menuKey = subpath;
 
@@ -31,21 +31,19 @@ const Settings = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-6">
-        <h1 className="text-2xl font-medium text-foreground/80">{t("settings.page.heading")}</h1>
-        <p className="mt-1 text-sm text-foreground/70">{t("settings.page.subheading")}</p>
+      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
+        <div className="w-full flex-1 md:flex-auto">
+          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("settings.page.heading")}</h1>
+          <p className="text-sm text-foreground/70">{t("settings.page.subheading")}</p>
+        </div>
       </div>
 
       <div className="container">
         <div className="block lg:hidden">
           <Tabs
             className="-mt-2"
-            styles={{
-              header: {
-                paddingLeft: "2px",
-                paddingRight: "2px",
-                marginBottom: "0",
-              },
+            classNames={{
+              header: "!px-[2px] !mb-0",
             }}
             activeKey={menuKey}
             items={menus.map(([key, label, icon]) => ({

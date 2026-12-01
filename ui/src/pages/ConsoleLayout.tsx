@@ -146,19 +146,19 @@ const ConsoleLayout = () => {
             </div>
             <div className="flex size-full items-center justify-between overflow-hidden px-4">
               <div className="flex items-center gap-4">
-                <SiderMenuDrawer trigger={<Button icon={<IconMenu2 size="1.25em" stroke="1.25" />} />} />
+                <SiderMenuDrawer trigger={<Button icon={<IconMenu2 size="1.25em" />} />} />
               </div>
               <div className="flex size-full grow items-center justify-end gap-4 overflow-hidden">
                 <AppTheme.Dropdown>
-                  <Button icon={<AppTheme.Icon size="1.25em" stroke="1.25" />} />
+                  <Button icon={<AppTheme.Icon size="1.25em" />} />
                 </AppTheme.Dropdown>
                 <AppLocale.Dropdown>
-                  <Button icon={<AppLocale.Icon size="1.25em" stroke="1.25" />} />
+                  <Button icon={<AppLocale.Icon size="1.25em" />} />
                 </AppLocale.Dropdown>
                 <AppVersion.Badge>
-                  <Button icon={<IconBrandGithub size="1.25em" stroke="1.25" />} onClick={handleGitHubClick} />
+                  <Button icon={<IconBrandGithub size="1.25em" />} onClick={handleGitHubClick} />
                 </AppVersion.Badge>
-                <Button danger icon={<IconPower size="1.25em" stroke="1.25" />} onClick={handleLogoutClick} />
+                <Button danger icon={<IconPower size="1.25em" />} onClick={handleLogoutClick} />
               </div>
             </div>
           </Layout.Header>
@@ -267,7 +267,7 @@ const SiderMenu = ({
               <Tooltip title={t("common.menu.collapse_sidebar")} mouseEnterDelay={1} placement="right">
                 <Button
                   className="bg-background shadow-sm"
-                  icon={<IconLayoutSidebarLeftCollapse size="1.25em" stroke="1.25" color="#999" />}
+                  icon={<IconLayoutSidebarLeftCollapse size="1.25em" color="#999" />}
                   shape="circle"
                   size="small"
                   type="text"

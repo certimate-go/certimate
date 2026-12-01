@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconCirclePlus, IconCopy, IconDots, IconEdit, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useMount, useRequest } from "ahooks";
-import { App, Avatar, Button, Dropdown, Input, Skeleton, Table, type TableProps, Tabs, Typography, theme } from "antd";
+import { App, Avatar, Button, Dropdown, Input, Skeleton, Space, Table, type TableProps, Tabs, Typography, theme } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
@@ -360,32 +360,32 @@ const AccessList = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-6">
-        <h1 className="text-2xl font-medium text-foreground/80">{t("access.page.heading")}</h1>
-        <p className="mt-1 text-sm text-foreground/70">{t("access.page.subheading")}</p>
+      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
+        <div className="w-full flex-1 md:flex-auto">
+          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("access.page.heading")}</h1>
+          <p className="text-sm text-foreground/70">{t("access.page.subheading")}</p>
+        </div>
+        <div className="flex w-full justify-start gap-2 md:w-auto md:flex-1 md:justify-end">
+          <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick}></Button>
+          <Button icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
+            <span className="text-sm">{t("access.action.create.button")}</span>
+          </Button>
+        </div>
       </div>
 
       <div className="container">
-        <div className="flex items-center justify-between gap-x-2 gap-y-3 not-md:flex-col-reverse not-md:items-start not-md:justify-normal">
-          <div className="flex w-full flex-1 items-center gap-x-2 md:max-w-200">
-            <div className="flex-1">
-              <Input.Search
-                className="text-sm placeholder:text-sm"
-                allowClear
-                defaultValue={filters["keyword"] as string}
-                placeholder={t("access.action.search.input.placeholder")}
-                size="large"
-                onSearch={handleSearch}
-              />
-            </div>
-            <div>
-              <Button icon={<IconReload size="1.25em" />} size="large" onClick={handleReloadClick} />
-            </div>
-          </div>
-          <div>
-            <Button className="text-sm" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
-              {t("access.action.create.button")}
-            </Button>
+        <div className="flex items-center justify-between gap-2 md:gap-4">
+          <div className="flex-1">
+            <Input.Search
+              classNames={{
+                input: "!text-sm !placeholder:text-sm",
+              }}
+              allowClear
+              defaultValue={filters["keyword"] as string}
+              placeholder={t("access.action.search.input.placeholder")}
+              size="large"
+              onSearch={handleSearch}
+            />
           </div>
         </div>
 
