@@ -84,7 +84,7 @@ const PluginMarketSearch = ({ draft, filters: { status, capability, source, loca
       className="max-w-80 min-w-32 flex-1"
       value={draft}
       options={options}
-      open={open && !!suggestionKeyword.trim() && entries.length > 0}
+      open={open && suggestionKeyword === draft && !!suggestionKeyword.trim() && entries.length > 0}
       defaultActiveFirstOption={false}
       filterOption={false}
       onOpenChange={setOpen}

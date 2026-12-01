@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import {
   IconCheck,
   IconChevronDown,
@@ -194,25 +195,47 @@ const MarketCardActions = ({ entry, job, pollingError, speed, busy, onRetry, onI
 };
 
 type MarketSearch = { kind: "keyword"; keyword: string } | { kind: "plugin"; target: PluginTarget };
+type MarketSearchParams = Partial<Record<"status" | "capability" | "source" | "keyword" | "providerType" | "providerSource", string | null>>;
 
 const PluginMarket = () => {
   const { t, i18n } = useTranslation();
   const { message, modal } = App.useApp();
   const { token } = theme.useToken();
   const catalogReload = usePluginCatalogStore((s) => s.reload);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const statusOptions: { value: MarketFilter; label: string }[] = [
+    { value: "all", label: t("plugin.market.filter.all") },
+    { value: "installed", label: t("plugin.market.filter.installed") },
+    { value: "not_installed", label: t("plugin.market.filter.not_installed") },
+  ];
+  const capabilityOptions: { value: MarketCapabilityFilter; label: string }[] = [
+    { value: "all", label: t("plugin.market.filter.all") },
+    { value: "deploy", label: t("plugin.market.capability.deploy") },
+    { value: "dns", label: t("plugin.market.capability.dns") },
+    { value: "notify", label: t("plugin.market.capability.notify") },
+    { value: "purge", label: t("plugin.market.capability.purge") },
+  ];
+  const statusFilter = statusOptions.find(({ value }) => value === searchParams.get("status"))?.value ?? "all";
+  const capabilityFilter = capabilityOptions.find(({ value }) => value === searchParams.get("capability"))?.value ?? "all";
+  const sourceFilter = searchParams.get("source") ?? "";
+  const providerTypeParam = searchParams.get("providerType") ?? "";
+  const providerSource = searchParams.get("providerSource");
+  const providerType = providerSource !== null && /^[a-z0-9][a-z0-9_.-]*$/.test(providerTypeParam) ? providerTypeParam : undefined;
+  const keyword = providerType ? "" : (searchParams.get("keyword")?.trim() ?? "");
+  const committedSearch = providerType ?? keyword;
+  const [view, setView] = useState({ searchParams, page: 1, searchDraft: committedSearch });
+  if (view.searchParams !== searchParams) {
+    setView({ searchParams, page: 1, searchDraft: committedSearch });
+  }
+  const { page, searchDraft } = view;
 
   const [listing, setListing] = useState<MarketPage>();
-  const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(30);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [operating, setOperating] = useState<Record<string, boolean>>({});
-  const [search, setSearch] = useState<MarketSearch>({ kind: "keyword", keyword: "" });
-  const [searchDraft, setSearchDraft] = useState("");
-  const [statusFilter, setStatusFilter] = useState<MarketFilter>("all");
-  const [capabilityFilter, setCapabilityFilter] = useState<MarketCapabilityFilter>("all");
-  const [sourceFilter, setSourceFilter] = useState("");
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -226,6 +249,30 @@ const PluginMarket = () => {
 
   const listingRequestRef = useRef({ generation: 0 });
 
+  const updateSearchParams = useCallback(
+    (changes: MarketSearchParams, replace = false) => {
+      const next = new URLSearchParams(searchParams);
+      for (const [key, value] of Object.entries(changes)) {
+        if (value == null) next.delete(key);
+        else next.set(key, value);
+      }
+      if (next.toString() === searchParams.toString()) return false;
+      setSearchParams(next, { replace });
+      return true;
+    },
+    [searchParams, setSearchParams]
+  );
+
+  const applySearch = (search: MarketSearch, filters: MarketSearchParams = {}) => {
+    const navigated = updateSearchParams({
+      ...filters,
+      keyword: search.kind === "keyword" ? search.keyword || null : null,
+      providerType: search.kind === "plugin" ? search.target.providerType : null,
+      providerSource: search.kind === "plugin" ? search.target.source : null,
+    });
+    if (!navigated && page !== 1) setView((current) => ({ ...current, page: 1 }));
+  };
+
   const loadListing = useCallback(
     async (refresh = false, quiet = false) => {
       const request = ++listingRequestRef.current.generation;
@@ -235,18 +282,17 @@ const PluginMarket = () => {
         const data = await fetchMarketListing({
           page,
           perPage,
-          keyword: search.kind === "keyword" ? search.keyword : "",
+          keyword,
           status: statusFilter,
           capability: capabilityFilter,
           locale: i18n.language,
           refresh,
-          source: search.kind === "plugin" ? search.target.source : sourceFilter,
-          providerType: search.kind === "plugin" ? search.target.providerType : undefined,
+          source: providerType && providerSource !== null ? providerSource : sourceFilter,
+          providerType,
         });
         if (request === listingRequestRef.current.generation) {
           if (sourceFilter && !data.sources.some(({ id }) => id === sourceFilter)) {
-            setSourceFilter("");
-            setPage(1);
+            updateSearchParams({ source: null }, true);
           }
           setListing(data);
         }
@@ -256,7 +302,7 @@ const PluginMarket = () => {
         if (request === listingRequestRef.current.generation) setLoading(false);
       }
     },
-    [t, page, perPage, search, statusFilter, capabilityFilter, sourceFilter, i18n.language]
+    [t, page, perPage, keyword, statusFilter, capabilityFilter, sourceFilter, providerType, providerSource, i18n.language, updateSearchParams]
   );
 
   const setOp = (pt: string, v: boolean) => {
@@ -544,27 +590,11 @@ const PluginMarket = () => {
     );
   };
 
-  const statusOptions: { value: MarketFilter; label: string }[] = [
-    { value: "all", label: t("plugin.market.filter.all") },
-    { value: "installed", label: t("plugin.market.filter.installed") },
-    { value: "not_installed", label: t("plugin.market.filter.not_installed") },
-  ];
-  const capabilityOptions: { value: MarketCapabilityFilter; label: string }[] = [
-    { value: "all", label: t("plugin.market.filter.all") },
-    { value: "deploy", label: t("plugin.market.capability.deploy") },
-    { value: "dns", label: t("plugin.market.capability.dns") },
-    { value: "notify", label: t("plugin.market.capability.notify") },
-    { value: "purge", label: t("plugin.market.capability.purge") },
-  ];
   const changeStatus = (value: MarketFilter) => {
-    setStatusFilter(value);
-    setSearch({ kind: "keyword", keyword: searchDraft.trim() });
-    setPage(1);
+    applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { status: value === "all" ? null : value });
   };
   const changeCapability = (value: MarketCapabilityFilter) => {
-    setCapabilityFilter(value);
-    setSearch({ kind: "keyword", keyword: searchDraft.trim() });
-    setPage(1);
+    applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { capability: value === "all" ? null : value });
   };
   const activeFilters = [
     { value: statusFilter, options: statusOptions, clear: () => changeStatus("all"), label: t("plugin.market.filter.status") },
@@ -622,24 +652,14 @@ const PluginMarket = () => {
             { value: "", label: t("plugin.market.sources.all") },
             ...(listing?.sources ?? []).map((source) => ({ value: source.id, label: source.repository })),
           ]}
-          onChange={(value) => {
-            setSourceFilter(value);
-            setSearch({ kind: "keyword", keyword: searchDraft.trim() });
-            setPage(1);
-          }}
+          onChange={(value) => applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { source: value || null })}
         />
         <PluginMarketSearch
           draft={searchDraft}
           filters={{ status: statusFilter, capability: capabilityFilter, source: sourceFilter, locale: i18n.language }}
-          onDraftChange={setSearchDraft}
-          onSearch={(value) => {
-            setSearch({ kind: "keyword", keyword: value });
-            setPage(1);
-          }}
-          onSelect={(target) => {
-            setSearch({ kind: "plugin", target });
-            setPage(1);
-          }}
+          onDraftChange={(value) => setView((current) => ({ ...current, searchDraft: value }))}
+          onSearch={(value) => applySearch({ kind: "keyword", keyword: value })}
+          onSelect={(target) => applySearch({ kind: "plugin", target })}
         />
         <Dropdown
           placement="bottomRight"
@@ -702,9 +722,7 @@ const PluginMarket = () => {
                     activeJobs: current.activeJobs.filter((job) => job.source.id !== removed),
                   }
               );
-              setSourceFilter((current) => (current === removed ? "" : current));
-              setSearch({ kind: "keyword", keyword: searchDraft.trim() });
-              setPage(1);
+              setView((current) => ({ ...current, page: 1 }));
             }
             setRevision((previous) => previous + 1);
           }}
@@ -749,9 +767,7 @@ const PluginMarket = () => {
       ) : !listing?.items.length ? (
         <Empty
           description={t(
-            search.kind === "plugin" || search.keyword || sourceFilter || statusFilter !== "all" || capabilityFilter !== "all"
-              ? "plugin.market.empty_filtered"
-              : "plugin.market.empty"
+            committedSearch || sourceFilter || statusFilter !== "all" || capabilityFilter !== "all" ? "plugin.market.empty_filtered" : "plugin.market.empty"
           )}
         />
       ) : (
@@ -856,7 +872,7 @@ const PluginMarket = () => {
           showSizeChanger
           disabled={loading}
           onChange={(nextPage, nextSize) => {
-            setPage(nextSize === perPage ? nextPage : 1);
+            setView((current) => ({ ...current, page: nextSize === perPage ? nextPage : 1 }));
             setPerPage(nextSize);
           }}
         />

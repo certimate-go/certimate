@@ -1,4 +1,5 @@
 import { I18nextProvider } from "react-i18next";
+import { MemoryRouter } from "react-router-dom";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { App } from "antd";
 import { createInstance } from "i18next";
@@ -68,9 +69,11 @@ const renderMarket = async (resources = {}, entries?: MarketAPI.MarketEntry[]) =
   });
   render(
     <I18nextProvider i18n={i18n}>
-      <App>
-        <PluginList />
-      </App>
+      <MemoryRouter>
+        <App>
+          <PluginList />
+        </App>
+      </MemoryRouter>
     </I18nextProvider>
   );
   await screen.findByText("fixture/plugins");

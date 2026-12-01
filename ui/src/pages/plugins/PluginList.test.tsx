@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { App } from "antd";
 import { ClientResponseError } from "pocketbase";
@@ -54,6 +55,23 @@ const listing: MarketAPI.MarketPage = {
   ],
 };
 
+const renderPluginList = (initialEntry = "/plugins") => {
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/plugins",
+        element: (
+          <App>
+            <PluginList />
+          </App>
+        ),
+      },
+    ],
+    { initialEntries: [initialEntry] }
+  );
+  return { ...render(<RouterProvider router={router} />), router };
+};
+
 beforeAll(() => {
   vi.stubGlobal(
     "ResizeObserver",
@@ -92,11 +110,7 @@ it.each([
     defaultBase: "https://cdn.jsdelivr.net",
     presets: [],
   });
-  render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  renderPluginList();
   await screen.findByText(custom.repository);
   expect(screen.queryByRole("button", { name: "plugin.market.action.refresh" })).toBeNull();
   expect(screen.queryByRole("button", { name: "plugin.market.sources.manage" })).toBeNull();
@@ -112,11 +126,7 @@ it("badges the official listing and sends the selected custom source without pol
   vi.mocked(MarketAPI.installPlugin).mockRejectedValue(
     new ClientResponseError({ status: 409, response: { message: "Owned by another source", data: { reason: "ownership_conflict" } } })
   );
-  const { container } = render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  const { container } = renderPluginList();
   await screen.findByText(custom.repository);
   const cards = Array.from(container.querySelectorAll<HTMLElement>(".ant-card"));
   expect(cards).toHaveLength(2);
@@ -138,11 +148,7 @@ it("explains when official update content fails verification", async () => {
     totalItems: 1,
   });
   vi.mocked(MarketAPI.updatePlugin).mockRejectedValue(new ClientResponseError({ status: 422, response: { data: { reason: "official_checksum_mismatch" } } }));
-  render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  renderPluginList();
 
   fireEvent.click(await screen.findByRole("button", { name: "plugin.market.action.more" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: "plugin.market.action.update" }));
@@ -157,11 +163,7 @@ it("renders local removal only on the owning listing", async () => {
       { ...base, source: custom, official: false, status: "installed", canInstall: false, canDelete: true },
     ],
   });
-  render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  renderPluginList();
   await screen.findByText(custom.repository);
   expect(screen.getAllByRole("button", { name: "plugin.market.action.more" })).toHaveLength(1);
   expect(screen.queryByRole("button", { name: "plugin.market.action.install" })).toBeNull();
@@ -184,16 +186,13 @@ const pressKey = (key: string, keyCode: number) => {
 
 it("suggests matches without changing the grid and selects a single source, then allows a broad search", async () => {
   mockSearchListing();
-  const { container } = render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  const { container, router } = renderPluginList("/plugins?status=not_installed");
   await screen.findByText(custom.repository);
   fireEvent.focus(searchInput());
   fireEvent.change(searchInput(), { target: { value: "sam" } });
   await screen.findByText("sample · fixture/plugins");
   expect(container.querySelectorAll(".ant-card")).toHaveLength(2);
+  expect(router.state.location.search).toBe("?status=not_installed");
   fireEvent.click(screen.getByText("sample · fixture/plugins"));
   await waitFor(() =>
     expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(
@@ -207,6 +206,11 @@ it("suggests matches without changing the grid and selects a single source, then
   );
   await waitFor(() => expect(container.querySelectorAll(".ant-card")).toHaveLength(1));
   expect(searchInput()).toHaveValue("sample");
+  expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({
+    status: "not_installed",
+    providerType: "sample",
+    providerSource: custom.id,
+  });
   fireEvent.click(screen.getByRole("button", { name: "search" }));
   await waitFor(() =>
     expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(
@@ -218,15 +222,12 @@ it("suggests matches without changing the grid and selects a single source, then
     )
   );
   await waitFor(() => expect(container.querySelectorAll(".ant-card")).toHaveLength(2));
+  expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({ status: "not_installed", keyword: "sample" });
 });
 
 it("submits a keyword on bare Enter even while suggestions are open", async () => {
   mockSearchListing();
-  render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  renderPluginList();
   await screen.findByText(custom.repository);
   fireEvent.focus(searchInput());
   fireEvent.change(searchInput(), { target: { value: "sam" } });
@@ -245,11 +246,7 @@ it("submits a keyword on bare Enter even while suggestions are open", async () =
 
 it("selects the highlighted suggestion on Enter without overwriting it with keyword search", async () => {
   mockSearchListing();
-  const { container } = render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  const { container } = renderPluginList();
   await screen.findByText(custom.repository);
   fireEvent.focus(searchInput());
   fireEvent.change(searchInput(), { target: { value: "sam" } });
@@ -313,11 +310,7 @@ it("lists purge plugins and filters the market by the purge capability", async (
     items: [{ ...base, capability: "purge", provider_type: "baiducloud-cert-purger" }],
     totalItems: 1,
   });
-  render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  renderPluginList();
   await screen.findByText("baiducloud-cert-purger");
   expect(screen.getByText("purge")).toBeInTheDocument();
 
@@ -329,11 +322,7 @@ it("lists purge plugins and filters the market by the purge capability", async (
 
 it("keeps showing suggestions when whitespace around the keyword changes", async () => {
   mockSearchListing();
-  render(
-    <App>
-      <PluginList />
-    </App>
-  );
+  renderPluginList();
   await screen.findByText(custom.repository);
   fireEvent.focus(searchInput());
   for (const value of ["sam", "sam ", " sam ", "sam"]) {
