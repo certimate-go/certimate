@@ -6,8 +6,8 @@ import { ClientResponseError } from "pocketbase";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import * as MarketAPI from "@/api/pluginmarket";
+import PluginMarketSearch from "@/components/plugin/PluginMarketSearch";
 import PluginList from "./PluginList";
-import PluginMarketSearch from "./PluginMarketSearch";
 
 vi.mock("@/api/pluginmarket", async (importOriginal) => ({
   ...(await importOriginal<typeof MarketAPI>()),

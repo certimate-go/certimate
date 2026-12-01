@@ -1,20 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import {
-  IconCheck,
-  IconChevronDown,
-  IconDots,
-  IconDownload,
-  IconFilter,
-  IconPuzzle,
-  IconRefresh,
-  IconServer,
-  IconSettings,
-  IconTrash,
-  IconX,
-} from "@tabler/icons-react";
-import { Alert, App, Button, Card, Dropdown, Empty, type MenuProps, Pagination, Progress, Select, Skeleton, Tag, Tooltip, theme } from "antd";
+import { IconCheck, IconChevronDown, IconDots, IconFilter, IconRefresh, IconServer, IconSettings, IconTrash, IconX } from "@tabler/icons-react";
+import { Alert, App, Button, Dropdown, Empty, Pagination, Select, Skeleton, Tag } from "antd";
 import { ClientResponseError } from "pocketbase";
 
 import {
@@ -34,173 +22,24 @@ import {
   officialChecksumErrorSchema,
   updatePlugin,
 } from "@/api/pluginmarket";
+import MarketCard from "@/components/plugin/MarketCard";
+import MarketSourcesModal from "@/components/plugin/MarketSourcesModal";
+import OfficialMarketMirrorModal from "@/components/plugin/OfficialMarketMirrorModal";
+import PluginMarketSearch from "@/components/plugin/PluginMarketSearch";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
-import MarketSourcesModal from "./MarketSourcesModal";
-import OfficialBadge from "./OfficialBadge";
-import OfficialMarketIcon from "./OfficialMarketIcon";
-import OfficialMarketMirrorModal from "./OfficialMarketMirrorModal";
-import PluginMarketSearch from "./PluginMarketSearch";
 
 const POLL_MS = 1000;
 const MAX_POLL_DELAY_MS = 30000;
 
-const statusLabel: Record<string, string> = {
-  installed: "plugin.market.status.installed",
-  update_available: "plugin.market.status.update_available",
-  installed_manual: "plugin.market.status.installed_manual",
-  unsupported_platform: "plugin.market.status.unsupported_platform",
-  ownership_conflict: "plugin.market.status.ownership_conflict",
-};
-
-const statusColor: Record<Exclude<MarketEntry["status"], "not_installed">, string> = {
-  installed: "success",
-  update_available: "processing",
-  installed_manual: "default",
-  unsupported_platform: "default",
-  ownership_conflict: "warning",
-};
-
-const jobStageLabelKey = (state: InstallJobStatus["state"]): string => {
-  switch (state) {
-    case "queued":
-      return "plugin.market.job.queued";
-    case "downloading":
-      return "plugin.market.job.downloading";
-    case "verifying":
-      return "plugin.market.job.verifying";
-    case "extracting":
-      return "plugin.market.job.extracting";
-    case "reloading":
-      return "plugin.market.job.reloading";
-    default:
-      return "plugin.market.job.installing";
-  }
-};
-
-const formatBytes = (n: number): string => {
-  if (!n || n <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  let value = n;
-  let i = 0;
-  while (value >= 1024 && i < units.length - 1) {
-    value /= 1024;
-    i++;
-  }
-  const digits = value >= 100 || i === 0 ? 0 : 1;
-  return `${value.toFixed(digits)} ${units[i]}`;
-};
-
-const PluginList = () => {
-  const { t } = useTranslation();
-
-  return (
-    <div className="px-6 py-4">
-      <div className="container mb-6">
-        <h1 className="text-2xl font-medium text-foreground/80">{t("plugin.page.heading")}</h1>
-      </div>
-
-      <div className="container">
-        <PluginMarket />
-      </div>
-    </div>
-  );
-};
-
 const pluginTarget = (entry: MarketEntry): PluginTarget => ({ providerType: entry.provider_type, source: entry.source.id });
 const cardKey = ({ source, providerType }: PluginTarget) => `${source}/${providerType}`;
-
-interface MarketCardActionsProps {
-  entry: MarketEntry;
-  job?: InstallJobStatus;
-  pollingError?: string;
-  speed?: number;
-  busy: boolean;
-  onRetry: () => void;
-  onInstall: () => void;
-  onUpdate: () => void;
-  onDelete: () => void;
-}
-
-const MarketCardActions = ({ entry, job, pollingError, speed, busy, onRetry, onInstall, onUpdate, onDelete }: MarketCardActionsProps) => {
-  const { t } = useTranslation();
-  const installing = !!job && !isTerminalState(job.state);
-  const failed = job?.state === "failed";
-
-  if (entry.canInstall && (pollingError || failed)) {
-    return (
-      <Button size="small" icon={<IconRefresh size={14} />} loading={busy} onClick={onRetry}>
-        {t("plugin.market.action.retry")}
-      </Button>
-    );
-  }
-
-  if (installing) {
-    const total = job?.total ?? 0;
-    const downloaded = job?.downloaded ?? 0;
-    const detailParts: string[] = [t(jobStageLabelKey(job!.state))];
-    if (total > 0) {
-      const pct = Math.min(100, Math.round((downloaded / total) * 100));
-      detailParts.push(`${formatBytes(downloaded)} / ${formatBytes(total)} (${pct}%)`);
-    } else if (downloaded > 0) {
-      detailParts.push(formatBytes(downloaded));
-    }
-    const sp = speed;
-    if (sp && sp > 0) {
-      detailParts.push(`${formatBytes(sp)}/s`);
-    }
-    const detail = detailParts.join("  ·  ");
-
-    if (job!.state === "downloading" && total > 0) {
-      const pct = Math.min(100, Math.max(0, Math.round((downloaded / total) * 100)));
-      return (
-        <Tooltip title={detail}>
-          <Progress type="circle" percent={pct} size={34} strokeWidth={10} />
-        </Tooltip>
-      );
-    }
-    return (
-      <Tooltip title={detail}>
-        <Tag color="processing" className="flex items-center gap-1">
-          <IconRefresh size={12} className="animate-spin" />
-          {job!.state === "downloading" ? formatBytes(downloaded) : t(jobStageLabelKey(job!.state))}
-        </Tag>
-      </Tooltip>
-    );
-  }
-
-  if (entry.canInstall) {
-    return (
-      <Button color="primary" variant="filled" size="small" icon={<IconDownload size={14} />} loading={busy} onClick={onInstall}>
-        {t("plugin.market.action.install")}
-      </Button>
-    );
-  }
-  const items: MenuProps["items"] = [];
-  if (entry.canUpdate) items.push({ key: "update", label: t("plugin.market.action.update"), icon: <IconRefresh size={14} />, onClick: onUpdate });
-  if (entry.canDelete) items.push({ key: "delete", label: t("plugin.market.action.delete"), icon: <IconTrash size={14} />, danger: true, onClick: onDelete });
-  if (!items.length) return null;
-  const name = entry.display_name || (entry.display_name_key ? t(entry.display_name_key, entry.provider_type) : entry.provider_type);
-  return (
-    <Dropdown autoFocus placement="bottomRight" trigger={["click"]} menu={{ items }} disabled={busy}>
-      <Button
-        type="text"
-        size="small"
-        icon={<IconDots size={16} />}
-        loading={busy}
-        aria-haspopup="menu"
-        aria-label={t("plugin.market.action.more", { name })}
-      />
-    </Dropdown>
-  );
-};
 
 type MarketSearch = { kind: "keyword"; keyword: string } | { kind: "plugin"; target: PluginTarget };
 type MarketSearchParams = Partial<Record<"status" | "capability" | "source" | "keyword" | "providerType" | "providerSource", string | null>>;
 
-const PluginMarket = () => {
+const PluginList = () => {
   const { t, i18n } = useTranslation();
   const { message, modal } = App.useApp();
-  const { token } = theme.useToken();
   const catalogReload = usePluginCatalogStore((s) => s.reload);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -542,54 +381,6 @@ const PluginMarket = () => {
     else void handleInstall(entry);
   };
 
-  const renderStatus = (entry: MarketEntry) => {
-    const key = cardKey(pluginTarget(entry));
-    const job = jobs[key] ?? entry.job;
-    const pollingError = pollingErrors[key];
-    const errorDetails = [job?.error, pollingError].filter(Boolean).join("\n");
-    const installing = !!job && !isTerminalState(job.state);
-
-    if (job?.state === "failed" || errorDetails) {
-      const failureLabel = t(pollingError ? "plugin.market.job.status_unavailable" : "plugin.market.job.failed");
-      if (!errorDetails) return <span className="text-xs text-error">{failureLabel}</span>;
-      return (
-        <Tooltip title={<span className="wrap-anywhere whitespace-pre-wrap">{errorDetails}</span>} trigger={["hover", "focus", "click"]}>
-          <button
-            type="button"
-            className="cursor-help appearance-none border-0 bg-transparent p-0 text-left text-xs text-error underline decoration-dotted underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            {failureLabel}
-          </button>
-        </Tooltip>
-      );
-    }
-    if (installing) {
-      const total = job?.total ?? 0;
-      const downloaded = job?.downloaded ?? 0;
-      if (job!.state === "downloading" && total > 0) {
-        const pct = Math.min(100, Math.round((downloaded / total) * 100));
-        return (
-          <span className="text-xs text-blue-500">
-            {t("plugin.market.job.downloading")} · {pct}%
-          </span>
-        );
-      }
-      return (
-        <span className="flex items-center gap-1.5 text-xs text-blue-500">
-          <IconRefresh size={10} className="animate-spin" />
-          {t(jobStageLabelKey(job!.state))}
-        </span>
-      );
-    }
-    if (entry.status === "not_installed") return null;
-
-    return (
-      <Tag color={statusColor[entry.status]} variant="filled" className="m-0 rounded-full whitespace-normal">
-        {t(statusLabel[entry.status], entry.status)}
-      </Tag>
-    );
-  };
-
   const changeStatus = (value: MarketFilter) => {
     applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { status: value === "all" ? null : value });
   };
@@ -602,281 +393,217 @@ const PluginMarket = () => {
   ].filter(({ value }) => value !== "all");
 
   return (
-    <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Dropdown
-          autoFocus
-          placement="bottomLeft"
-          trigger={["click"]}
-          open={filtersOpen}
-          onOpenChange={setFiltersOpen}
-          menu={{
-            selectable: true,
-            multiple: true,
-            selectedKeys: [`status-${statusFilter}`, `capability-${capabilityFilter}`],
-            items: [
-              {
-                type: "group",
-                label: t("plugin.market.filter.status"),
-                children: statusOptions.map(({ value, label }) => ({
-                  key: `status-${value}`,
-                  label,
-                  icon: <IconCheck size={14} className={value === statusFilter ? undefined : "invisible"} />,
-                  onClick: () => changeStatus(value),
-                })),
-              },
-              {
-                type: "group",
-                label: t("plugin.market.filter.capability"),
-                children: capabilityOptions.map(({ value, label }) => ({
-                  key: `capability-${value}`,
-                  label,
-                  icon: <IconCheck size={14} className={value === capabilityFilter ? undefined : "invisible"} />,
-                  onClick: () => changeCapability(value),
-                })),
-              },
-            ],
-          }}
-        >
-          <Button className="text-sm" icon={<IconFilter size="1.25em" />} size="large" aria-haspopup="menu" aria-expanded={filtersOpen}>
-            {t("plugin.market.filter.label")}
-            <IconChevronDown size={14} />
-          </Button>
-        </Dropdown>
-        <Select
-          size="large"
-          className="min-w-40"
-          aria-label={t("plugin.market.sources.filter")}
-          value={sourceFilter}
-          options={[
-            { value: "", label: t("plugin.market.sources.all") },
-            ...(listing?.sources ?? []).map((source) => ({ value: source.id, label: source.repository })),
-          ]}
-          onChange={(value) => applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { source: value || null })}
-        />
-        <PluginMarketSearch
-          draft={searchDraft}
-          filters={{ status: statusFilter, capability: capabilityFilter, source: sourceFilter, locale: i18n.language }}
-          onDraftChange={(value) => setView((current) => ({ ...current, searchDraft: value }))}
-          onSearch={(value) => applySearch({ kind: "keyword", keyword: value })}
-          onSelect={(target) => applySearch({ kind: "plugin", target })}
-        />
-        <Dropdown
-          placement="bottomRight"
-          trigger={["click"]}
-          menu={{
-            items: [
-              {
-                key: "refresh",
-                label: t("plugin.market.action.refresh"),
-                icon: <IconRefresh size={16} className={listing?.refreshing ? "animate-spin" : undefined} />,
-                disabled: loading || listing?.refreshing,
-                onClick: () => void loadListing(true),
-              },
-              { type: "divider" },
-              { key: "markets", label: t("plugin.market.sources.manage"), icon: <IconSettings size={16} />, onClick: () => setSourcesOpen(true) },
-              { key: "mirror", label: t("plugin.market.mirror.title"), icon: <IconServer size={16} />, onClick: () => setMirrorOpen(true) },
-            ],
-          }}
-        >
-          <Button className="text-sm" size="large" icon={<IconDots size="1.25em" />} aria-haspopup="menu">
-            {t("plugin.market.action.market_actions")}
-          </Button>
-        </Dropdown>
+    <div className="px-6 py-4">
+      <div className="container mb-6">
+        <h1 className="text-2xl font-medium text-foreground/80">{t("plugin.page.heading")}</h1>
       </div>
-      {mirrorOpen && (
-        <OfficialMarketMirrorModal
-          onClose={() => setMirrorOpen(false)}
-          onSaved={() => {
-            setMirrorOpen(false);
-            setListing(
-              (current) =>
-                current && {
-                  ...current,
-                  items: current.items.map((item) => (item.official ? { ...item, canInstall: false, canUpdate: false, icon_url: undefined } : item)),
-                }
-            );
-            void loadListing(true, true);
-          }}
-        />
-      )}
-      {sourcesOpen && (
-        <MarketSourcesModal
-          sources={listing?.sources ?? []}
-          onClose={() => setSourcesOpen(false)}
-          onChange={(removed) => {
-            listingRequestRef.current.generation++;
-            if (removed) {
-              for (const [key, target] of pollingRef.current) {
-                if (target.source === removed) {
-                  pollingRef.current.delete(key);
-                  removeJob(key);
-                }
-              }
+
+      <div className="container">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Dropdown
+            autoFocus
+            placement="bottomLeft"
+            trigger={["click"]}
+            open={filtersOpen}
+            onOpenChange={setFiltersOpen}
+            menu={{
+              selectable: true,
+              multiple: true,
+              selectedKeys: [`status-${statusFilter}`, `capability-${capabilityFilter}`],
+              items: [
+                {
+                  type: "group",
+                  label: t("plugin.market.filter.status"),
+                  children: statusOptions.map(({ value, label }) => ({
+                    key: `status-${value}`,
+                    label,
+                    icon: <IconCheck size={14} className={value === statusFilter ? undefined : "invisible"} />,
+                    onClick: () => changeStatus(value),
+                  })),
+                },
+                {
+                  type: "group",
+                  label: t("plugin.market.filter.capability"),
+                  children: capabilityOptions.map(({ value, label }) => ({
+                    key: `capability-${value}`,
+                    label,
+                    icon: <IconCheck size={14} className={value === capabilityFilter ? undefined : "invisible"} />,
+                    onClick: () => changeCapability(value),
+                  })),
+                },
+              ],
+            }}
+          >
+            <Button className="text-sm" icon={<IconFilter size="1.25em" />} size="large" aria-haspopup="menu" aria-expanded={filtersOpen}>
+              {t("plugin.market.filter.label")}
+              <IconChevronDown size={14} />
+            </Button>
+          </Dropdown>
+          <Select
+            size="large"
+            className="min-w-40"
+            aria-label={t("plugin.market.sources.filter")}
+            value={sourceFilter}
+            options={[
+              { value: "", label: t("plugin.market.sources.all") },
+              ...(listing?.sources ?? []).map((source) => ({ value: source.id, label: source.repository })),
+            ]}
+            onChange={(value) => applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { source: value || null })}
+          />
+          <PluginMarketSearch
+            draft={searchDraft}
+            filters={{ status: statusFilter, capability: capabilityFilter, source: sourceFilter, locale: i18n.language }}
+            onDraftChange={(value) => setView((current) => ({ ...current, searchDraft: value }))}
+            onSearch={(value) => applySearch({ kind: "keyword", keyword: value })}
+            onSelect={(target) => applySearch({ kind: "plugin", target })}
+          />
+          <Dropdown
+            placement="bottomRight"
+            trigger={["click"]}
+            menu={{
+              items: [
+                {
+                  key: "refresh",
+                  label: t("plugin.market.action.refresh"),
+                  icon: <IconRefresh size={16} className={listing?.refreshing ? "animate-spin" : undefined} />,
+                  disabled: loading || listing?.refreshing,
+                  onClick: () => void loadListing(true),
+                },
+                { type: "divider" },
+                { key: "markets", label: t("plugin.market.sources.manage"), icon: <IconSettings size={16} />, onClick: () => setSourcesOpen(true) },
+                { key: "mirror", label: t("plugin.market.mirror.title"), icon: <IconServer size={16} />, onClick: () => setMirrorOpen(true) },
+              ],
+            }}
+          >
+            <Button className="text-sm" size="large" icon={<IconDots size="1.25em" />} aria-haspopup="menu">
+              {t("plugin.market.action.market_actions")}
+            </Button>
+          </Dropdown>
+        </div>
+        {mirrorOpen && (
+          <OfficialMarketMirrorModal
+            onClose={() => setMirrorOpen(false)}
+            onSaved={() => {
+              setMirrorOpen(false);
               setListing(
                 (current) =>
                   current && {
                     ...current,
-                    sources: current.sources.filter((source) => source.id !== removed),
-                    items: current.items.filter((entry) => entry.source.id !== removed),
-                    activeJobs: current.activeJobs.filter((job) => job.source.id !== removed),
+                    items: current.items.map((item) => (item.official ? { ...item, canInstall: false, canUpdate: false, icon_url: undefined } : item)),
                   }
               );
-              setView((current) => ({ ...current, page: 1 }));
-            }
-            setRevision((previous) => previous + 1);
-          }}
-        />
-      )}
-      {activeFilters.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2">
-          {activeFilters.map(({ value, options, clear, label }) => (
-            <Tag key={label} closeIcon={<IconX size={12} aria-label={t("plugin.market.filter.clear", { filter: label })} />} onClose={clear} className="m-0">
-              {options.find((option) => option.value === value)?.label}
-            </Tag>
-          ))}
-        </div>
-      )}
-
-      {listing?.syncedAt && (
-        <p className="mb-3 text-xs text-gray-500">{t("plugin.market.synced_at", { time: new Date(listing.syncedAt).toLocaleString(i18n.language) })}</p>
-      )}
-      {listing?.sources
-        .filter((source) => source.error && (!sourceFilter || source.id === sourceFilter))
-        .map((source) => (
-          <Alert
-            key={source.id}
-            className="mb-3"
-            type="warning"
-            title={`${source.repository} · ${t(source.stale ? "plugin.market.sources.stale" : "plugin.market.sources.unavailable")}`}
-            description={source.error}
+              void loadListing(true, true);
+            }}
           />
-        ))}
-      {error ? (
-        <Alert
-          type="error"
-          message={error}
-          action={
-            <Button size="small" onClick={() => void loadListing(true)}>
-              {t("plugin.market.action.retry")}
-            </Button>
-          }
-        />
-      ) : loading ? (
-        <Skeleton active />
-      ) : !listing?.items.length ? (
-        <Empty
-          description={t(
-            committedSearch || sourceFilter || statusFilter !== "all" || capabilityFilter !== "all" ? "plugin.market.empty_filtered" : "plugin.market.empty"
-          )}
-        />
-      ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-4">
-          {listing.items.map((entry) => {
-            const name =
-              entry.display_name ||
-              (entry.display_name_key && i18n.exists(entry.display_name_key) ? t(entry.display_name_key, entry.provider_type) : entry.provider_type);
-            const key = cardKey(pluginTarget(entry));
-            const job = jobs[key] ?? entry.job;
-            return (
-              <Card
-                key={cardKey(pluginTarget(entry))}
-                size="small"
-                className="flex min-w-0 flex-col"
-                classNames={{ body: "flex grow flex-col gap-2" }}
-                styles={{ body: { padding: 16 } }}
-              >
-                <div className="flex items-start gap-3 sm:min-h-15">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl p-2" style={{ background: token.colorFillQuaternary }}>
-                    {entry.icon_url ? (
-                      entry.official ? (
-                        <OfficialMarketIcon path={entry.icon_url} fallbackColor={token.colorTextTertiary} />
-                      ) : (
-                        <img src={entry.icon_url} alt="" loading="lazy" className="size-full object-contain" />
-                      )
-                    ) : (
-                      <IconPuzzle size={20} color={token.colorTextTertiary} />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start gap-1">
-                      <Tooltip title={name} trigger={["hover", "focus"]}>
-                        <h2 className="m-0 line-clamp-2 text-sm/5 font-semibold wrap-anywhere" tabIndex={0}>
-                          {name}
-                        </h2>
-                      </Tooltip>
-                      {entry.official && (
-                        <div className="flex h-5 shrink-0 items-center">
-                          <OfficialBadge />
-                        </div>
-                      )}
-                    </div>
-                    <div className="text-xs wrap-anywhere" style={{ color: token.colorTextSecondary }}>
-                      {entry.source.repository || t("plugin.market.sources.local")}
-                      {entry.canDelete && !entry.sourceAvailable && ` · ${t("plugin.market.sources.removed")}`}
-                      {entry.canDelete && entry.sourceAvailable && !entry.listed && ` · ${t("plugin.market.sources.unlisted")}`}
-                      {entry.status === "ownership_conflict" && (
-                        <div>
-                          {t("plugin.market.sources.installed_from", { repository: entry.installedOrigin?.repository || t("plugin.market.sources.local") })}
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-0.5 text-xs/4 wrap-anywhere" style={{ color: token.colorTextSecondary }}>
-                      {entry.capability
-                        ? [
-                            t(`plugin.market.capability.${entry.capability}`, entry.capability),
-                            entry.category ? t(`provider.category.${entry.category}`, entry.category) : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")
-                        : entry.category && t(`provider.category.${entry.category}`, entry.category)}
-                    </div>
-                  </div>
-                </div>
-                {entry.description && (
-                  <div className="line-clamp-2 text-xs" style={{ color: token.colorTextSecondary }}>
-                    {entry.description}
-                  </div>
-                )}
-                <div className="mt-auto flex min-h-8 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs" style={{ color: token.colorTextSecondary }}>
-                    {entry.version && <span className="wrap-anywhere tabular-nums">v{entry.version}</span>}
-                    {renderStatus(entry)}
-                  </div>
-                  <div className="ml-auto flex items-center">
-                    <MarketCardActions
-                      entry={entry}
-                      job={job}
-                      pollingError={pollingErrors[key]}
-                      speed={speeds[key]}
-                      busy={!!operating[key]}
-                      onRetry={() => retryInstall(entry, job)}
-                      onInstall={() => void handleInstall(entry)}
-                      onUpdate={() => void handleUpdate(entry)}
-                      onDelete={() => confirmDelete(entry)}
-                    />
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-      {listing && listing.totalItems > 0 && !error && (
-        <Pagination
-          className="mt-4 justify-end"
-          current={listing.page}
-          pageSize={perPage}
-          total={listing.totalItems}
-          pageSizeOptions={[15, 30, 60]}
-          showSizeChanger
-          disabled={loading}
-          onChange={(nextPage, nextSize) => {
-            setView((current) => ({ ...current, page: nextSize === perPage ? nextPage : 1 }));
-            setPerPage(nextSize);
-          }}
-        />
-      )}
+        )}
+        {sourcesOpen && (
+          <MarketSourcesModal
+            sources={listing?.sources ?? []}
+            onClose={() => setSourcesOpen(false)}
+            onChange={(removed) => {
+              listingRequestRef.current.generation++;
+              if (removed) {
+                for (const [key, target] of pollingRef.current) {
+                  if (target.source === removed) {
+                    pollingRef.current.delete(key);
+                    removeJob(key);
+                  }
+                }
+                setListing(
+                  (current) =>
+                    current && {
+                      ...current,
+                      sources: current.sources.filter((source) => source.id !== removed),
+                      items: current.items.filter((entry) => entry.source.id !== removed),
+                      activeJobs: current.activeJobs.filter((job) => job.source.id !== removed),
+                    }
+                );
+                setView((current) => ({ ...current, page: 1 }));
+              }
+              setRevision((previous) => previous + 1);
+            }}
+          />
+        )}
+        {activeFilters.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {activeFilters.map(({ value, options, clear, label }) => (
+              <Tag key={label} closeIcon={<IconX size={12} aria-label={t("plugin.market.filter.clear", { filter: label })} />} onClose={clear} className="m-0">
+                {options.find((option) => option.value === value)?.label}
+              </Tag>
+            ))}
+          </div>
+        )}
+
+        {listing?.syncedAt && (
+          <p className="mb-3 text-xs text-gray-500">{t("plugin.market.synced_at", { time: new Date(listing.syncedAt).toLocaleString(i18n.language) })}</p>
+        )}
+        {listing?.sources
+          .filter((source) => source.error && (!sourceFilter || source.id === sourceFilter))
+          .map((source) => (
+            <Alert
+              key={source.id}
+              className="mb-3"
+              type="warning"
+              title={`${source.repository} · ${t(source.stale ? "plugin.market.sources.stale" : "plugin.market.sources.unavailable")}`}
+              description={source.error}
+            />
+          ))}
+        {error ? (
+          <Alert
+            type="error"
+            message={error}
+            action={
+              <Button size="small" onClick={() => void loadListing(true)}>
+                {t("plugin.market.action.retry")}
+              </Button>
+            }
+          />
+        ) : loading ? (
+          <Skeleton active />
+        ) : !listing?.items.length ? (
+          <Empty
+            description={t(
+              committedSearch || sourceFilter || statusFilter !== "all" || capabilityFilter !== "all" ? "plugin.market.empty_filtered" : "plugin.market.empty"
+            )}
+          />
+        ) : (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-4">
+            {listing.items.map((entry) => {
+              const key = cardKey(pluginTarget(entry));
+              const job = jobs[key] ?? entry.job;
+              return (
+                <MarketCard
+                  key={key}
+                  entry={entry}
+                  job={job}
+                  pollingError={pollingErrors[key]}
+                  speed={speeds[key]}
+                  busy={!!operating[key]}
+                  onRetry={() => retryInstall(entry, job)}
+                  onInstall={() => void handleInstall(entry)}
+                  onUpdate={() => void handleUpdate(entry)}
+                  onDelete={() => confirmDelete(entry)}
+                />
+              );
+            })}
+          </div>
+        )}
+        {listing && listing.totalItems > 0 && !error && (
+          <Pagination
+            className="mt-4 justify-end"
+            current={listing.page}
+            pageSize={perPage}
+            total={listing.totalItems}
+            pageSizeOptions={[15, 30, 60]}
+            showSizeChanger
+            disabled={loading}
+            onChange={(nextPage, nextSize) => {
+              setView((current) => ({ ...current, page: nextSize === perPage ? nextPage : 1 }));
+              setPerPage(nextSize);
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 };
