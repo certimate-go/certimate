@@ -5,8 +5,42 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
+
+const (
+	MarketVersionFile   = ".certimate-current"
+	MarketVersionPrefix = ".certimate-version-"
+)
+
+func ResolvePluginDir(installDir string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(installDir, MarketVersionFile))
+	if os.IsNotExist(err) {
+		return installDir, nil
+	}
+	if err != nil {
+		return "", err
+	}
+
+	name := strings.TrimSpace(string(data))
+	if name != filepath.Base(name) || strings.ContainsAny(name, "/\\") ||
+		!strings.HasPrefix(name, MarketVersionPrefix) {
+		return "", fmt.Errorf("plugin: invalid version directory %q", name)
+	}
+	versionDir := filepath.Join(filepath.Dir(installDir), name)
+	info, err := os.Lstat(versionDir)
+	if err != nil {
+		return "", err
+	}
+	if !info.IsDir() {
+		return "", fmt.Errorf("plugin: version path %q is not a directory", versionDir)
+	}
+	if err := permissionGate(installDir, versionDir); err != nil {
+		return "", err
+	}
+	return versionDir, nil
+}
 
 // MarketMeta records provenance and version information for a marketplace-installed
 // plugin. Stored as .market.json alongside the plugin's manifest.json.
@@ -22,8 +56,11 @@ type MarketMeta struct {
 // ReadMarketMeta reads the .market.json file for a plugin in the given directory.
 // Returns (nil, nil) if the file does not exist (plugin is not marketplace-managed).
 func ReadMarketMeta(pluginDir, providerType string) (*MarketMeta, error) {
-	path := filepath.Join(pluginDir, providerType, ".market.json")
-	data, err := os.ReadFile(path)
+	dir, err := ResolvePluginDir(filepath.Join(pluginDir, providerType))
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(filepath.Join(dir, ".market.json"))
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, nil

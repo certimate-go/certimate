@@ -317,7 +317,12 @@ func (s *MarketService) runInstall(catalog *marketCatalog, providerType string, 
 		return
 	}
 
-	defer os.RemoveAll(tmpDir)
+	installed := false
+	defer func() {
+		if !installed {
+			discardMarketVersion(s.pluginDir, providerType, tmpDir)
+		}
+	}()
 	job.setState(JobReloading, "reloading")
 	reloader := GlobalReloader()
 	if reloader == nil {
@@ -329,6 +334,7 @@ func (s *MarketService) runInstall(catalog *marketCatalog, providerType string, 
 		job.fail(err.Error())
 		return
 	}
+	installed = true
 	job.succeed(result)
 }
 
@@ -404,12 +410,16 @@ func (s *MarketService) Update(ctx context.Context, providerType string, expecte
 		return nil, err
 	}
 
-	defer os.RemoveAll(tmpDir)
 	reloader := GlobalReloader()
 	if reloader == nil {
+		os.RemoveAll(tmpDir)
 		return nil, fmt.Errorf("market: reloader not initialized")
 	}
-	return reloader.activate(ctx, providerType, tmpDir, true)
+	result, err := reloader.activate(ctx, providerType, tmpDir, true)
+	if err != nil {
+		discardMarketVersion(s.pluginDir, providerType, tmpDir)
+	}
+	return result, err
 }
 
 func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketManifest, job *InstallJob) (resultDir string, err error) {
@@ -424,9 +434,11 @@ func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketMa
 		return "", err
 	}
 
-	tmpDir := filepath.Join(s.pluginDir, ".tmp-"+providerType)
-	_ = os.RemoveAll(tmpDir)
-	if err := os.MkdirAll(tmpDir, 0o755); err != nil {
+	if err := os.MkdirAll(s.pluginDir, 0o755); err != nil {
+		return "", fmt.Errorf("market: create plugin dir: %w", err)
+	}
+	tmpDir, err := os.MkdirTemp(s.pluginDir, plugin.MarketVersionPrefix)
+	if err != nil {
 		return "", fmt.Errorf("market: create temp dir: %w", err)
 	}
 	defer func() {
@@ -928,9 +940,40 @@ func SweepOrphans(pluginDir string, logger *slog.Logger) {
 	if err != nil {
 		return
 	}
+	if err := finishMarketMigrations(pluginDir, entries); err != nil {
+		logger.Warn("market: failed to recover legacy plugin migration", slog.Any("error", err))
+		return
+	}
+	entries, err = os.ReadDir(pluginDir)
+	if err != nil {
+		return
+	}
+	active := make(map[string]bool)
+	canSweepVersions := true
+	for _, entry := range entries {
+		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+			continue
+		}
+		installDir := filepath.Join(pluginDir, entry.Name())
+		versionDir, err := plugin.ResolvePluginDir(installDir)
+		if err != nil {
+			canSweepVersions = false
+		} else if versionDir != installDir {
+			active[filepath.Base(versionDir)] = true
+		}
+	}
 	for _, e := range entries {
 		name := e.Name()
+		if active[name] {
+			continue
+		}
 		switch {
+		case strings.HasPrefix(name, plugin.MarketVersionPrefix):
+			if canSweepVersions {
+				if err := os.RemoveAll(filepath.Join(pluginDir, name)); err != nil {
+					logger.Warn("market: failed to remove orphan version", slog.String("dir", name), slog.Any("error", err))
+				}
+			}
 		case !e.IsDir() && strings.HasPrefix(name, ".dl-") && strings.HasSuffix(name, ".zip"):
 			if err := os.Remove(filepath.Join(pluginDir, name)); err != nil {
 				logger.Warn("market: failed to remove orphan download", slog.String("file", name), slog.Any("error", err))
@@ -942,8 +985,10 @@ func SweepOrphans(pluginDir string, logger *slog.Logger) {
 		case strings.HasPrefix(name, ".bak-"):
 			pt := strings.TrimPrefix(name, ".bak-")
 			target := filepath.Join(pluginDir, pt)
-			if _, err := os.Stat(target); err == nil {
-				_ = os.RemoveAll(filepath.Join(pluginDir, name))
+			if _, err := os.Lstat(target); err == nil {
+				if canSweepVersions {
+					_ = os.RemoveAll(filepath.Join(pluginDir, name))
+				}
 			} else {
 				if err := os.Rename(filepath.Join(pluginDir, name), target); err != nil {
 					logger.Warn("market: failed to restore plugin from backup", slog.String("provider", pt), slog.Any("error", err))

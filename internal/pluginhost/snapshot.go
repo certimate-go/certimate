@@ -20,6 +20,8 @@ import (
 type registeredPlugin struct {
 	source        *plugin.DiscoveredPlugin
 	fingerprint   string
+	stamps        []pluginFileStamp
+	runtimePlugin *plugin.DiscoveredPlugin
 	runtimeDir    string
 	capability    string
 	accessType    string
@@ -32,6 +34,59 @@ type registeredPlugin struct {
 	newPurger     purgers.ProviderFactoryFunc
 	envelopes     []*providerschema.Envelope
 	entry         *CatalogEntry
+}
+
+func (p *registeredPlugin) installDir() string {
+	if p.source.InstallDir != "" {
+		return p.source.InstallDir
+	}
+	return p.source.Dir
+}
+
+type pluginFileStamp struct {
+	path string
+	info fs.FileInfo
+}
+
+func pluginFileStamps(dp *plugin.DiscoveredPlugin) ([]pluginFileStamp, error) {
+	var stamps []pluginFileStamp
+	err := filepath.WalkDir(dp.Dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			return err
+		}
+		stamps = append(stamps, pluginFileStamp{path: path, info: info})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	info, err := os.Stat(dp.BinaryPath)
+	if err != nil {
+		return nil, err
+	}
+	return append(stamps, pluginFileStamp{path: dp.BinaryPath, info: info}), nil
+}
+
+func samePluginStamps(previous, current []pluginFileStamp) bool {
+	if len(previous) != len(current) {
+		return false
+	}
+	for i, a := range previous {
+		b := current[i]
+		if a.path != b.path || a.info.Size() != b.info.Size() || a.info.Mode() != b.info.Mode() ||
+			!a.info.ModTime().Equal(b.info.ModTime()) || !os.SameFile(a.info, b.info) ||
+			pluginChangeTime(a.info) != pluginChangeTime(b.info) {
+			return false
+		}
+	}
+	return true
 }
 
 func pluginFingerprint(dp *plugin.DiscoveredPlugin) (string, error) {

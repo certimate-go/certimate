@@ -19,14 +19,16 @@ func TestRuntimeDirectoryFollowsFactoryLifetime(t *testing.T) {
 	dir := t.TempDir()
 	publish := func() deployers.ProviderFactoryFunc {
 		t.Helper()
-		factory := &pluginDeployerFactory{}
+		dp := &plugin.DiscoveredPlugin{Dir: dir}
+		factory := &pluginDeployerFactory{dp: dp}
 		p := &registeredPlugin{
-			source:      &plugin.DiscoveredPlugin{Manifest: &plugin.Manifest{ProviderType: name, Capability: plugin.CapabilityDeploy}},
-			runtimeDir:  dir,
-			capability:  plugin.CapabilityDeploy,
-			factory:     factory,
-			newDeployer: factory.new,
-			entry:       &CatalogEntry{ProviderType: name},
+			source:        &plugin.DiscoveredPlugin{Manifest: &plugin.Manifest{ProviderType: name, Capability: plugin.CapabilityDeploy}},
+			runtimeDir:    dir,
+			runtimePlugin: dp,
+			capability:    plugin.CapabilityDeploy,
+			factory:       factory,
+			newDeployer:   factory.new,
+			entry:         &CatalogEntry{ProviderType: name},
 		}
 		if err := catalog.publish(p); err != nil {
 			t.Fatal(err)
@@ -61,14 +63,16 @@ func TestRuntimeDirectoryFollowsPurgerFactoryLifetime(t *testing.T) {
 	catalog := NewCatalog()
 	t.Cleanup(catalog.Close)
 	dir := t.TempDir()
-	factory := &pluginPurgerFactory{}
+	dp := &plugin.DiscoveredPlugin{Dir: dir}
+	factory := &pluginPurgerFactory{dp: dp}
 	p := &registeredPlugin{
-		source:      &plugin.DiscoveredPlugin{Manifest: &plugin.Manifest{ProviderType: name, Capability: plugin.CapabilityPurge}},
-		runtimeDir:  dir,
-		capability:  plugin.CapabilityPurge,
-		factory:     factory,
-		newPurger:   factory.new,
-		entry:       &CatalogEntry{ProviderType: name},
+		source:        &plugin.DiscoveredPlugin{Manifest: &plugin.Manifest{ProviderType: name, Capability: plugin.CapabilityPurge}},
+		runtimeDir:    dir,
+		runtimePlugin: dp,
+		capability:    plugin.CapabilityPurge,
+		factory:       factory,
+		newPurger:     factory.new,
+		entry:         &CatalogEntry{ProviderType: name},
 	}
 	if err := catalog.publish(p); err != nil {
 		t.Fatal(err)

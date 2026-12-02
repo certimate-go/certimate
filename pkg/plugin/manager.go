@@ -144,7 +144,10 @@ func (m *Manager) StartSession(ctx context.Context, dp *DiscoveredPlugin, lifecy
 		dnsKeys:    make(map[DnsKey]string),
 	}
 	run.started(dp.Manifest.ProviderType, pid)
-	runtime.AddCleanup(s, func(dd *dispensed) { dd.client.Kill() }, d)
+	runtime.AddCleanup(s, func(dd *dispensed) {
+		dd.client.Kill()
+		runtime.KeepAlive(dp)
+	}, d)
 	return s, nil
 }
 

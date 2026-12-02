@@ -13,6 +13,7 @@ type DiscoveredPlugin struct {
 	Manifest   *Manifest
 	Dir        string
 	BinaryPath string
+	InstallDir string `json:"-"`
 }
 
 type DiscoveryFailure struct {
@@ -53,10 +54,23 @@ func Discover(ctx context.Context, cfg PluginConfig) ([]*DiscoveredPlugin, []Dis
 			continue
 		}
 		dir := filepath.Join(cfg.PluginDir, entry.Name())
-		dp, ferr := discoverOne(dir, cfg.CoreVersion)
+		versionDir, err := ResolvePluginDir(dir)
+		if err != nil {
+			failures = append(failures, DiscoveryFailure{Dir: dir, Err: err})
+			continue
+		}
+		dp, ferr := discoverOne(versionDir, cfg.CoreVersion)
 		if ferr != nil {
+			ferr.Dir = dir
 			failures = append(failures, *ferr)
 			continue
+		}
+		if versionDir != dir {
+			if dp.Manifest.ProviderType != entry.Name() {
+				failures = append(failures, DiscoveryFailure{Dir: dir, Err: fmt.Errorf("installed plugin identity %q does not match %q", dp.Manifest.ProviderType, entry.Name())})
+				continue
+			}
+			dp.InstallDir = dir
 		}
 		name := dp.Manifest.ProviderType
 		if previous, ok := seen[name]; ok {

@@ -696,7 +696,11 @@ func TestE2E_CustomMarketsHTTP(t *testing.T) {
 				t.Fatalf("catalog failure was not isolated: %+v", refreshed)
 			}
 		case "broken":
-			receipt := filepath.Join(state, "plugins", fixtureProvider, ".market.json")
+			dir, err := plugin.ResolvePluginDir(filepath.Join(state, "plugins", fixtureProvider))
+			if err != nil {
+				t.Fatal(err)
+			}
+			receipt := filepath.Join(dir, ".market.json")
 			before, _ := os.ReadFile(receipt)
 			api.market("POST", "/update/"+fixtureProvider, map[string]string{"source": a.ID}, 500, "", nil)
 			after, _ := os.ReadFile(receipt)

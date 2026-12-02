@@ -35,7 +35,7 @@ func (r *Reloader) Start(ctx context.Context, watcher *Watcher) {
 			case <-ctx.Done():
 				return
 			case <-watcher.ReloadTrigger():
-				r.ReloadNow(ctx)
+				r.reload(ctx, true)
 			}
 		}
 	}()
@@ -49,11 +49,15 @@ type ReloadResult struct {
 }
 
 func (r *Reloader) ReloadNow(ctx context.Context) *ReloadResult {
+	return r.reload(ctx, false)
+}
+
+func (r *Reloader) reload(ctx context.Context, checkStamps bool) *ReloadResult {
 	if !r.mu.TryLock() {
 		return &ReloadResult{Errors: []string{"reload already in progress"}}
 	}
 	defer r.mu.Unlock()
-	return r.reloadLocked(ctx)
+	return r.reloadLocked(ctx, checkStamps)
 }
 
 func (r *Reloader) lock(ctx context.Context) error {
@@ -74,7 +78,7 @@ func (r *Reloader) lock(ctx context.Context) error {
 	}
 }
 
-func (r *Reloader) reloadLocked(ctx context.Context) *ReloadResult {
+func (r *Reloader) reloadLocked(ctx context.Context, checkStamps bool) *ReloadResult {
 	result := &ReloadResult{}
 	discovered, failures := plugin.Discover(ctx, r.cfg)
 	for _, failure := range failures {
@@ -89,13 +93,28 @@ func (r *Reloader) reloadLocked(ctx context.Context) *ReloadResult {
 	loaded := make(map[string]bool)
 	for _, dp := range discovered {
 		name := dp.Manifest.ProviderType
+		old := current[name]
+		var stamps []pluginFileStamp
+		if old != nil && checkStamps {
+			var err error
+			stamps, err = pluginFileStamps(dp)
+			if err != nil {
+				result.Errors = append(result.Errors, fmt.Sprintf("inspect %q: %v", name, err))
+				continue
+			}
+			if samePluginStamps(old.stamps, stamps) {
+				continue
+			}
+		}
 		fingerprint, err := pluginFingerprint(dp)
 		if err != nil {
 			result.Errors = append(result.Errors, fmt.Sprintf("inspect %q: %v", name, err))
 			continue
 		}
-		old := current[name]
 		if old != nil && old.fingerprint == fingerprint {
+			if stamps != nil {
+				old.stamps = stamps
+			}
 			continue
 		}
 		if err := registerOne(ctx, r.manager, dp, r.catalog, r.logger, fingerprint); err != nil {
@@ -114,13 +133,16 @@ func (r *Reloader) reloadLocked(ctx context.Context) *ReloadResult {
 		if loaded[name] {
 			continue
 		}
-		if _, err := os.Stat(old.source.Dir); os.IsNotExist(err) {
+		if _, err := os.Stat(old.installDir()); os.IsNotExist(err) {
 			if old.ownsAccess {
 				if reusers := r.catalog.accessReusers(old.accessType); len(reusers) > 0 {
 					result.Errors = append(result.Errors, fmt.Sprintf("access owner %q is missing; access type %q still used by %v", name, old.accessType, reusers))
 				}
 			}
 			r.catalog.unregister(name)
+			if old.source.InstallDir != "" {
+				r.catalog.runtimeDirs.retire(old.source.Dir)
+			}
 			result.Removed = append(result.Removed, name)
 		}
 	}
@@ -130,87 +152,90 @@ func (r *Reloader) reloadLocked(ctx context.Context) *ReloadResult {
 	return result
 }
 
-func (r *Reloader) activate(ctx context.Context, providerType, tmpDir string, update bool) (*ReloadResult, error) {
+func (r *Reloader) activate(ctx context.Context, providerType, versionDir string, update bool) (*ReloadResult, error) {
 	if err := r.lock(ctx); err != nil {
 		return nil, err
 	}
 	defer r.mu.Unlock()
-	targetDir := filepath.Join(r.cfg.PluginDir, providerType)
-	if existing := r.catalog.registered()[providerType]; existing != nil {
-		if !update || filepath.Clean(existing.source.Dir) != filepath.Clean(targetDir) {
+
+	installDir := filepath.Join(r.cfg.PluginDir, providerType)
+	existing := r.catalog.registered()[providerType]
+	if existing != nil {
+		if !update || existing.installDir() != installDir {
 			return nil, ErrAlreadyInstalled
 		}
 	}
-	dp, err := plugin.DiscoverPlugin(tmpDir, r.cfg)
+	dp, err := plugin.DiscoverPlugin(versionDir, r.cfg)
 	if err != nil {
 		return nil, err
 	}
 	if dp.Manifest.ProviderType != providerType {
 		return nil, fmt.Errorf("plugin identity does not match %q", providerType)
 	}
+	dp.InstallDir = installDir
 	prepared, err := preparePlugin(ctx, r.manager, dp, r.logger, "")
 	if err != nil {
 		return nil, err
 	}
 	published := false
 	defer func() {
-		if !published {
+		if !published && prepared.runtimeDir != "" {
 			os.RemoveAll(prepared.runtimeDir)
 		}
 	}()
-	backupDir := filepath.Join(r.cfg.PluginDir, ".bak-"+providerType)
-	if update {
-		if err := os.RemoveAll(backupDir); err != nil {
-			return nil, err
-		}
-		if err := os.Rename(targetDir, backupDir); err != nil {
-			return nil, err
-		}
-	} else if _, err := os.Stat(targetDir); err == nil {
-		return nil, ErrAlreadyInstalled
-	} else if !os.IsNotExist(err) {
-		return nil, err
-	}
-	rollback := func(cause error) (*ReloadResult, error) {
-		if err := os.RemoveAll(targetDir); err != nil {
-			return nil, fmt.Errorf("%w: %v (cause: %v)", ErrUpdateCorrupted, err, cause)
-		}
-		if update {
-			if err := os.Rename(backupDir, targetDir); err != nil {
-				return nil, fmt.Errorf("%w: %v (cause: %v)", ErrUpdateCorrupted, err, cause)
-			}
-			return nil, fmt.Errorf("%w: %v", ErrUpdateRolledBack, cause)
-		}
-		return nil, cause
-	}
-	if err := os.Rename(tmpDir, targetDir); err != nil {
-		if update {
-			if restoreErr := os.Rename(backupDir, targetDir); restoreErr != nil {
-				return nil, fmt.Errorf("%w: %v", ErrUpdateCorrupted, restoreErr)
-			}
-		}
-		return nil, err
-	}
-	finalDP, err := plugin.DiscoverPlugin(targetDir, r.cfg)
-	if err != nil {
-		return rollback(err)
-	}
-	prepared.source = finalDP
-	prepared.fingerprint, err = pluginFingerprint(finalDP)
-	if err != nil {
-		return rollback(err)
-	}
+
 	ordered, resolveErrs := r.catalog.resolveAccessOwnership([]*registeredPlugin{prepared})
 	if len(resolveErrs) > 0 {
-		return rollback(resolveErrs[0])
+		return nil, resolveErrs[0]
 	}
+
+	var previous string
+	if update {
+		previous, err = plugin.ResolvePluginDir(installDir)
+		if err != nil {
+			return nil, err
+		}
+		if previous == installDir {
+			previous, err = migrateMarketInstall(installDir)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if err := switchMarketVersion(installDir, versionDir); err != nil {
+			return nil, err
+		}
+	} else {
+		if _, err := os.Lstat(installDir); err == nil {
+			return nil, ErrAlreadyInstalled
+		} else if !os.IsNotExist(err) {
+			return nil, err
+		}
+		staged, err := stageMarketInstallDir(installDir, versionDir)
+		if err != nil {
+			return nil, err
+		}
+		defer os.RemoveAll(staged)
+		if err := os.Rename(staged, installDir); err != nil {
+			return nil, err
+		}
+	}
+
 	if err := r.catalog.publish(ordered[0]); err != nil {
-		return rollback(err)
+		if update {
+			if rollbackErr := switchMarketVersion(installDir, previous); rollbackErr != nil {
+				return nil, fmt.Errorf("%w: %v (cause: %v)", ErrUpdateCorrupted, rollbackErr, err)
+			}
+			return nil, fmt.Errorf("%w: %v", ErrUpdateRolledBack, err)
+		}
+		if rollbackErr := os.RemoveAll(installDir); rollbackErr != nil {
+			return nil, fmt.Errorf("%w: %v (cause: %v)", ErrUpdateCorrupted, rollbackErr, err)
+		}
+		return nil, err
 	}
 	published = true
 	if update {
-		if err := os.RemoveAll(backupDir); err != nil {
-			r.logger.Warn("could not remove plugin backup", slog.Any("error", err))
+		if existing == nil || existing.source.Dir != previous {
+			r.catalog.runtimeDirs.retire(previous)
 		}
 		return &ReloadResult{Changed: []string{providerType}}, nil
 	}
@@ -225,10 +250,18 @@ func (r *Reloader) remove(ctx context.Context, providerType string) (*ReloadResu
 	if err := r.catalog.refuseRemoval(providerType); err != nil {
 		return nil, err
 	}
-	if err := os.RemoveAll(filepath.Join(r.cfg.PluginDir, providerType)); err != nil {
+	installDir := filepath.Join(r.cfg.PluginDir, providerType)
+	versionDir, err := plugin.ResolvePluginDir(installDir)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.RemoveAll(installDir); err != nil {
 		return nil, err
 	}
 	r.catalog.unregister(providerType)
+	if versionDir != installDir {
+		r.catalog.runtimeDirs.retire(versionDir)
+	}
 	return &ReloadResult{Removed: []string{providerType}}, nil
 }
 

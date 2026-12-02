@@ -82,7 +82,11 @@ func (s *MarketService) localInstallations() (map[string]localInstallation, erro
 			continue
 		}
 		manifest := plugin.Manifest{ProviderType: provider}
-		if body, err := os.ReadFile(filepath.Join(s.pluginDir, provider, "manifest.json")); err == nil {
+		versionDir, err := plugin.ResolvePluginDir(filepath.Join(s.pluginDir, provider))
+		if err != nil {
+			continue
+		}
+		if body, err := os.ReadFile(filepath.Join(versionDir, "manifest.json")); err == nil {
 			if parsed, err := plugin.ParseManifest(body); err == nil && parsed.ProviderType == provider {
 				manifest = *parsed
 			}

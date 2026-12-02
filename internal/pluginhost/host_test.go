@@ -1,6 +1,7 @@
 package pluginhost
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -12,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/certimate-go/certimate/internal/certmgmt/deployers"
 	"github.com/certimate-go/certimate/internal/domain"
@@ -188,5 +190,56 @@ func TestScanAndRegister_EmptyDir_NoOp(t *testing.T) {
 func TestScanAndRegister_BuiltinProvidersStillRegistered(t *testing.T) {
 	if _, err := deployers.Registries.Get(domain.DeploymentProviderTypeLocal); err != nil {
 		t.Fatalf("builtin LOCAL deployer missing after plugin scan wiring: %v", err)
+	}
+}
+
+func TestAutomaticReloadDetectsChangedPluginManifest(t *testing.T) {
+	const provider = "hosttest-poll-change"
+	defer setFakeEnv(provider, "ok")()
+	root, dp := setupPluginDir(t, provider, provider+"-access")
+	path := filepath.Join(dp.Dir, "manifest.json")
+	contents, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest map[string]any
+	if err := json.Unmarshal(contents, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	manifest["description"] = "first"
+	contents = jsonMarshal(manifest)
+	if err := os.WriteFile(path, contents, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stamp := time.Now().Add(-time.Minute)
+	if err := os.Chtimes(path, stamp, stamp); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx := context.Background()
+	cfg := plugin.PluginConfig{PluginDir: root}
+	catalog, errs := ScanAndRegister(ctx, cfg, slog.Default())
+	t.Cleanup(catalog.Close)
+	if len(errs) != 0 {
+		t.Fatal(errs)
+	}
+	reloader := NewReloader(cfg, catalog, slog.Default())
+	if result := reloader.reload(ctx, true); len(result.Changed) != 0 || len(result.Errors) != 0 {
+		t.Fatalf("unchanged plugin was reloaded: %+v", result)
+	}
+	changed := bytes.Replace(contents, []byte(`"description":"first"`), []byte(`"description":"other"`), 1)
+	if err := os.WriteFile(path, changed, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
+		if err := os.Chtimes(path, stamp, stamp); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if result := reloader.reload(ctx, true); len(result.Changed) != 1 || result.Changed[0] != provider || len(result.Errors) != 0 {
+		t.Fatalf("changed plugin did not reload: %+v", result)
+	}
+	if entries := catalog.Entries(); len(entries) != 1 || entries[0].Description != "other" {
+		t.Fatalf("catalog did not update the description: %+v", entries)
 	}
 }

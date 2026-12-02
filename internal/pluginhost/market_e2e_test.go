@@ -173,6 +173,9 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	if status := marketJobResult(t, job); status.State != pluginhost.JobInstalled {
 		t.Fatalf("installation failed: %+v", status)
 	}
+	if _, err := os.Stat(filepath.Join(root, providerType, "webhook-deployer")); !os.IsNotExist(err) {
+		t.Fatalf("active plugin binary should live only in its version directory: %v", err)
+	}
 	oldFactory, err := deployers.Registries.Get(domain.DeploymentProviderType(providerType))
 	if err != nil {
 		t.Fatal(err)
@@ -180,9 +183,13 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	if result := deployFixture(t, oldFactory, server.URL+"/deploy", results); result.Version != "1.0.0" {
 		t.Fatalf("wrong installed version: %+v", result)
 	}
+	originalDir, err := plugin.ResolvePluginDir(filepath.Join(root, providerType))
+	if err != nil {
+		t.Fatal(err)
+	}
 	originalFiles := make(map[string][sha256.Size]byte)
 	for _, name := range []string{"manifest.json", "fixture.json", "webhook-deployer", ".market.json"} {
-		data, err := os.ReadFile(filepath.Join(root, providerType, name))
+		data, err := os.ReadFile(filepath.Join(originalDir, name))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -201,10 +208,13 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 		t.Fatal("broken release update succeeded")
 	}
 	for name, originalSum := range originalFiles {
-		data, err := os.ReadFile(filepath.Join(root, providerType, name))
+		data, err := os.ReadFile(filepath.Join(originalDir, name))
 		if err != nil || sha256.Sum256(data) != originalSum {
 			t.Fatalf("failed update changed installed %s: %v", name, err)
 		}
+	}
+	if after, err := plugin.ResolvePluginDir(filepath.Join(root, providerType)); err != nil || after != originalDir {
+		t.Fatalf("failed update changed selected version: %s %v", after, err)
 	}
 	afterFailure, err := json.Marshal(catalog.Entries())
 	if err != nil || !bytes.Equal(originalCatalog, afterFailure) {
@@ -233,6 +243,10 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	result, err := market.Update(context.Background(), providerType)
 	if err != nil || result == nil || len(result.Errors) != 0 {
 		t.Fatalf("valid update failed: %+v %v", result, err)
+	}
+	updatedDir, err := plugin.ResolvePluginDir(filepath.Join(root, providerType))
+	if err != nil || updatedDir == originalDir {
+		t.Fatalf("successful update did not switch version: %s %v", updatedDir, err)
 	}
 	updated, err := deployers.Registries.Get(domain.DeploymentProviderType(providerType))
 	if err != nil {
@@ -263,6 +277,17 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	if result := deployFixture(t, oldFactory, server.URL+"/deploy", results); result.Version != "1.0.0" {
 		t.Fatalf("previously acquired factory lost its deployment version: %+v", result)
 	}
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		runtime.GC()
+		_, oldErr := os.Stat(originalDir)
+		_, newErr := os.Stat(updatedDir)
+		if os.IsNotExist(oldErr) && os.IsNotExist(newErr) {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("deleted versions were not collected after their last use")
 }
 
 func TestE2E_MarketDeleteRefusedWhileAccessReuserInstalled(t *testing.T) {

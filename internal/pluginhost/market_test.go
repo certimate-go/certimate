@@ -369,7 +369,10 @@ func TestInstall_AsyncZip(t *testing.T) {
 		t.Fatalf("want installed, got %s (%s)", st.State, st.Error)
 	}
 
-	target := filepath.Join(svc.pluginDir, "alpha")
+	target, err := plugin.ResolvePluginDir(filepath.Join(svc.pluginDir, "alpha"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := os.Stat(filepath.Join(target, "alpha")); err != nil {
 		t.Fatalf("binary missing after install: %v", err)
 	}
@@ -604,6 +607,34 @@ func TestSweepOrphans_RemovesStaleBackup(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "alpha")); err != nil {
 		t.Fatal("existing plugin should be untouched")
+	}
+}
+
+func TestSweepOrphansRecoversInterruptedMarketMigration(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "alpha")
+	staged := filepath.Join(root, marketMigrationPrefix+"alpha")
+	version := filepath.Join(root, legacyVersionPrefix+"alpha")
+	for _, dir := range []string{staged, version} {
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(staged, plugin.MarketVersionFile), []byte(filepath.Base(version)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	SweepOrphans(root, slog.Default())
+	if got, err := plugin.ResolvePluginDir(target); err != nil || got != version {
+		t.Fatalf("migration did not recover the selected version: %s %v", got, err)
+	}
+	if err := os.RemoveAll(target); err != nil {
+		t.Fatal(err)
+	}
+	SweepOrphans(root, slog.Default())
+	for _, dir := range []string{target, staged, version} {
+		if _, err := os.Stat(dir); !os.IsNotExist(err) {
+			t.Fatalf("deleted plugin was retained after restart at %s: %v", dir, err)
+		}
 	}
 }
 

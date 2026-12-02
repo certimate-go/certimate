@@ -46,6 +46,23 @@ func ScanAndRegister(ctx context.Context, cfg plugin.PluginConfig, logger *slog.
 
 	var prepared []*registeredPlugin
 	for _, dp := range discovered {
+		if dp.InstallDir == "" && filepath.Base(dp.Dir) == dp.Manifest.ProviderType {
+			meta, _ := plugin.ReadMarketMeta(cfg.PluginDir, dp.Manifest.ProviderType)
+			if meta.Origin().ID != "" {
+				installDir := dp.Dir
+				versionDir, err := migrateMarketInstall(installDir)
+				if err == nil {
+					dp, err = plugin.DiscoverPlugin(versionDir, cfg)
+					if err != nil {
+						errs = append(errs, err)
+						continue
+					}
+					dp.InstallDir = installDir
+				} else {
+					logger.Warn("market: could not migrate installed plugin", slog.String("dir", installDir), slog.Any("error", err))
+				}
+			}
+		}
 		p, err := preparePlugin(ctx, manager, dp, logger, "")
 		if err != nil {
 			logger.Error("plugin registration failed",
@@ -132,25 +149,35 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 			return nil, err
 		}
 	}
-	runtimeDP, runtimeDir, err := snapshotPlugin(dp, "")
-	if err != nil {
-		return nil, err
-	}
+	runtimeDP := dp
+	var runtimeDir string
+	var meta *plugin.Metadata
+	var schema *plugin.ConfigSchema
+	var err error
 	accepted := false
 	defer func() {
-		if !accepted {
+		if !accepted && runtimeDir != "" {
 			os.RemoveAll(runtimeDir)
 		}
 	}()
-	meta, schema, err := manager.Bootstrap(ctx, runtimeDP)
-	if errors.Is(err, os.ErrPermission) {
-		os.RemoveAll(runtimeDir)
-		runtimeDP, runtimeDir, err = snapshotPlugin(dp, filepath.Dir(dp.Dir))
-		if err == nil {
-			meta, schema, err = manager.Bootstrap(ctx, runtimeDP)
-		}
+	if dp.InstallDir != "" {
+		meta, schema, err = manager.Bootstrap(ctx, runtimeDP)
+	}
+	if dp.InstallDir == "" || errors.Is(err, os.ErrPermission) {
+		runtimeDP, runtimeDir, err = snapshotPlugin(dp, "")
 		if err != nil {
-			return nil, fmt.Errorf("plugin runtime needs a writable executable directory; configure TMPDIR accordingly: %w", err)
+			return nil, err
+		}
+		meta, schema, err = manager.Bootstrap(ctx, runtimeDP)
+		if errors.Is(err, os.ErrPermission) {
+			os.RemoveAll(runtimeDir)
+			runtimeDP, runtimeDir, err = snapshotPlugin(dp, filepath.Dir(dp.Dir))
+			if err == nil {
+				meta, schema, err = manager.Bootstrap(ctx, runtimeDP)
+			}
+			if err != nil {
+				return nil, fmt.Errorf("plugin runtime needs a writable executable directory; configure TMPDIR accordingly: %w", err)
+			}
 		}
 	}
 	if err != nil {
@@ -201,6 +228,10 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 		}
 		ownsAccess = true
 	}
+	stamps, err := pluginFileStamps(dp)
+	if err != nil {
+		return nil, err
+	}
 	after, err := pluginFingerprint(dp)
 	if err != nil {
 		return nil, err
@@ -213,7 +244,7 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 		usages = defaultAccessUsages(capability)
 	}
 	registered := &registeredPlugin{
-		source: dp, fingerprint: fingerprint, runtimeDir: runtimeDir,
+		source: dp, fingerprint: fingerprint, stamps: stamps, runtimeDir: runtimeDir, runtimePlugin: runtimeDP,
 		capability: capability, accessType: accessType, ownsAccess: ownsAccess,
 		envelopes: envelopes,
 		entry: &CatalogEntry{

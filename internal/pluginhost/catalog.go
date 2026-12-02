@@ -70,7 +70,7 @@ type Catalog struct {
 var catalogSequence atomic.Uint64
 
 func NewCatalog() *Catalog {
-	return &Catalog{plugins: make(map[string]*registeredPlugin), owner: fmt.Sprintf("plugin-catalog-%d", catalogSequence.Add(1)), runtimeDirs: &runtimeDirectorySet{dirs: make(map[string]struct{})}}
+	return &Catalog{plugins: make(map[string]*registeredPlugin), owner: fmt.Sprintf("plugin-catalog-%d", catalogSequence.Add(1)), runtimeDirs: &runtimeDirectorySet{dirs: make(map[string]runtimeDirectoryState)}}
 }
 
 func (c *Catalog) Add(entry *CatalogEntry) {
@@ -285,8 +285,10 @@ func (c *Catalog) publish(p *registeredPlugin) error {
 		return err
 	}
 	providerschema.Envelopes.ReplaceOwner(c.owner+":"+name, p.envelopes)
+	if previous := c.plugins[name]; previous != nil && previous.source.InstallDir != "" && previous.source.Dir != p.source.Dir {
+		c.runtimeDirs.retire(previous.source.Dir)
+	}
 	c.plugins[name] = p
-	c.runtimeDirs.add(p.runtimeDir)
 	c.addRuntimeCleanup(p)
 	c.removeEntryLocked(name)
 	c.entries = append(c.entries, p.entry)
@@ -297,16 +299,15 @@ func (c *Catalog) publish(p *registeredPlugin) error {
 }
 
 func (c *Catalog) addRuntimeCleanup(p *registeredPlugin) {
-	dir := runtimeDirectory{set: c.runtimeDirs, path: p.runtimeDir}
-	switch f := p.factory.(type) {
-	case *pluginDeployerFactory:
-		runtime.AddCleanup(f, removeRuntimeDirectory, dir)
-	case *pluginDnsChallengerFactory:
-		runtime.AddCleanup(f.dp, removeRuntimeDirectory, dir)
-	case *pluginNotifierFactory:
-		runtime.AddCleanup(f, removeRuntimeDirectory, dir)
-	case *pluginPurgerFactory:
-		runtime.AddCleanup(f, removeRuntimeDirectory, dir)
+	if p.runtimeDir != "" {
+		c.runtimeDirs.retain(p.runtimeDir, true)
+		dir := runtimeDirectory{set: c.runtimeDirs, path: p.runtimeDir}
+		runtime.AddCleanup(p.runtimePlugin, releaseRuntimeDirectory, dir)
+	}
+	if p.source.InstallDir != "" {
+		c.runtimeDirs.retain(p.source.Dir, false)
+		dir := runtimeDirectory{set: c.runtimeDirs, path: p.source.Dir}
+		runtime.AddCleanup(p.runtimePlugin, releaseRuntimeDirectory, dir)
 	}
 }
 
@@ -360,7 +361,13 @@ func (c *Catalog) Close() {
 
 type runtimeDirectorySet struct {
 	mu   sync.Mutex
-	dirs map[string]struct{}
+	dirs map[string]runtimeDirectoryState
+}
+
+type runtimeDirectoryState struct {
+	references int
+	retired    bool
+	temporary  bool
 }
 
 type runtimeDirectory struct {
@@ -368,30 +375,59 @@ type runtimeDirectory struct {
 	path string
 }
 
-func (s *runtimeDirectorySet) add(dir string) {
+func (s *runtimeDirectorySet) retain(dir string, temporary bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.dirs[dir] = struct{}{}
+	state := s.dirs[dir]
+	state.references++
+	state.retired = temporary
+	state.temporary = temporary
+	s.dirs[dir] = state
 }
 
-func (s *runtimeDirectorySet) remove(dir string) {
+func (s *runtimeDirectorySet) retire(dir string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := os.RemoveAll(dir); err == nil {
-		delete(s.dirs, dir)
+	state := s.dirs[dir]
+	state.retired = true
+	s.save(dir, state)
+}
+
+func (s *runtimeDirectorySet) release(dir string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	state, ok := s.dirs[dir]
+	if !ok {
+		return
 	}
+	state.references--
+	s.save(dir, state)
+}
+
+func (s *runtimeDirectorySet) save(dir string, state runtimeDirectoryState) {
+	if state.retired && state.references == 0 {
+		if err := os.RemoveAll(dir); err == nil {
+			delete(s.dirs, dir)
+			return
+		}
+	}
+	s.dirs[dir] = state
 }
 
 func (s *runtimeDirectorySet) close() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for dir := range s.dirs {
-		if err := os.RemoveAll(dir); err == nil {
-			delete(s.dirs, dir)
+	for dir, state := range s.dirs {
+		if state.temporary {
+			if err := os.RemoveAll(dir); err == nil {
+				delete(s.dirs, dir)
+			}
+		} else if state.retired && state.references == 0 {
+			s.save(dir, state)
 		}
 	}
 }
 
-func removeRuntimeDirectory(dir runtimeDirectory) {
-	dir.set.remove(dir.path)
+func releaseRuntimeDirectory(dir runtimeDirectory) {
+	dir.set.release(dir.path)
 }
