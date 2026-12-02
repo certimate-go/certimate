@@ -7,6 +7,7 @@ import { App, Button, Card, Spin /*, Tag*/, Typography } from "antd";
 // import { ClientResponseError } from "pocketbase";
 
 // import { getWorkflowTemplate, listWorkflowTemplates } from "@/api/workflowtemplates";
+import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import WorkflowGraphImportModal from "@/components/workflow/WorkflowGraphImportModal";
 // import WorkflowTemplateApplyDrawer from "@/components/workflow/WorkflowTemplateApplyDrawer";
@@ -346,15 +347,12 @@ const WorkflowNew = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
-        <div className="w-full flex-1 md:flex-auto">
-          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("workflow.new.heading")}</h1>
-          <p className="text-sm text-foreground/70">{t("workflow.new.subheading")}</p>
-        </div>
+      <div className="container">
+        <PageHeader title={t("workflow.new.heading")} description={t("workflow.new.subheading")} />
       </div>
 
       <div className="container">
-        <div className="my-1.5">
+        <div className="mt-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             <Card className="size-full" styles={{ body: { padding: "1rem 0.5rem" } }} variant="borderless">
               <div className="flex flex-col gap-3">
@@ -374,7 +372,7 @@ const WorkflowNew = () => {
         {/*
           // TODO: 暂时隐藏工作流模板入口
         <div className="mt-8">
-          <h3>{t("workflow.new.custom_templates.title")}</h3>
+          <h3 className="text-base">{t("workflow.new.custom_templates.title")}</h3>
           <Typography.Text type="secondary">
             <div className="mb-4">{t("workflow.new.custom_templates.subtitle")}</div>
           </Typography.Text>
@@ -400,8 +398,8 @@ const WorkflowNew = () => {
           </div>
         </div> */}
 
-        <div className="mt-8">
-          <h3>{t("workflow.new.templates.title")}</h3>
+        <div className="mt-6">
+          <h3 className="text-base">{t("workflow.new.templates.title")}</h3>
           <Typography.Text type="secondary">
             <div className="mb-4">{t("workflow.new.templates.subtitle")}</div>
           </Typography.Text>

@@ -7,6 +7,7 @@ import { Alert, App, Button, Flex, Form } from "antd";
 import AccessForm, { type AccessFormProps, type AccessFormUsages } from "@/components/access/AccessForm";
 import AccessTestResultPanel from "@/components/access/AccessTestResultPanel";
 import useAccessConnectionTest from "@/components/access/useAccessConnectionTest";
+import PageHeader from "@/components/PageHeader";
 import AccessProviderPicker, { type AccessProviderPickerInstance } from "@/components/provider/AccessProviderPicker";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
@@ -92,11 +93,8 @@ const AccessNew = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
-        <div className="w-full flex-1 md:flex-auto">
-          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("access.new.heading")}</h1>
-          <p className="text-sm text-foreground/70">{t("access.new.subheading")}</p>
-        </div>
+      <div className="container">
+        <PageHeader title={t("access.new.heading")} description={t("access.new.subheading")} />
       </div>
 
       <div className="container">

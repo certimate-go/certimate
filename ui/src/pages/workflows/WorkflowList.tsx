@@ -13,6 +13,7 @@ import { startRun as startWorkflowRun } from "@/api/workflows";
 import CodeTextInput from "@/components/CodeTextInput";
 import DrawerForm from "@/components/DrawerForm";
 import Empty from "@/components/Empty";
+import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import WorkflowGraphExportBox from "@/components/workflow/WorkflowGraphExportBox";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
@@ -447,17 +448,17 @@ const WorkflowList = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
-        <div className="w-full flex-1 md:flex-auto">
-          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("workflow.page.heading")}</h1>
-          <p className="text-sm text-foreground/70">{t("workflow.page.subheading")}</p>
-        </div>
-        <div className="flex w-full justify-start gap-2 md:w-auto md:flex-1 md:justify-end">
-          <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick}></Button>
-          <Button icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
-            <span className="text-sm">{t("workflow.action.create.button")}</span>
-          </Button>
-        </div>
+      <div className="container">
+        <PageHeader
+          title={t("workflow.page.heading")}
+          description={t("workflow.page.subheading")}
+          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
+          action={
+            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
+              <span className="text-sm">{t("workflow.action.create.button")}</span>
+            </Button>
+          }
+        />
       </div>
 
       <div className="container">

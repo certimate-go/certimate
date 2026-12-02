@@ -6,6 +6,7 @@ import { useSize } from "ahooks";
 import { App, Button, Input, type InputRef, Segmented, Skeleton, Spin } from "antd";
 
 import { startRun as startWorkflowRun } from "@/api/workflows";
+import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import { WORKFLOW_RUN_STATUSES } from "@/domain/workflowRun";
 import { useZustandShallowSelector } from "@/hooks";
@@ -112,45 +113,46 @@ const WorkflowDetail = () => {
   return (
     <div className="flex size-full flex-col">
       <div className="px-6 py-4" ref={divHeaderRef}>
-        <div className="relative z-11 container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
-          <div className="w-full flex-1 md:flex-auto">
-            <WorkflowDetailBaseName />
-            <WorkflowDetailBaseDescription />
+        <div className="relative z-11 container">
+          <PageHeader
+            title={<WorkflowDetailBaseName />}
+            description={<WorkflowDetailBaseDescription />}
+            action={
+              <Show when={initialized}>
+                <Button className="flex-1 sm:flex-none" size="large" onClick={handleActiveClick}>
+                  {workflow.enabled ? t("workflow.action.disable.button") : t("workflow.action.enable.button")}
+                </Button>
+                <Button
+                  className="flex-1 sm:flex-none"
+                  disabled={runButtonDisabled}
+                  icon={<IconPlayerPlay size="1.25em" />}
+                  loading={runButtonLoading}
+                  size="large"
+                  type="primary"
+                  onClick={handleRunClick}
+                >
+                  {t("workflow.action.execute.button")}
+                </Button>
+              </Show>
+            }
+          />
 
-            <div className="absolute -bottom-16 left-1/2 z-1 -translate-x-1/2">
-              <Segmented
-                className="shadow-sm"
-                options={tabs.map(([key, label, icon]) => ({
-                  value: key,
-                  label: <span className="px-2 text-sm">{t(label)}</span>,
-                  icon: (
-                    <span className="anticon scale-125" role="img">
-                      {icon}
-                    </span>
-                  ),
-                }))}
-                size="large"
-                value={tabValue}
-                onChange={handleTabChange}
-              />
-            </div>
-          </div>
-          <div className="flex w-full justify-start gap-2 md:w-auto md:flex-1 md:justify-end">
-            <Show when={initialized}>
-              <Button size="large" onClick={handleActiveClick}>
-                {workflow.enabled ? t("workflow.action.disable.button") : t("workflow.action.enable.button")}
-              </Button>
-              <Button
-                disabled={runButtonDisabled}
-                icon={<IconPlayerPlay size="1.25em" />}
-                loading={runButtonLoading}
-                size="large"
-                type="primary"
-                onClick={handleRunClick}
-              >
-                {t("workflow.action.execute.button")}
-              </Button>
-            </Show>
+          <div className="absolute -bottom-16 left-1/2 z-1 -translate-x-1/2">
+            <Segmented
+              className="shadow-sm"
+              options={tabs.map(([key, label, icon]) => ({
+                value: key,
+                label: <span className="px-2 text-sm">{t(label)}</span>,
+                icon: (
+                  <span className="anticon scale-125" role="img">
+                    {icon}
+                  </span>
+                ),
+              }))}
+              size="large"
+              value={tabValue}
+              onChange={handleTabChange}
+            />
           </div>
         </div>
       </div>
@@ -225,23 +227,24 @@ const WorkflowDetailBaseName = () => {
 
   return (
     <div className="group/input relative flex items-center gap-1">
-      <h1 className={mergeCls("text-2xl/normal font-medium text-foreground/80", { invisible: editing })} onDoubleClick={handleEditClick}>
+      <div className={mergeCls({ invisible: editing })} onDoubleClick={handleEditClick}>
         <Show when={initialized} fallback={<Spin />}>
           {workflow.name || t("workflow.detail.baseinfo.name.placeholder")}
         </Show>
-      </h1>
+      </div>
       <Show when={initialized}>
         <Button
-          className={mergeCls("mb-2 opacity-0 transition-opacity group-hover/input:opacity-100", {
+          className={mergeCls("opacity-0 transition-opacity group-hover/input:opacity-100", {
             invisible: editing,
           })}
           icon={<IconEdit size="1.25em" stroke="1.25" />}
+          size="small"
           type="text"
           onClick={handleEditClick}
         />
       </Show>
       <Input
-        className={mergeCls("absolute top-0 left-0", editing ? "block" : "hidden")}
+        className={mergeCls("absolute top-1/2 left-1/2 -translate-1/2", editing ? "block" : "hidden")}
         ref={inputRef}
         maxLength={100}
         placeholder={t("workflow.detail.baseinfo.name.placeholder")}
@@ -305,23 +308,24 @@ const WorkflowDetailBaseDescription = () => {
 
   return (
     <div className="group/input relative flex items-center gap-1">
-      <p className={mergeCls("text-sm text-foreground/70", { invisible: editing })} onDoubleClick={handleEditClick}>
+      <div className={mergeCls({ invisible: editing })} onDoubleClick={handleEditClick}>
         <Show when={initialized} fallback={"\u00A0"}>
           {workflow.description || t("workflow.detail.baseinfo.description.placeholder")}
         </Show>
-      </p>
+      </div>
       <Show when={initialized}>
         <Button
-          className={mergeCls("mb-4 opacity-0 transition-opacity group-hover/input:opacity-100", {
+          className={mergeCls("opacity-0 transition-opacity group-hover/input:opacity-100", {
             invisible: editing,
           })}
           icon={<IconEdit size="1.25em" stroke="1.25" />}
+          size="small"
           type="text"
           onClick={handleEditClick}
         />
       </Show>
       <Input
-        className={mergeCls("absolute top-0 left-0", editing ? "block" : "hidden")}
+        className={mergeCls("absolute top-1/2 left-1/2 -translate-1/2", editing ? "block" : "hidden")}
         ref={inputRef}
         maxLength={100}
         placeholder={t("workflow.detail.baseinfo.description.placeholder")}

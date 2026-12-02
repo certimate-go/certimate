@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { IconCheck, IconChevronDown, IconDots, IconFilter, IconRefresh, IconServer, IconSettings, IconTrash, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconDots, IconFilter, IconReload, IconServer, IconSettings, IconTrash, IconX } from "@tabler/icons-react";
 import { Alert, App, Button, Card, Dropdown, Empty, Pagination, Select, Skeleton, Tag, Typography, theme } from "antd";
 import { ClientResponseError } from "pocketbase";
 
@@ -22,6 +22,7 @@ import {
   officialChecksumErrorSchema,
   updatePlugin,
 } from "@/api/pluginmarket";
+import PageHeader from "@/components/PageHeader";
 import MarketCard from "@/components/plugin/MarketCard";
 import MarketSourcesModal from "@/components/plugin/MarketSourcesModal";
 import OfficialMarketMirrorModal from "@/components/plugin/OfficialMarketMirrorModal";
@@ -396,34 +397,34 @@ const PluginList = () => {
 
   return (
     <div className="px-6 py-4">
-      <header className="container mb-4 flex flex-wrap items-start justify-between gap-2 md:gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("plugin.page.heading")}</h1>
-          <p className="text-sm text-foreground/70">{t("plugin.page.subheading")}</p>
-        </div>
-        <Dropdown
-          placement="bottomRight"
-          trigger={["click"]}
-          menu={{
-            items: [
-              {
-                key: "refresh",
-                label: t("plugin.market.action.refresh"),
-                icon: <IconRefresh size={16} className={listing?.refreshing ? "animate-spin" : undefined} />,
-                disabled: loading || listing?.refreshing,
-                onClick: () => void loadListing(true),
-              },
-              { type: "divider" },
-              { key: "markets", label: t("plugin.market.sources.manage"), icon: <IconSettings size={16} />, onClick: () => setSourcesOpen(true) },
-              { key: "mirror", label: t("plugin.market.mirror.title"), icon: <IconServer size={16} />, onClick: () => setMirrorOpen(true) },
-            ],
-          }}
-        >
-          <Button className="text-sm" size="large" icon={<IconDots size="1.25em" />} aria-haspopup="menu">
-            {t("plugin.market.action.market_actions")}
-          </Button>
-        </Dropdown>
-      </header>
+      <div className="container">
+        <PageHeader
+          title={t("plugin.page.heading")}
+          description={t("plugin.page.subheading")}
+          extra={
+            <>
+              <Button
+                icon={<IconReload size="1.25em" stroke="1.5" />}
+                loading={loading || listing?.refreshing}
+                size="large"
+                onClick={() => void loadListing(true)}
+              />
+              <Dropdown
+                placement="bottomRight"
+                trigger={["click"]}
+                menu={{
+                  items: [
+                    { key: "markets", label: t("plugin.market.sources.manage"), icon: <IconSettings size={16} />, onClick: () => setSourcesOpen(true) },
+                    { key: "mirror", label: t("plugin.market.mirror.title"), icon: <IconServer size={16} />, onClick: () => setMirrorOpen(true) },
+                  ],
+                }}
+              >
+                <Button icon={<IconDots size="1.25em" stroke="1.5" />} size="large" aria-haspopup="menu" />
+              </Dropdown>
+            </>
+          }
+        />
+      </div>
 
       <div className="container">
         <div className="flex flex-wrap items-center gap-2 md:gap-4">

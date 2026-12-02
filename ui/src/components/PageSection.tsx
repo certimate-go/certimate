@@ -2,13 +2,13 @@ import { Card } from "antd";
 
 import { mergeCls } from "@/utils/css";
 
-export interface SectionProps {
+export interface PageSectionProps {
   className?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }
 
-export const Section = ({ className, style, children }: SectionProps) => {
+const PageSection = ({ className, style, children }: PageSectionProps) => {
   return (
     <section className={className} style={style}>
       {children}
@@ -16,13 +16,13 @@ export const Section = ({ className, style, children }: SectionProps) => {
   );
 };
 
-export interface SectionGridProps {
+export interface PageSectionColProps {
   className?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }
 
-const SectionGrid = ({ className, style, children }: SectionGridProps) => {
+export const PageSectionCol = ({ className, style, children }: PageSectionColProps) => {
   return (
     <div className={mergeCls("space-y-6 overflow-hidden", className)} style={style}>
       {children}
@@ -30,10 +30,11 @@ const SectionGrid = ({ className, style, children }: SectionGridProps) => {
   );
 };
 
-export interface SectionCardProps {
+export interface PageSectionCardProps {
   className?: string;
   classNames?: {
     root?: string;
+    card?: string;
     header?: string;
     extra?: string;
     body?: string;
@@ -41,6 +42,7 @@ export interface SectionCardProps {
   style?: React.CSSProperties;
   styles?: {
     root?: React.CSSProperties;
+    card?: React.CSSProperties;
     header?: React.CSSProperties;
     extra?: React.CSSProperties;
     body?: React.CSSProperties;
@@ -48,21 +50,21 @@ export interface SectionCardProps {
   children?: React.ReactNode;
   extra?: React.ReactNode;
   size?: "small" | "medium";
-  subtitle?: React.ReactNode;
+  description?: React.ReactNode;
   title?: React.ReactNode;
 }
 
-const SectionCard = ({ className, classNames, style, styles, children, extra, size = "medium", subtitle, title }: SectionCardProps) => {
+export const PageSectionCard = ({ className, classNames, style, styles, children, extra, size = "medium", description, title }: PageSectionCardProps) => {
   return (
-    <Section className={className} style={style}>
+    <PageSection className={mergeCls(className, classNames?.root)} style={{ ...style, ...styles?.root }}>
       <Card
-        className={mergeCls("size-full", classNames?.root)}
+        className={mergeCls("size-full", classNames?.card)}
         classNames={{
           header: classNames?.header,
           extra: classNames?.extra,
           body: classNames?.body,
         }}
-        style={styles?.root}
+        style={styles?.card}
         styles={{
           header: styles?.header,
           extra: styles?.extra,
@@ -70,10 +72,10 @@ const SectionCard = ({ className, classNames, style, styles, children, extra, si
         }}
         size={size}
         title={
-          (title || subtitle) && (
-            <div className={mergeCls("mb-0 overflow-hidden", subtitle ? "mt-4" : "mt-2")}>
+          (title || description) && (
+            <div className={mergeCls("mb-0 overflow-hidden", description ? "mt-4" : "mt-2")}>
               {title && <h2 className="truncate text-base font-semibold">{title}</h2>}
-              {subtitle && <p className="text-sm font-normal whitespace-normal text-foreground/70">{subtitle}</p>}
+              {description && <p className="text-sm font-normal whitespace-normal text-foreground/70">{description}</p>}
             </div>
           )
         }
@@ -81,11 +83,11 @@ const SectionCard = ({ className, classNames, style, styles, children, extra, si
       >
         {children}
       </Card>
-    </Section>
+    </PageSection>
   );
 };
 
-export default Object.assign(Section, {
-  Grid: SectionGrid,
-  Card: SectionCard,
+export default Object.assign(PageSection, {
+  Col: PageSectionCol,
+  Card: PageSectionCard,
 });

@@ -3,6 +3,8 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { IconDatabaseCog, IconHeartRateMonitor, IconInfoCircle, IconPalette, IconRobot, IconShieldLock } from "@tabler/icons-react";
 import { Card, Menu, Tabs } from "antd";
 
+import PageHeader from "@/components/PageHeader";
+
 const Settings = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -31,11 +33,8 @@ const Settings = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
-        <div className="w-full flex-1 md:flex-auto">
-          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("settings.page.heading")}</h1>
-          <p className="text-sm text-foreground/70">{t("settings.page.subheading")}</p>
-        </div>
+      <div className="container">
+        <PageHeader title={t("settings.page.heading")} description={t("settings.page.subheading")} />
       </div>
 
       <div className="container">

@@ -23,6 +23,7 @@ import { ClientResponseError } from "pocketbase";
 
 import { get as getStatistics } from "@/api/statistics";
 import Empty from "@/components/Empty";
+import PageHeader from "@/components/PageHeader";
 import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDrawer";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { APP_DOWNLOAD_URL } from "@/domain/app";
@@ -37,22 +38,22 @@ const Dashboard = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-4">
-        <h1 className="text-2xl/normal font-medium text-foreground/80">{t("dashboard.page.heading")}</h1>
+      <div className="container">
+        <PageHeader title={t("dashboard.page.heading")} />
       </div>
 
       <div className="container">
-        <div className="my-1.5">
+        <div className="-mt-2">
           <StatisticCards />
         </div>
 
-        <div className="mt-8">
-          <h3>{t("dashboard.shortcut")}</h3>
+        <div className="mt-6">
+          <h2 className="text-base">{t("dashboard.shortcut")}</h2>
           <Shortcuts />
         </div>
 
-        <div className="mt-8">
-          <h3>{t("dashboard.recent_workflow_runs")}</h3>
+        <div className="mt-6">
+          <h2 className="text-base">{t("dashboard.recent_workflow_runs")}</h2>
           <WorkflowRunHistoryTable />
         </div>
       </div>

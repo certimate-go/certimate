@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { Tabs } from "antd";
 
+import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 
 import PresetListNotifyTemplates from "./PresetListNotifyTemplates";
@@ -30,11 +31,8 @@ const PresetList = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
-        <div className="w-full flex-1 md:flex-auto">
-          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("preset.page.heading")}</h1>
-          <p className="text-sm text-foreground/70">{t("preset.page.subheading")}</p>
-        </div>
+      <div className="container">
+        <PageHeader title={t("preset.page.heading")} description={t("preset.page.subheading")} />
       </div>
 
       <div className="container">

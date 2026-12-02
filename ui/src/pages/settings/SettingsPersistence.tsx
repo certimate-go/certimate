@@ -6,7 +6,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
-import Section from "@/components/Section";
+import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type PersistenceSettingsContent } from "@/domain/settings";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
@@ -41,11 +41,11 @@ const SettingsPersistence = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <Section.Grid>
+      <PageSection.Col>
         <SettingsPersistenceAlerting />
 
         <SettingsPersistenceDataRetention />
-      </Section.Grid>
+      </PageSection.Col>
     </InternalSettingsContext.Provider>
   );
 };
@@ -83,7 +83,7 @@ const SettingsPersistenceAlerting = () => {
   };
 
   return (
-    <Section.Card title={t("settings.persistence.alerting.title")}>
+    <PageSection.Card title={t("settings.persistence.alerting.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
           <Form.Item
@@ -109,7 +109,7 @@ const SettingsPersistenceAlerting = () => {
           </Form.Item>
         </Form>
       </Show>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 
@@ -151,7 +151,7 @@ const SettingsPersistenceDataRetention = () => {
   };
 
   return (
-    <Section.Card title={t("settings.persistence.data_retention.title")}>
+    <PageSection.Card title={t("settings.persistence.data_retention.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
           <Form.Item
@@ -193,7 +193,7 @@ const SettingsPersistenceDataRetention = () => {
           </Form.Item>
         </Form>
       </Show>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 

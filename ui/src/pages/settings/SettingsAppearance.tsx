@@ -4,20 +4,20 @@ import { Button, Form, Radio, type RadioChangeEvent, Select, theme } from "antd"
 
 import { useAppLocaleMenuItems } from "@/components/AppLocale";
 import { useAppThemeMenuItems } from "@/components/AppTheme";
-import Section from "@/components/Section";
+import PageSection from "@/components/PageSection";
 import { useAntdForm, useAppSettings, useBrowserTheme } from "@/hooks";
 
 import { withBasePath } from "@/utils/url";
 
 const SettingsAppearance = () => {
   return (
-    <Section.Grid>
+    <PageSection.Col>
       <SettingsAppearanceTheme />
 
       <SettingsAppearanceLanguage />
 
       <SettingsAppearancePreferences />
-    </Section.Grid>
+    </PageSection.Col>
   );
 };
 
@@ -49,7 +49,7 @@ const SettingsAppearanceTheme = () => {
   };
 
   return (
-    <Section.Card title={t("settings.appearance.theme.title")} subtitle={t("settings.appearance.theme.subtitle")}>
+    <PageSection.Card title={t("settings.appearance.theme.title")} description={t("settings.appearance.theme.subtitle")}>
       <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
         <Form.Item name="value" help={formChanged ? t("settings.appearance.theme.form.value.help") : void 0}>
           <Radio.Group block onChange={handleRadioChange}>
@@ -74,7 +74,7 @@ const SettingsAppearanceTheme = () => {
           </Button>
         </Form.Item>
       </Form>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 
@@ -103,7 +103,7 @@ const SettingsAppearanceLanguage = () => {
   };
 
   return (
-    <Section.Card title={t("settings.appearance.language.title")} subtitle={t("settings.appearance.language.subtitle")}>
+    <PageSection.Card title={t("settings.appearance.language.title")} description={t("settings.appearance.language.subtitle")}>
       <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
         <Form.Item name="value" help={formChanged ? t("settings.appearance.language.form.value.help") : void 0}>
           <Select
@@ -123,7 +123,7 @@ const SettingsAppearanceLanguage = () => {
           </Button>
         </Form.Item>
       </Form>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 
@@ -159,7 +159,7 @@ const SettingsAppearancePreferences = () => {
   };
 
   return (
-    <Section.Card title={t("settings.appearance.preferences.title")} subtitle={t("settings.appearance.preferences.subtitle")}>
+    <PageSection.Card title={t("settings.appearance.preferences.title")} description={t("settings.appearance.preferences.subtitle")}>
       <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
         <Form.Item name="defaultPerPage" label={t("settings.appearance.preferences.form.default_per_page.label")}>
           <Select
@@ -187,7 +187,7 @@ const SettingsAppearancePreferences = () => {
           </Button>
         </Form.Item>
       </Form>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 

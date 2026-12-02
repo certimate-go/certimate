@@ -6,7 +6,8 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
-import Section from "@/components/Section";
+import PageHeader from "@/components/PageHeader";
+import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type CAProviderType, CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
@@ -37,30 +38,29 @@ const ACMEAuthorities = () => {
   };
 
   return (
-    <InternalSettingsContext.Provider
-      value={{
-        loading: loading,
-        settings: settings!,
-        updateSettings: updateContextSettings,
-      }}
-    >
-      <div className="px-6 py-4">
-        <div className="container mb-6">
-          <h1 className="text-2xl font-medium text-foreground/80">{t("acme.ca.heading")}</h1>
-          <p className="mt-1 text-sm text-foreground/70">{t("acme.ca.subheading")}</p>
-        </div>
+    <div className="px-6 py-4">
+      <div className="container">
+        <PageHeader title={t("acme.ca.heading")} description={t("acme.ca.subheading")} />
+      </div>
 
-        <div className="container">
-          <Section.Grid>
+      <div className="container">
+        <InternalSettingsContext.Provider
+          value={{
+            loading: loading,
+            settings: settings!,
+            updateSettings: updateContextSettings,
+          }}
+        >
+          <PageSection.Col>
             <div>
               <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.tips") }}></span>} />
             </div>
 
             <InternalSettings />
-          </Section.Grid>
-        </div>
+          </PageSection.Col>
+        </InternalSettingsContext.Provider>
       </div>
-    </InternalSettingsContext.Provider>
+    </div>
   );
 };
 
@@ -94,7 +94,7 @@ const InternalSettings = () => {
   }, [settings.provider]);
 
   return (
-    <Section.Card title={t("acme.ca.sslprovider.title")}>
+    <PageSection.Card title={t("acme.ca.sslprovider.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form form={formInst} layout="vertical" initialValues={{ provider: providerValue }}>
           <Form.Item
@@ -164,7 +164,7 @@ const InternalSettings = () => {
           })()}
         </div>
       </Show>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 

@@ -10,6 +10,7 @@ import { ClientResponseError } from "pocketbase";
 import { revoke as revokeCertificate } from "@/api/certificates";
 import CertificateDetailDrawer from "@/components/certificate/CertificateDetailDrawer";
 import Empty from "@/components/Empty";
+import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import { CERTIFICATE_SOURCES, type CertificateModel } from "@/domain/certificate";
 import { useAppSettings, useZustandShallowSelector } from "@/hooks";
@@ -449,14 +450,12 @@ const CertificateList = () => {
 
   return (
     <div className="px-6 py-4">
-      <div className="container mb-4 flex flex-wrap gap-2 md:flex-nowrap md:gap-4">
-        <div className="w-full flex-1 md:flex-auto">
-          <h1 className="text-2xl/normal font-medium text-foreground/80">{t("certificate.page.heading")}</h1>
-          <p className="text-sm text-foreground/70">{t("certificate.page.subheading")}</p>
-        </div>
-        <div className="flex w-full justify-start gap-2 md:w-auto md:flex-1 md:justify-end">
-          <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick}></Button>
-        </div>
+      <div className="container">
+        <PageHeader
+          title={t("certificate.page.heading")}
+          description={t("certificate.page.subheading")}
+          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
+        />
       </div>
 
       <div className="container">

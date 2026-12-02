@@ -144,7 +144,7 @@ const ConsoleLayout = () => {
                 <div className="size-full backdrop-blur-[1px]"></div>
               </div>
             </div>
-            <div className="flex size-full items-center justify-between overflow-hidden px-4">
+            <div className="flex size-full items-center justify-between overflow-hidden px-6">
               <div className="flex items-center gap-4">
                 <SiderMenuDrawer trigger={<Button icon={<IconMenu2 size="1.25em" />} />} />
               </div>

@@ -6,7 +6,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
-import Section from "@/components/Section";
+import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type SSLProviderSettingsContent } from "@/domain/settings";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
@@ -41,9 +41,9 @@ const SettingsACME = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <Section.Grid>
+      <PageSection.Col>
         <SettingsACMEOthers />
-      </Section.Grid>
+      </PageSection.Col>
     </InternalSettingsContext.Provider>
   );
 };
@@ -82,7 +82,7 @@ const SettingsACMEOthers = () => {
   };
 
   return (
-    <Section.Card title={t("settings.acme.others.title")}>
+    <PageSection.Card title={t("settings.acme.others.title")}>
       <Show when={!loading} fallback={<Skeleton active />}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
           <Form.Item
@@ -109,7 +109,7 @@ const SettingsACMEOthers = () => {
           </Form.Item>
         </Form>
       </Show>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 

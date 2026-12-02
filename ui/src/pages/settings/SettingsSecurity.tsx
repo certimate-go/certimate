@@ -5,18 +5,18 @@ import { App, Button, Flex, Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import Section from "@/components/Section";
+import PageSection from "@/components/PageSection";
 import { useAntdForm } from "@/hooks";
 import { authWithPassword, getAuthStore, save as saveAdmin } from "@/repository/admin";
 import { unwrapErrMsg } from "@/utils/error";
 
 const SettingsSecurity = () => {
   return (
-    <Section.Grid>
+    <PageSection.Col>
       <SettingsSecurityUsername />
 
       <SettingsSecurityPassword />
-    </Section.Grid>
+    </PageSection.Col>
   );
 };
 
@@ -74,7 +74,7 @@ const SettingsSecurityUsername = () => {
   };
 
   return (
-    <Section.Card title={t("settings.security.username.title")} subtitle={t("settings.security.username.subtitle")}>
+    <PageSection.Card title={t("settings.security.username.title")} description={t("settings.security.username.subtitle")}>
       <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
         {formVisible ? (
           <>
@@ -105,7 +105,7 @@ const SettingsSecurityUsername = () => {
           </>
         )}
       </Form>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 
@@ -174,7 +174,7 @@ const SettingsSecurityPassword = () => {
   };
 
   return (
-    <Section.Card title={t("settings.security.password.title")} subtitle={t("settings.security.password.subtitle")}>
+    <PageSection.Card title={t("settings.security.password.title")} description={t("settings.security.password.subtitle")}>
       <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
         {formVisible ? (
           <>
@@ -209,7 +209,7 @@ const SettingsSecurityPassword = () => {
           </>
         )}
       </Form>
-    </Section.Card>
+    </PageSection.Card>
   );
 };
 
