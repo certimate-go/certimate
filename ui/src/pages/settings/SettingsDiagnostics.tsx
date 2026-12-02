@@ -73,14 +73,7 @@ const SettingsDiagnosticsLogs = () => {
       title={t("settings.diagnostics.logs.title")}
       extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} type="text" onClick={handleReloadClick} />}
     >
-      <Card
-        className="size-full overflow-hidden bg-stone-950 text-stone-200"
-        styles={{
-          body: {
-            padding: "0.25rem",
-          },
-        }}
-      >
+      <Card className="size-full overflow-hidden bg-stone-950 text-stone-200" styles={{ body: { padding: "0.25rem" } }}>
         <div className="relative">
           <Show>
             <Show.Case when={loading}>

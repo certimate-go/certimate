@@ -52,12 +52,7 @@ const AccessProviderPicker = forwardRef<AccessProviderPickerInstance, AccessProv
         <div className="group/provider size-full" key={provider.type}>
           <Card
             className={mergeCls("size-full overflow-hidden shadow", provider.builtin ? "cursor-not-allowed" : void 0)}
-            styles={{
-              body: {
-                height: "100%",
-                padding: "1.25rem 1rem",
-              },
-            }}
+            styles={{ body: { height: "100%", padding: "1.25rem 1rem" } }}
             hoverable
             onClick={() => {
               if (provider.builtin) {

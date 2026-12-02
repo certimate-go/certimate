@@ -174,9 +174,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
   return (
     <Drawer
       styles={{
-        header: {
-          paddingBottom: anchor ? 0 : void 0,
-        },
+        header: { paddingBottom: anchor ? 0 : void 0 },
       }}
       afterOpenChange={(open) => !open && afterClose?.()}
       autoFocus

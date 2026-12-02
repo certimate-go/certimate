@@ -155,11 +155,7 @@ const WorkflowDetailDesign = () => {
       <Card
         className="size-full overflow-hidden"
         styles={{
-          body: {
-            position: "relative",
-            height: "100%",
-            padding: 0,
-          },
+          body: { position: "relative", height: "100%", padding: 0 },
         }}
       >
         <WorkflowDesigner

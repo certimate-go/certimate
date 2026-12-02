@@ -128,12 +128,7 @@ const WorkflowRunProcess = ({ runData }: { runData: WorkflowRunModel }) => {
       <Card
         className="size-full overflow-hidden"
         styles={{
-          body: {
-            position: "relative",
-            height: "240px",
-            padding: 0,
-            cursor: "grab",
-          },
+          body: { position: "relative", height: "240px", padding: 0, cursor: "grab" },
         }}
       >
         <WorkflowDesigner

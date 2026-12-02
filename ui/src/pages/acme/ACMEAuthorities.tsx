@@ -107,11 +107,8 @@ const InternalSettings = () => {
               {providers.map((provider) => (
                 <Card
                   key={provider.value}
-                  className={mergeCls("relative overflow-hidden", { ["border-primary"]: providerValue === provider.value })}
-                  style={{ width: 280 }}
-                  styles={{
-                    body: { padding: 0 },
-                  }}
+                  className={mergeCls("relative overflow-hidden w-full sm:w-[280px] md:w-[240px]", { ["border-primary"]: providerValue === provider.value })}
+                  styles={{ body: { padding: 0 } }}
                   hoverable
                   onClick={() => setProviderValue(provider.value)}
                 >

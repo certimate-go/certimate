@@ -117,14 +117,7 @@ const PresetListScriptTemplates = () => {
         <div className="h-40">
           <Card
             className="size-full text-gray-500 transition-all select-none hover:text-stone-800 dark:hover:text-stone-200"
-            styles={{
-              root: {
-                height: "100%",
-              },
-              body: {
-                height: "100%",
-              },
-            }}
+            classNames={{ body: "!h-full" }}
             hoverable
             onClick={handleCreateClick}
           >
@@ -141,13 +134,8 @@ const PresetListScriptTemplates = () => {
               key={template.name}
               className="size-full"
               styles={{
-                body: {
-                  height: "100%",
-                  padding: "1rem",
-                },
-                header: {
-                  padding: "0.5rem 1rem",
-                },
+                body: { height: "100%", padding: "1rem" },
+                header: { padding: "0.5rem 1rem" },
               }}
               extra={
                 <Dropdown
