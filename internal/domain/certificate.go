@@ -13,7 +13,11 @@ import (
 	xcertx509 "github.com/certimate-go/certimate/pkg/utils/cert/x509"
 )
 
-const CollectionNameCertificate = "certificate"
+const (
+	CollectionNameCertificate               = "certificate"
+	CollectionNameCertificateSummary        = "certificate_summary"
+	CollectionNameWorkflowCertificateExpiry = "workflow_certificate_expiry"
+)
 
 type Certificate struct {
 	Meta

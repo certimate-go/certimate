@@ -10,6 +10,7 @@ import CertificateDetail from "./CertificateDetail";
 
 export interface CertificateDetailDrawerProps {
   afterClose?: () => void;
+  certificateId?: string;
   data?: CertificateModel;
   loading?: boolean;
   open?: boolean;
@@ -17,7 +18,7 @@ export interface CertificateDetailDrawerProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-const CertificateDetailDrawer = ({ afterClose, data, loading, trigger, ...props }: CertificateDetailDrawerProps) => {
+const CertificateDetailDrawer = ({ afterClose, data, certificateId = data?.id, loading, trigger, ...props }: CertificateDetailDrawerProps) => {
   const [open, setOpen] = useControllableValue<boolean>(props, {
     valuePropName: "open",
     defaultValuePropName: "defaultOpen",
@@ -41,7 +42,7 @@ const CertificateDetailDrawer = ({ afterClose, data, loading, trigger, ...props 
         size="large"
         title={
           <Flex align="center" justify="space-between" gap="small">
-            <div className="flex-1 truncate">{data ? `Certificate #${data.id}` : "Certificate"}</div>
+            <div className="flex-1 truncate">{certificateId ? `Certificate #${certificateId}` : "Certificate"}</div>
             <Button
               className="ant-drawer-close"
               style={{ marginInline: 0 }}
@@ -64,7 +65,8 @@ const CertificateDetailDrawer = ({ afterClose, data, loading, trigger, ...props 
 
 const useDrawer = () => {
   type DataType = CertificateDetailDrawerProps["data"];
-  const [data, setData, getData] = useGetState<DataType>();
+  const [data, setData] = useState<DataType>();
+  const [certificateId, setCertificateId, getCertificateId] = useGetState<string>();
   const [loading, setLoading] = useState<boolean>();
   const [open, setOpen] = useState(false);
 
@@ -78,43 +80,39 @@ const useDrawer = () => {
         startTransition(() => {
           if (!open) {
             setData(void 0);
+            setCertificateId(void 0);
             setLoading(void 0);
           }
         });
       },
+      certificateId,
       data,
       loading,
       open,
       onOpenChange,
     },
 
-    open: ({ data, loading }: { data: NonNullable<DataType>; loading?: boolean }) => {
-      setData(data);
-      setLoading(loading);
+    open: (id: string) => {
+      setCertificateId(id);
+      setData(void 0);
+      setLoading(true);
       setOpen(true);
 
       return {
-        safeUpdate: ({ data, loading }: { data?: NonNullable<DataType>; loading?: boolean }) => {
-          if (data != null) {
-            if (data.id !== getData()?.id) return; // 确保数据不脏读
-
-            setData(data);
-          }
-
-          if (loading != null) {
-            setLoading(loading);
-          }
+        resolve: (data: NonNullable<DataType>) => {
+          if (getCertificateId() !== id) return;
+          setData(data);
+          setLoading(false);
+        },
+        reject: () => {
+          if (getCertificateId() !== id) return;
+          setOpen(false);
         },
       };
-    },
-    close: () => {
-      setOpen(false);
     },
   };
 };
 
-const _default = Object.assign(CertificateDetailDrawer, {
-  useDrawer,
-});
+CertificateDetailDrawer.useDrawer = useDrawer;
 
-export default _default;
+export default CertificateDetailDrawer;

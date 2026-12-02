@@ -52,6 +52,13 @@
       "manual": "Manual"
     },
     "last_run_at": "Last run at",
+    "certificate_expiry": {
+      "title": "Output certificate expiry",
+      "certificate_count": "{{count}} certificates",
+      "view_certificates_one": "View {{count}} certificate",
+      "view_certificates_other": "View {{count}} certificates",
+      "load_error": "Could not load expiry dates"
+    },
     "state": {
       "": "Active",
       "filter": {

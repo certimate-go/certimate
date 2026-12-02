@@ -7,6 +7,7 @@ import {
   IconBox,
   IconCertificate,
   IconCirclePlus,
+  IconClockExclamation,
   IconConfetti,
   IconExternalLink,
   IconHexagonLetterC,
@@ -87,6 +88,14 @@ const StatisticCard = ({
       loading={loading}
       variant="borderless"
       onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={(event) => {
+        if (onClick && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onClick();
+        }
+      }}
     >
       <div className="relative overflow-hidden pt-6 pr-4 pb-4 pl-6">
         <div className="absolute inset-0 z-0 bg-stone-200 opacity-10">
@@ -100,7 +109,7 @@ const StatisticCard = ({
           />
         </div>
         <div className="mb-2">
-          <div className="truncate text-sm font-medium text-white/75">{label}</div>
+          <div className="line-clamp-2 text-sm font-medium text-white/75">{label}</div>
         </div>
         <div className="relative flex items-center justify-between">
           <div className="truncate text-4xl font-medium text-white">{value}</div>
@@ -125,7 +134,7 @@ const StatisticCards = ({ className, style }: { className?: string; style?: Reac
     md: { flex: "50%" },
     lg: { flex: "33.3333%" },
     xl: { flex: "33.3333%" },
-    xxl: { flex: "20%" },
+    xxl: { flex: "calc(100% / 6)" },
   };
   const cardStylesFn = (color: string) => ({
     background:
@@ -164,6 +173,16 @@ const StatisticCards = ({ className, style }: { className?: string; style?: Reac
             loading={loading}
             value={statistics?.certificateTotal ?? "-"}
             onClick={() => navigate("/certificates")}
+          />
+        </Col>
+        <Col className="overflow-hidden" {...cardGridSpans}>
+          <StatisticCard
+            style={cardStylesFn("var(--color-primary)")}
+            icon={<IconClockExclamation size={48} />}
+            label={t("dashboard.statistics.expiring_without_replacement")}
+            loading={loading}
+            value={statistics?.certificateExpiringWithoutReplacement ?? "-"}
+            onClick={() => navigate("/certificates?state=expiringWithoutReplacement")}
           />
         </Col>
         <Col className="overflow-hidden" {...cardGridSpans}>

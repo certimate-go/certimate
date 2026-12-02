@@ -8,6 +8,7 @@
   "statistics": {
     "all_certificates": "所有证书",
     "expiring_soon_certificates": "即将过期证书",
+    "expiring_without_replacement": "临期且暂无新版",
     "expired_certificates": "已过期证书",
     "all_workflows": "所有工作流",
     "enabled_workflows": "已启用工作流"

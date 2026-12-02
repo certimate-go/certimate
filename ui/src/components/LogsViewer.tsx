@@ -102,7 +102,7 @@ const InternalLogGroup = ({ group, showTime, showLineBreaks }: { group: LogGroup
 };
 
 const LogsViewer = ({ className, style, items = [], showTime = true, showLineBreaks = true }: LogViewerProps) => {
-  const grouped = "group" in items[0];
+  const grouped = items.length > 0 && "group" in items[0];
 
   return (
     <div className={mergeCls("overflow-hidde w-full bg-stone-950 select-auto", className)} style={style}>

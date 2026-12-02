@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { IconCirclePlus, IconCopy, IconDots, IconEdit, IconHierarchy3, IconPlayerPlay, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
-import { useControllableValue, useRequest } from "ahooks";
+import { useControllableValue, useMount, useRequest } from "ahooks";
 import { App, Button, Dropdown, Form, Input, Segmented, Skeleton, Switch, Table, type TableProps, Typography, theme } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
@@ -15,11 +15,14 @@ import DrawerForm from "@/components/DrawerForm";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
+import WorkflowCertificateExpirations from "@/components/workflow/WorkflowCertificateExpirations";
 import WorkflowGraphExportBox from "@/components/workflow/WorkflowGraphExportBox";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS, type WorkflowModel, duplicateNodes } from "@/domain/workflow";
-import { useAntdForm, useAppSettings } from "@/hooks";
+import { useAntdForm, useAppSettings, useZustandShallowSelector } from "@/hooks";
 import { get as getWorkflow, list as listWorkflows, remove as removeWorkflow, save as saveWorkflow } from "@/repository/workflow";
+import { getWorkflowCertificateExpirations } from "@/repository/workflowCertificateExpirations";
+import { usePersistenceSettingsStore } from "@/stores/settings";
 import { unwrapErrMsg } from "@/utils/error";
 
 const WorkflowList = () => {
@@ -33,6 +36,10 @@ const WorkflowList = () => {
   const { message, modal, notification } = App.useApp();
 
   const { appSettings: globalAppSettings } = useAppSettings();
+  const { settings: persistenceSettings, loadSettings: loadPersistenceSettings } = usePersistenceSettingsStore(
+    useZustandShallowSelector(["settings", "loadSettings"])
+  );
+  useMount(() => loadPersistenceSettings(false));
 
   const [filters, setFilters] = useState<Record<string, unknown>>(() => {
     return {
@@ -49,6 +56,13 @@ const WorkflowList = () => {
   const [tableData, setTableData] = useState<WorkflowModel[]>([]);
   const [tableTotal, setTableTotal] = useState<number>(0);
   const [tableSelectedRowKeys, setTableSelectedRowKeys] = useState<string[]>([]);
+  const {
+    data: certificateExpirations,
+    loading: certificateExpirationsLoading,
+    error: certificateExpirationsError,
+    run: loadCertificateExpirations,
+  } = useRequest(getWorkflowCertificateExpirations, { manual: true });
+
   const tableColumns: TableProps<WorkflowModel>["columns"] = [
     {
       key: "name",
@@ -65,6 +79,26 @@ const WorkflowList = () => {
           )}
         </div>
       ),
+    },
+    {
+      key: "certificateExpiry",
+      title: t("workflow.props.certificate_expiry.title"),
+      width: 200,
+      render: (_, record) => {
+        if (record.hasContent && certificateExpirationsLoading) {
+          return <Skeleton.Input active size="small" />;
+        }
+        if (record.hasContent && certificateExpirationsError) {
+          return <Typography.Text type="warning">{t("workflow.props.certificate_expiry.load_error")}</Typography.Text>;
+        }
+        return (
+          <WorkflowCertificateExpirations
+            workflowId={record.id}
+            certificates={certificateExpirations?.[record.id] ?? []}
+            warningDays={persistenceSettings.certificatesWarningDaysBeforeExpire ?? 0}
+          />
+        );
+      },
     },
     {
       key: "trigger",
@@ -115,14 +149,21 @@ const WorkflowList = () => {
       render: (_, record) => {
         const { lastRunStatus, lastRunTime } = record;
         if (!lastRunStatus) {
-          return <></>;
-        } else {
-          return (
-            <WorkflowStatus type="filled" value={lastRunStatus}>
-              {lastRunTime ? dayjs(lastRunTime).format("YYYY-MM-DD HH:mm:ss") : ""}
-            </WorkflowStatus>
-          );
+          return null;
         }
+        const time = lastRunTime ? dayjs(lastRunTime).format("YYYY-MM-DD HH:mm:ss") : "";
+        return (
+          <Link
+            aria-label={`${t(`workflow_run.props.status.${lastRunStatus}`)} ${time}`.trim()}
+            className="inline-block whitespace-nowrap"
+            to={`/workflows/${record.id}/runs`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <WorkflowStatus type="filled" value={lastRunStatus}>
+              {time}
+            </WorkflowStatus>
+          </Link>
+        );
       },
     },
     {
@@ -283,6 +324,7 @@ const WorkflowList = () => {
         setTableData(res.items);
         setTableTotal(res.totalItems);
         setTableSelectedRowKeys([]);
+        loadCertificateExpirations(res.items.filter((record) => record.hasContent).map((record) => record.id));
       },
       onError: (err) => {
         if (err instanceof ClientResponseError && err.isAbort) {
@@ -306,7 +348,7 @@ const WorkflowList = () => {
   };
 
   const handleReloadClick = () => {
-    if (loading) return;
+    if (loading || certificateExpirationsLoading) return;
 
     refreshData();
   };
@@ -452,7 +494,15 @@ const WorkflowList = () => {
         <PageHeader
           title={t("workflow.page.heading")}
           description={t("workflow.page.subheading")}
-          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
+          extra={
+            <Button
+              aria-label={t("common.button.reload")}
+              icon={<IconReload size="1.25em" stroke="1.5" />}
+              loading={loading || certificateExpirationsLoading}
+              size="large"
+              onClick={handleReloadClick}
+            />
+          }
           action={
             <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
               <span className="text-sm">{t("workflow.action.create.button")}</span>
@@ -462,7 +512,7 @@ const WorkflowList = () => {
       </div>
 
       <div className="container">
-        <div className="flex items-center justify-between gap-2 md:gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4">
           <div>
             <Segmented
               options={[
@@ -478,7 +528,7 @@ const WorkflowList = () => {
               }}
             />
           </div>
-          <div className="flex-1">
+          <div className="w-full sm:w-auto sm:flex-1">
             <Input.Search
               classNames={{
                 input: "!text-sm !placeholder:text-sm",
@@ -531,7 +581,7 @@ const WorkflowList = () => {
             rowClassName="cursor-pointer"
             rowKey={(record) => record.id}
             rowSelection={tableRowSelection}
-            scroll={{ x: "max(100%, 960px)" }}
+            scroll={{ x: "max(100%, 1120px)" }}
             onChange={(_, __, sorter) => {
               setSorter(Array.isArray(sorter) ? sorter[0] : sorter);
             }}

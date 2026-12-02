@@ -3,6 +3,7 @@
 
   "text": {
     "nodata": "No Certificates",
+    "no_matches": "No certificates match these filters",
     "nodata_description": "It looks like you don't have any certificates. Get started by running a workflow.",
     "nodata_button": "Go to workflows"
   },
@@ -95,18 +96,27 @@
   "props": {
     "validity": {
       "": "Validity period",
-      "left_days": "{{left}} / {{total}} days left",
-      "less_than_a_day": "≤1 / {{total}} days left",
+      "days_left_one": "{{count}} day left",
+      "days_left_other": "{{count}} days left",
+      "under_one_day": "Less than 1 day",
       "expired": "Expired",
-      "expiration": "Expire on {{date}}",
+      "period": "Valid from {{start}} to {{end}}",
       "filter": {
+        "label": "Filter by certificate expiry",
         "all": "All",
         "expiring_soon": "Expiring soon",
+        "expiring_without_replacement": "Expiring, no replacement",
         "expired": "Expired"
       }
     },
+    "renewal": {
+      "replaced": "Replacement issued",
+      "view_replacement": "View replacement",
+      "no_replacement": "No replacement"
+    },
     "source": {
       "": "Source",
+      "workflow_outputs": "Workflow output certificates",
       "request": "Request",
       "upload": "Upload"
     },

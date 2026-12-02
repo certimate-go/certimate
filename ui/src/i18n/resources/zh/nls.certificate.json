@@ -3,6 +3,7 @@
 
   "text": {
     "nodata": "暂无证书",
+    "no_matches": "没有符合筛选条件的证书",
     "nodata_description": "当前未找到证书。请先运行一个工作流。",
     "nodata_button": "前往工作流"
   },
@@ -95,18 +96,26 @@
   "props": {
     "validity": {
       "": "有效期限",
-      "left_days": "{{left}} / {{total}} 天",
-      "less_than_a_day": "≤1 / {{total}} 天",
+      "days_left": "剩 {{count}} 天",
+      "under_one_day": "不足 1 天",
       "expired": "已过期",
-      "expiration": "{{date}} 过期",
+      "period": "{{start}} 至 {{end}}",
       "filter": {
+        "label": "证书到期筛选",
         "all": "全部",
         "expiring_soon": "即将过期",
+        "expiring_without_replacement": "临期且暂无新版",
         "expired": "已过期"
       }
     },
+    "renewal": {
+      "replaced": "已签发新版",
+      "view_replacement": "查看新版",
+      "no_replacement": "暂无新版"
+    },
     "source": {
       "": "来源",
+      "workflow_outputs": "工作流产出证书",
       "request": "申请",
       "upload": "上传"
     },

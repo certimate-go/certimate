@@ -52,6 +52,12 @@
       "manual": "手动"
     },
     "last_run_at": "最近运行时间",
+    "certificate_expiry": {
+      "title": "产出证书到期",
+      "certificate_count": "{{count}} 张证书",
+      "view_certificates": "查看 {{count}} 张证书",
+      "load_error": "到期信息加载失败"
+    },
     "state": {
       "": "是否启用",
       "filter": {

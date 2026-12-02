@@ -8,6 +8,7 @@
   "statistics": {
     "all_certificates": "All certificates",
     "expiring_soon_certificates": "Expiring soon certificates",
+    "expiring_without_replacement": "Expiring, no replacement",
     "expired_certificates": "Expired certificates",
     "all_workflows": "All workflows",
     "enabled_workflows": "Active workflows"

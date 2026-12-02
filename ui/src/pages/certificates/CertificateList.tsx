@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { IconBrowserShare, IconCertificate, IconDots, IconExternalLink, IconReload, IconShieldCancel, IconTrash } from "@tabler/icons-react";
-import { useMount, useRequest } from "ahooks";
-import { App, Button, Dropdown, Input, Segmented, Skeleton, Table, type TableProps, Typography, theme } from "antd";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { IconBrowserShare, IconCertificate, IconChevronRight, IconDots, IconExternalLink, IconReload, IconShieldCancel, IconTrash } from "@tabler/icons-react";
+import { useRequest } from "ahooks";
+import { App, Button, Dropdown, Input, Segmented, Select, Skeleton, Table, type TableProps, Tag, Tooltip, Typography, theme } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -12,15 +12,22 @@ import CertificateDetailDrawer from "@/components/certificate/CertificateDetailD
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
-import { CERTIFICATE_SOURCES, type CertificateModel } from "@/domain/certificate";
-import { useAppSettings, useZustandShallowSelector } from "@/hooks";
-import { get as getCertificate, list as listCertificates, remove as removeCertificate } from "@/repository/certificate";
-import { usePersistenceSettingsStore } from "@/stores/settings";
+import { CERTIFICATE_SOURCES } from "@/domain/certificate";
+import { useAppSettings } from "@/hooks";
+import {
+  type CertificateListItem,
+  type CertificateListState,
+  certificateListStateSchema,
+  get as getCertificate,
+  list as listCertificates,
+  remove as removeCertificate,
+} from "@/repository/certificate";
 import { unwrapErrMsg } from "@/utils/error";
 
 const CertificateList = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const workflowScopeId = searchParams.get("workflow") ?? "";
 
   const { t } = useTranslation();
 
@@ -30,32 +37,22 @@ const CertificateList = () => {
 
   const { appSettings: globalAppSettings } = useAppSettings();
 
-  const { settings: persistenceSettings, loadSettings: loadPersistenceSettings } = usePersistenceSettingsStore(
-    useZustandShallowSelector(["settings", "loadSettings"])
-  );
-  useMount(() => loadPersistenceSettings(false));
-
-  const [expiryThreshold, setExpiryThreshold] = useState(() => persistenceSettings.certificatesWarningDaysBeforeExpire || 0);
-  useEffect(() => {
-    setExpiryThreshold(persistenceSettings.certificatesWarningDaysBeforeExpire || 0);
-  }, [persistenceSettings.certificatesWarningDaysBeforeExpire]);
-
-  const [filters, setFilters] = useState<Record<string, unknown>>(() => {
+  const [filters, setFilters] = useState(() => {
     return {
-      keyword: searchParams.get("keyword"),
-      state: searchParams.get("state"),
+      keyword: searchParams.get("keyword") ?? "",
+      state: certificateListStateSchema.catch("").parse(searchParams.get("state")),
     };
   });
-  const [sorter, setSorter] = useState<ArrayElement<Parameters<NonNullable<TableProps<CertificateModel>["onChange"]>>[2]>>(() => {
+  const [sorter, setSorter] = useState<ArrayElement<Parameters<NonNullable<TableProps<CertificateListItem>["onChange"]>>[2]>>(() => {
     return {};
   });
   const [page, setPage] = useState<number>(() => parseInt(+searchParams.get("page")! + "") || 1);
   const [pageSize, setPageSize] = useState<number>(() => parseInt(+searchParams.get("perPage")! + "") || globalAppSettings.defaultPerPage!);
 
-  const [tableData, setTableData] = useState<CertificateModel[]>([]);
+  const [tableData, setTableData] = useState<CertificateListItem[]>([]);
   const [tableTotal, setTableTotal] = useState<number>(0);
   const [tableSelectedRowKeys, setTableSelectedRowKeys] = useState<string[]>([]);
-  const tableColumns: TableProps<CertificateModel>["columns"] = [
+  const tableColumns: TableProps<CertificateListItem>["columns"] = [
     {
       key: "subjectName",
       title: t("certificate.props.subject_name"),
@@ -99,41 +96,72 @@ const CertificateList = () => {
     {
       key: "validity",
       title: t("certificate.props.validity"),
+      width: 216,
       sorter: true,
       sortOrder: sorter.columnKey === "validity" ? sorter.order : void 0,
       render: (_, record) => {
-        const total = dayjs(record.validityNotAfter).diff(dayjs(record.validityNotBefore), "d") + 1;
+        const startsAt = dayjs(record.validityNotBefore);
+        const expiresAt = dayjs(record.validityNotAfter);
         const isRevoked = record.isRevoked;
-        const isExpired = dayjs().isAfter(dayjs(record.validityNotAfter));
-        const leftHours = dayjs(record.validityNotAfter).diff(dayjs(), "h");
-        const leftDays = Math.round(leftHours / 24);
+        const isExpired = record.expiryState === "expired";
+        const isExpiringSoon = record.expiryState === "expiringSoon";
+        const daysLeft = expiresAt.diff(dayjs(), "hour", true) / 24;
+        const statusType = isRevoked || isExpired ? "danger" : isExpiringSoon ? "warning" : "secondary";
+        const status = isRevoked
+          ? t("certificate.props.revoked")
+          : isExpired
+            ? t("certificate.props.validity.expired")
+            : daysLeft < 1
+              ? t("certificate.props.validity.under_one_day")
+              : t("certificate.props.validity.days_left", { count: Math.ceil(daysLeft) });
+        const period =
+          startsAt.isValid() && expiresAt.isValid()
+            ? t("certificate.props.validity.period", {
+                start: startsAt.format("YYYY-MM-DD HH:mm:ss"),
+                end: expiresAt.format("YYYY-MM-DD HH:mm:ss"),
+              })
+            : undefined;
 
         return (
-          <div className="flex max-w-full flex-col gap-1 truncate">
-            {!isRevoked && !isExpired ? (
-              leftDays >= expiryThreshold ? (
-                <Typography.Text ellipsis type="success">
-                  <span className="mr-2 inline-block size-2 rounded-full bg-success leading-2">&nbsp;</span>
-                  {t("certificate.props.validity.left_days", { left: leftDays, total })}
-                </Typography.Text>
-              ) : (
-                <Typography.Text ellipsis type="warning">
-                  <span className="mr-2 inline-block size-2 rounded-full bg-warning leading-2">&nbsp;</span>
-                  {leftDays >= 1
-                    ? t("certificate.props.validity.left_days", { left: leftDays, total })
-                    : t("certificate.props.validity.less_than_a_day", { total })}
-                </Typography.Text>
-              )
+          <div className="flex flex-col items-start gap-0.5">
+            {expiresAt.isValid() ? (
+              <Tooltip title={period}>
+                <time className="whitespace-nowrap tabular-nums" dateTime={expiresAt.toISOString()}>
+                  {expiresAt.format("YYYY-MM-DD")}
+                </time>
+              </Tooltip>
             ) : (
-              <Typography.Text ellipsis type="danger">
-                <span className="mr-2 inline-block size-2 rounded-full bg-error leading-2">&nbsp;</span>
-                {isRevoked ? t("certificate.props.revoked") : t("certificate.props.validity.expired")}
-              </Typography.Text>
+              <Typography.Text type="secondary">—</Typography.Text>
             )}
-
-            <Typography.Text ellipsis type="secondary">
-              {t("certificate.props.validity.expiration", { date: dayjs(record.validityNotAfter).format("YYYY-MM-DD") })}
-            </Typography.Text>
+            <div className="flex flex-wrap items-center gap-x-1.5 text-xs/4">
+              <Typography.Text className="text-xs!" type={statusType}>
+                {status}
+              </Typography.Text>
+              {(record.replacementId || isExpiringSoon) && (
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-foreground/60">
+                  <span aria-hidden="true">·</span>
+                  {record.replacementId ? (
+                    <Button
+                      aria-label={t("certificate.props.renewal.view_replacement")}
+                      className="h-auto! gap-0.5! p-0! text-xs! text-foreground/65! hover:text-primary!"
+                      color="default"
+                      icon={<IconChevronRight aria-hidden="true" size="0.9em" />}
+                      iconPlacement="end"
+                      size="small"
+                      variant="link"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRecordDetailClick(record.replacementId);
+                      }}
+                    >
+                      {t("certificate.props.renewal.replaced")}
+                    </Button>
+                  ) : (
+                    t("certificate.props.renewal.no_replacement")
+                  )}
+                </span>
+              )}
+            </div>
           </div>
         );
       },
@@ -159,18 +187,13 @@ const CertificateList = () => {
         return (
           <div className="flex max-w-full flex-col gap-1 truncate">
             <Typography.Text ellipsis>{t(`certificate.props.source.${record.source}`)}</Typography.Text>
-            <Typography.Link
-              ellipsis
-              type="secondary"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (workflowId) {
-                  navigate(`/workflows/${workflowId}`);
-                }
-              }}
-            >
-              {record.expand?.workflowRef?.name ?? <span className="font-mono">{`#${workflowId}`}</span>}
-            </Typography.Link>
+            {workflowId ? (
+              <Typography.Text ellipsis type="secondary">
+                <Link className="text-inherit!" to={`/workflows/${workflowId}`} onClick={(e) => e.stopPropagation()}>
+                  {record.workflowName || <span className="font-mono">{`#${workflowId}`}</span>}
+                </Link>
+              </Typography.Text>
+            ) : null}
           </div>
         );
       },
@@ -201,7 +224,7 @@ const CertificateList = () => {
                   </span>
                 ),
                 onClick: () => {
-                  handleRecordDetailClick(record);
+                  handleRecordDetailClick(record.id);
                 },
               },
               {
@@ -250,7 +273,7 @@ const CertificateList = () => {
       },
     },
   ];
-  const tableRowSelection: TableProps<CertificateModel>["rowSelection"] = {
+  const tableRowSelection: TableProps<CertificateListItem>["rowSelection"] = {
     fixed: true,
     selectedRowKeys: tableSelectedRowKeys,
     renderCell(checked, _, index, node) {
@@ -288,26 +311,26 @@ const CertificateList = () => {
       sort = sort && (sorterOrder === "ascend" ? `${sort}` : sorterOrder === "descend" ? `-${sort}` : void 0);
 
       return listCertificates({
-        keyword: filters["keyword"] as string,
-        state: filters["state"] as Parameters<typeof listCertificates>[0]["state"],
-        stateThreshold: expiryThreshold,
+        keyword: filters.keyword,
+        state: filters.state,
+        workflowId: workflowScopeId,
         sort: sort,
         page: page,
         perPage: pageSize,
       });
     },
     {
-      refreshDeps: [expiryThreshold, filters, sorter, page, pageSize],
+      refreshDeps: [filters, sorter, page, pageSize, workflowScopeId],
       onBefore: async () => {
         setSearchParams((prev) => {
-          if (filters["keyword"]) {
-            prev.set("keyword", filters["keyword"] as string);
+          if (filters.keyword) {
+            prev.set("keyword", filters.keyword);
           } else {
             prev.delete("keyword");
           }
 
-          if (filters["state"]) {
-            prev.set("state", filters["state"] as string);
+          if (filters.state) {
+            prev.set("state", filters.state);
           } else {
             prev.delete("state");
           }
@@ -341,6 +364,28 @@ const CertificateList = () => {
     setPage(1);
   };
 
+  const filterOptions: { label: string; value: CertificateListState }[] = [
+    { label: t("certificate.props.validity.filter.all"), value: "" },
+    { label: t("certificate.props.validity.filter.expiring_soon"), value: "expiringSoon" },
+    { label: t("certificate.props.validity.filter.expiring_without_replacement"), value: "expiringWithoutReplacement" },
+    { label: t("certificate.props.validity.filter.expired"), value: "expired" },
+  ];
+  const handleStateChange = (state: CertificateListState) => {
+    setPage(1);
+    setFilters((prev) => ({ ...prev, state }));
+  };
+  const isFiltered = !!(filters.state || filters.keyword || workflowScopeId);
+
+  const handleClearWorkflow = () => {
+    setPage(1);
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      params.delete("workflow");
+      params.delete("page");
+      return params;
+    });
+  };
+
   const handleReloadClick = () => {
     if (loading) return;
 
@@ -354,14 +399,18 @@ const CertificateList = () => {
 
   const { drawerProps: detailDrawerProps, ...detailDrawer } = CertificateDetailDrawer.useDrawer();
 
-  const handleRecordDetailClick = (certificate: CertificateModel) => {
-    const drawer = detailDrawer.open({ data: certificate, loading: true });
-    getCertificate(certificate.id).then((data) => {
-      drawer.safeUpdate({ data, loading: false });
-    });
+  const handleRecordDetailClick = async (id: string) => {
+    const drawer = detailDrawer.open(id);
+    try {
+      drawer.resolve(await getCertificate(id));
+    } catch (err) {
+      drawer.reject();
+      notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+      refreshData();
+    }
   };
 
-  const handleRecordRevokeClick = (certificate: CertificateModel) => {
+  const handleRecordRevokeClick = (certificate: CertificateListItem) => {
     modal.confirm({
       title: <span className="text-error">{t("certificate.action.revoke.modal.title", { name: certificate.subjectAltNames })}</span>,
       content: <span dangerouslySetInnerHTML={{ __html: t("certificate.action.revoke.modal.content") }} />,
@@ -388,7 +437,7 @@ const CertificateList = () => {
     });
   };
 
-  const handleRecordDeleteClick = (certificate: CertificateModel) => {
+  const handleRecordDeleteClick = (certificate: CertificateListItem) => {
     modal.confirm({
       title: <span className="text-error">{t("certificate.action.delete.modal.title", { name: certificate.subjectAltNames })}</span>,
       content: <span dangerouslySetInnerHTML={{ __html: t("certificate.action.delete.modal.content") }} />,
@@ -459,29 +508,33 @@ const CertificateList = () => {
       </div>
 
       <div className="container">
-        <div className="flex items-center justify-between gap-2 md:gap-4">
-          <div>
-            <Segmented
-              options={[
-                { label: <span className="text-sm">{t("certificate.props.validity.filter.all")}</span>, value: "" },
-                { label: <span className="text-sm">{t("certificate.props.validity.filter.expiring_soon")}</span>, value: "expiringSoon" },
-                { label: <span className="text-sm">{t("certificate.props.validity.filter.expired")}</span>, value: "expired" },
-              ]}
+        <div className="flex flex-wrap items-center gap-2 md:gap-4">
+          <div className="hidden sm:block">
+            <Segmented<CertificateListState>
+              aria-label={t("certificate.props.validity.filter.label")}
+              options={filterOptions.map(({ label, value }) => ({ label: <span className="text-sm">{label}</span>, value }))}
               size="large"
-              value={(filters["state"] as string) || ""}
-              onChange={(value) => {
-                setPage(1);
-                setFilters((prev) => ({ ...prev, state: value }));
-              }}
+              value={filters.state}
+              onChange={handleStateChange}
             />
           </div>
-          <div className="flex-1">
+          <div className="w-full sm:hidden">
+            <Select<CertificateListState>
+              aria-label={t("certificate.props.validity.filter.label")}
+              className="w-full"
+              options={filterOptions}
+              size="large"
+              value={filters.state}
+              onChange={handleStateChange}
+            />
+          </div>
+          <div className="min-w-48 flex-1">
             <Input.Search
               classNames={{
                 input: "!text-sm !placeholder:text-sm",
               }}
               allowClear
-              defaultValue={filters["keyword"] as string}
+              defaultValue={filters.keyword}
               placeholder={t("certificate.action.search.input.placeholder")}
               size="large"
               onSearch={handleSearch}
@@ -489,8 +542,16 @@ const CertificateList = () => {
           </div>
         </div>
 
+        {workflowScopeId && (
+          <div className="mt-3">
+            <Tag closable onClose={handleClearWorkflow}>
+              {t("certificate.props.source.workflow_outputs")}
+            </Tag>
+          </div>
+        )}
+
         <div className="relative mt-4">
-          <Table<CertificateModel>
+          <Table<CertificateListItem>
             columns={tableColumns}
             dataSource={tableData}
             loading={loading}
@@ -500,19 +561,19 @@ const CertificateList = () => {
               ) : (
                 <Empty
                   className="py-24"
-                  title={loadError ? t("common.text.nodata_failed") : t("certificate.text.nodata")}
-                  description={loadError ? unwrapErrMsg(loadError) : t("certificate.text.nodata_description")}
+                  title={loadError ? t("common.text.nodata_failed") : t(isFiltered ? "certificate.text.no_matches" : "certificate.text.nodata")}
+                  description={loadError ? unwrapErrMsg(loadError) : !isFiltered ? t("certificate.text.nodata_description") : undefined}
                   icon={<IconCertificate size={24} />}
                   extra={
                     loadError ? (
                       <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
                         {t("common.button.reload")}
                       </Button>
-                    ) : (
+                    ) : !isFiltered ? (
                       <Button icon={<IconExternalLink size="1.25em" />} type="primary" onClick={() => navigate("/workflows")}>
                         {t("certificate.text.nodata_button")}
                       </Button>
-                    )
+                    ) : null
                   }
                 />
               ),
@@ -534,7 +595,7 @@ const CertificateList = () => {
             }}
             onRow={(record) => ({
               onClick: () => {
-                handleRecordDetailClick(record);
+                handleRecordDetailClick(record.id);
               },
             })}
           />
