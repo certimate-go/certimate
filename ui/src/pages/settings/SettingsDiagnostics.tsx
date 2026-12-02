@@ -9,6 +9,7 @@ import { getStats as getWorkflowStats } from "@/api/workflows";
 import LogsViewer from "@/components/LogsViewer";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
+import { usePaginationParams } from "@/hooks";
 import { listCronJobs, listLogs } from "@/repository/system";
 import { getNextCronExecutions } from "@/utils/cron";
 import { unwrapErrMsg } from "@/utils/error";
@@ -28,8 +29,7 @@ const SettingsDiagnostics = () => {
 const SettingsDiagnosticsLogs = () => {
   const { t } = useTranslation();
 
-  const [page, setPage] = useState(1);
-  const [pageSize] = useState(10);
+  const { page, pageSize, setPage } = usePaginationParams({ syncUrl: false });
 
   type Log = Awaited<ReturnType<typeof listLogs>>["items"][number];
   const [listData, setListData] = useState<Log[]>([]);
@@ -143,8 +143,7 @@ const SettingsDiagnosticsLogs = () => {
 const SettingsDiagnosticsCrons = () => {
   const { t } = useTranslation();
 
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(1);
+  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: false });
 
   type CronJob = Awaited<ReturnType<typeof listCronJobs>>["items"][number] & {
     nextTriggerTime: string;

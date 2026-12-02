@@ -25,8 +25,11 @@
     "heading": "ACME Accounts",
     "subheading": "Manage the account private keys used for automated certificate issuance via the ACME v2 API (RFC 8555).",
     "empty": "No ACME accounts stored yet. Accounts are created automatically when certificates are issued, or you can import an existing private key.",
+    "search.input": {
+      "placeholder": "Search by email or Account URL ..."
+    },
     "filter": {
-      "ca_placeholder": "Filter by CA"
+      "ca_placeholder": "All CAs"
     },
     "table": {
       "ca": "Certificate authority",

@@ -14,7 +14,7 @@ import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDraw
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS } from "@/domain/workflow";
 import { WORKFLOW_RUN_STATUSES, type WorkflowRunModel } from "@/domain/workflowRun";
-import { useAppSettings, useZustandShallowSelector } from "@/hooks";
+import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
 import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkflowRun, subscribe as subscribeWorkflowRun } from "@/repository/workflowRun";
 import { useWorkflowStore } from "@/stores/workflow";
 import { unwrapErrMsg } from "@/utils/error";
@@ -26,12 +26,9 @@ const WorkflowDetailRuns = () => {
 
   const { modal, notification } = App.useApp();
 
-  const { appSettings: globalAppSettings } = useAppSettings();
-
   const { workflow } = useWorkflowStore(useZustandShallowSelector(["workflow"]));
 
-  const [page, setPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(globalAppSettings.defaultPerPage!);
+  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const [tableData, setTableData] = useState<WorkflowRunModel[]>([]);
   const [tableTotal, setTableTotal] = useState<number>(0);

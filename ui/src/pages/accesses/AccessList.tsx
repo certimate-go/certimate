@@ -15,7 +15,7 @@ import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
-import { useAppSettings, useZustandShallowSelector } from "@/hooks";
+import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
 import { get as getAccess } from "@/repository/access";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
@@ -34,7 +34,6 @@ const AccessList = () => {
   const { modal, notification } = App.useApp();
 
   const catalogVersion = usePluginCatalogStore((state) => state.version);
-  const { appSettings: globalAppSettings } = useAppSettings();
 
   const { fetchAccesses, deleteAccess } = useAccessesStore(useZustandShallowSelector(["loadedAtOnce", "fetchAccesses", "deleteAccess"]));
   useMount(() => {
@@ -54,8 +53,7 @@ const AccessList = () => {
       keyword: searchParams.get("keyword"),
     };
   });
-  const [page, setPage] = useState<number>(() => parseInt(+searchParams.get("page")! + "") || 1);
-  const [pageSize, setPageSize] = useState<number>(() => parseInt(+searchParams.get("perPage")! + "") || globalAppSettings.defaultPerPage!);
+  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const [tableData, setTableData] = useState<AccessModel[]>([]);
   const [tableTotal, setTableTotal] = useState<number>(0);

@@ -1,11 +1,13 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { IconDownload, IconPlus, IconRefresh, IconReload } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
 import { App, Button, Empty, Form, Input, Modal, Select, Space, Table, type TableProps, Typography } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
+import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
 
 import { exportAccount, importAccount, list as listAcmeAccounts, rotateAccount } from "@/api/acmeAccounts";
@@ -13,17 +15,25 @@ import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import { type ACMEAccountView } from "@/domain/acmeAccount";
 import { CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
-import { useAntdForm, useAppSettings } from "@/hooks";
+import { useAntdForm, usePaginationParams } from "@/hooks";
+
 import { unwrapErrMsg } from "@/utils/error";
+import { matchSearchOption } from "@/utils/search";
 
 const ACMEAccounts = () => {
-  const { t } = useTranslation();
-  const { message, modal, notification } = App.useApp();
-  const { appSettings: globalAppSettings } = useAppSettings();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [caFilter, setCaFilter] = useState<string | undefined>();
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(() => globalAppSettings.defaultPerPage ?? 15);
+  const { t } = useTranslation();
+
+  const { message, modal, notification } = App.useApp();
+
+  const [filters, setFilters] = useState<Record<string, unknown>>(() => {
+    return {
+      keyword: searchParams.get("keyword"),
+      ca: searchParams.get("ca"),
+    };
+  });
+  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const {
     data: listData,
@@ -34,7 +44,7 @@ const ACMEAccounts = () => {
       const res = await listAcmeAccounts({
         page,
         perPage: pageSize,
-        ca: caFilter || undefined,
+        ca: filters["ca"] as string,
       });
       return {
         items: res.data?.items ?? [],
@@ -42,9 +52,36 @@ const ACMEAccounts = () => {
       };
     },
     {
-      refreshDeps: [page, pageSize, caFilter],
+      refreshDeps: [filters, page, pageSize],
+      onBefore: () => {
+        setSearchParams((prev) => {
+          if (filters["keyword"]) {
+            prev.set("keyword", filters["keyword"] as string);
+          } else {
+            prev.delete("keyword");
+          }
+
+          if (filters["ca"]) {
+            prev.set("ca", filters["ca"] as string);
+          } else {
+            prev.delete("ca");
+          }
+
+          prev.set("page", page.toString());
+          prev.set("perPage", pageSize.toString());
+
+          return prev;
+        });
+      },
       onError: (err) => {
+        if (err instanceof ClientResponseError && err.isAbort) {
+          return;
+        }
+
+        console.error(err);
         notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+
+        throw err;
       },
     }
   );
@@ -54,13 +91,6 @@ const ACMEAccounts = () => {
 
   const [importOpen, setImportOpen] = useState(false);
   const [exportPem, setExportPem] = useState<{ id: string; pem: string } | null>(null);
-
-  const caOptions = useMemo(() => {
-    return Array.from(caProvidersMap.values()).map((p) => ({
-      value: p.type,
-      label: t(p.name),
-    }));
-  }, [t]);
 
   const importSchema = z
     .object({
@@ -143,24 +173,17 @@ const ACMEAccounts = () => {
     setPageSize(nextPageSize);
   };
 
-  const handleCaFilterChange = (value: string | undefined) => {
-    setCaFilter(value);
-    setPage(1);
-  };
-
-  const providerLabel = (ca: string) => {
-    const p = caProvidersMap.get(ca);
-    return p ? t(p.name) : ca;
-  };
-
-  const columns: TableProps<ACMEAccountView>["columns"] = [
+  const tableColumns: TableProps<ACMEAccountView>["columns"] = [
     {
       key: "ca",
       title: t("acme.accounts.table.ca"),
       dataIndex: "ca",
       width: 180,
       ellipsis: true,
-      render: (v: string) => providerLabel(v),
+      render: (v: string) => {
+        const provider = caProvidersMap.get(v);
+        return provider ? t(provider.name) : v;
+      },
     },
     {
       key: "email",
@@ -213,6 +236,16 @@ const ACMEAccounts = () => {
     },
   ];
 
+  const handleSearch = (value?: string) => {
+    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
+    setPage(1);
+  };
+
+  const handleChangeFilterCA = (value?: string) => {
+    setFilters((prev) => ({ ...prev, ca: value }));
+    setPage(1);
+  };
+
   return (
     <div className="px-6 py-4">
       <div className="container">
@@ -229,20 +262,38 @@ const ACMEAccounts = () => {
       </div>
 
       <div className="container">
-        <div className="flex items-center justify-between gap-2 md:gap-4">
-          <div>
-            <Select
-              className="min-w-48"
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex-1">
+            <Input.Search
               classNames={{
                 input: "!text-sm !placeholder:text-sm",
               }}
               allowClear
-              options={caOptions}
-              placeholder={t("acme.accounts.filter.ca_placeholder")}
-              optionFilterProp="label"
-              value={caFilter}
+              defaultValue={filters["keyword"] as string}
+              placeholder={t("acme.accounts.search.input.placeholder")}
               size="large"
-              onChange={handleCaFilterChange}
+              onSearch={handleSearch}
+            />
+          </div>
+          <div>
+            <Select
+              className="min-w-[160px] md:min-w-[200px]"
+              classNames={{
+                input: "!text-sm !placeholder:text-sm",
+              }}
+              allowClear
+              defaultValue={filters["ca"] as string}
+              options={Array.from(caProvidersMap.values()).map((p) => ({
+                value: p.type,
+                label: t(p.name),
+              }))}
+              placeholder={t("acme.accounts.filter.ca_placeholder")}
+              showSearch={{
+                filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
+                optionFilterProp: "label",
+              }}
+              size="large"
+              onChange={handleChangeFilterCA}
             />
           </div>
         </div>
@@ -251,7 +302,7 @@ const ACMEAccounts = () => {
           <Table
             rowKey="id"
             loading={loading}
-            columns={columns}
+            columns={tableColumns}
             dataSource={tableData}
             scroll={{ x: "max(100%, 960px)" }}
             locale={{
@@ -283,7 +334,17 @@ const ACMEAccounts = () => {
       >
         <Form {...importFormProps} form={importForm} layout="vertical" className="mt-4">
           <Form.Item name="ca" label={t("acme.accounts.import.form.ca")} rules={[importRule]}>
-            <Select options={caOptions} showSearch optionFilterProp="label" placeholder={t("acme.accounts.import.form.ca_placeholder")} />
+            <Select
+              options={Array.from(caProvidersMap.values()).map((p) => ({
+                value: p.type,
+                label: t(p.name),
+              }))}
+              showSearch={{
+                filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
+                optionFilterProp: "label",
+              }}
+              placeholder={t("acme.accounts.import.form.ca_placeholder")}
+            />
           </Form.Item>
           <Show when={caWatch === CA_PROVIDERS.ACMECA}>
             <Form.Item name="acmeDirUrl" label={t("acme.accounts.import.form.directory")} rules={[importRule]}>

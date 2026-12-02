@@ -19,7 +19,7 @@ import WorkflowCertificateExpirations from "@/components/workflow/WorkflowCertif
 import WorkflowGraphExportBox from "@/components/workflow/WorkflowGraphExportBox";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS, type WorkflowModel, duplicateNodes } from "@/domain/workflow";
-import { useAntdForm, useAppSettings, useZustandShallowSelector } from "@/hooks";
+import { useAntdForm, usePaginationParams, useZustandShallowSelector } from "@/hooks";
 import { get as getWorkflow, list as listWorkflows, remove as removeWorkflow, save as saveWorkflow } from "@/repository/workflow";
 import { getWorkflowCertificateExpirations } from "@/repository/workflowCertificateExpirations";
 import { usePersistenceSettingsStore } from "@/stores/settings";
@@ -35,7 +35,6 @@ const WorkflowList = () => {
 
   const { message, modal, notification } = App.useApp();
 
-  const { appSettings: globalAppSettings } = useAppSettings();
   const { settings: persistenceSettings, loadSettings: loadPersistenceSettings } = usePersistenceSettingsStore(
     useZustandShallowSelector(["settings", "loadSettings"])
   );
@@ -50,8 +49,7 @@ const WorkflowList = () => {
   const [sorter, setSorter] = useState<ArrayElement<Parameters<NonNullable<TableProps<WorkflowModel>["onChange"]>>[2]>>(() => {
     return {};
   });
-  const [page, setPage] = useState<number>(() => parseInt(+searchParams.get("page")! + "") || 1);
-  const [pageSize, setPageSize] = useState<number>(() => parseInt(+searchParams.get("perPage")! + "") || globalAppSettings.defaultPerPage!);
+  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const [tableData, setTableData] = useState<WorkflowModel[]>([]);
   const [tableTotal, setTableTotal] = useState<number>(0);

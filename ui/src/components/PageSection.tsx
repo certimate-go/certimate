@@ -74,8 +74,8 @@ export const PageSectionCard = ({ className, classNames, style, styles, children
         title={
           (title || description) && (
             <div className={mergeCls("mb-0 overflow-hidden", description ? "mt-4" : "mt-2")}>
-              {title && <h2 className="truncate text-base font-semibold">{title}</h2>}
-              {description && <p className="text-sm font-normal whitespace-normal text-foreground/70">{description}</p>}
+              {title && <h3 className="truncate text-base font-semibold">{title}</h3>}
+              {description && <p className="mt-1 mb-4 text-sm font-normal whitespace-normal text-foreground/70">{description}</p>}
             </div>
           )
         }

@@ -1,13 +1,10 @@
 import { z } from "zod";
 
-export interface ACMEAccountView {
-  id: string;
+export interface ACMEAccountView extends BaseModel {
   ca: string;
   email: string;
   acmeDirUrl: string;
   acmeAcctUrl: string;
-  created: string;
-  updated: string;
 }
 
 export interface ACMEAccountImportPayload {
@@ -16,6 +13,7 @@ export interface ACMEAccountImportPayload {
   acmeDirUrl?: string;
   email?: string;
 }
+
 export const dnsPersistRecordSchema = z.object({
   domain: z.string().min(1),
   name: z.string().min(1),

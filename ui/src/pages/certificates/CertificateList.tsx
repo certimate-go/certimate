@@ -13,7 +13,7 @@ import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import { CERTIFICATE_SOURCES } from "@/domain/certificate";
-import { useAppSettings } from "@/hooks";
+import { usePaginationParams } from "@/hooks";
 import {
   type CertificateListItem,
   type CertificateListState,
@@ -35,8 +35,6 @@ const CertificateList = () => {
 
   const { message, modal, notification } = App.useApp();
 
-  const { appSettings: globalAppSettings } = useAppSettings();
-
   const [filters, setFilters] = useState(() => {
     return {
       keyword: searchParams.get("keyword") ?? "",
@@ -46,8 +44,7 @@ const CertificateList = () => {
   const [sorter, setSorter] = useState<ArrayElement<Parameters<NonNullable<TableProps<CertificateListItem>["onChange"]>>[2]>>(() => {
     return {};
   });
-  const [page, setPage] = useState<number>(() => parseInt(+searchParams.get("page")! + "") || 1);
-  const [pageSize, setPageSize] = useState<number>(() => parseInt(+searchParams.get("perPage")! + "") || globalAppSettings.defaultPerPage!);
+  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const [tableData, setTableData] = useState<CertificateListItem[]>([]);
   const [tableTotal, setTableTotal] = useState<number>(0);
