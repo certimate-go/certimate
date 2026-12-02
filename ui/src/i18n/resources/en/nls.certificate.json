@@ -110,9 +110,9 @@
       }
     },
     "renewal": {
-      "replaced": "Replacement issued",
+      "replaced": "New cert",
       "view_replacement": "View replacement",
-      "no_replacement": "No replacement"
+      "no_replacement": "No new cert"
     },
     "source": {
       "": "Source",

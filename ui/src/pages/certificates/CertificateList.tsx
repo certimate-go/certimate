@@ -133,12 +133,12 @@ const CertificateList = () => {
             ) : (
               <Typography.Text type="secondary">—</Typography.Text>
             )}
-            <div className="flex flex-wrap items-center gap-x-1.5 text-xs/4">
+            <div className="flex items-center gap-x-1.5 text-xs/4 whitespace-nowrap">
               <Typography.Text className="text-xs!" type={statusType}>
                 {status}
               </Typography.Text>
               {(record.replacementId || isExpiringSoon) && (
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-foreground/60">
+                <span className="inline-flex items-center gap-1.5 text-foreground/60">
                   <span aria-hidden="true">·</span>
                   {record.replacementId ? (
                     <Button
