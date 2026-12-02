@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconCheck, IconLink, IconServer } from "@tabler/icons-react";
-import { Alert, Card, Form, Input, Modal, Skeleton } from "antd";
+import { Alert, Form, Input, Modal, Radio, Skeleton, Typography, theme } from "antd";
 
 import { type MarketMirror, type MarketMirrorSettings, fetchOfficialMirror, saveOfficialMirror } from "@/api/pluginmarket";
 import Tips from "@/components/Tips";
-import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
 interface OfficialMarketMirrorModalProps {
@@ -17,6 +15,7 @@ const mirrorSelection = (mirror: MarketMirror) => (mirror.mode === "preset" ? `p
 
 const OfficialMarketMirrorModal = ({ onClose, onSaved }: OfficialMarketMirrorModalProps) => {
   const { t } = useTranslation();
+  const { token } = theme.useToken();
   const [settings, setSettings] = useState<MarketMirrorSettings>();
   const [selection, setSelection] = useState("default");
   const [baseUrl, setBaseUrl] = useState("");
@@ -83,56 +82,50 @@ const OfficialMarketMirrorModal = ({ onClose, onSaved }: OfficialMarketMirrorMod
       okText={t("plugin.market.mirror.save")}
     >
       <Tips className="mb-4" message={t("plugin.market.mirror.help")} />
-      {error && <Alert className="mb-3" type="error" title={error} />}
+      {error && <Alert className="mb-3" type="error" showIcon title={error} />}
       {!settings && !error && <Skeleton active />}
       {settings && (
         <Form layout="vertical" disabled={saving}>
-          {settings.error && <Alert className="mb-3" type="warning" title={settings.error} />}
+          {settings.error && <Alert className="mb-3" type="warning" showIcon title={settings.error} />}
           <Form.Item label={t("plugin.market.mirror.mode")} className="mb-3">
-            <div role="radiogroup" aria-label={t("plugin.market.mirror.mode")} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {options.map(({ label, mirror, baseUrl: optionBaseUrl }) => {
-                const value = mirrorSelection(mirror);
-                const checked = selection === value;
-                const isCustom = mirror.mode === "custom";
-                return (
-                  <Card
-                    key={value}
-                    role="radio"
-                    aria-label={label}
-                    aria-checked={checked}
-                    tabIndex={checked ? 0 : -1}
-                    hoverable={!saving}
-                    className={mergeCls("relative overflow-hidden", { "border-primary": checked, "pointer-events-none opacity-60": saving })}
-                    styles={{ body: { padding: "12px 14px" } }}
-                    onClick={() => {
-                      if (!saving) setSelection(value);
-                    }}
-                    onKeyDown={(event) => {
-                      if (saving) return;
-                      if (event.key === " " || event.key === "Enter") {
-                        event.preventDefault();
-                        setSelection(value);
-                      }
-                    }}
-                  >
-                    <div className="relative z-1 flex items-start gap-3">
-                      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                        {isCustom ? <IconLink size={16} /> : <IconServer size={16} />}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium">{label}</span>
-                          {checked && <IconCheck size={16} className="shrink-0 text-primary" aria-hidden />}
-                        </div>
-                        {optionBaseUrl && !isCustom && <div className="mt-1 truncate text-xs text-gray-500">{optionBaseUrl}</div>}
-                        {isCustom && <div className="mt-1 text-xs text-gray-500">{t("plugin.market.mirror.base")}</div>}
-                      </div>
-                    </div>
-                    {checked && <div className="pointer-events-none absolute inset-0 bg-primary opacity-10" />}
-                  </Card>
-                );
-              })}
-            </div>
+            <Radio.Group
+              className="w-full"
+              aria-label={t("plugin.market.mirror.mode")}
+              value={selection}
+              onChange={(event) => setSelection(event.target.value)}
+            >
+              <div className="grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                {options.map(({ label, mirror, baseUrl: optionBaseUrl }) => {
+                  const value = mirrorSelection(mirror);
+                  const checked = selection === value;
+                  const description = mirror.mode === "custom" ? t("plugin.market.mirror.base") : optionBaseUrl;
+                  return (
+                    <Radio
+                      key={value}
+                      value={value}
+                      aria-label={label}
+                      classNames={{ root: "min-w-0 border border-solid p-3", icon: "mt-1", label: "min-w-0 flex-1" }}
+                      styles={{
+                        root: {
+                          alignItems: "flex-start",
+                          marginInlineEnd: 0,
+                          borderColor: checked ? token.colorPrimary : token.colorBorderSecondary,
+                          borderRadius: token.borderRadiusLG,
+                          backgroundColor: checked ? token.colorPrimaryBg : undefined,
+                        },
+                      }}
+                    >
+                      <Typography.Text strong>{label}</Typography.Text>
+                      {description && (
+                        <Typography.Text type="secondary" className="mt-1 block truncate text-xs" title={description}>
+                          {description}
+                        </Typography.Text>
+                      )}
+                    </Radio>
+                  );
+                })}
+              </div>
+            </Radio.Group>
           </Form.Item>
           {selected?.mirror.mode === "custom" && (
             <Form.Item label={t("plugin.market.mirror.base")} htmlFor="official-mirror-url" className="mb-0">

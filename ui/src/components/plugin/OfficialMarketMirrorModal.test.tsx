@@ -49,9 +49,9 @@ it("keeps the saved preset selected and saves another preset by ID", async () =>
   vi.mocked(saveOfficialMirror).mockResolvedValue({ ...defaultSettings, mirror: { mode: "preset", preset: "jsdmirror" }, presets });
   const onSaved = vi.fn();
   render(<OfficialMarketMirrorModal onClose={vi.fn()} onSaved={onSaved} />);
-  expect(await screen.findByRole("radio", { name: "jsDelivr" })).toHaveAttribute("aria-checked", "true");
+  expect(await screen.findByRole("radio", { name: "jsDelivr" })).toBeChecked();
   fireEvent.click(screen.getByRole("radio", { name: "JSDMirror" }));
-  expect(screen.getByRole("radio", { name: "JSDMirror" })).toHaveAttribute("aria-checked", "true");
+  expect(screen.getByRole("radio", { name: "JSDMirror" })).toBeChecked();
   expect(screen.getAllByText("https://cdn.jsdmirror.com").length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: "plugin.market.mirror.save" }));
   await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));

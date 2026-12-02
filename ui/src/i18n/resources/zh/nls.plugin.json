@@ -2,7 +2,8 @@
   "$ns": "plugin",
 
   "page": {
-    "heading": "插件市场"
+    "heading": "插件市场",
+    "subheading": "查找、安装和管理 Certimate 插件。"
   },
 
   "market": {
@@ -107,7 +108,6 @@
     "status": {
       "ownership_conflict": "插件标识已被占用",
       "not_installed": "未安装",
-      "installed": "已安装",
       "update_available": "可更新",
       "installed_manual": "手动安装",
       "unsupported_platform": "不支持"

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AutoComplete, Input } from "antd";
+import { AutoComplete, Input, Typography } from "antd";
 
 import { type MarketEntry, type MarketQuery, type PluginTarget, fetchMarketListing } from "@/api/pluginmarket";
 import OfficialBadge from "./OfficialBadge";
@@ -71,9 +71,9 @@ const PluginMarketSearch = ({ draft, filters: { status, capability, source, loca
             <span className="min-w-0 truncate">{name}</span>
             {entry.official && <OfficialBadge />}
           </div>
-          <div className="truncate text-xs text-gray-500">
+          <Typography.Text type="secondary" className="block truncate text-xs">
             {entry.provider_type} · {entry.source.repository || t("plugin.market.sources.local")}
-          </div>
+          </Typography.Text>
         </div>
       ),
     };
@@ -81,7 +81,7 @@ const PluginMarketSearch = ({ draft, filters: { status, capability, source, loca
 
   return (
     <AutoComplete
-      className="max-w-80 min-w-32 flex-1"
+      className="w-full min-w-0 sm:max-w-md sm:min-w-40 sm:flex-1"
       value={draft}
       options={options}
       open={open && suggestionKeyword === draft && !!suggestionKeyword.trim() && entries.length > 0}
@@ -109,7 +109,7 @@ const PluginMarketSearch = ({ draft, filters: { status, capability, source, loca
     >
       <Input.Search
         allowClear
-        className="text-sm placeholder:text-sm"
+        classNames={{ input: "!text-sm !placeholder:text-sm" }}
         aria-label={t("plugin.market.action.search_placeholder")}
         placeholder={t("plugin.market.action.search_placeholder")}
         size="large"

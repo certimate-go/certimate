@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconRefresh, IconTrash } from "@tabler/icons-react";
-import { Alert, Button, Form, Input, Modal, Popconfirm } from "antd";
+import { Alert, Button, Card, Form, Input, Modal, Popconfirm, Typography, theme } from "antd";
 import { ClientResponseError } from "pocketbase";
 
 import { type MarketSourceStatus, addMarketSource, marketConflictSchema, refreshMarketSource, removeMarketSource } from "@/api/pluginmarket";
@@ -16,6 +16,7 @@ interface MarketSourcesModalProps {
 
 const MarketSourcesModal = ({ sources, onClose, onChange }: MarketSourcesModalProps) => {
   const { t, i18n } = useTranslation();
+  const { token } = theme.useToken();
   const [repository, setRepository] = useState("");
   const [pending, setPending] = useState<string>();
   const [error, setError] = useState<string>();
@@ -62,57 +63,65 @@ const MarketSourcesModal = ({ sources, onClose, onChange }: MarketSourcesModalPr
           </div>
         </Form.Item>
       </Form>
-      {error && <Alert className="mb-3" type="error" title={error} />}
-      <ul className="m-0 list-none space-y-3 p-0">
+      {error && <Alert className="mb-3" type="error" showIcon title={error} />}
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {sources.map((source) => (
-          <li key={source.id} className="rounded-xl border border-solid border-gray-200 p-3 dark:border-gray-700">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium wrap-anywhere">
-                {source.repository} {source.official && <OfficialBadge />}
-              </span>
-              <div className="flex gap-1">
-                <Button
-                  size="small"
-                  aria-label={t("plugin.market.sources.refresh_one", { repository: source.repository })}
-                  icon={<IconRefresh size={14} />}
-                  loading={pending === `refresh:${source.id}` || source.refreshing}
-                  disabled={!!pending}
-                  onClick={() =>
-                    void run(`refresh:${source.id}`, async () => {
-                      await refreshMarketSource(source.id);
-                      onChange();
-                    })
-                  }
-                />
-                {!source.official && (
-                  <Popconfirm
-                    title={t("plugin.market.sources.remove_confirm")}
-                    onConfirm={() =>
-                      run(`remove:${source.id}`, async () => {
-                        await removeMarketSource(source.id);
-                        onChange(source.id);
+          <li key={source.id}>
+            <Card size="small" styles={{ body: { padding: token.paddingSM } }}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <Typography.Text strong className="min-w-0 wrap-anywhere">
+                  {source.repository} {source.official && <OfficialBadge />}
+                </Typography.Text>
+                <div className="ml-auto flex shrink-0 gap-1">
+                  <Button
+                    size="small"
+                    aria-label={t("plugin.market.sources.refresh_one", { repository: source.repository })}
+                    icon={<IconRefresh size={14} />}
+                    loading={pending === `refresh:${source.id}` || source.refreshing}
+                    disabled={!!pending}
+                    onClick={() =>
+                      void run(`refresh:${source.id}`, async () => {
+                        await refreshMarketSource(source.id);
+                        onChange();
                       })
                     }
-                  >
-                    <Button
-                      size="small"
-                      danger
-                      icon={<IconTrash size={14} />}
-                      aria-label={t("plugin.market.sources.remove_one", { repository: source.repository })}
-                      disabled={!!pending}
-                    />
-                  </Popconfirm>
-                )}
+                  />
+                  {!source.official && (
+                    <Popconfirm
+                      title={t("plugin.market.sources.remove_confirm")}
+                      onConfirm={() =>
+                        run(`remove:${source.id}`, async () => {
+                          await removeMarketSource(source.id);
+                          onChange(source.id);
+                        })
+                      }
+                    >
+                      <Button
+                        size="small"
+                        danger
+                        icon={<IconTrash size={14} />}
+                        aria-label={t("plugin.market.sources.remove_one", { repository: source.repository })}
+                        disabled={!!pending}
+                      />
+                    </Popconfirm>
+                  )}
+                </div>
               </div>
-            </div>
-            {source.syncedAt && (
-              <div className="text-xs text-gray-500">{t("plugin.market.synced_at", { time: new Date(source.syncedAt).toLocaleString(i18n.language) })}</div>
-            )}
-            {source.error && (
-              <div role="status" className="mt-1 text-xs wrap-anywhere text-error">
-                {source.stale ? t("plugin.market.sources.stale") : t("plugin.market.sources.unavailable")} · {source.error}
-              </div>
-            )}
+              {source.syncedAt && (
+                <Typography.Text type="secondary" className="block text-xs">
+                  {t("plugin.market.synced_at", { time: new Date(source.syncedAt).toLocaleString(i18n.language) })}
+                </Typography.Text>
+              )}
+              {source.error && (
+                <Alert
+                  className="mt-2 wrap-anywhere"
+                  type="warning"
+                  showIcon
+                  title={t(source.stale ? "plugin.market.sources.stale" : "plugin.market.sources.unavailable")}
+                  description={source.error}
+                />
+              )}
+            </Card>
           </li>
         ))}
       </ul>

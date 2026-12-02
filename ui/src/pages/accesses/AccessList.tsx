@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconCirclePlus, IconCopy, IconDots, IconEdit, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useMount, useRequest } from "ahooks";
-import { App, Avatar, Button, Dropdown, Input, Skeleton, Space, Table, type TableProps, Tabs, Typography, theme } from "antd";
+import { App, Avatar, Button, Dropdown, Input, Skeleton, Table, type TableProps, Tabs, Typography, theme } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";

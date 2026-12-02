@@ -2,7 +2,8 @@
   "$ns": "plugin",
 
   "page": {
-    "heading": "Plugins"
+    "heading": "Plugins",
+    "subheading": "Find, install, and manage Certimate plugins."
   },
 
   "market": {
@@ -107,7 +108,6 @@
     "status": {
       "ownership_conflict": "Provider already installed",
       "not_installed": "Not installed",
-      "installed": "Installed",
       "update_available": "Update available",
       "installed_manual": "Manual",
       "unsupported_platform": "Unsupported"

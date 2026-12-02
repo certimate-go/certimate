@@ -1,25 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { IconDots, IconDownload, IconPuzzle, IconRefresh, IconTrash } from "@tabler/icons-react";
-import { Button, Card, Dropdown, type MenuProps, Progress, Tag, Tooltip, theme } from "antd";
+import { Button, Card, Dropdown, type MenuProps, Progress, Tag, Tooltip, Typography, theme } from "antd";
 
 import { type InstallJobStatus, type MarketEntry, isTerminalState } from "@/api/pluginmarket";
 import OfficialBadge from "./OfficialBadge";
 import OfficialMarketIcon from "./OfficialMarketIcon";
 
-const statusLabel: Record<string, string> = {
-  installed: "plugin.market.status.installed",
-  update_available: "plugin.market.status.update_available",
-  installed_manual: "plugin.market.status.installed_manual",
-  unsupported_platform: "plugin.market.status.unsupported_platform",
-  ownership_conflict: "plugin.market.status.ownership_conflict",
-};
-
-const statusColor: Record<Exclude<MarketEntry["status"], "not_installed">, string> = {
-  installed: "success",
-  update_available: "processing",
-  installed_manual: "default",
-  unsupported_platform: "default",
-  ownership_conflict: "warning",
+const statusTags: Record<Exclude<MarketEntry["status"], "installed" | "not_installed">, { label: string; color: string }> = {
+  update_available: { label: "plugin.market.status.update_available", color: "processing" },
+  installed_manual: { label: "plugin.market.status.installed_manual", color: "default" },
+  unsupported_platform: { label: "plugin.market.status.unsupported_platform", color: "default" },
+  ownership_conflict: { label: "plugin.market.status.ownership_conflict", color: "warning" },
 };
 
 const jobStageLabelKey = (state: InstallJobStatus["state"]): string => {
@@ -67,6 +58,9 @@ interface MarketCardProps {
 const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall, onUpdate, onDelete }: MarketCardProps) => {
   const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
+  const name =
+    entry.display_name ||
+    (entry.display_name_key && i18n.exists(entry.display_name_key) ? t(entry.display_name_key, entry.provider_type) : entry.provider_type);
   const activeJob = job && !isTerminalState(job.state) ? job : undefined;
 
   const renderStatus = () => {
@@ -92,23 +86,25 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
       if (activeJob.state === "downloading" && total > 0) {
         const pct = Math.min(100, Math.round((downloaded / total) * 100));
         return (
-          <span className="text-xs text-blue-500">
+          <span className="text-xs text-info">
             {t("plugin.market.job.downloading")} · {pct}%
           </span>
         );
       }
       return (
-        <span className="flex items-center gap-1.5 text-xs text-blue-500">
+        <span className="flex items-center gap-1 text-xs text-info">
           <IconRefresh size={10} className="animate-spin" />
           {t(jobStageLabelKey(activeJob.state))}
         </span>
       );
     }
-    if (entry.status === "not_installed") return null;
+    if (entry.status === "installed" || entry.status === "not_installed") return null;
+
+    const { color, label } = statusTags[entry.status];
 
     return (
-      <Tag color={statusColor[entry.status]} variant="filled" className="m-0 rounded-full whitespace-normal">
-        {t(statusLabel[entry.status], entry.status)}
+      <Tag color={color} variant="filled" className="m-0 whitespace-normal">
+        {t(label, entry.status)}
       </Tag>
     );
   };
@@ -168,7 +164,6 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
     if (entry.canUpdate) items.push({ key: "update", label: t("plugin.market.action.update"), icon: <IconRefresh size={14} />, onClick: onUpdate });
     if (entry.canDelete) items.push({ key: "delete", label: t("plugin.market.action.delete"), icon: <IconTrash size={14} />, danger: true, onClick: onDelete });
     if (!items.length) return null;
-    const name = entry.display_name || (entry.display_name_key ? t(entry.display_name_key, entry.provider_type) : entry.provider_type);
     return (
       <Dropdown autoFocus placement="bottomRight" trigger={["click"]} menu={{ items }} disabled={busy}>
         <Button
@@ -183,13 +178,11 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
     );
   };
 
-  const name =
-    entry.display_name ||
-    (entry.display_name_key && i18n.exists(entry.display_name_key) ? t(entry.display_name_key, entry.provider_type) : entry.provider_type);
+  const actions = renderActions();
 
   return (
-    <Card size="small" className="flex min-w-0 flex-col" classNames={{ body: "flex grow flex-col gap-2" }} styles={{ body: { padding: 16 } }}>
-      <div className="flex items-start gap-3 sm:min-h-15">
+    <Card size="small" className="flex min-w-0 flex-col" classNames={{ body: "flex grow flex-col gap-3" }} styles={{ body: { padding: token.padding } }}>
+      <div className="flex items-start gap-3">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-xl p-2" style={{ background: token.colorFillQuaternary }}>
           {entry.icon_url ? (
             entry.official ? (
@@ -201,15 +194,15 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
             <IconPuzzle size={20} color={token.colorTextTertiary} />
           )}
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-start gap-1">
             <Tooltip title={name} trigger={["hover", "focus"]}>
-              <h2 className="m-0 line-clamp-2 text-sm/5 font-semibold wrap-anywhere" tabIndex={0}>
+              <h2 className="m-0 line-clamp-2 text-base/6 font-semibold wrap-anywhere" tabIndex={0}>
                 {name}
               </h2>
             </Tooltip>
             {entry.official && (
-              <div className="flex h-5 shrink-0 items-center">
+              <div className="flex h-6 shrink-0 items-center">
                 <OfficialBadge />
               </div>
             )}
@@ -222,29 +215,33 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
               <div>{t("plugin.market.sources.installed_from", { repository: entry.installedOrigin?.repository || t("plugin.market.sources.local") })}</div>
             )}
           </div>
-          <div className="mt-0.5 text-xs/4 wrap-anywhere" style={{ color: token.colorTextSecondary }}>
-            {entry.capability
-              ? [
-                  t(`plugin.market.capability.${entry.capability}`, entry.capability),
-                  entry.category ? t(`provider.category.${entry.category}`, entry.category) : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-              : entry.category && t(`provider.category.${entry.category}`, entry.category)}
-          </div>
         </div>
       </div>
-      {entry.description && (
-        <div className="line-clamp-2 text-xs" style={{ color: token.colorTextSecondary }}>
-          {entry.description}
+      {(entry.capability || entry.category || entry.description) && (
+        <div className="flex flex-col gap-1">
+          {(entry.capability || entry.category) && (
+            <Typography.Text type="secondary" className="text-xs wrap-anywhere">
+              {[
+                entry.capability && t(`plugin.market.capability.${entry.capability}`, entry.capability),
+                entry.category && t(`provider.category.${entry.category}`, entry.category),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </Typography.Text>
+          )}
+          {entry.description && <Typography.Text className="line-clamp-2 text-sm wrap-anywhere">{entry.description}</Typography.Text>}
         </div>
       )}
-      <div className="mt-auto flex min-h-8 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs" style={{ color: token.colorTextSecondary }}>
-          {entry.version && <span className="wrap-anywhere tabular-nums">v{entry.version}</span>}
+      <div className="mt-auto flex min-h-9 flex-wrap items-center justify-between gap-2 pt-2" style={{ borderTop: `1px solid ${token.colorBorderSecondary}` }}>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {entry.version && (
+            <Typography.Text type="secondary" className="text-xs wrap-anywhere tabular-nums">
+              v{entry.version}
+            </Typography.Text>
+          )}
           {renderStatus()}
         </div>
-        <div className="ml-auto flex items-center">{renderActions()}</div>
+        {actions && <div className="ml-auto flex items-center">{actions}</div>}
       </div>
     </Card>
   );
