@@ -57,6 +57,7 @@ type bizApplyNodeExecutor struct {
 	accessRepo      accessRepository
 	certificateRepo certificateRepository
 	wfoutputRepo    workflowOutputRepository
+	wfrunRepo       workflowRunRepository
 }
 
 func (ne *bizApplyNodeExecutor) Execute(execCtx *NodeExecutionContext) (*NodeExecutionResult, error) {
@@ -144,89 +145,135 @@ func (ne *bizApplyNodeExecutor) getLastOutputArtifacts(execCtx *NodeExecutionCon
 		return nil, nil, fmt.Errorf("failed to get last output record of node #%s: %w", execCtx.Node.Id, err)
 	}
 
-	if lastOutput != nil {
-		lastCertificate, err := ne.certificateRepo.GetByWorkflowRunIdAndNodeId(execCtx.Context(), lastOutput.RunId, lastOutput.NodeId)
-		if err != nil && !domain.IsRecordNotFoundError(err) {
-			return lastOutput, nil, fmt.Errorf("failed to get last certificate record of node #%s: %w", execCtx.Node.Id, err)
-		}
+	lastCertificate, err := ne.certificateRepo.GetByWorkflowIdAndNodeId(execCtx.Context(), execCtx.WorkflowId, execCtx.Node.Id)
+	if err != nil && !domain.IsRecordNotFoundError(err) {
+		return lastOutput, nil, fmt.Errorf("failed to get last certificate record of node #%s: %w", execCtx.Node.Id, err)
+	}
 
+	if lastCertificate == nil {
+		return lastOutput, nil, nil
+	}
+
+	if lastCertificate.DeletedAt != nil && !lastCertificate.DeletedAt.IsZero() {
+		return nil, nil, nil
+	}
+	if (lastCertificate.WorkflowId != "" && lastCertificate.WorkflowId != execCtx.WorkflowId) ||
+		(lastCertificate.WorkflowNodeId != "" && lastCertificate.WorkflowNodeId != execCtx.Node.Id) {
+		return nil, nil, nil
+	}
+
+	if lastOutput != nil &&
+		lastCertificate.WorkflowRunId != "" &&
+		lastOutput.RunId == lastCertificate.WorkflowRunId &&
+		(lastOutput.WorkflowId == "" || lastOutput.WorkflowId == execCtx.WorkflowId) &&
+		(lastOutput.NodeId == "" || lastOutput.NodeId == execCtx.Node.Id) {
 		return lastOutput, lastCertificate, nil
 	}
 
-	return lastOutput, nil, nil
+	if lastCertificate.WorkflowRunId == "" || ne.wfrunRepo == nil {
+		return nil, lastCertificate, nil
+	}
+
+	wfRun, err := ne.wfrunRepo.GetById(execCtx.Context(), lastCertificate.WorkflowRunId)
+	if err != nil {
+		if domain.IsRecordNotFoundError(err) {
+			return nil, lastCertificate, nil
+		}
+		return nil, nil, fmt.Errorf("failed to get workflow run record #%s of node #%s: %w", lastCertificate.WorkflowRunId, execCtx.Node.Id, err)
+	}
+
+	if wfRun == nil || wfRun.WorkflowId != execCtx.WorkflowId || wfRun.Graph == nil {
+		return nil, lastCertificate, nil
+	}
+
+	runNode, ok := wfRun.Graph.GetNodeById(execCtx.Node.Id)
+	if !ok || runNode == nil || runNode.Type != NodeTypeBizApply || runNode.Data.Config == nil {
+		return nil, lastCertificate, nil
+	}
+
+	recoveredOutput := &domain.WorkflowOutput{
+		WorkflowId: execCtx.WorkflowId,
+		RunId:      lastCertificate.WorkflowRunId,
+		NodeId:     execCtx.Node.Id,
+		NodeConfig: runNode.Data.Config,
+		Succeeded:  true,
+	}
+	return recoveredOutput, lastCertificate, nil
 }
 
 func (ne *bizApplyNodeExecutor) checkCanSkip(execCtx *NodeExecutionContext, lastOutput *domain.WorkflowOutput, lastCertificate *domain.Certificate) (_skip bool, _reason string) {
+	if lastCertificate == nil {
+		return false, ""
+	}
+
+	if lastOutput == nil || !lastOutput.Succeeded {
+		return false, "the last issuance configuration is unavailable"
+	}
+
 	thisNodeCfg := execCtx.Node.Data.Config.AsBizApply()
 
-	if lastOutput != nil && lastOutput.Succeeded {
-		// 比较和上次申请时的关键配置（即影响证书签发的）参数是否一致
-		lastNodeCfg := lastOutput.NodeConfig.AsBizApply()
+	// 比较和上次申请时的关键配置（即影响证书签发的）参数是否一致
+	lastNodeCfg := lastOutput.NodeConfig.AsBizApply()
 
-		if !slices.Equal(thisNodeCfg.Domains, lastNodeCfg.Domains) {
-			return false, "the configuration item 'Domains' changed"
-		}
-		if !slices.Equal(thisNodeCfg.IPAddrs, lastNodeCfg.IPAddrs) {
-			return false, "the configuration item 'IPAddrs' changed"
-		}
-		if thisNodeCfg.ContactEmail != lastNodeCfg.ContactEmail {
-			return false, "the configuration item 'ContactEmail' changed"
-		}
-		if thisNodeCfg.Provider != lastNodeCfg.Provider {
-			return false, "the configuration item 'Provider' changed"
-		}
-		if thisNodeCfg.ProviderAccessId != lastNodeCfg.ProviderAccessId {
-			return false, "the configuration item 'ProviderAccessId' changed"
-		}
-		if !maps.Equal(thisNodeCfg.ProviderConfig, lastNodeCfg.ProviderConfig) {
-			return false, "the configuration item 'ProviderConfig' changed"
-		}
-		if thisNodeCfg.CAProvider != lastNodeCfg.CAProvider {
-			return false, "the configuration item 'CAProvider' changed"
-		}
-		if thisNodeCfg.CAProviderAccessId != lastNodeCfg.CAProviderAccessId {
-			return false, "the configuration item 'CAProviderAccessId' changed"
-		}
-		if !maps.Equal(thisNodeCfg.CAProviderConfig, lastNodeCfg.CAProviderConfig) {
-			return false, "the configuration item 'CAProviderConfig' changed"
-		}
-		if thisNodeCfg.KeyAlgorithm != lastNodeCfg.KeyAlgorithm {
-			return false, "the configuration item 'KeyAlgorithm' changed"
-		}
-		if thisNodeCfg.KeySource == BizApplyKeySourceCustom && thisNodeCfg.KeyContent != lastNodeCfg.KeyContent {
-			return false, "the configuration item 'KeyContent' changed"
-		}
-		if thisNodeCfg.ValidityLifetime != lastNodeCfg.ValidityLifetime {
-			return false, "the configuration item 'ValidityLifetime' changed"
-		}
-		if thisNodeCfg.PreferredChain != lastNodeCfg.PreferredChain {
-			return false, "the configuration item 'PreferredChain' changed"
-		}
-		if thisNodeCfg.ACMEProfile != lastNodeCfg.ACMEProfile {
-			return false, "the configuration item 'ACMEProfile' changed"
-		}
-		if thisNodeCfg.DisableCommonName != lastNodeCfg.DisableCommonName {
-			return false, "the configuration item 'DisableCommonName' changed"
-		}
+	if !slices.Equal(thisNodeCfg.Domains, lastNodeCfg.Domains) {
+		return false, "the configuration item 'Domains' changed"
+	}
+	if !slices.Equal(thisNodeCfg.IPAddrs, lastNodeCfg.IPAddrs) {
+		return false, "the configuration item 'IPAddrs' changed"
+	}
+	if thisNodeCfg.ContactEmail != lastNodeCfg.ContactEmail {
+		return false, "the configuration item 'ContactEmail' changed"
+	}
+	if thisNodeCfg.Provider != lastNodeCfg.Provider {
+		return false, "the configuration item 'Provider' changed"
+	}
+	if thisNodeCfg.ProviderAccessId != lastNodeCfg.ProviderAccessId {
+		return false, "the configuration item 'ProviderAccessId' changed"
+	}
+	if !maps.Equal(thisNodeCfg.ProviderConfig, lastNodeCfg.ProviderConfig) {
+		return false, "the configuration item 'ProviderConfig' changed"
+	}
+	if thisNodeCfg.CAProvider != lastNodeCfg.CAProvider {
+		return false, "the configuration item 'CAProvider' changed"
+	}
+	if thisNodeCfg.CAProviderAccessId != lastNodeCfg.CAProviderAccessId {
+		return false, "the configuration item 'CAProviderAccessId' changed"
+	}
+	if !maps.Equal(thisNodeCfg.CAProviderConfig, lastNodeCfg.CAProviderConfig) {
+		return false, "the configuration item 'CAProviderConfig' changed"
+	}
+	if thisNodeCfg.KeyAlgorithm != lastNodeCfg.KeyAlgorithm {
+		return false, "the configuration item 'KeyAlgorithm' changed"
+	}
+	if thisNodeCfg.KeySource == BizApplyKeySourceCustom && thisNodeCfg.KeyContent != lastNodeCfg.KeyContent {
+		return false, "the configuration item 'KeyContent' changed"
+	}
+	if thisNodeCfg.ValidityLifetime != lastNodeCfg.ValidityLifetime {
+		return false, "the configuration item 'ValidityLifetime' changed"
+	}
+	if thisNodeCfg.PreferredChain != lastNodeCfg.PreferredChain {
+		return false, "the configuration item 'PreferredChain' changed"
+	}
+	if thisNodeCfg.ACMEProfile != lastNodeCfg.ACMEProfile {
+		return false, "the configuration item 'ACMEProfile' changed"
+	}
+	if thisNodeCfg.DisableCommonName != lastNodeCfg.DisableCommonName {
+		return false, "the configuration item 'DisableCommonName' changed"
 	}
 
-	if lastCertificate != nil {
-		if lastCertificate.IsRevoked {
-			return false, "the last requested certificate has been revoked"
-		}
-
-		renewalInterval := time.Duration(thisNodeCfg.SkipBeforeExpiryDays) * time.Hour * 24
-		expirationTime := time.Until(lastCertificate.ValidityNotAfter)
-		daysLeft := int(math.Floor(expirationTime.Hours() / 24))
-		if expirationTime > renewalInterval {
-			daysUntilRenewal := int(math.Ceil((expirationTime - renewalInterval).Hours() / 24))
-			return true, fmt.Sprintf("the last requested certificate expires in %d day(s), a renewal will be performed when the remaining validity is less than %d day(s), and the next renewal will be in %d day(s)", daysLeft, thisNodeCfg.SkipBeforeExpiryDays, daysUntilRenewal)
-		}
-
-		return false, fmt.Sprintf("the last requested certificate expires in %d day(s), the renewal window period has been reached", daysLeft)
+	if lastCertificate.IsRevoked {
+		return false, "the last requested certificate has been revoked"
 	}
 
-	return false, ""
+	renewalInterval := time.Duration(thisNodeCfg.SkipBeforeExpiryDays) * time.Hour * 24
+	expirationTime := time.Until(lastCertificate.ValidityNotAfter)
+	daysLeft := int(math.Floor(expirationTime.Hours() / 24))
+	if expirationTime > renewalInterval {
+		daysUntilRenewal := int(math.Ceil((expirationTime - renewalInterval).Hours() / 24))
+		return true, fmt.Sprintf("the last requested certificate expires in %d day(s), a renewal will be performed when the remaining validity is less than %d day(s), and the next renewal will be in %d day(s)", daysLeft, thisNodeCfg.SkipBeforeExpiryDays, daysUntilRenewal)
+	}
+
+	return false, fmt.Sprintf("the last requested certificate expires in %d day(s), the renewal window period has been reached", daysLeft)
 }
 
 func (ne *bizApplyNodeExecutor) execObtainCertificate(execCtx *NodeExecutionContext, nodeCfg *domain.WorkflowNodeConfigForBizApply, lastCertificate *domain.Certificate) (*certacme.ObtainCertificateResponse, error) {
@@ -534,5 +581,6 @@ func newBizApplyNodeExecutor() NodeExecutor {
 		accessRepo:      repository.NewAccessRepository(),
 		certificateRepo: repository.NewCertificateRepository(),
 		wfoutputRepo:    repository.NewWorkflowOutputRepository(),
+		wfrunRepo:       repository.NewWorkflowRunRepository(),
 	}
 }
