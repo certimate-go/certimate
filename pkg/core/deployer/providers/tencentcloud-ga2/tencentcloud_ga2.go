@@ -219,7 +219,8 @@ func createSDKClientGA2(secretId, secretKey, endpoint string) (*tcga2.Client, er
 		cpf.HttpProfile.Endpoint = endpoint
 	}
 
-	client, err := tcga2.NewClient(credential, "", cpf)
+	// GA2 仅支持广州地域，与 API 接入端点无关。
+	client, err := tcga2.NewClient(credential, "ap-guangzhou", cpf)
 	if err != nil {
 		return nil, err
 	}
