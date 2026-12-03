@@ -2,9 +2,13 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+
+	"github.com/certimate-go/certimate/internal/domain"
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
@@ -13,24 +17,48 @@ type PluginMarketSources struct{ app core.App }
 func NewPluginMarketSources(app core.App) *PluginMarketSources { return &PluginMarketSources{app: app} }
 
 func (r *PluginMarketSources) List(ctx context.Context) ([]plugin.MarketSource, error) {
-	var rows []struct {
-		ID         string `db:"id"`
-		Repository string `db:"repository"`
+	collection, err := r.app.FindCollectionByNameOrId(domain.CollectionNamePluginMarketSources)
+	if err != nil {
+		return nil, err
 	}
-	err := r.app.DB().Select("id", "repository").From("plugin_market_sources").OrderBy("id").WithContext(ctx).All(&rows)
-	result := make([]plugin.MarketSource, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, plugin.MarketSource{ID: row.ID, Repository: row.Repository})
+	var records []*core.Record
+	if err := r.app.RecordQuery(collection).OrderBy("sourceId").WithContext(ctx).All(&records); err != nil {
+		return nil, err
 	}
-	return result, err
+	result := make([]plugin.MarketSource, 0, len(records))
+	for _, record := range records {
+		result = append(result, plugin.MarketSource{
+			ID: record.GetString("sourceId"), Repository: record.GetString("repository"),
+		})
+	}
+	return result, nil
 }
 
 func (r *PluginMarketSources) Add(ctx context.Context, source plugin.MarketSource) error {
-	_, err := r.app.DB().Insert("plugin_market_sources", dbx.Params{"id": source.ID, "repository": source.Repository}).WithContext(ctx).Execute()
-	return err
+	collection, err := r.app.FindCollectionByNameOrId(domain.CollectionNamePluginMarketSources)
+	if err != nil {
+		return err
+	}
+	record := core.NewRecord(collection)
+	record.Set("sourceId", source.ID)
+	record.Set("repository", source.Repository)
+	return r.app.SaveWithContext(ctx, record)
 }
 
 func (r *PluginMarketSources) Remove(ctx context.Context, id string) error {
-	_, err := r.app.DB().Delete("plugin_market_sources", dbx.HashExp{"id": id}).WithContext(ctx).Execute()
-	return err
+	return r.app.RunInTransaction(func(tx core.App) error {
+		collection, err := tx.FindCollectionByNameOrId(domain.CollectionNamePluginMarketSources)
+		if err != nil {
+			return err
+		}
+		var record core.Record
+		err = tx.RecordQuery(collection).Where(dbx.HashExp{"sourceId": id}).WithContext(ctx).Limit(1).One(&record)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		return tx.DeleteWithContext(ctx, &record)
+	})
 }

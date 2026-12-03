@@ -8,6 +8,7 @@ import (
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
+	"github.com/certimate-go/certimate/internal/domain"
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
@@ -30,26 +31,28 @@ func NewPluginMarketCache(app core.App) *PluginMarketCache {
 }
 
 func (r *PluginMarketCache) Load(ctx context.Context, source string) ([]*plugin.MarketManifest, PluginMarketSync, error) {
-	var rows []struct {
-		ProviderType string `db:"provider_type"`
-		Payload      string `db:"payload"`
-	}
-	err := r.app.DB().Select("provider_type", "payload").From("plugin_market_cache").
-		Where(dbx.HashExp{"source": source}).OrderBy("provider_type").WithContext(ctx).All(&rows)
 	var sync PluginMarketSync
-	if err != nil || len(rows) == 0 {
+	collection, err := r.app.FindCollectionByNameOrId(domain.CollectionNamePluginMarketCache)
+	if err != nil {
 		return nil, sync, err
 	}
-	entries := make([]*plugin.MarketManifest, 0, len(rows)-1)
-	for _, row := range rows {
-		if row.ProviderType == "" {
-			if err := json.Unmarshal([]byte(row.Payload), &sync); err != nil {
+	var records []*core.Record
+	err = r.app.RecordQuery(collection).Where(dbx.HashExp{"source": source}).
+		OrderBy("providerType").WithContext(ctx).All(&records)
+	if err != nil || len(records) == 0 {
+		return nil, sync, err
+	}
+	entries := make([]*plugin.MarketManifest, 0, len(records))
+	for _, record := range records {
+		payload := []byte(record.GetString("payload"))
+		if record.GetString("providerType") == "" {
+			if err := json.Unmarshal(payload, &sync); err != nil {
 				return nil, sync, err
 			}
 			continue
 		}
 		var manifest plugin.MarketManifest
-		if err := json.Unmarshal([]byte(row.Payload), &manifest); err != nil {
+		if err := json.Unmarshal(payload, &manifest); err != nil {
 			return nil, sync, err
 		}
 		entries = append(entries, &manifest)
@@ -59,29 +62,48 @@ func (r *PluginMarketCache) Load(ctx context.Context, source string) ([]*plugin.
 
 func (r *PluginMarketCache) Save(ctx context.Context, source string, entries []*plugin.MarketManifest, sync PluginMarketSync) error {
 	return r.app.RunInTransaction(func(tx core.App) error {
-		if entries != nil {
-			if _, err := tx.DB().Delete("plugin_market_cache", dbx.HashExp{"source": source}).WithContext(ctx).Execute(); err != nil {
+		collection, err := tx.FindCollectionByNameOrId(domain.CollectionNamePluginMarketCache)
+		if err != nil {
+			return err
+		}
+		filter := dbx.HashExp{"source": source}
+		if entries == nil {
+			filter["providerType"] = ""
+		}
+		var records []*core.Record
+		if err := tx.RecordQuery(collection).Where(filter).WithContext(ctx).All(&records); err != nil {
+			return err
+		}
+		syncRecord := core.NewRecord(collection)
+		syncRecord.Set("source", source)
+		for _, record := range records {
+			if record.GetString("providerType") == "" {
+				syncRecord = record
+				continue
+			}
+			if err := tx.DeleteWithContext(ctx, record); err != nil {
 				return err
 			}
-			for _, entry := range entries {
-				payload, err := json.Marshal(entry)
-				if err != nil {
-					return err
-				}
-				if _, err := tx.DB().Insert("plugin_market_cache", dbx.Params{
-					"source": source, "provider_type": entry.ProviderType, "payload": string(payload),
-				}).WithContext(ctx).Execute(); err != nil {
-					return err
-				}
+		}
+		for _, entry := range entries {
+			payload, err := json.Marshal(entry)
+			if err != nil {
+				return err
+			}
+			record := core.NewRecord(collection)
+			record.Set("source", source)
+			record.Set("providerType", entry.ProviderType)
+			record.Set("payload", payload)
+			if err := tx.SaveWithContext(ctx, record); err != nil {
+				return err
 			}
 		}
+
 		payload, err := json.Marshal(sync)
 		if err != nil {
 			return err
 		}
-		_, err = tx.DB().NewQuery(`INSERT INTO plugin_market_cache (source, provider_type, payload)
-			VALUES ({:source}, '', {:payload}) ON CONFLICT (source, provider_type) DO UPDATE SET payload = excluded.payload`).
-			Bind(dbx.Params{"source": source, "payload": string(payload)}).WithContext(ctx).Execute()
-		return err
+		syncRecord.Set("payload", payload)
+		return tx.SaveWithContext(ctx, syncRecord)
 	})
 }
