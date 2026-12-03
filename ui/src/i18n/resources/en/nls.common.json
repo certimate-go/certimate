@@ -38,6 +38,12 @@
     "search": "Search ..."
   },
 
+  "components": {
+    "datalist": {
+      "header.selection": "{{selected}} of {{total}} selected"
+    }
+  },
+
   "menu": {
     "expand_sidebar": "Expand sidebar",
     "collapse_sidebar": "Collapse sidebar",

@@ -24,27 +24,24 @@
   "accounts": {
     "heading": "ACME Accounts",
     "subheading": "Manage the account private keys used for automated certificate issuance via the ACME v2 API (RFC 8555).",
-    "empty": "No ACME accounts stored yet. Accounts are created automatically when certificates are issued, or you can import an existing private key.",
-    "search.input": {
-      "placeholder": "Search by email or Account URL ..."
+    "text": {
+      "nodata": "No ACME accounts",
+      "nodata_description": "It looks like you don't have any ACME accounts. Accounts will be created when requesting certificates, or you can import an existing one.",
+      "nodata_button": "Import account"
     },
-    "filter": {
-      "ca_placeholder": "All CAs"
-    },
-    "table": {
-      "ca": "Certificate authority",
-      "email": "Email",
-      "account_uri": "Account URI",
-      "directory": "Directory URL",
-      "created": "Created",
-      "actions": "Actions"
-    },
-    "action": {
+    "actions": {
+      "search.input": {
+        "placeholder": "Search by email or Account URL ..."
+      },
+      "search.filter.ca.placeholder": "All certificate authorities",
       "import.button": "Import account",
-      "export": "Export",
-      "rotate": "Rotate key"
+      "export.menu": "Export key",
+      "rotate.menu": "Rotate key",
+      "delete.menu": "Delete"
     },
-
+    "props": {
+      "updated_at": "Last updated at {{datetime}}"
+    },
     "import": {
       "modal": {
         "title": "Import ACME account"

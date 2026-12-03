@@ -1,9 +1,22 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { IconDownload, IconPlus, IconRefresh, IconReload } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconCirclePlus,
+  IconDots,
+  IconDownload,
+  IconMail,
+  IconPlus,
+  IconRefresh,
+  IconReload,
+  IconRobot,
+  IconSortAscending,
+  IconSortDescending,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Empty, Form, Input, Modal, Select, Space, Table, type TableProps, Typography } from "antd";
+import { App, Button, Dropdown, Form, Input, Modal, Pagination, Select, Skeleton, Typography } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
@@ -11,12 +24,13 @@ import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
 
 import { exportAccount, importAccount, list as listAcmeAccounts, rotateAccount } from "@/api/acmeAccounts";
+import DataList, { type DataListRowSelection } from "@/components/DataList";
+import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import { type ACMEAccountView } from "@/domain/acmeAccount";
 import { CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
 import { useAntdForm, usePaginationParams } from "@/hooks";
-
 import { unwrapErrMsg } from "@/utils/error";
 import { matchSearchOption } from "@/utils/search";
 
@@ -36,9 +50,9 @@ const ACMEAccounts = () => {
   const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const {
-    data: listData,
     loading,
-    refresh,
+    error: loadError,
+    run: refreshData,
   } = useRequest(
     async () => {
       const res = await listAcmeAccounts({
@@ -73,6 +87,11 @@ const ACMEAccounts = () => {
           return prev;
         });
       },
+      onSuccess: (res) => {
+        setListItems(res.items);
+        setListTotal(res.totalItems);
+        setListSelectedRowKeys([]);
+      },
       onError: (err) => {
         if (err instanceof ClientResponseError && err.isAbort) {
           return;
@@ -86,8 +105,15 @@ const ACMEAccounts = () => {
     }
   );
 
-  const tableData = listData?.items ?? [];
-  const tableTotal = listData?.totalItems ?? 0;
+  const [listItems, setListItems] = useState<ACMEAccountView[]>([]);
+  const [listTotal, setListTotal] = useState<number>(0);
+  const [listSelectedRowKeys, setListSelectedRowKeys] = useState<string[]>([]);
+  const listRowSelection: DataListRowSelection = {
+    selectedRowKeys: listSelectedRowKeys,
+    onChange: (selectedRowKeys) => {
+      setListSelectedRowKeys(selectedRowKeys as string[]);
+    },
+  };
 
   const [importOpen, setImportOpen] = useState(false);
   const [exportPem, setExportPem] = useState<{ id: string; pem: string } | null>(null);
@@ -122,7 +148,7 @@ const ACMEAccounts = () => {
         setImportOpen(false);
         importForm.resetFields();
         setPage(1);
-        refresh();
+        refreshData();
       } catch (err) {
         notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
       }
@@ -130,6 +156,27 @@ const ACMEAccounts = () => {
   });
 
   const caWatch = Form.useWatch("ca", importForm);
+
+  const handleSearch = (value?: string) => {
+    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
+    setPage(1);
+  };
+
+  const handleFilterCAChange = (value?: string) => {
+    setFilters((prev) => ({ ...prev, ca: value }));
+    setPage(1);
+  };
+
+  const handleReloadClick = () => {
+    if (loading) return;
+
+    refreshData();
+  };
+
+  const handlePaginationChange = (nextPage: number, nextPageSize: number) => {
+    setPage(nextPage);
+    setPageSize(nextPageSize);
+  };
 
   const handleExport = (record: ACMEAccountView) => {
     modal.confirm({
@@ -160,90 +207,12 @@ const ACMEAccounts = () => {
         try {
           await rotateAccount(record.id);
           message.success(t("common.text.operation_succeeded"));
-          refresh();
+          refreshData();
         } catch (err) {
           notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
         }
       },
     });
-  };
-
-  const handlePaginationChange = (nextPage: number, nextPageSize: number) => {
-    setPage(nextPage);
-    setPageSize(nextPageSize);
-  };
-
-  const tableColumns: TableProps<ACMEAccountView>["columns"] = [
-    {
-      key: "ca",
-      title: t("acme.accounts.table.ca"),
-      dataIndex: "ca",
-      width: 180,
-      ellipsis: true,
-      render: (v: string) => {
-        const provider = caProvidersMap.get(v);
-        return provider ? t(provider.name) : v;
-      },
-    },
-    {
-      key: "email",
-      title: t("acme.accounts.table.email"),
-      dataIndex: "email",
-      ellipsis: true,
-    },
-    {
-      key: "acmeAcctUrl",
-      title: t("acme.accounts.table.account_uri"),
-      dataIndex: "acmeAcctUrl",
-      ellipsis: true,
-      render: (v: string) => (
-        <Typography.Text copyable={{ text: v }} ellipsis className="max-w-full">
-          {v}
-        </Typography.Text>
-      ),
-    },
-    {
-      key: "acmeDirUrl",
-      title: t("acme.accounts.table.directory"),
-      dataIndex: "acmeDirUrl",
-      ellipsis: true,
-      responsive: ["lg"],
-    },
-    {
-      key: "created",
-      title: t("acme.accounts.table.created"),
-      dataIndex: "created",
-      width: 160,
-      responsive: ["xl"],
-      render: (v: string) => (v ? dayjs(v).format("YYYY-MM-DD HH:mm") : "-"),
-    },
-    {
-      key: "$action",
-      title: t("acme.accounts.table.actions"),
-      width: 200,
-      align: "end",
-      fixed: "right",
-      render: (_, record) => (
-        <Space size="small">
-          <Button type="link" size="small" icon={<IconDownload size="1em" />} onClick={() => handleExport(record)}>
-            {t("acme.accounts.action.export")}
-          </Button>
-          <Button type="link" size="small" danger icon={<IconRefresh size="1em" />} onClick={() => handleRotate(record)}>
-            {t("acme.accounts.action.rotate")}
-          </Button>
-        </Space>
-      ),
-    },
-  ];
-
-  const handleSearch = (value?: string) => {
-    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
-    setPage(1);
-  };
-
-  const handleChangeFilterCA = (value?: string) => {
-    setFilters((prev) => ({ ...prev, ca: value }));
-    setPage(1);
   };
 
   return (
@@ -252,10 +221,10 @@ const ACMEAccounts = () => {
         <PageHeader
           title={t("acme.accounts.heading")}
           description={t("acme.accounts.subheading")}
-          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={() => refresh()} />}
+          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
           action={
             <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={() => setImportOpen(true)}>
-              <span className="text-sm">{t("acme.accounts.action.import.button")}</span>
+              <span className="text-sm">{t("acme.accounts.actions.import.button")}</span>
             </Button>
           }
         />
@@ -270,7 +239,7 @@ const ACMEAccounts = () => {
               }}
               allowClear
               defaultValue={filters["keyword"] as string}
-              placeholder={t("acme.accounts.search.input.placeholder")}
+              placeholder={t("acme.accounts.actions.search.input.placeholder")}
               size="large"
               onSearch={handleSearch}
             />
@@ -287,35 +256,212 @@ const ACMEAccounts = () => {
                 value: p.type,
                 label: t(p.name),
               }))}
-              placeholder={t("acme.accounts.filter.ca_placeholder")}
+              placeholder={t("acme.accounts.actions.search.filter.ca.placeholder")}
+              size="large"
               showSearch={{
                 filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
                 optionFilterProp: "label",
               }}
-              size="large"
-              onChange={handleChangeFilterCA}
+              onChange={handleFilterCAChange}
             />
           </div>
         </div>
 
         <div className="relative mt-4">
-          <Table
+          <DataList<ACMEAccountView>
+            styles={{ header: { paddingTop: "0.75rem", paddingBottom: "0.75rem" } }}
             rowKey="id"
+            items={listItems}
+            empty={
+              loading ? (
+                <Skeleton />
+              ) : (
+                <Empty
+                  className="py-24"
+                  title={loadError ? t("common.text.nodata_failed") : t("acme.accounts.text.nodata")}
+                  description={loadError ? unwrapErrMsg(loadError) : t("acme.accounts.text.nodata_description")}
+                  icon={<IconRobot size={24} />}
+                  extra={
+                    loadError ? (
+                      <Button icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                        <span className="text-foreground/70">{t("common.button.reload")}</span>
+                      </Button>
+                    ) : (
+                      <Button ghost icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={() => setImportOpen(true)}>
+                        {t("acme.accounts.text.nodata_button")}
+                      </Button>
+                    )
+                  }
+                />
+              )
+            }
+            header={
+              <Show>
+                <Show.Case when={listSelectedRowKeys.length > 0}>
+                  <div className="flex size-full items-center justify-between gap-2">
+                    <div className="flex-1 truncate">
+                      {t("common.components.datalist.header.selection", { selected: listSelectedRowKeys.length, total: listItems.length })}
+                    </div>
+                    <Button danger icon={<IconTrash size="1.25em" />} iconPlacement="start" type="text" onClick={() => alert("TODO: ")}>
+                      {t("common.button.delete")}
+                    </Button>
+                  </div>
+                </Show.Case>
+                <Show.Default>
+                  <div className="flex items-center justify-end gap-2">
+                    <Dropdown
+                      styles={{
+                        item: { padding: "0.375rem 0.5rem" },
+                        itemTitle: { padding: "0.375rem 0.75rem" },
+                        menu: { padding: "0.5rem 0.25rem" },
+                      }}
+                      disabled={listSelectedRowKeys.length > 0}
+                      menu={{
+                        items: [
+                          {
+                            key: "fields",
+                            type: "group",
+                            label: "Sort by",
+                            children: [
+                              {
+                                key: "created",
+                                label: "Created at",
+                                icon: <IconCheck className="visible" size="1.25em" />,
+                              },
+                              {
+                                key: "updated",
+                                label: "Updated at",
+                                icon: <IconCheck className="invisible" size="1.25em" />,
+                              },
+                            ],
+                          },
+                          {
+                            key: "order",
+                            type: "group",
+                            label: "Order",
+                            children: [
+                              {
+                                key: "asc",
+                                label: (
+                                  <div className="flex items-center gap-2">
+                                    <IconSortAscending className="text-foreground/70" size="1.25em" />
+                                    <span>Ascending</span>
+                                  </div>
+                                ),
+                                icon: <IconCheck className="visible" size="1.25em" />,
+                              },
+                              {
+                                key: "desc",
+                                label: (
+                                  <div className="flex items-center gap-2">
+                                    <IconSortDescending className="text-foreground/70" size="1.25em" />
+                                    <span>Descending</span>
+                                  </div>
+                                ),
+                                icon: <IconCheck className="invisible" size="1.25em" />,
+                              },
+                            ],
+                          },
+                        ],
+                      }}
+                      trigger={["click"]}
+                    >
+                      <Button className="text-foreground/70" icon={<IconSortDescending size="1.25em" />} iconPlacement="start" type="text">
+                        Sorting
+                      </Button>
+                    </Dropdown>
+                  </div>
+                </Show.Default>
+              </Show>
+            }
             loading={loading}
-            columns={tableColumns}
-            dataSource={tableData}
-            scroll={{ x: "max(100%, 960px)" }}
-            locale={{
-              emptyText: <Empty description={!loading ? t("acme.accounts.empty") : " "} image={Empty.PRESENTED_IMAGE_SIMPLE} />,
+            renderItem={(item) => {
+              const provider = caProvidersMap.get(item.ca);
+              return (
+                <div className="flex gap-2 overflow-hidden sm:gap-4">
+                  <div className="flex flex-1 flex-wrap items-center gap-2 overflow-hidden sm:gap-x-4">
+                    <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
+                      <img className="size-4" src={provider?.icon} />
+                      <div className="flex-1 truncate">{provider ? t(provider.name) : item.ca}</div>
+                    </div>
+                    <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
+                      <IconMail className="size-4" stroke="1.25" />
+                      <div className="flex-1 truncate">{item.email}</div>
+                    </div>
+                    <div className="flex w-full items-center gap-2">
+                      <div className="size-4"></div>
+                      <div className="text-xs text-foreground/70">
+                        {t("acme.accounts.props.updated_at", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <Dropdown
+                      menu={{
+                        items: [
+                          {
+                            key: "export",
+                            label: t("acme.accounts.actions.export.menu"),
+                            icon: (
+                              <span className="anticon scale-125">
+                                <IconDownload size="1em" />
+                              </span>
+                            ),
+                            onClick: () => {
+                              handleExport(item);
+                            },
+                          },
+                          {
+                            key: "rotate",
+                            label: <span className="text-warning">{t("acme.accounts.actions.rotate.menu")}</span>,
+                            icon: (
+                              <span className="anticon scale-125 text-warning">
+                                <IconRefresh size="1em" />
+                              </span>
+                            ),
+                            onClick: () => {
+                              handleRotate(item);
+                            },
+                          },
+                          {
+                            type: "divider",
+                          },
+                          {
+                            key: "delete",
+                            label: t("acme.accounts.actions.delete.menu"),
+                            danger: true,
+                            icon: (
+                              <span className="anticon scale-125">
+                                <IconTrash size="1em" />
+                              </span>
+                            ),
+                            onClick: () => {
+                              alert("TODO: ");
+                            },
+                          },
+                        ],
+                      }}
+                      mouseEnterDelay={0.5}
+                      trigger={["click", "hover"]}
+                    >
+                      <Button icon={<IconDots size="1.25em" />} type="text" />
+                    </Dropdown>
+                  </div>
+                </div>
+              );
             }}
-            pagination={{
-              current: page,
-              pageSize: pageSize,
-              total: tableTotal,
-              showSizeChanger: true,
-              onChange: handlePaginationChange,
-              onShowSizeChange: handlePaginationChange,
-            }}
+            rowSelection={listRowSelection}
+            showHeader
+          />
+
+          <Pagination
+            className="mt-4 justify-end"
+            current={page}
+            pageSize={pageSize}
+            total={listTotal}
+            showSizeChanger
+            onChange={handlePaginationChange}
+            onShowSizeChange={handlePaginationChange}
           />
         </div>
       </div>
