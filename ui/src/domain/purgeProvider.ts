@@ -15,10 +15,5 @@ export const getPurgeProvider = (provider: string | null | undefined): PurgeProv
 };
 
 export const listPurgeProviders = (): PurgeProvider[] => {
-  const pluginTypes = new Set<string>(
-    Array.from(purgeProvidersMap.values())
-      .filter((provider) => provider.source === "plugin")
-      .map((provider) => provider.type)
-  );
-  return Array.from(purgeProvidersMap.values()).filter((provider) => provider.source === "plugin" || !pluginTypes.has(resolvePurgeProvider(provider.type)));
+  return Array.from(purgeProvidersMap.values()).filter((provider) => provider.source === "plugin");
 };

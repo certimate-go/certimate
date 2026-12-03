@@ -114,8 +114,8 @@ describe("BizPurgeNodeConfigForm.getSchema", () => {
     expect(res.success).toBe(true);
   });
 
-  it("rejects the legacy provider id while the plugin is missing", () => {
-    const res = BizPurgeNodeConfigForm.getSchema({}).safeParse(savedConfig);
+  it.each([legacyProvider, PURGE_PROVIDERS.ALIYUN_CAS])("rejects the legacy provider %s while the plugin is missing", (provider) => {
+    const res = BizPurgeNodeConfigForm.getSchema({}).safeParse({ ...savedConfig, provider });
     expect(res.success).toBe(false);
     if (!res.success) {
       expect(res.error.issues.some((issue) => issue.path[0] === "provider")).toBe(true);
@@ -133,10 +133,10 @@ describe("BizPurgeNodeConfigForm.getSchema", () => {
 });
 
 describe("BizPurgeNodeConfigForm.purgeSchemaUnavailableRule", () => {
-  const rule = BizPurgeNodeConfigForm.purgeSchemaUnavailableRule((key) => key)("workflow_node.purge.form.provider.unavailable");
+  const rule = BizPurgeNodeConfigForm.purgeSchemaUnavailableRule((key) => key)("workflow_node.purge.form.unavailable");
 
   it("blocks saving while the rule is unavailable", async () => {
-    await expect(rule(true).validator()).rejects.toThrow("workflow_node.purge.form.provider.unavailable");
+    await expect(rule(true).validator()).rejects.toThrow("workflow_node.purge.form.unavailable");
   });
 
   it("passes once the schema is available", async () => {

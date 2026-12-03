@@ -165,7 +165,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
             <Form.Item
               name="provider"
               label={t("workflow_node.purge.form.provider.label")}
-              rules={[formRule, purgeSchemaUnavailableRule(t)("workflow_node.purge.form.provider.unavailable")(providerSchemaUnavailable)]}
+              rules={[formRule, purgeSchemaUnavailableRule(t)("workflow_node.purge.form.unavailable")(providerSchemaUnavailable)]}
             >
               <PurgeProviderSelect
                 allowClear
@@ -277,10 +277,10 @@ const getSchema = ({ i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }) 
     .superRefine((values, ctx) => {
       if (values.provider) {
         const provider = getPurgeProvider(values.provider);
-        if (!provider) {
+        if (provider?.source !== "plugin") {
           ctx.addIssue({
             code: "custom",
-            message: t("workflow_node.purge.form.provider.unavailable"),
+            message: t("workflow_node.purge.form.unavailable"),
             path: ["provider"],
           });
         } else if (!provider.builtin && !values.providerAccessId) {

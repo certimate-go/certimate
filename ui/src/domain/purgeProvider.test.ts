@@ -113,21 +113,20 @@ describe("applyPluginCatalog with purge entries", () => {
 });
 
 describe("listPurgeProviders", () => {
-  it("hides static entries superseded by an installed plugin", () => {
-    applyPluginCatalog([pluginEntry()]);
+  const providerType = `${PURGE_PROVIDERS.ALIYUN_CAS}-purger`;
 
-    const types = listPurgeProviders().map((provider) => provider.type);
-    expect(types).toContain(PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger");
-    expect(types).not.toContain(PURGE_PROVIDERS.BAIDUCLOUD_CERT);
-    expect(types).toContain(PURGE_PROVIDERS.ALIYUN_CAS);
+  it("lists only loaded purge plugins", () => {
+    expect(listPurgeProviders()).toEqual([]);
+
+    applyPluginCatalog([pluginEntry({ providerType, accessProviderType: "aliyun" })]);
+
+    expect(listPurgeProviders().map((provider) => provider.type)).toEqual([providerType]);
   });
 
-  it("drops a migrated legacy entry entirely after the plugin is uninstalled", () => {
-    applyPluginCatalog([pluginEntry()]);
+  it("offers no fallback after a purge plugin is uninstalled", () => {
+    applyPluginCatalog([pluginEntry({ providerType, accessProviderType: "aliyun" })]);
     applyPluginCatalog([]);
 
-    const types = listPurgeProviders().map((provider) => provider.type);
-    expect(types).not.toContain(PURGE_PROVIDERS.BAIDUCLOUD_CERT);
-    expect(types).not.toContain(PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger");
+    expect(listPurgeProviders()).toEqual([]);
   });
 });
