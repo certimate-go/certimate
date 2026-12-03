@@ -160,7 +160,7 @@ func (s *MarketService) ListMarketPage(ctx context.Context, query MarketQuery) (
 		if keyword != "" && !marketMatches(card, mm, runtimePlugin, keyword) {
 			return
 		}
-		if job, ok := s.JobStatus(card.ProviderType); ok && job.Source == card.Source && job.State != JobInstalled {
+		if job, ok := s.JobStatus(card.ProviderType); ok && job.Source == card.Source && job.State != JobInstalled && (job.Operation != opUpdate || owns) {
 			card.Job = &job
 		}
 		matches = append(matches, card)

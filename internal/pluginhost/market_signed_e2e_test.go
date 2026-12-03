@@ -210,17 +210,25 @@ func TestE2E_SignedOfficialMarketInstallAndRejectTampering(t *testing.T) {
 	if status, err := market.RefreshSource(t.Context(), "official"); err != nil || status.Error != "" {
 		t.Fatalf("refresh update: %+v, %v", status, err)
 	}
-	if _, err := market.Update(t.Context(), provider, "official"); err == nil || !strings.Contains(err.Error(), "unexpected catalog redirect") {
-		t.Fatalf("unexpected update redirect result: %v", err)
+	updateResult := func() pluginhost.JobStatus {
+		t.Helper()
+		job, err := market.Update(t.Context(), provider, "official")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return marketJobResult(t, job)
+	}
+	if status := updateResult(); status.State != pluginhost.JobFailed || !strings.Contains(status.Error, "unexpected catalog redirect") {
+		t.Fatalf("unexpected update redirect result: %+v", status)
 	}
 	setMode("bad-zip")
-	if _, err := market.Update(t.Context(), provider, "official"); !errors.Is(err, pluginhost.ErrOfficialChecksumMismatch) {
-		t.Fatalf("tampered update: %v", err)
+	if status := updateResult(); status.State != pluginhost.JobFailed || status.ErrorReason != "official_checksum_mismatch" {
+		t.Fatalf("tampered update: %+v", status)
 	}
 	assertVersion("1.0.0")
 	setMode("")
-	if _, err := market.Update(t.Context(), provider, "official"); err != nil {
-		t.Fatal(err)
+	if status := updateResult(); status.State != pluginhost.JobInstalled {
+		t.Fatalf("valid update: %+v", status)
 	}
 	assertVersion("2.0.0")
 	if dp := catalog.DNSPlugin(alias); dp != nil {

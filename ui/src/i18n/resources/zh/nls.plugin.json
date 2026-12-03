@@ -49,7 +49,7 @@
     "synced_at": "最近同步于 {{time}}",
     "error": {
       "refresh_failed": "刷新插件目录失败，正在显示缓存结果。",
-      "status_failed": "暂时无法获取安装状态，正在自动重试；也可以点击重试立即查询。",
+      "status_failed": "暂时无法获取任务状态，正在自动重试。也可以点击重试立即查询。",
       "load_failed": "加载插件市场失败",
       "install_failed": "安装插件失败",
       "delete_failed": "删除插件失败",

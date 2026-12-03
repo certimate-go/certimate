@@ -19,7 +19,6 @@ import {
   installPlugin,
   isTerminalState,
   marketConflictSchema,
-  officialChecksumErrorSchema,
   updatePlugin,
 } from "@/api/pluginmarket";
 import PageHeader from "@/components/PageHeader";
@@ -258,8 +257,15 @@ const PluginList = () => {
             pollingRef.current.delete(pt);
             if (status.state === "installed") {
               removeJob(pt);
-              message.success(t("plugin.market.msg.installed"));
+              message.success(t(status.operation === "update" ? "plugin.market.msg.updated" : "plugin.market.msg.installed"));
             } else {
+              if (status.operation === "update") {
+                message.error(
+                  status.errorReason === "official_checksum_mismatch"
+                    ? t("plugin.market.error.official_checksum_mismatch")
+                    : status.error || t("plugin.market.error.update_failed")
+                );
+              }
               setSpeeds((prev) => {
                 const next = { ...prev };
                 delete next[pt];
@@ -286,12 +292,13 @@ const PluginList = () => {
     };
   }, [t, message, catalogReload, clearPollingError, recordSample, removeJob]);
 
-  const handleInstall = async (entry: MarketEntry) => {
+  const submitJob = async (entry: MarketEntry, operation: InstallJobStatus["operation"]) => {
     const target = pluginTarget(entry);
     const pt = cardKey(target);
     setOp(pt, true);
     try {
-      const initial = await installPlugin(target);
+      const submit = operation === "update" ? updatePlugin : installPlugin;
+      const initial = await submit(target);
       setJobs((prev) => ({ ...prev, [pt]: initial }));
       startPolling(target, initial.id);
     } catch (err) {
@@ -300,7 +307,7 @@ const PluginList = () => {
         startPolling(target);
         return;
       }
-      const msg = err instanceof Error ? err.message : t("plugin.market.error.install_failed");
+      const msg = err instanceof Error ? err.message : t(operation === "update" ? "plugin.market.error.update_failed" : "plugin.market.error.install_failed");
       message.error(msg);
     } finally {
       setOp(pt, false);
@@ -356,32 +363,10 @@ const PluginList = () => {
     });
   };
 
-  const handleUpdate = async (entry: MarketEntry) => {
-    const target = pluginTarget(entry);
-    const pt = cardKey(target);
-    setOp(pt, true);
-    try {
-      const result = await updatePlugin(target);
-      await catalogReload();
-      setRevision((prev) => prev + 1);
-      if (result.errors?.length) throw new Error(result.errors.join("\n"));
-      message.success(t("plugin.market.msg.updated"));
-    } catch (err) {
-      const checksum = officialChecksumErrorSchema.safeParse(err instanceof ClientResponseError ? err.response.data : undefined);
-      if (checksum.success) {
-        message.error(t("plugin.market.error.official_checksum_mismatch"));
-      } else {
-        message.error(err instanceof Error ? err.message : t("plugin.market.error.update_failed"));
-      }
-    } finally {
-      setOp(pt, false);
-    }
-  };
-
-  const retryInstall = (entry: MarketEntry, job?: InstallJobStatus) => {
+  const retryJob = (entry: MarketEntry, job?: InstallJobStatus) => {
     const target = pluginTarget(entry);
     if (pollingErrors[cardKey(target)]) startPolling(target, job?.id);
-    else void handleInstall(entry);
+    else void submitJob(entry, "install");
   };
 
   const changeStatus = (value: MarketFilter) => {
@@ -618,9 +603,9 @@ const PluginList = () => {
                     pollingError={pollingErrors[key]}
                     speed={speeds[key]}
                     busy={!!operating[key]}
-                    onRetry={() => retryInstall(entry, job)}
-                    onInstall={() => void handleInstall(entry)}
-                    onUpdate={() => void handleUpdate(entry)}
+                    onRetry={() => retryJob(entry, job)}
+                    onInstall={() => void submitJob(entry, "install")}
+                    onUpdate={() => void submitJob(entry, "update")}
                     onDelete={() => confirmDelete(entry)}
                   />
                 );

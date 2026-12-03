@@ -64,10 +64,13 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
   const activeJob = job && !isTerminalState(job.state) ? job : undefined;
 
   const renderStatus = () => {
-    const errorDetails = [job?.error, pollingError].filter(Boolean).join("\n");
+    const jobError = job?.errorReason === "official_checksum_mismatch" ? t("plugin.market.error.official_checksum_mismatch") : job?.error;
+    const errorDetails = [jobError, pollingError].filter(Boolean).join("\n");
 
     if (job?.state === "failed" || errorDetails) {
-      const failureLabel = t(pollingError ? "plugin.market.job.status_unavailable" : "plugin.market.job.failed");
+      const failureLabel = pollingError
+        ? t("plugin.market.job.status_unavailable")
+        : t(job?.operation === "update" ? "plugin.market.error.update_failed" : "plugin.market.job.failed");
       if (!errorDetails) return <span className="text-xs text-error">{failureLabel}</span>;
       return (
         <Tooltip title={<span className="wrap-anywhere whitespace-pre-wrap">{errorDetails}</span>} trigger={["hover", "focus", "click"]}>
@@ -112,7 +115,7 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
   const renderActions = () => {
     const failed = job?.state === "failed";
 
-    if (entry.canInstall && (pollingError || failed)) {
+    if (pollingError ? entry.canInstall || activeJob : entry.canInstall && failed) {
       return (
         <Button size="small" icon={<IconRefresh size={14} />} loading={busy} onClick={onRetry}>
           {t("plugin.market.action.retry")}

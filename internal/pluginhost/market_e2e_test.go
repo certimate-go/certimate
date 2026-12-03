@@ -204,8 +204,12 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	releaseMu.Lock()
 	release = broken
 	releaseMu.Unlock()
-	if _, err := market.Update(context.Background(), providerType); err == nil {
-		t.Fatal("broken release update succeeded")
+	update, err := market.Update(context.Background(), providerType)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status := marketJobResult(t, update); status.State != pluginhost.JobFailed || status.Error == "" {
+		t.Fatalf("broken release update: %+v", status)
 	}
 	for name, originalSum := range originalFiles {
 		data, err := os.ReadFile(filepath.Join(originalDir, name))
@@ -240,9 +244,12 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	releaseMu.Lock()
 	release = valid
 	releaseMu.Unlock()
-	result, err := market.Update(context.Background(), providerType)
-	if err != nil || result == nil || len(result.Errors) != 0 {
-		t.Fatalf("valid update failed: %+v %v", result, err)
+	update, err = market.Update(context.Background(), providerType)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status := marketJobResult(t, update); status.State != pluginhost.JobInstalled || status.Result == nil || len(status.Result.Errors) != 0 {
+		t.Fatalf("valid update failed: %+v", status)
 	}
 	updatedDir, err := plugin.ResolvePluginDir(filepath.Join(root, providerType))
 	if err != nil || updatedDir == originalDir {

@@ -49,7 +49,7 @@
     "synced_at": "Last synced {{time}}",
     "error": {
       "refresh_failed": "Unable to refresh the plugin directory. Showing cached results.",
-      "status_failed": "Unable to refresh installation status. Retrying automatically; you can also retry now.",
+      "status_failed": "Unable to refresh the task status. Retrying automatically. You can also retry now.",
       "load_failed": "Failed to load plugin marketplace",
       "install_failed": "Failed to install plugin",
       "delete_failed": "Failed to delete plugin",

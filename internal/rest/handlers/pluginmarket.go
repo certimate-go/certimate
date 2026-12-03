@@ -21,7 +21,7 @@ type marketService interface {
 	ListMarketPage(ctx context.Context, query pluginhost.MarketQuery) (*pluginhost.MarketPage, error)
 	Install(ctx context.Context, providerType string, sources ...string) (*pluginhost.InstallJob, error)
 	Delete(ctx context.Context, providerType string, expected ...string) (*pluginhost.ReloadResult, error)
-	Update(ctx context.Context, providerType string, expected ...string) (*pluginhost.ReloadResult, error)
+	Update(ctx context.Context, providerType string, expected ...string) (*pluginhost.InstallJob, error)
 	ListSources(context.Context) ([]pluginhost.MarketSourceStatus, error)
 	AddSource(context.Context, string) (pluginhost.MarketSourceStatus, error)
 	RemoveSource(context.Context, string) error
@@ -154,7 +154,7 @@ func (h *PluginMarketHandler) installStatus(e *core.RequestEvent) error {
 	}
 	status, ok := h.service.JobStatus(providerType)
 	if !ok {
-		return resp.Err(e, domain.NewError(404, "market: no install job for "+providerType))
+		return resp.Err(e, domain.NewError(404, "market: no job for "+providerType))
 	}
 	return resp.Ok(e, status)
 }
@@ -194,11 +194,11 @@ func (h *PluginMarketHandler) updatePlugin(e *core.RequestEvent) error {
 	if providerType == "" {
 		return resp.Err(e, pluginhost.ErrMissingProviderType)
 	}
-	result, err := h.service.Update(e.Request.Context(), providerType, optionalSource(req.Source)...)
+	job, err := h.service.Update(e.Request.Context(), providerType, optionalSource(req.Source)...)
 	if err != nil {
 		return marketError(e, err)
 	}
-	return resp.Ok(e, result)
+	return resp.Ok(e, job.Status())
 }
 
 func optionalSource(source *string) []string {
@@ -209,9 +209,6 @@ func optionalSource(source *string) []string {
 }
 
 func marketError(e *core.RequestEvent, err error) error {
-	if errors.Is(err, pluginhost.ErrOfficialChecksumMismatch) {
-		return resp.ErrWithData(e, domain.NewError(http.StatusUnprocessableEntity, err.Error()), map[string]string{"reason": "official_checksum_mismatch"})
-	}
 	var reason string
 	switch err {
 	case pluginhost.ErrInstallInProgress:

@@ -543,8 +543,12 @@ func TestUpdate_UpgradesToNewerVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := svc.Update(context.Background(), "alpha"); err != nil {
+	job, err := svc.Update(context.Background(), "alpha")
+	if err != nil {
 		t.Fatalf("update failed: %v", err)
+	}
+	if status := waitForJob(t, job, 15*time.Second); status.State != JobInstalled {
+		t.Fatalf("update failed: %+v", status)
 	}
 
 	meta, err := plugin.ReadMarketMeta(svc.pluginDir, "alpha")
@@ -793,7 +797,7 @@ func TestIsRetryableDownloadError(t *testing.T) {
 }
 
 func TestJob_SetProgressMonotonicTotal(t *testing.T) {
-	job := newInstallJob("alpha")
+	job := newMarketJob("alpha", opInstall, plugin.MarketSource{})
 	job.setProgress(10, 100)
 	job.setProgress(50, 80)
 	st := job.Status()

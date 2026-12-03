@@ -148,12 +148,15 @@ it("explains when official update content fails verification", async () => {
     items: [{ ...base, status: "update_available", canInstall: false, canUpdate: true, installedOrigin: official }],
     totalItems: 1,
   });
-  vi.mocked(MarketAPI.updatePlugin).mockRejectedValue(new ClientResponseError({ status: 422, response: { data: { reason: "official_checksum_mismatch" } } }));
+  const queued = { id: "update-1", providerType: "sample", source: official, operation: "update", state: "queued" } satisfies MarketAPI.InstallJobStatus;
+  vi.mocked(MarketAPI.updatePlugin).mockResolvedValue(queued);
+  vi.mocked(MarketAPI.getInstallStatus).mockResolvedValue({ ...queued, state: "failed", errorReason: "official_checksum_mismatch" });
   renderPluginList();
 
   fireEvent.click(await screen.findByRole("button", { name: "plugin.market.action.more" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: "plugin.market.action.update" }));
-  expect(await screen.findByText("plugin.market.error.official_checksum_mismatch")).toBeInTheDocument();
+  expect(await screen.findByText("plugin.market.error.official_checksum_mismatch", {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(MarketAPI.getInstallStatus).toHaveBeenCalledWith("sample");
 });
 
 it("renders local removal only on the owning listing", async () => {

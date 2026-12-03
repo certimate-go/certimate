@@ -57,8 +57,6 @@ const marketSourceStatusSchema = marketSourceSchema.extend({
 });
 export type MarketSourceStatus = z.infer<typeof marketSourceStatusSchema>;
 
-export const officialChecksumErrorSchema = z.object({ reason: z.literal("official_checksum_mismatch") });
-
 export const marketConflictSchema = z.object({
   reason: z.enum(["install_in_progress", "ownership_conflict", "source_busy", "duplicate_source", "operation_in_progress"]),
 });
@@ -112,8 +110,10 @@ const installJobSchema = z.object({
   id: z.string(),
   source: marketSourceSchema,
   providerType: z.string(),
+  operation: z.enum(["install", "update"]),
   state: z.enum(["queued", "downloading", "verifying", "extracting", "reloading", "installed", "failed"]),
   error: z.string().optional(),
+  errorReason: z.literal("official_checksum_mismatch").optional(),
   downloaded: z.number().optional(),
   total: z.number().optional(),
   result: reloadResultSchema.optional(),
@@ -181,12 +181,12 @@ export const deletePlugin = async ({ providerType, source }: PluginTarget): Prom
   return reloadResultSchema.parse(await deleteRequest(`/api/plugin/market/${encodeURIComponent(providerType)}?${params}`));
 };
 
-export const updatePlugin = async ({ providerType, source }: PluginTarget): Promise<ReloadResult> => {
+export const updatePlugin = async ({ providerType, source }: PluginTarget): Promise<InstallJobStatus> => {
   const resp = await httpPost<unknown>({
     url: `/api/plugin/market/update/${encodeURIComponent(providerType)}`,
     body: { source },
   });
-  return reloadResultSchema.parse(resp.data);
+  return installJobSchema.parse(resp.data);
 };
 
 export const addMarketSource = async (repository: string) =>

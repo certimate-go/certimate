@@ -184,7 +184,7 @@ func startMarketFixture(t *testing.T, state string) (marketAPI, func()) {
 	return marketAPI{}, stop
 }
 
-func waitMarketInstall(t *testing.T, api marketAPI, provider, source string, want pluginhost.JobState) {
+func waitMarketJob(t *testing.T, api marketAPI, provider, source string, want pluginhost.JobState) pluginhost.JobStatus {
 	t.Helper()
 	for deadline := time.Now().Add(20 * time.Second); time.Now().Before(deadline); {
 		var job pluginhost.JobStatus
@@ -196,11 +196,12 @@ func waitMarketInstall(t *testing.T, api marketAPI, provider, source string, wan
 			if job.State != want {
 				t.Fatalf("job result: %+v", job)
 			}
-			return
+			return job
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	t.Fatal("installation did not finish")
+	t.Fatal("market job did not finish")
+	return pluginhost.JobStatus{}
 }
 
 func TestE2E_OfficialVolcengineArchives(t *testing.T) {
@@ -248,7 +249,7 @@ func TestE2E_OfficialVolcengineArchives(t *testing.T) {
 		}
 		t.Logf("Installing %s %s", item.ProviderType, item.Version)
 		api.market("POST", "/install", map[string]string{"providerType": item.ProviderType, "source": "official"}, 0, "", nil)
-		waitMarketInstall(t, api, item.ProviderType, "official", pluginhost.JobInstalled)
+		waitMarketJob(t, api, item.ProviderType, "official", pluginhost.JobInstalled)
 		meta, err := plugin.ReadMarketMeta(filepath.Join(state, "plugins"), item.ProviderType)
 		if err != nil || meta == nil || meta.Origin() != plugin.OfficialMarketSource() || meta.InstalledVersion != item.Version {
 			t.Fatalf("wrong install provenance for %s: %+v, %v", item.ProviderType, meta, err)
@@ -302,7 +303,7 @@ func TestE2E_OfficialVolcengineArchives(t *testing.T) {
 	api.market("DELETE", "/"+dnsProvider+"?source=official", nil, 0, "", nil)
 	checkCatalog(api, false)
 	api.market("POST", "/install", map[string]string{"providerType": dnsProvider, "source": "official"}, 0, "", nil)
-	waitMarketInstall(t, api, dnsProvider, "official", pluginhost.JobInstalled)
+	waitMarketJob(t, api, dnsProvider, "official", pluginhost.JobInstalled)
 	checkCatalog(api, true)
 }
 
@@ -411,6 +412,7 @@ func TestE2E_OfficialMirrorSettingsAndIcons(t *testing.T) {
 	}
 	api.assertMarketIcon(githubCard.IconURL, 200)
 	api.market("POST", "/update/fixture-legacy", map[string]string{"source": "official"}, 0, "", nil)
+	waitMarketJob(t, api, "fixture-legacy", "official", pluginhost.JobInstalled)
 	meta, err := plugin.ReadMarketMeta(filepath.Join(state, "plugins"), "fixture-legacy")
 	if err != nil || meta == nil || meta.Origin() != plugin.OfficialMarketSource() || meta.InstalledVersion != githubCard.Version {
 		t.Fatalf("unexpected installation after GitHub origin update: %+v, %v", meta, err)
@@ -501,16 +503,16 @@ func TestE2E_CustomMarketsHTTP(t *testing.T) {
 	}
 	api.market("GET", "?providerType=../invalid", nil, 400, "", nil)
 	api.market("POST", "/install", map[string]string{"providerType": fixtureConsumer, "source": b.ID}, 0, "", nil)
-	waitMarketInstall(t, api, fixtureConsumer, b.ID, pluginhost.JobFailed)
+	waitMarketJob(t, api, fixtureConsumer, b.ID, pluginhost.JobFailed)
 	api.market("POST", "/install", map[string]string{"providerType": fixtureProvider, "source": a.ID}, 0, "", nil)
 	api.market("POST", "/install", map[string]string{"providerType": fixtureProvider, "source": a.ID}, 409, "install_in_progress", nil)
 	api.market("POST", "/install", map[string]string{"providerType": fixtureProvider, "source": b.ID}, 409, "ownership_conflict", nil)
 	api.market("DELETE", "/sources/"+a.ID, nil, 409, "source_busy", nil)
-	waitMarketInstall(t, api, fixtureProvider, a.ID, pluginhost.JobInstalled)
+	waitMarketJob(t, api, fixtureProvider, a.ID, pluginhost.JobInstalled)
 	api.market("POST", "/install", map[string]string{"providerType": fixtureConsumer, "source": b.ID}, 0, "", nil)
-	waitMarketInstall(t, api, fixtureConsumer, b.ID, pluginhost.JobInstalled)
+	waitMarketJob(t, api, fixtureConsumer, b.ID, pluginhost.JobInstalled)
 	api.market("POST", "/install", map[string]string{"providerType": fixtureDuplicateOwner, "source": b.ID}, 0, "", nil)
-	waitMarketInstall(t, api, fixtureDuplicateOwner, b.ID, pluginhost.JobFailed)
+	waitMarketJob(t, api, fixtureDuplicateOwner, b.ID, pluginhost.JobFailed)
 	api.market("POST", "/update/"+fixtureProvider, map[string]string{"source": b.ID}, 409, "ownership_conflict", nil)
 	api.market("DELETE", "/"+fixtureProvider+"?source="+b.ID, nil, 409, "ownership_conflict", nil)
 	if conflict := card(page(""), b.ID, fixtureProvider); conflict.CanInstall || conflict.CanUpdate || conflict.CanDelete {
@@ -616,7 +618,7 @@ func TestE2E_CustomMarketsHTTP(t *testing.T) {
 		t.Fatalf("bad purge card: total=%d %+v", purgeList.TotalItems, purgeCard)
 	}
 	api.market("POST", "/install", map[string]string{"providerType": fixturePurger, "source": b.ID}, 0, "", nil)
-	waitMarketInstall(t, api, fixturePurger, b.ID, pluginhost.JobInstalled)
+	waitMarketJob(t, api, fixturePurger, b.ID, pluginhost.JobInstalled)
 	workflowPurge := func() {
 		t.Helper()
 		node := func(id, kind string, config map[string]any) map[string]any {
@@ -702,18 +704,38 @@ func TestE2E_CustomMarketsHTTP(t *testing.T) {
 			}
 			receipt := filepath.Join(dir, ".market.json")
 			before, _ := os.ReadFile(receipt)
-			api.market("POST", "/update/"+fixtureProvider, map[string]string{"source": a.ID}, 500, "", nil)
+			api.market("POST", "/update/"+fixtureProvider, map[string]string{"source": a.ID}, 0, "", nil)
+			if job := waitMarketJob(t, api, fixtureProvider, a.ID, pluginhost.JobFailed); job.Error == "" {
+				t.Fatalf("missing update failure: %+v", job)
+			}
 			after, _ := os.ReadFile(receipt)
 			if !bytes.Equal(before, after) || len(after) == 0 {
 				t.Fatal("failed update changed receipt")
 			}
 			notify(fixtureProvider, "1.0.0")
 		case "valid":
-			api.market("POST", "/update/"+fixtureProvider, map[string]string{"source": a.ID}, 0, "", nil)
+			if status := api.request("POST", "/fixture/catalog/pause-download", nil, nil); status != 204 {
+				t.Fatalf("pause update download: HTTP %d", status)
+			}
+			var update pluginhost.JobStatus
+			api.market("POST", "/update/"+fixtureProvider, map[string]string{"source": a.ID}, 0, "", &update)
+			if update.ID == "" || update.Operation != "update" || update.State.Terminal() {
+				t.Fatalf("expected an active update job while the download is paused: %+v", update)
+			}
+			api.market("POST", "/update/"+fixtureProvider, map[string]string{"source": a.ID}, 409, "operation_in_progress", nil)
+			api.market("DELETE", "/sources/"+a.ID, nil, 409, "source_busy", nil)
+			notify(fixtureProvider, "1.0.0")
+			if status := api.request("POST", "/fixture/catalog/resume-download", nil, nil); status != 204 {
+				t.Fatalf("resume update download: HTTP %d", status)
+			}
+			if job := waitMarketJob(t, api, fixtureProvider, a.ID, pluginhost.JobInstalled); job.ID != update.ID {
+				t.Fatalf("status returned the wrong update job: %+v", job)
+			}
 			notify(fixtureProvider, "2.0.0")
 		}
 	}
 	api.market("POST", "/update/fixture-legacy", nil, 0, "", nil)
+	waitMarketJob(t, api, "fixture-legacy", "official", pluginhost.JobInstalled)
 	api.market("POST", "/update/fixture-manual", nil, 409, "ownership_conflict", nil)
 	api.market("DELETE", "/"+fixtureConsumer+"?source="+b.ID, nil, 0, "", nil)
 	api.market("DELETE", "/"+fixturePurger+"?source="+b.ID, nil, 0, "", nil)
@@ -727,7 +749,7 @@ func TestE2E_CustomMarketsHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	api.market("POST", "/install", map[string]string{"providerType": fixtureProvider, "source": b.ID}, 0, "", nil)
-	waitMarketInstall(t, api, fixtureProvider, b.ID, pluginhost.JobInstalled)
+	waitMarketJob(t, api, fixtureProvider, b.ID, pluginhost.JobInstalled)
 	api.market("DELETE", "/"+fixtureProvider+"?source="+a.ID, nil, 409, "ownership_conflict", nil)
 	notify(fixtureProvider, "9.0.0")
 	api.market("DELETE", "/"+fixtureProvider, nil, 0, "", nil)
@@ -745,7 +767,7 @@ func TestE2E_IndependentPluginMarket(t *testing.T) {
 		t.Fatalf("independent market: %+v", market)
 	}
 	api.market("POST", "/install", map[string]string{"providerType": "mocknotify", "source": market.ID}, 0, "", nil)
-	waitMarketInstall(t, api, "mocknotify", market.ID, pluginhost.JobInstalled)
+	waitMarketJob(t, api, "mocknotify", market.ID, pluginhost.JobInstalled)
 	deliveries := make(chan string, 1)
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var data struct{ Message string }

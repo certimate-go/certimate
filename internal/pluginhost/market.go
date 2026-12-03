@@ -214,7 +214,7 @@ func (s *MarketService) Install(ctx context.Context, providerType string, source
 	}
 
 	if err := s.ops.claim(providerType, opInstall); err != nil {
-		if status, ok := s.JobStatus(providerType); ok && !status.State.Terminal() {
+		if status, ok := s.JobStatus(providerType); ok && status.Operation == opInstall && !status.State.Terminal() {
 			if status.Source.ID == id {
 				return nil, ErrInstallInProgress
 			}
@@ -243,49 +243,46 @@ func (s *MarketService) Install(ctx context.Context, providerType string, source
 		return nil, err
 	}
 
-	job := newInstallJob(providerType)
-	job.source = catalog.source
+	job := newMarketJob(providerType, opInstall, catalog.source)
 	s.jobs.set(job)
-	go s.runInstall(catalog, providerType, job, release)
+	go s.runMarketJob(catalog, job, release, "")
 	return job, nil
 }
 
-func (s *MarketService) runInstall(catalog *marketCatalog, providerType string, job *InstallJob, release func()) {
-	defer s.ops.release(providerType)
-	defer release()
-	ctx := context.Background()
+func (s *MarketService) runMarketJob(catalog *marketCatalog, job *InstallJob, release func(), installedVersion string) {
+	result, err := s.applyMarketRelease(context.Background(), catalog, job, installedVersion)
+	release()
+	s.ops.complete(job, result, err)
+	if err != nil {
+		s.logger.Warn("market: plugin job failed", slog.String("provider", job.providerType), slog.String("operation", string(job.operation)), slog.Any("error", err))
+	}
+}
 
+func (s *MarketService) applyMarketRelease(ctx context.Context, catalog *marketCatalog, job *InstallJob, installedVersion string) (*ReloadResult, error) {
+	providerType := job.providerType
+	update := job.operation == opUpdate
 	mm, err := catalog.getMarketManifest(ctx, providerType)
 	if err != nil {
-		job.fail(err.Error())
-		return
+		return nil, err
+	}
+	if update && plugin.CompareVersions(installedVersion, mm.Version) >= 0 {
+		return nil, fmt.Errorf("market: plugin %q is already up to date", providerType)
 	}
 	tmpDir, err := catalog.installPipeline(ctx, mm, job)
 	if err != nil {
-		job.fail(err.Error())
-		s.logger.Warn("market: async install failed", slog.String("provider", providerType), slog.Any("error", err))
-		return
+		return nil, err
 	}
-
-	installed := false
-	defer func() {
-		if !installed {
-			discardMarketVersion(s.pluginDir, providerType, tmpDir)
-		}
-	}()
 	job.setState(JobReloading)
 	reloader := GlobalReloader()
 	if reloader == nil {
-		job.fail(errMarketReloaderUnavailable.Error())
-		return
+		discardMarketVersion(s.pluginDir, providerType, tmpDir)
+		return nil, errMarketReloaderUnavailable
 	}
-	result, err := reloader.activate(ctx, providerType, tmpDir, false)
+	result, err := reloader.activate(ctx, providerType, tmpDir, update)
 	if err != nil {
-		job.fail(err.Error())
-		return
+		discardMarketVersion(s.pluginDir, providerType, tmpDir)
 	}
-	installed = true
-	job.succeed(result)
+	return result, err
 }
 
 func (s *MarketService) Delete(ctx context.Context, providerType string, expected ...string) (*ReloadResult, error) {
@@ -318,14 +315,19 @@ func (s *MarketService) Delete(ctx context.Context, providerType string, expecte
 	return reloader.remove(ctx, providerType)
 }
 
-func (s *MarketService) Update(ctx context.Context, providerType string, expected ...string) (*ReloadResult, error) {
+func (s *MarketService) Update(ctx context.Context, providerType string, expected ...string) (*InstallJob, error) {
 	if err := plugin.ValidateProviderType(providerType); err != nil {
 		return nil, err
 	}
 	if err := s.ops.claim(providerType, opUpdate); err != nil {
 		return nil, err
 	}
-	defer s.ops.release(providerType)
+	queued := false
+	defer func() {
+		if !queued {
+			s.ops.release(providerType)
+		}
+	}()
 
 	targetDir := filepath.Join(s.pluginDir, providerType)
 	if _, err := os.Stat(targetDir); os.IsNotExist(err) {
@@ -345,31 +347,11 @@ func (s *MarketService) Update(ctx context.Context, providerType string, expecte
 	if err != nil {
 		return nil, err
 	}
-	defer release()
-	mm, err := catalog.getMarketManifest(ctx, providerType)
-	if err != nil {
-		return nil, err
-	}
-
-	if plugin.CompareVersions(meta.InstalledVersion, mm.Version) >= 0 {
-		return nil, fmt.Errorf("market: plugin %q is already up to date", providerType)
-	}
-
-	tmpDir, err := catalog.installPipeline(ctx, mm, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	reloader := GlobalReloader()
-	if reloader == nil {
-		os.RemoveAll(tmpDir)
-		return nil, errMarketReloaderUnavailable
-	}
-	result, err := reloader.activate(ctx, providerType, tmpDir, true)
-	if err != nil {
-		discardMarketVersion(s.pluginDir, providerType, tmpDir)
-	}
-	return result, err
+	job := newMarketJob(providerType, opUpdate, catalog.source)
+	s.jobs.set(job)
+	queued = true
+	go s.runMarketJob(catalog, job, release, meta.InstalledVersion)
+	return job, nil
 }
 
 func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketManifest, job *InstallJob) (resultDir string, err error) {

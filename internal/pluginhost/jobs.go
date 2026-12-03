@@ -2,6 +2,7 @@ package pluginhost
 
 import (
 	"crypto/rand"
+	"errors"
 	"sync"
 
 	"github.com/certimate-go/certimate/internal/domain"
@@ -28,8 +29,10 @@ type JobStatus struct {
 	ID           string              `json:"id"`
 	Source       plugin.MarketSource `json:"source"`
 	ProviderType string              `json:"providerType"`
+	Operation    opKind              `json:"operation"`
 	State        JobState            `json:"state"`
 	Error        string              `json:"error,omitempty"`
+	ErrorReason  string              `json:"errorReason,omitempty"`
 	Downloaded   int64               `json:"downloaded,omitempty"`
 	Total        int64               `json:"total,omitempty"`
 	Result       *ReloadResult       `json:"result,omitempty"`
@@ -39,16 +42,18 @@ type InstallJob struct {
 	id           string
 	source       plugin.MarketSource
 	providerType string
+	operation    opKind
 	state        JobState
 	err          string
+	errorReason  string
 	downloaded   int64
 	total        int64
 	result       *ReloadResult
 	mu           sync.RWMutex
 }
 
-func newInstallJob(providerType string) *InstallJob {
-	return &InstallJob{id: rand.Text(), providerType: providerType, state: JobQueued}
+func newMarketJob(providerType string, operation opKind, source plugin.MarketSource) *InstallJob {
+	return &InstallJob{id: rand.Text(), providerType: providerType, operation: operation, source: source, state: JobQueued}
 }
 
 func (j *InstallJob) setState(s JobState) {
@@ -60,13 +65,13 @@ func (j *InstallJob) setState(s JobState) {
 	j.mu.Unlock()
 }
 
-func (j *InstallJob) fail(msg string) {
-	if j == nil {
-		return
-	}
+func (j *InstallJob) fail(err error) {
 	j.mu.Lock()
 	j.state = JobFailed
-	j.err = msg
+	j.err = err.Error()
+	if errors.Is(err, ErrOfficialChecksumMismatch) {
+		j.errorReason = "official_checksum_mismatch"
+	}
 	j.mu.Unlock()
 }
 
@@ -100,9 +105,11 @@ func (j *InstallJob) Status() JobStatus {
 	return JobStatus{
 		ID:           j.id,
 		ProviderType: j.providerType,
+		Operation:    j.operation,
 		Source:       j.source,
 		State:        j.state,
 		Error:        j.err,
+		ErrorReason:  j.errorReason,
 		Downloaded:   j.downloaded,
 		Total:        total,
 		Result:       j.result,
@@ -164,6 +171,17 @@ func (p *pluginOps) release(providerType string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	delete(p.active, providerType)
+}
+
+func (p *pluginOps) complete(job *InstallJob, result *ReloadResult, err error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	delete(p.active, job.providerType)
+	if err != nil {
+		job.fail(err)
+	} else {
+		job.succeed(result)
+	}
 }
 
 func (s *jobStore) active() []JobStatus {

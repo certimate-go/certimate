@@ -204,6 +204,7 @@ func TestMarketBrowserFixture(t *testing.T) {
 	var mu sync.RWMutex
 	currentA := a1
 	invalidA := false
+	var downloadPause chan struct{}
 	delay := 2 * time.Second
 	markets := map[string]fixtureRelease{fixtureRepoB: b}
 	independent := os.Getenv("CERTIMATE_TEST_INDEPENDENT_CATALOG")
@@ -259,7 +260,7 @@ func TestMarketBrowserFixture(t *testing.T) {
 		}
 		repo := parts[0] + "/" + parts[1]
 		mu.RLock()
-		selected, invalid := currentA, invalidA
+		selected, invalid, pause := currentA, invalidA, downloadPause
 		mu.RUnlock()
 		if repo == "independent-fixture/catalog" && independentCatalog != nil && r.URL.Host == "raw.githubusercontent.com" {
 			http.StripPrefix("/independent-fixture/catalog/refs/heads/main", independentCatalog).ServeHTTP(w, r)
@@ -296,6 +297,13 @@ func TestMarketBrowserFixture(t *testing.T) {
 		case "fixture-b/releases":
 			selected = b
 		case "fixture-a/releases":
+			if pause != nil {
+				select {
+				case <-pause:
+				case <-r.Context().Done():
+					return
+				}
+			}
 			select {
 			case <-time.After(delay):
 			case <-r.Context().Done():
@@ -354,6 +362,15 @@ func TestMarketBrowserFixture(t *testing.T) {
 			currentA, invalidA = broken, false
 		case "invalid":
 			invalidA = true
+		case "pause-download":
+			if downloadPause == nil {
+				downloadPause = make(chan struct{})
+			}
+		case "resume-download":
+			if downloadPause != nil {
+				close(downloadPause)
+				downloadPause = nil
+			}
 		default:
 			http.NotFound(w, r)
 			return
