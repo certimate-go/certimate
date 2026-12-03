@@ -140,7 +140,7 @@ func TestMarketReleaseRedirectUsesGitHubAssetOrigin(t *testing.T) {
 				followed = true
 				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("release bytes")), ContentLength: 13}, nil
 			})})
-			err := svc.downloadAttempt(context.Background(), "https://github.com/fixture/releases/releases/download/v1/plugin.zip", t.TempDir()+"/asset.zip", nil)
+			err := svc.downloadAttemptBound(context.Background(), "https://github.com/fixture/releases/releases/download/v1/plugin.zip", t.TempDir()+"/asset.zip", 0, nil)
 			if followed != target.want || (err == nil) != target.want {
 				t.Fatalf("redirect followed=%t, error=%v", followed, err)
 			}

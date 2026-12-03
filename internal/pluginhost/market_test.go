@@ -71,7 +71,7 @@ func releaseWithCurrentAsset() map[string]any {
 	}
 }
 
-func TestListMarket_HappyPath(t *testing.T) {
+func TestMarketManifests_HappyPath(t *testing.T) {
 	body := indexJSON(t,
 		entry("beta", "2.0.0", nil),
 		entry("alpha", "1.0.0", releaseWithCurrentAsset()),
@@ -80,7 +80,7 @@ func TestListMarket_HappyPath(t *testing.T) {
 		io.WriteString(w, body)
 	})
 
-	got, err := svc.ListMarket(context.Background())
+	got, err := svc.manifests(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,12 +95,12 @@ func TestListMarket_HappyPath(t *testing.T) {
 	}
 }
 
-func TestListMarket_Empty(t *testing.T) {
+func TestMarketManifests_Empty(t *testing.T) {
 	svc := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"plugins":[]}`)
 	})
 
-	got, err := svc.ListMarket(context.Background())
+	got, err := svc.manifests(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func TestListMarket_Empty(t *testing.T) {
 	}
 }
 
-func TestListMarket_UnsupportedPlatform(t *testing.T) {
+func TestListMarketPage_UnsupportedPlatform(t *testing.T) {
 	body := indexJSON(t,
 		entry("no-release", "1.0.0", nil),
 		entry("wrong-asset", "1.0.0", map[string]any{
@@ -123,36 +123,36 @@ func TestListMarket_UnsupportedPlatform(t *testing.T) {
 		io.WriteString(w, body)
 	})
 
-	got, err := svc.ListMarket(context.Background())
+	got, err := svc.ListMarketPage(context.Background(), MarketQuery{PerPage: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 2 {
-		t.Fatalf("want 2 entries, got %d", len(got))
+	if len(got.Items) != 2 {
+		t.Fatalf("want 2 entries, got %d", len(got.Items))
 	}
-	for _, e := range got {
+	for _, e := range got.Items {
 		if e.Status != "unsupported_platform" {
 			t.Fatalf("want unsupported_platform for %q, got %q", e.ProviderType, e.Status)
 		}
 	}
 }
 
-func TestListMarket_StatusNotInstalled(t *testing.T) {
+func TestListMarketPage_StatusNotInstalled(t *testing.T) {
 	body := indexJSON(t, entry("alpha", "1.0.0", releaseWithCurrentAsset()))
 	svc := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, body)
 	})
 
-	got, err := svc.ListMarket(context.Background())
+	got, err := svc.ListMarketPage(context.Background(), MarketQuery{PerPage: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 1 || got[0].Status != "not_installed" {
-		t.Fatalf("want one not_installed entry, got %+v", got)
+	if len(got.Items) != 1 || got.Items[0].Status != "not_installed" {
+		t.Fatalf("want one not_installed entry, got %+v", got.Items)
 	}
 }
 
-func TestListMarket_CacheNoRefetch(t *testing.T) {
+func TestMarketManifests_CacheNoRefetch(t *testing.T) {
 	var hits atomic.Int32
 	body := indexJSON(t, entry("alpha", "1.0.0", nil))
 	svc := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
@@ -160,10 +160,10 @@ func TestListMarket_CacheNoRefetch(t *testing.T) {
 		io.WriteString(w, body)
 	})
 
-	if _, err := svc.ListMarket(context.Background()); err != nil {
+	if _, err := svc.manifests(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.ListMarket(context.Background()); err != nil {
+	if _, err := svc.manifests(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	if got := hits.Load(); got != 1 {
@@ -171,7 +171,7 @@ func TestListMarket_CacheNoRefetch(t *testing.T) {
 	}
 }
 
-func TestListMarket_StaleCacheOnError(t *testing.T) {
+func TestMarketManifests_StaleCacheOnError(t *testing.T) {
 	var fail atomic.Bool
 	body := indexJSON(t, entry("alpha", "1.0.0", nil))
 	svc := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
@@ -182,14 +182,14 @@ func TestListMarket_StaleCacheOnError(t *testing.T) {
 		io.WriteString(w, body)
 	})
 
-	first, err := svc.ListMarket(context.Background())
+	first, err := svc.manifests(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
 	svc.cachedAt = time.Now().Add(-2 * time.Hour)
 	fail.Store(true)
 
-	second, err := svc.ListMarket(context.Background())
+	second, err := svc.manifests(context.Background())
 	if err != nil {
 		t.Fatalf("want stale cache on fetch failure, got error: %v", err)
 	}
@@ -198,34 +198,34 @@ func TestListMarket_StaleCacheOnError(t *testing.T) {
 	}
 }
 
-func TestListMarket_404(t *testing.T) {
+func TestMarketManifests_404(t *testing.T) {
 	svc := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	})
 
-	_, err := svc.ListMarket(context.Background())
+	_, err := svc.manifests(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "not available") {
 		t.Fatalf("want 'not available' error, got %v", err)
 	}
 }
 
-func TestListMarket_RateLimitedNoCache(t *testing.T) {
+func TestMarketManifests_RateLimitedNoCache(t *testing.T) {
 	svc := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusTooManyRequests)
 	})
 
-	_, err := svc.ListMarket(context.Background())
+	_, err := svc.manifests(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "rate limited") {
 		t.Fatalf("want rate-limit error, got %v", err)
 	}
 }
 
-func TestListMarket_Malformed(t *testing.T) {
+func TestMarketManifests_Malformed(t *testing.T) {
 	svc := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{not valid json`)
 	})
 
-	_, err := svc.ListMarket(context.Background())
+	_, err := svc.manifests(context.Background())
 	if err == nil {
 		t.Fatal("want parse error for malformed index, got nil")
 	}
@@ -237,10 +237,10 @@ func TestGetMarketManifest_FromCache(t *testing.T) {
 		io.WriteString(w, body)
 	})
 
-	if _, err := svc.ListMarket(context.Background()); err != nil {
+	if _, err := svc.manifests(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	mm, err := svc.GetMarketManifest(context.Background(), "alpha")
+	mm, err := svc.getMarketManifest(context.Background(), "alpha")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -650,7 +650,7 @@ func TestFetchZip_ReportsProgress(t *testing.T) {
 	dest := filepath.Join(svc.pluginDir, "test.zip")
 	var lastD, lastT int64
 	var calls int
-	if err := svc.fetchZip(context.Background(), srv.URL, dest, func(downloaded, total int64) {
+	if err := svc.fetchZipBound(context.Background(), srv.URL, dest, 0, func(downloaded, total int64) {
 		lastD = downloaded
 		lastT = total
 		calls++
@@ -700,7 +700,7 @@ func TestFetchZip_ResumesAfterTruncation(t *testing.T) {
 
 	svc := NewMarketService(MarketConfig{IndexURL: srv.URL, PluginDir: t.TempDir()})
 	dest := filepath.Join(svc.pluginDir, "test.zip")
-	if err := svc.fetchZip(context.Background(), srv.URL, dest, nil); err != nil {
+	if err := svc.fetchZipBound(context.Background(), srv.URL, dest, 0, nil); err != nil {
 		t.Fatalf("fetchZip failed: %v", err)
 	}
 	got, err := os.ReadFile(dest)
@@ -753,7 +753,7 @@ func TestFetchZip_ResumesAfterStall(t *testing.T) {
 		StallTimeout: stall,
 	})
 	dest := filepath.Join(svc.pluginDir, "test.zip")
-	if err := svc.fetchZip(context.Background(), srv.URL, dest, nil); err != nil {
+	if err := svc.fetchZipBound(context.Background(), srv.URL, dest, 0, nil); err != nil {
 		t.Fatalf("fetchZip failed: %v", err)
 	}
 	got, err := os.ReadFile(dest)
@@ -810,7 +810,7 @@ func TestJob_SetProgressMonotonicTotal(t *testing.T) {
 	}
 }
 
-func TestListMarket_StatusRecomputedFromCache(t *testing.T) {
+func TestListMarketPage_StatusRecomputedFromCache(t *testing.T) {
 	var hits atomic.Int32
 	body := indexJSON(t, entry("alpha", "1.0.0", releaseWithCurrentAsset()))
 	svc := newTestService(t, func(w http.ResponseWriter, _ *http.Request) {
@@ -818,12 +818,12 @@ func TestListMarket_StatusRecomputedFromCache(t *testing.T) {
 		io.WriteString(w, body)
 	})
 
-	first, err := svc.ListMarket(context.Background())
+	first, err := svc.ListMarketPage(context.Background(), MarketQuery{PerPage: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if first[0].Status != "not_installed" {
-		t.Fatalf("first listing: want not_installed, got %s", first[0].Status)
+	if len(first.Items) != 1 || first.Items[0].Status != "not_installed" {
+		t.Fatalf("first listing: want not_installed, got %+v", first.Items)
 	}
 
 	installed := filepath.Join(svc.pluginDir, "alpha")
@@ -837,12 +837,12 @@ func TestListMarket_StatusRecomputedFromCache(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	second, err := svc.ListMarket(context.Background())
+	second, err := svc.ListMarketPage(context.Background(), MarketQuery{PerPage: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if second[0].Status != "installed" {
-		t.Fatalf("status must be recomputed from the warm cache after install: want installed, got %s", second[0].Status)
+	if len(second.Items) != 1 || second.Items[0].Status != "installed" {
+		t.Fatalf("status must be recomputed from the warm cache after install: want installed, got %+v", second.Items)
 	}
 	if got := hits.Load(); got != 1 {
 		t.Fatalf("index server should be hit only once while cache is warm, got %d", got)

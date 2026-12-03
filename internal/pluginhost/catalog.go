@@ -73,22 +73,6 @@ func NewCatalog() *Catalog {
 	return &Catalog{plugins: make(map[string]*registeredPlugin), owner: fmt.Sprintf("plugin-catalog-%d", catalogSequence.Add(1)), runtimeDirs: &runtimeDirectorySet{dirs: make(map[string]runtimeDirectoryState)}}
 }
 
-func (c *Catalog) Add(entry *CatalogEntry) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	for i, existing := range c.entries {
-		if existing.ProviderType == entry.ProviderType {
-			c.entries[i] = entry
-			c.sortLocked()
-			c.buildDeployersLocked()
-			return
-		}
-	}
-	c.entries = append(c.entries, entry)
-	c.sortLocked()
-	c.buildDeployersLocked()
-}
-
 func (c *Catalog) sortLocked() {
 	sort.SliceStable(c.entries, func(i, j int) bool {
 		if c.entries[i].Priority != c.entries[j].Priority {
@@ -136,19 +120,6 @@ func (c *Catalog) removeEntryLocked(providerType string) bool {
 		}
 	}
 	return false
-}
-
-func (c *Catalog) I18nBundles() map[string]map[string]map[string]string {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	out := make(map[string]map[string]map[string]string, len(c.entries))
-	for _, e := range c.entries {
-		if len(e.I18n) == 0 {
-			continue
-		}
-		out[e.ProviderType] = e.I18n
-	}
-	return out
 }
 
 func (c *Catalog) registered() map[string]*registeredPlugin {

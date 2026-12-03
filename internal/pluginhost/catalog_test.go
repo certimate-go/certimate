@@ -9,34 +9,33 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
-func TestCatalog_AddAndEntries(t *testing.T) {
-	c := NewCatalog()
-	c.Add(&CatalogEntry{Source: SourcePlugin, ProviderType: "b", Category: "other"})
-	c.Add(&CatalogEntry{Source: SourcePlugin, ProviderType: "a", Category: "other"})
-
-	got := c.Entries()
+func TestCatalog_PublishedEntriesAreSortedAndIncludeTranslations(t *testing.T) {
+	catalog := NewCatalog()
+	t.Cleanup(catalog.Close)
+	for _, entry := range []*CatalogEntry{
+		{ProviderType: "catalog-entry-b"},
+		{ProviderType: "catalog-entry-a", I18n: map[string]map[string]string{"zh": {"plugin.demo.name": "示例"}}},
+	} {
+		factory := &pluginPurgerFactory{}
+		if err := catalog.publish(&registeredPlugin{
+			source:     &plugin.DiscoveredPlugin{Manifest: &plugin.Manifest{ProviderType: entry.ProviderType, Capability: plugin.CapabilityPurge}},
+			capability: plugin.CapabilityPurge,
+			factory:    factory,
+			newPurger:  factory.new,
+			entry:      entry,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := catalog.Entries()
 	if len(got) != 2 {
 		t.Fatalf("expected 2 entries, got %d", len(got))
 	}
-	if got[0].ProviderType != "a" || got[1].ProviderType != "b" {
+	if got[0].ProviderType != "catalog-entry-a" || got[1].ProviderType != "catalog-entry-b" {
 		t.Fatalf("entries not sorted by type: %+v", got)
 	}
-}
-
-func TestCatalog_I18nBundles(t *testing.T) {
-	c := NewCatalog()
-	c.Add(&CatalogEntry{
-		ProviderType: "demo",
-		I18n:         map[string]map[string]string{"zh": {"plugin.demo.name": "示例"}},
-	})
-	c.Add(&CatalogEntry{ProviderType: "noi18n"})
-
-	bundles := c.I18nBundles()
-	if len(bundles) != 1 {
-		t.Fatalf("expected 1 bundle, got %d", len(bundles))
-	}
-	if bundles["demo"]["zh"]["plugin.demo.name"] != "示例" {
-		t.Fatalf("bundle content mismatch: %+v", bundles)
+	if got[0].I18n["zh"]["plugin.demo.name"] != "示例" || len(got[1].I18n) != 0 {
+		t.Fatalf("unexpected translations in catalog entries: %+v", got)
 	}
 }
 
@@ -46,11 +45,11 @@ func TestCatalog_PurgeFactoryRegistersAndUnregisters(t *testing.T) {
 	t.Cleanup(catalog.Close)
 	factory := &pluginPurgerFactory{}
 	p := &registeredPlugin{
-		source:      &plugin.DiscoveredPlugin{Manifest: &plugin.Manifest{ProviderType: name, Capability: plugin.CapabilityPurge}},
-		capability:  plugin.CapabilityPurge,
-		factory:     factory,
-		newPurger:   factory.new,
-		entry:       &CatalogEntry{ProviderType: name},
+		source:     &plugin.DiscoveredPlugin{Manifest: &plugin.Manifest{ProviderType: name, Capability: plugin.CapabilityPurge}},
+		capability: plugin.CapabilityPurge,
+		factory:    factory,
+		newPurger:  factory.new,
+		entry:      &CatalogEntry{ProviderType: name},
 	}
 	if err := catalog.publish(p); err != nil {
 		t.Fatal(err)

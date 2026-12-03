@@ -46,11 +46,6 @@ var (
 	ErrUpdateCorrupted          = errors.New("market: update failed and rollback also failed; plugin left in an inconsistent state")
 )
 
-type MarketEntry struct {
-	*plugin.MarketManifest
-	Status string `json:"status"`
-}
-
 type MarketService struct {
 	*marketCatalog
 	config      MarketConfig
@@ -178,56 +173,7 @@ func newMarketCatalog(cfg MarketConfig, source plugin.MarketSource) *marketCatal
 	}
 }
 
-func (s *MarketService) ListMarket(ctx context.Context) ([]MarketEntry, error) {
-	catalog, release, err := s.leaseSource(ctx, s.source.ID)
-	if err != nil {
-		return nil, err
-	}
-	defer release()
-	manifests, err := catalog.manifests(ctx)
-	if err != nil {
-		return nil, err
-	}
-	entries := make([]MarketEntry, len(manifests))
-	for i, mm := range manifests {
-		entries[i] = MarketEntry{MarketManifest: mm, Status: s.computeStatus(mm)}
-	}
-	return entries, nil
-}
-
-func (s *MarketService) GetMarketManifest(ctx context.Context, provider string) (*plugin.MarketManifest, error) {
-	catalog, release, err := s.leaseSource(ctx, s.source.ID)
-	if err != nil {
-		return nil, err
-	}
-	defer release()
-	return catalog.GetMarketManifest(ctx, provider)
-}
-
-func (s *marketCatalog) computeStatus(mm *plugin.MarketManifest) string {
-	key := plugin.AssetKey(runtime.GOOS, runtime.GOARCH)
-	if mm.Detail == nil || !slices.Contains(mm.Detail.Platforms, key) {
-		return "unsupported_platform"
-	}
-
-	pluginPath := filepath.Join(s.pluginDir, mm.ProviderType)
-	info, err := os.Stat(pluginPath)
-	if err != nil || !info.IsDir() {
-		return "not_installed"
-	}
-
-	meta, err := plugin.ReadMarketMeta(s.pluginDir, mm.ProviderType)
-	if err != nil || meta.Origin() != s.source {
-		return "installed_manual"
-	}
-
-	if plugin.CompareVersions(meta.InstalledVersion, mm.Version) < 0 {
-		return "update_available"
-	}
-	return "installed"
-}
-
-func (s *marketCatalog) GetMarketManifest(ctx context.Context, providerType string) (*plugin.MarketManifest, error) {
+func (s *marketCatalog) getMarketManifest(ctx context.Context, providerType string) (*plugin.MarketManifest, error) {
 	manifests, err := s.manifests(ctx)
 	if err != nil {
 		return nil, err
@@ -305,7 +251,7 @@ func (s *MarketService) runInstall(catalog *marketCatalog, providerType string, 
 	defer release()
 	ctx := context.Background()
 
-	mm, err := catalog.GetMarketManifest(ctx, providerType)
+	mm, err := catalog.getMarketManifest(ctx, providerType)
 	if err != nil {
 		job.fail(err.Error())
 		return
@@ -396,7 +342,7 @@ func (s *MarketService) Update(ctx context.Context, providerType string, expecte
 		return nil, err
 	}
 	defer release()
-	mm, err := catalog.GetMarketManifest(ctx, providerType)
+	mm, err := catalog.getMarketManifest(ctx, providerType)
 	if err != nil {
 		return nil, err
 	}
@@ -610,10 +556,6 @@ var (
 	errDownloadStalled      = errors.New("market: download stalled (no progress within timeout)")
 )
 
-func (s *marketCatalog) fetchZip(ctx context.Context, url, destPath string, onProgress func(downloaded, total int64)) error {
-	return s.fetchZipBound(ctx, url, destPath, 0, onProgress)
-}
-
 func (s *marketCatalog) fetchZipBound(ctx context.Context, url, destPath string, exactSize int64, onProgress func(downloaded, total int64)) error {
 	var lastErr error
 	for attempt := 0; attempt <= maxDownloadRetries; attempt++ {
@@ -632,10 +574,6 @@ func (s *marketCatalog) fetchZipBound(ctx context.Context, url, destPath string,
 		}
 	}
 	return lastErr
-}
-
-func (s *marketCatalog) downloadAttempt(ctx context.Context, url, destPath string, onProgress func(downloaded, total int64)) error {
-	return s.downloadAttemptBound(ctx, url, destPath, 0, onProgress)
 }
 
 func (s *marketCatalog) downloadAttemptBound(ctx context.Context, url, destPath string, exactSize int64, onProgress func(downloaded, total int64)) error {
