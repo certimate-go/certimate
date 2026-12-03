@@ -55,13 +55,13 @@ func newInstallJob(providerType string) *InstallJob {
 	return &InstallJob{id: rand.Text(), providerType: providerType, state: JobQueued, startedAt: time.Now()}
 }
 
-func (j *InstallJob) setState(s JobState, stage string) {
+func (j *InstallJob) setState(s JobState) {
 	if j == nil {
 		return
 	}
 	j.mu.Lock()
 	j.state = s
-	j.stage = stage
+	j.stage = string(s)
 	j.mu.Unlock()
 }
 

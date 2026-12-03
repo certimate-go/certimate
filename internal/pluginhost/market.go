@@ -34,16 +34,20 @@ const (
 	maxZipEntries              = 64
 
 	defaultDownloadStallTimeout = 60 * time.Second
+
+	marketDownloadPrefix = ".dl-"
+	marketArchiveSuffix  = ".zip"
 )
 
 var (
-	ErrMissingProviderType      = errors.New("market: providerType is required")
-	ErrOwnershipConflict        = domain.NewError(409, "market: provider belongs to a different installation source")
-	ErrInstallInProgress        = domain.NewError(409, "market: an install job is already running for this source")
-	ErrAlreadyInstalled         = domain.NewError(409, "market: plugin is already installed")
-	ErrOfficialChecksumMismatch = errors.New("market: official content checksum mismatch")
-	ErrUpdateRolledBack         = errors.New("market: update failed; previous version restored")
-	ErrUpdateCorrupted          = errors.New("market: update failed and rollback also failed; plugin left in an inconsistent state")
+	ErrMissingProviderType       = errors.New("market: providerType is required")
+	ErrOwnershipConflict         = domain.NewError(409, "market: provider belongs to a different installation source")
+	ErrInstallInProgress         = domain.NewError(409, "market: an install job is already running for this source")
+	ErrAlreadyInstalled          = domain.NewError(409, "market: plugin is already installed")
+	ErrOfficialChecksumMismatch  = errors.New("market: official content checksum mismatch")
+	ErrUpdateRolledBack          = errors.New("market: update failed; previous version restored")
+	ErrUpdateCorrupted           = errors.New("market: update failed and rollback also failed; plugin left in an inconsistent state")
+	errMarketReloaderUnavailable = errors.New("market: reloader not initialized")
 )
 
 type MarketService struct {
@@ -269,10 +273,10 @@ func (s *MarketService) runInstall(catalog *marketCatalog, providerType string, 
 			discardMarketVersion(s.pluginDir, providerType, tmpDir)
 		}
 	}()
-	job.setState(JobReloading, "reloading")
+	job.setState(JobReloading)
 	reloader := GlobalReloader()
 	if reloader == nil {
-		job.fail("market: reloader not initialized")
+		job.fail(errMarketReloaderUnavailable.Error())
 		return
 	}
 	result, err := reloader.activate(ctx, providerType, tmpDir, false)
@@ -309,7 +313,7 @@ func (s *MarketService) Delete(ctx context.Context, providerType string, expecte
 
 	reloader := GlobalReloader()
 	if reloader == nil {
-		return nil, fmt.Errorf("market: reloader not initialized")
+		return nil, errMarketReloaderUnavailable
 	}
 	return reloader.remove(ctx, providerType)
 }
@@ -359,7 +363,7 @@ func (s *MarketService) Update(ctx context.Context, providerType string, expecte
 	reloader := GlobalReloader()
 	if reloader == nil {
 		os.RemoveAll(tmpDir)
-		return nil, fmt.Errorf("market: reloader not initialized")
+		return nil, errMarketReloaderUnavailable
 	}
 	result, err := reloader.activate(ctx, providerType, tmpDir, true)
 	if err != nil {
@@ -393,8 +397,8 @@ func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketMa
 		}
 	}()
 
-	job.setState(JobDownloading, "downloading")
-	download, err := os.CreateTemp(s.pluginDir, ".dl-*.zip")
+	job.setState(JobDownloading)
+	download, err := os.CreateTemp(s.pluginDir, marketDownloadPrefix+"*"+marketArchiveSuffix)
 	if err != nil {
 		return "", err
 	}
@@ -409,7 +413,7 @@ func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketMa
 		return "", err
 	}
 
-	job.setState(JobVerifying, "verifying")
+	job.setState(JobVerifying)
 	computed, err := sha256Path(downloadPath)
 	if err != nil {
 		return "", fmt.Errorf("market: compute sha256: %w", err)
@@ -425,7 +429,7 @@ func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketMa
 		return "", fmt.Errorf("market: plugin %q checksum mismatch for %s: expected %s, got %s", providerType, key, expected, computed)
 	}
 
-	job.setState(JobExtracting, "extracting")
+	job.setState(JobExtracting)
 	zipFile, err := os.Open(downloadPath)
 	if err != nil {
 		return "", fmt.Errorf("market: open download: %w", err)
@@ -445,7 +449,7 @@ func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketMa
 		return "", extractErr
 	}
 
-	bundledPath := filepath.Join(tmpDir, "manifest.json")
+	bundledPath := filepath.Join(tmpDir, plugin.ManifestFile)
 	bundled, err := os.ReadFile(bundledPath)
 	if err != nil {
 		return "", fmt.Errorf("market: read bundled manifest: %w", err)
@@ -535,7 +539,7 @@ func (s *marketCatalog) downloadArtifactFor(mm *plugin.MarketManifest, platform 
 	if name == "" {
 		return marketDownload{}, fmt.Errorf("market: plugin %q has no asset for %s", mm.ProviderType, platform)
 	}
-	if !strings.HasSuffix(name, ".zip") || strings.ContainsAny(name, "/\\") {
+	if !strings.HasSuffix(name, marketArchiveSuffix) || strings.ContainsAny(name, "/\\") {
 		return marketDownload{}, fmt.Errorf("market: plugin %q asset %q is not a zip archive", mm.ProviderType, name)
 	}
 	tag := mm.Release.Tag
@@ -912,16 +916,16 @@ func SweepOrphans(pluginDir string, logger *slog.Logger) {
 					logger.Warn("market: failed to remove orphan version", slog.String("dir", name), slog.Any("error", err))
 				}
 			}
-		case !e.IsDir() && strings.HasPrefix(name, ".dl-") && strings.HasSuffix(name, ".zip"):
+		case !e.IsDir() && strings.HasPrefix(name, marketDownloadPrefix) && strings.HasSuffix(name, marketArchiveSuffix):
 			if err := os.Remove(filepath.Join(pluginDir, name)); err != nil {
 				logger.Warn("market: failed to remove orphan download", slog.String("file", name), slog.Any("error", err))
 			}
-		case strings.HasPrefix(name, ".tmp-"):
+		case strings.HasPrefix(name, marketTempPrefix):
 			if err := os.RemoveAll(filepath.Join(pluginDir, name)); err != nil {
 				logger.Warn("market: failed to remove orphan temp dir", slog.String("dir", name), slog.Any("error", err))
 			}
-		case strings.HasPrefix(name, ".bak-"):
-			pt := strings.TrimPrefix(name, ".bak-")
+		case strings.HasPrefix(name, legacyMarketBackupPrefix):
+			pt := strings.TrimPrefix(name, legacyMarketBackupPrefix)
 			target := filepath.Join(pluginDir, pt)
 			if _, err := os.Lstat(target); err == nil {
 				if canSweepVersions {

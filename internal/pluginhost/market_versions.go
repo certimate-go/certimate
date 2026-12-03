@@ -11,8 +11,16 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
+const (
+	marketTempPrefix         = ".tmp-"
+	marketCurrentPrefix      = marketTempPrefix + "current-"
+	marketMigrationPrefix    = marketTempPrefix + "migrate-"
+	legacyMarketBackupPrefix = ".bak-"
+	legacyVersionPrefix      = plugin.MarketVersionPrefix + "legacy-"
+)
+
 func switchMarketVersion(installDir, versionDir string) error {
-	marker, err := os.CreateTemp(filepath.Dir(installDir), ".tmp-current-")
+	marker, err := os.CreateTemp(filepath.Dir(installDir), marketCurrentPrefix)
 	if err != nil {
 		return err
 	}
@@ -25,7 +33,7 @@ func switchMarketVersion(installDir, versionDir string) error {
 }
 
 func stageMarketInstallDir(installDir, versionDir string) (string, error) {
-	staged, err := os.MkdirTemp(filepath.Dir(installDir), ".tmp-current-")
+	staged, err := os.MkdirTemp(filepath.Dir(installDir), marketCurrentPrefix)
 	if err != nil {
 		return "", err
 	}
@@ -35,11 +43,6 @@ func stageMarketInstallDir(installDir, versionDir string) (string, error) {
 	}
 	return staged, nil
 }
-
-const (
-	marketMigrationPrefix = ".tmp-migrate-"
-	legacyVersionPrefix   = plugin.MarketVersionPrefix + "legacy-"
-)
 
 func migrateMarketInstall(installDir string) (string, error) {
 	parent, provider := filepath.Dir(installDir), filepath.Base(installDir)

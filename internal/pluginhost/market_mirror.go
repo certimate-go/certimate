@@ -17,6 +17,17 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
+const (
+	marketMirrorModeDefault = "default"
+	marketMirrorModeGitHub  = "github"
+	marketMirrorModePreset  = "preset"
+	marketMirrorModeCustom  = "custom"
+
+	marketMirrorFieldMode    = "mode"
+	marketMirrorFieldPreset  = "preset"
+	marketMirrorFieldBaseURL = "baseUrl"
+)
+
 type marketSettings interface {
 	GetByName(context.Context, string) (*domain.Settings, error)
 	Save(context.Context, *domain.Settings) (*domain.Settings, error)
@@ -71,12 +82,12 @@ func (s *MarketService) SetOfficialMirror(ctx context.Context, mirror MarketMirr
 	if s.config.Settings == nil {
 		return MarketMirrorSettings{}, fmt.Errorf("market: settings storage is unavailable")
 	}
-	content := domain.SettingsContent{"mode": normalized.Mode}
+	content := domain.SettingsContent{marketMirrorFieldMode: normalized.Mode}
 	if normalized.Preset != "" {
-		content["preset"] = normalized.Preset
+		content[marketMirrorFieldPreset] = normalized.Preset
 	}
 	if normalized.BaseURL != "" {
-		content["baseUrl"] = normalized.BaseURL
+		content[marketMirrorFieldBaseURL] = normalized.BaseURL
 	}
 	if _, err := s.config.Settings.Save(ctx, &domain.Settings{Name: domain.SettingsNamePluginMarket, Content: content}); err != nil {
 		return MarketMirrorSettings{}, err
@@ -92,7 +103,7 @@ func (s *MarketService) loadMirrorLocked(ctx context.Context) {
 	if s.mirror != nil {
 		return
 	}
-	mirror := MarketMirror{Mode: "default"}
+	mirror := MarketMirror{Mode: marketMirrorModeDefault}
 	if s.config.Settings == nil {
 		s.mirror = &mirror
 		return
@@ -109,11 +120,11 @@ func (s *MarketService) loadMirrorLocked(ctx context.Context) {
 				break
 			}
 			switch name {
-			case "mode":
+			case marketMirrorFieldMode:
 				mirror.Mode = text
-			case "preset":
+			case marketMirrorFieldPreset:
 				mirror.Preset = text
-			case "baseUrl":
+			case marketMirrorFieldBaseURL:
 				mirror.BaseURL = text
 			default:
 				err = fmt.Errorf("market: unexpected persisted mirror field %q", name)
@@ -135,7 +146,7 @@ func (s *MarketService) loadMirrorLocked(ctx context.Context) {
 }
 
 func (s *MarketService) mirrorSettingsLocked() MarketMirrorSettings {
-	mirror := MarketMirror{Mode: "default"}
+	mirror := MarketMirror{Mode: marketMirrorModeDefault}
 	if s.mirror != nil {
 		mirror = *s.mirror
 	}
@@ -175,18 +186,18 @@ func (s *MarketService) replaceOfficialLocked(indexURL string, configErr error) 
 
 func (s *MarketService) normalizeMirror(mirror MarketMirror) (MarketMirror, string, error) {
 	switch {
-	case mirror.Mode == "default" && mirror.Preset == "" && mirror.BaseURL == "":
+	case mirror.Mode == marketMirrorModeDefault && mirror.Preset == "" && mirror.BaseURL == "":
 		return mirror, "", nil
-	case mirror.Mode == "github" && mirror.Preset == "" && mirror.BaseURL == "":
+	case mirror.Mode == marketMirrorModeGitHub && mirror.Preset == "" && mirror.BaseURL == "":
 		return mirror, plugin.OfficialMarketGitHubIndexURL, nil
-	case mirror.Mode == "preset" && mirror.BaseURL == "":
+	case mirror.Mode == marketMirrorModePreset && mirror.BaseURL == "":
 		for _, preset := range s.config.MirrorPresets {
 			if preset.ID == mirror.Preset {
 				base, err := normalizeMirrorBase(preset.BaseURL)
 				return mirror, base + plugin.OfficialMarketIndexPath, err
 			}
 		}
-	case mirror.Mode == "custom" && mirror.Preset == "":
+	case mirror.Mode == marketMirrorModeCustom && mirror.Preset == "":
 		base, err := normalizeMirrorBase(mirror.BaseURL)
 		mirror.BaseURL = base
 		return mirror, base + plugin.OfficialMarketIndexPath, err

@@ -15,6 +15,8 @@ var validAccessUsages = map[string]bool{
 }
 
 const (
+	ManifestFile = "manifest.json"
+
 	CapabilityDeploy = "deploy"
 	CapabilityDns    = "dns"
 	CapabilityNotify = "notify"
@@ -140,7 +142,7 @@ func (m *Manifest) Validate() error {
 }
 
 func loadManifest(dir string) (*Manifest, []byte, error) {
-	path := dir + "/manifest.json"
+	path := dir + "/" + ManifestFile
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, nil, err

@@ -17,6 +17,17 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
+const (
+	marketStatusInstalled           = "installed"
+	marketStatusNotInstalled        = "not_installed"
+	marketStatusUpdateAvailable     = "update_available"
+	marketStatusOwnershipConflict   = "ownership_conflict"
+	marketStatusUnsupportedPlatform = "unsupported_platform"
+	marketStatusInstalledManual     = "installed_manual"
+
+	marketCapabilityAll = "all"
+)
+
 type MarketQuery struct {
 	Page         int
 	PerPage      int
@@ -86,7 +97,7 @@ func (s *MarketService) localInstallations() (map[string]localInstallation, erro
 		if err != nil {
 			continue
 		}
-		if body, err := os.ReadFile(filepath.Join(versionDir, "manifest.json")); err == nil {
+		if body, err := os.ReadFile(filepath.Join(versionDir, plugin.ManifestFile)); err == nil {
 			if parsed, err := plugin.ParseManifest(body); err == nil && parsed.ProviderType == provider {
 				manifest = *parsed
 			}
@@ -137,10 +148,10 @@ func (s *MarketService) ListMarketPage(ctx context.Context, query MarketQuery) (
 		if query.Source != "" && card.Source.ID != query.Source {
 			return
 		}
-		if query.Status == "installed" && !owns || query.Status == "not_installed" && owns {
+		if query.Status == marketStatusInstalled && !owns || query.Status == marketStatusNotInstalled && owns {
 			return
 		}
-		if query.Capability != "" && query.Capability != "all" && card.Capability != query.Capability {
+		if query.Capability != "" && query.Capability != marketCapabilityAll && card.Capability != query.Capability {
 			return
 		}
 		var runtimePlugin *registeredPlugin
@@ -193,19 +204,19 @@ func (s *MarketService) ListMarketPage(ctx context.Context, query MarketQuery) (
 			switch {
 			case owns:
 				ownerRows[mm.ProviderType] = true
-				card.Status = "installed"
+				card.Status = marketStatusInstalled
 				card.CanDelete = true
 				card.CanUpdate = usable && supported && plugin.CompareVersions(local.version, mm.Version) < 0
 				if card.CanUpdate {
-					card.Status = "update_available"
+					card.Status = marketStatusUpdateAvailable
 				}
 			case exists:
-				card.Status = "ownership_conflict"
+				card.Status = marketStatusOwnershipConflict
 			case supported:
-				card.Status = "not_installed"
+				card.Status = marketStatusNotInstalled
 				card.CanInstall = usable
 			default:
-				card.Status = "unsupported_platform"
+				card.Status = marketStatusUnsupportedPlatform
 			}
 			if exists {
 				card.InstalledOrigin = &local.origin
@@ -223,9 +234,9 @@ func (s *MarketService) ListMarketPage(ctx context.Context, query MarketQuery) (
 		card := newMarketCard(mm, local.origin)
 		card.Version = local.version
 		card.InstalledOrigin = &local.origin
-		card.Status = "installed_manual"
+		card.Status = marketStatusInstalledManual
 		if local.origin.ID != "" {
-			card.Status = "installed"
+			card.Status = marketStatusInstalled
 			card.CanDelete = true
 			card.SourceAvailable = catalogPresent[local.origin.ID]
 		}
