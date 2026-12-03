@@ -196,13 +196,6 @@ func (b *syncBuffer) tail(limit int) []byte {
 	return bytes.Clone(data)
 }
 
-type capabilityClient interface {
-	GetMetadata(ctx context.Context) (*Metadata, error)
-	GetConfigSchema(ctx context.Context) (*ConfigSchema, error)
-}
-
-var _ capabilityClient = (*pluginServiceClient)(nil)
-
 type dispensed struct {
 	client *githubplugin.Client
 	impl   *pluginServiceClient
@@ -478,8 +471,6 @@ func stderrTail(buf *syncBuffer, redact secretRedactor) string {
 	}
 	return ""
 }
-
-func noopRedactor(s string) string { return s }
 
 func (s *Session) collectSecretsLocked(req *Request) {
 	s.collectJSONSecretsLocked(req.AccessConfigJSON)

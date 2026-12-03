@@ -94,7 +94,7 @@ func Discover(ctx context.Context, cfg PluginConfig) ([]*DiscoveredPlugin, []Dis
 }
 
 func discoverOne(dir, coreVersion string) (*DiscoveredPlugin, *DiscoveryFailure) {
-	manifest, _, err := loadManifest(dir)
+	manifest, err := loadManifest(dir)
 	if err != nil {
 		return nil, &DiscoveryFailure{Dir: dir, Err: err}
 	}

@@ -46,16 +46,6 @@ func (e *ErrPluginCrashed) Error() string {
 
 func (e *ErrPluginCrashed) Unwrap() error { return e.Inner }
 
-type ErrPluginChecksum struct {
-	ProviderType string
-	Have         string
-	Want         string
-}
-
-func (e *ErrPluginChecksum) Error() string {
-	return fmt.Sprintf("plugin: provider %q checksum mismatch: have %s, want %s (advisory)", e.ProviderType, e.Have, e.Want)
-}
-
 type ErrPluginConfig struct {
 	ProviderType string
 	Inner        error
@@ -87,24 +77,6 @@ type ErrAccessCheckUnsupported struct {
 
 func (e *ErrAccessCheckUnsupported) Error() string {
 	return fmt.Sprintf("plugin: provider %q does not implement access connectivity checks", e.ProviderType)
-}
-
-func IsAccessCheckUnsupported(err error) bool {
-	var e *ErrAccessCheckUnsupported
-	return errors.As(err, &e)
-}
-
-func AsPluginError(err error) error {
-	if err == nil {
-		return nil
-	}
-	var nf *ErrPluginNotFound
-	var inc *ErrPluginIncompatible
-	var crash *ErrPluginCrashed
-	if errors.As(err, &nf) || errors.As(err, &inc) || errors.As(err, &crash) {
-		return err
-	}
-	return err
 }
 
 func IsPluginNotFound(err error) bool {

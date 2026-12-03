@@ -141,18 +141,18 @@ func (m *Manifest) Validate() error {
 	return nil
 }
 
-func loadManifest(dir string) (*Manifest, []byte, error) {
+func loadManifest(dir string) (*Manifest, error) {
 	path := dir + "/" + ManifestFile
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	m, err := ParseManifest(data)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if err := m.Validate(); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	return m, data, nil
+	return m, nil
 }

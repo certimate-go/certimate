@@ -39,7 +39,7 @@ func TestLifecycle_DoesNotConsumeFrameCap(t *testing.T) {
 	h := &captureHandler{}
 	node := slog.New(h)
 	run := runLog{node: node}
-	sink := newForwardLogger(node, noopRedactor, 1)
+	sink := newForwardLogger(node, func(value string) string { return value }, 1)
 
 	run.started("demo", 0)
 	sink.Info("rpc-frame")
