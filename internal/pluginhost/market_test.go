@@ -537,8 +537,7 @@ func TestUpdate_UpgradesToNewerVersion(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(installed, "manifest.json"), []byte(alphaManifestJSON("alpha", "1.0.0")), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	metaFixture := plugin.NewMarketMeta(svc.source.ID, "1.0.0", "1.0.0", "alpha/v1.0.0")
-	metaFixture.Market = &svc.source
+	metaFixture := plugin.MarketMeta{Market: &svc.source, Source: svc.source.ID, InstalledVersion: "1.0.0"}
 	oldMeta, _ := json.Marshal(metaFixture)
 	if err := os.WriteFile(filepath.Join(installed, ".market.json"), oldMeta, 0o644); err != nil {
 		t.Fatal(err)
@@ -830,8 +829,7 @@ func TestListMarketPage_StatusRecomputedFromCache(t *testing.T) {
 	if err := os.MkdirAll(installed, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	metaFixture := plugin.NewMarketMeta(svc.source.ID, "1.0.0", "1.0.0", "alpha/v1.0.0")
-	metaFixture.Market = &svc.source
+	metaFixture := plugin.MarketMeta{Market: &svc.source, Source: svc.source.ID, InstalledVersion: "1.0.0"}
 	metaBytes, _ := json.Marshal(metaFixture)
 	if err := os.WriteFile(filepath.Join(installed, ".market.json"), metaBytes, 0o644); err != nil {
 		t.Fatal(err)

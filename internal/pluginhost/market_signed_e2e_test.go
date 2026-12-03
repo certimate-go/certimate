@@ -394,12 +394,12 @@ func TestE2E_OfficialMarketRecoversWhenSettingsReadResumes(t *testing.T) {
 	}
 	query := pluginhost.MarketQuery{Source: "official", Refresh: true}
 	page, err := market.ListMarketPage(t.Context(), query)
-	if err != nil || !page.RefreshFailed || len(requests) != 0 {
+	if err != nil || len(page.Sources) != 1 || !strings.Contains(page.Sources[0].Error, failure.Error()) || len(requests) != 0 {
 		t.Fatalf("settings read failure allowed a mirror request: %+v, %v, %v", page, err, requests)
 	}
 	settings.readErr = nil
 	page, err = market.ListMarketPage(t.Context(), query)
-	if err != nil || page.RefreshFailed || len(requests) != 1 || requests[0] != mirrorHost {
+	if err != nil || len(page.Sources) != 1 || page.Sources[0].Error != "" || len(requests) != 1 || requests[0] != mirrorHost {
 		t.Fatalf("saved mirror did not recover without rewriting settings: %+v, %v, %v", page, err, requests)
 	}
 	if current := market.OfficialMirror(t.Context()); current.Error != "" ||
@@ -453,7 +453,7 @@ func TestE2E_OfficialMarketReportsUnavailableVerifiedCache(t *testing.T) {
 	market := pluginhost.NewMarketService(config)
 	query := pluginhost.MarketQuery{Source: "official", Refresh: true}
 	page, err := market.ListMarketPage(t.Context(), query)
-	if err != nil || !page.RefreshFailed || len(page.Sources) != 1 ||
+	if err != nil || len(page.Sources) != 1 ||
 		!strings.Contains(page.Sources[0].Error, failure.Error()) || requests != 1 {
 		t.Fatalf("cache read failure was not reported before network access: %+v, %v, requests=%d", page, err, requests)
 	}

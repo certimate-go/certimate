@@ -286,7 +286,6 @@ func TestPluginDNSWorkflow(t *testing.T) {
 	t.Run("catalog-and-schemas", func(t *testing.T) {
 		var catalog struct {
 			Data []struct {
-				Source       string `json:"source"`
 				ProviderType string `json:"providerType"`
 				Capability   string `json:"capability"`
 				OwnsAccess   bool   `json:"ownsAccess"`
@@ -300,12 +299,10 @@ func TestPluginDNSWorkflow(t *testing.T) {
 			ownsAccess bool
 		}{}
 		for _, entry := range catalog.Data {
-			if entry.Source == "plugin" {
-				entries[entry.ProviderType] = struct {
-					capability string
-					ownsAccess bool
-				}{entry.Capability, entry.OwnsAccess}
-			}
+			entries[entry.ProviderType] = struct {
+				capability string
+				ownsAccess bool
+			}{entry.Capability, entry.OwnsAccess}
 		}
 		if got := entries["mockdns"]; got.capability != "dns" || !got.ownsAccess {
 			t.Fatalf("expected mockdns dns owner, got %+v (all=%+v)", got, entries)

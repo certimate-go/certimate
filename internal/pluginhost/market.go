@@ -504,8 +504,7 @@ func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketMa
 	if !s.stillApproves(mm) {
 		return "", fmt.Errorf("market: official index changed or expired during installation")
 	}
-	meta := plugin.NewMarketMeta(s.source.ID, mm.Version, mm.Version, artifact.tag)
-	meta.Market = &s.source
+	meta := &plugin.MarketMeta{Market: &s.source, Source: s.source.ID, InstalledVersion: mm.Version}
 	if err := plugin.WriteMarketMeta(tmpDir, ".", meta); err != nil {
 		return "", err
 	}
@@ -513,8 +512,8 @@ func (s *marketCatalog) installPipeline(ctx context.Context, mm *plugin.MarketMa
 }
 
 type marketDownload struct {
-	url, checksum, tag string
-	size               int64
+	url, checksum string
+	size          int64
 }
 
 func (s *marketCatalog) downloadArtifactFor(mm *plugin.MarketManifest, platform string) (marketDownload, error) {
@@ -527,7 +526,7 @@ func (s *marketCatalog) downloadArtifactFor(mm *plugin.MarketManifest, platform 
 			return marketDownload{}, fmt.Errorf("market: plugin %q has no asset for %s", mm.ProviderType, platform)
 		}
 		address, err := s.officialArtifactURL(mm.Official, artifact)
-		return marketDownload{url: address, checksum: artifact.SHA256, tag: "v" + mm.Version, size: artifact.Size}, err
+		return marketDownload{url: address, checksum: artifact.SHA256, size: artifact.Size}, err
 	}
 	if mm.Release == nil {
 		return marketDownload{}, fmt.Errorf("market: plugin %q has no release", mm.ProviderType)
@@ -550,7 +549,7 @@ func (s *marketCatalog) downloadArtifactFor(mm *plugin.MarketManifest, platform 
 	if s.downloadMirror != "" {
 		address = strings.TrimRight(s.downloadMirror, "/") + "/" + address
 	}
-	return marketDownload{url: address, checksum: mm.Release.Checksums[platform], tag: tag}, nil
+	return marketDownload{url: address, checksum: mm.Release.Checksums[platform]}, nil
 }
 
 const maxDownloadRetries = 3

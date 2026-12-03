@@ -301,7 +301,6 @@ func runDNSWorkflow(t *testing.T, binary, family string, plugins dnsWorkflowPlug
 	if len(plugins.accessByProvider) != 0 {
 		var catalog struct {
 			Data []struct {
-				Source             string `json:"source"`
 				ProviderType       string `json:"providerType"`
 				AccessProviderType string `json:"accessProviderType"`
 			} `json:"data"`
@@ -311,9 +310,7 @@ func runDNSWorkflow(t *testing.T, binary, family string, plugins dnsWorkflowPlug
 		}
 		providers := make(map[string]string, len(catalog.Data))
 		for _, entry := range catalog.Data {
-			if entry.Source == "plugin" {
-				providers[entry.ProviderType] = entry.AccessProviderType
-			}
+			providers[entry.ProviderType] = entry.AccessProviderType
 		}
 		for provider, accessType := range plugins.accessByProvider {
 			if providers[provider] != accessType {

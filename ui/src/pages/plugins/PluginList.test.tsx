@@ -43,10 +43,7 @@ const base: MarketAPI.MarketEntry = {
 const listing: MarketAPI.MarketPage = {
   items: [base, { ...base, source: custom, official: false }],
   page: 1,
-  perPage: 30,
   totalItems: 2,
-  totalPages: 1,
-  refreshFailed: false,
   refreshing: false,
   activeJobs: [],
   sources: [
@@ -96,13 +93,18 @@ afterEach(() => {
 });
 afterAll(() => vi.unstubAllGlobals());
 
+it("refreshes the listing from the toolbar", async () => {
+  vi.mocked(MarketAPI.fetchMarketListing).mockResolvedValue(listing);
+  renderPluginList();
+  await screen.findByText(custom.repository);
+
+  fireEvent.click(screen.getByRole("button", { name: "plugin.market.action.refresh" }));
+  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ refresh: true })));
+});
+
 it.each([
-  {
-    action: "plugin.market.action.refresh",
-    verify: () => waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ refresh: true }))),
-  },
-  { action: "plugin.market.sources.manage", verify: () => screen.findByLabelText("plugin.market.sources.repository") },
-  { action: "plugin.market.mirror.title", verify: () => screen.findByText("https://cdn.jsdelivr.net") },
+  { action: "plugin.market.sources.manage", verify: (dialog: HTMLElement) => within(dialog).findByLabelText("plugin.market.sources.repository") },
+  { action: "plugin.market.mirror.title", verify: (dialog: HTMLElement) => within(dialog).findByText("https://cdn.jsdelivr.net") },
 ])("opens $action from the toolbar menu", async ({ action, verify }) => {
   vi.mocked(MarketAPI.fetchMarketListing).mockResolvedValue(listing);
   vi.mocked(MarketAPI.fetchOfficialMirror).mockResolvedValue({
@@ -112,13 +114,12 @@ it.each([
   });
   renderPluginList();
   await screen.findByText(custom.repository);
-  expect(screen.queryByRole("button", { name: "plugin.market.action.refresh" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "plugin.market.sources.manage" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "plugin.market.mirror.title" })).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "plugin.market.action.market_actions" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: action }));
-  await verify();
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByText(action)).toBeInTheDocument();
+  expect(await verify(dialog)).toBeInTheDocument();
 });
 
 it("badges the official listing and sends the selected custom source without polling on an ownership conflict", async () => {

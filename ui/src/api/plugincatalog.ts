@@ -1,7 +1,6 @@
 import { get as httpGet } from "./_api";
 
 export interface PluginCatalogEntry {
-  source: string;
   capability: string;
   providerType: string;
   providerAliases?: string[];
@@ -13,9 +12,6 @@ export interface PluginCatalogEntry {
   icon?: string;
   i18n?: Record<string, Record<string, string>>;
   accessUsages?: string[];
-  priority?: number;
-  description?: string;
-  deployers?: string[];
 }
 
 export const listPluginCatalog = async (): Promise<PluginCatalogEntry[]> => {

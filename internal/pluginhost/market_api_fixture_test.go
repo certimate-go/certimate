@@ -138,7 +138,8 @@ func TestMarketBrowserFixture(t *testing.T) {
 		for _, name := range []string{"fixture-legacy", "fixture-manual"} {
 			setupE2EPlugin(t, root, name, name+"-access", map[string]any{"schemaRevision": "0.1.0", "accessField": "token", "deployField": "message"})
 		}
-		if err := plugin.WriteMarketMeta(root, "fixture-legacy", plugin.NewMarketMeta("official", "0.1.0", "0.1.0", "v0.1.0")); err != nil {
+		legacyMeta := []byte(`{"source":"official","installed_version":"0.1.0","market_version_at_install":"0.1.0","installed_at":"2026-11-01T12:00:00Z","release_tag":"v0.1.0"}`)
+		if err := os.WriteFile(filepath.Join(root, "fixture-legacy", ".market.json"), legacyMeta, 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(state, "seeded"), nil, 0o600); err != nil {

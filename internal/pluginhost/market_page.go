@@ -63,16 +63,13 @@ type MarketCard struct {
 }
 
 type MarketPage struct {
-	Sources       []MarketSourceStatus `json:"sources"`
-	Items         []MarketCard         `json:"items"`
-	Page          int                  `json:"page"`
-	PerPage       int                  `json:"perPage"`
-	TotalItems    int                  `json:"totalItems"`
-	TotalPages    int                  `json:"totalPages"`
-	SyncedAt      *time.Time           `json:"syncedAt,omitempty"`
-	RefreshFailed bool                 `json:"refreshFailed"`
-	Refreshing    bool                 `json:"refreshing"`
-	ActiveJobs    []JobStatus          `json:"activeJobs"`
+	Sources    []MarketSourceStatus `json:"sources"`
+	Items      []MarketCard         `json:"items"`
+	Page       int                  `json:"page"`
+	TotalItems int                  `json:"totalItems"`
+	SyncedAt   *time.Time           `json:"syncedAt,omitempty"`
+	Refreshing bool                 `json:"refreshing"`
+	ActiveJobs []JobStatus          `json:"activeJobs"`
 }
 
 type localInstallation struct {
@@ -180,7 +177,6 @@ func (s *MarketService) ListMarketPage(ctx context.Context, query MarketQuery) (
 		if query.Source != "" && query.Source != status.ID {
 			continue
 		}
-		result.RefreshFailed = result.RefreshFailed || status.Error != ""
 		result.Refreshing = result.Refreshing || status.Refreshing
 		if status.SyncedAt != nil && (result.SyncedAt == nil || status.SyncedAt.After(*result.SyncedAt)) {
 			result.SyncedAt = status.SyncedAt
@@ -245,12 +241,12 @@ func (s *MarketService) ListMarketPage(ctx context.Context, query MarketQuery) (
 	slices.SortFunc(matches, func(a, b MarketCard) int {
 		return cmp.Or(cmp.Compare(a.ProviderType, b.ProviderType), cmp.Compare(a.Source.Repository, b.Source.Repository))
 	})
-	result.PerPage = min(max(1, query.PerPage), 60)
+	perPage := min(max(1, query.PerPage), 60)
 	result.TotalItems = len(matches)
-	result.TotalPages = (len(matches) + result.PerPage - 1) / result.PerPage
-	result.Page = min(max(1, query.Page), max(1, result.TotalPages))
-	start := (result.Page - 1) * result.PerPage
-	result.Items = matches[start:min(start+result.PerPage, len(matches))]
+	totalPages := (len(matches) + perPage - 1) / perPage
+	result.Page = min(max(1, query.Page), max(1, totalPages))
+	start := (result.Page - 1) * perPage
+	result.Items = matches[start:min(start+perPage, len(matches))]
 	return result, nil
 }
 

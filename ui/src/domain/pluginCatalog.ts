@@ -113,13 +113,7 @@ export const applyPluginCatalog = (entries: PluginCatalogEntry[]): void => {
         usages: usages as never,
         builtin: false,
         source: "plugin",
-        deployers: entry.deployers,
       });
-    } else if (accessType && entry.deployers) {
-      const existing = accessProvidersMap.get(accessType);
-      if (existing) {
-        existing.deployers = entry.deployers;
-      }
     }
 
     if (entry.i18n) {

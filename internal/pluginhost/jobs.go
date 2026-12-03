@@ -3,7 +3,6 @@ package pluginhost
 import (
 	"crypto/rand"
 	"sync"
-	"time"
 
 	"github.com/certimate-go/certimate/internal/domain"
 	"github.com/certimate-go/certimate/pkg/plugin"
@@ -30,7 +29,6 @@ type JobStatus struct {
 	Source       plugin.MarketSource `json:"source"`
 	ProviderType string              `json:"providerType"`
 	State        JobState            `json:"state"`
-	Stage        string              `json:"stage,omitempty"`
 	Error        string              `json:"error,omitempty"`
 	Downloaded   int64               `json:"downloaded,omitempty"`
 	Total        int64               `json:"total,omitempty"`
@@ -42,17 +40,15 @@ type InstallJob struct {
 	source       plugin.MarketSource
 	providerType string
 	state        JobState
-	stage        string
 	err          string
 	downloaded   int64
 	total        int64
 	result       *ReloadResult
-	startedAt    time.Time
 	mu           sync.RWMutex
 }
 
 func newInstallJob(providerType string) *InstallJob {
-	return &InstallJob{id: rand.Text(), providerType: providerType, state: JobQueued, startedAt: time.Now()}
+	return &InstallJob{id: rand.Text(), providerType: providerType, state: JobQueued}
 }
 
 func (j *InstallJob) setState(s JobState) {
@@ -61,7 +57,6 @@ func (j *InstallJob) setState(s JobState) {
 	}
 	j.mu.Lock()
 	j.state = s
-	j.stage = string(s)
 	j.mu.Unlock()
 }
 
@@ -107,7 +102,6 @@ func (j *InstallJob) Status() JobStatus {
 		ProviderType: j.providerType,
 		Source:       j.source,
 		State:        j.state,
-		Stage:        j.stage,
 		Error:        j.err,
 		Downloaded:   j.downloaded,
 		Total:        total,

@@ -248,11 +248,11 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 		capability: capability, accessType: accessType, ownsAccess: ownsAccess,
 		envelopes: envelopes,
 		entry: &CatalogEntry{
-			Source: SourcePlugin, Capability: capability, ProviderType: providerType, AccessProviderType: accessType,
+			Capability: capability, ProviderType: providerType, AccessProviderType: accessType,
 			ProviderAliases: dp.Manifest.ProviderAliases,
 			OwnsAccess:      ownsAccess, Category: meta.Category, DisplayNameKey: meta.DisplayNameKey,
 			AccessDisplayNameKey: meta.AccessDisplayNameKey, Icon: readIcon(dp, logger), I18n: schema.I18n,
-			AccessUsages: usages, Priority: dp.Manifest.Priority, Description: dp.Manifest.Description,
+			AccessUsages: usages, priority: dp.Manifest.Priority,
 		},
 	}
 	switch capability {

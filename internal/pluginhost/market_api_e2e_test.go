@@ -231,7 +231,7 @@ func TestE2E_OfficialVolcengineArchives(t *testing.T) {
 	api.market("PUT", mirrorPath, mirror, 0, "", nil)
 	var page pluginhost.MarketPage
 	api.market("GET", "?source=official&refresh=true&perPage=60", nil, 0, "", &page)
-	if page.RefreshFailed {
+	if len(page.Sources) != 1 || page.Sources[0].Error != "" {
 		t.Fatalf("signed archive catalog was not reachable: %+v", page.Sources)
 	}
 	installed := make(map[string]string, len(want))
@@ -488,7 +488,7 @@ func TestE2E_CustomMarketsHTTP(t *testing.T) {
 	} {
 		query := url.Values{"providerType": {selected.provider}, "source": {selected.source}, "perPage": {"1"}, "page": {"2"}}
 		exact := page("?" + query.Encode())
-		if exact.TotalItems != 1 || exact.TotalPages != 1 || exact.Page != 1 || len(exact.Items) != 1 ||
+		if exact.TotalItems != 1 || exact.Page != 1 || len(exact.Items) != 1 ||
 			exact.Items[0].ProviderType != selected.provider || exact.Items[0].Source.ID != selected.source {
 			t.Fatalf("exact plugin selection %v returned %+v", selected, exact)
 		}

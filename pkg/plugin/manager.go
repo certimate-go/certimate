@@ -96,15 +96,10 @@ func IsExecutionNotFound(err error) bool {
 	return errors.As(err, &e)
 }
 
-type SessionExecution struct {
-	ID      string
-	Request *Request
-}
-
 type sessionExecutionState struct {
-	execution *SessionExecution
-	postDone  bool
-	postErr   error
+	request  *Request
+	postDone bool
+	postErr  error
 }
 
 type Session struct {
@@ -121,7 +116,6 @@ type Session struct {
 	dnsKeys    map[DnsKey]string
 	closeOnce  sync.Once
 	closed     bool
-	exitCause  exitCause
 }
 
 // StartSession starts the plugin subprocess. lifecycle, when non-nil, receives
@@ -306,7 +300,7 @@ func (s *Session) Process(ctx context.Context, req *Request, forward *slog.Logge
 	}
 
 	s.mu.Lock()
-	state := &sessionExecutionState{execution: &SessionExecution{ID: immutable.ExecutionID, Request: immutable}}
+	state := &sessionExecutionState{request: immutable}
 	s.executions[immutable.ExecutionID] = state
 	if immutable.Dns != nil {
 		key := DnsKey{Domain: immutable.Dns.Domain, Token: immutable.Dns.Token, KeyAuth: immutable.Dns.KeyAuth}
@@ -385,7 +379,7 @@ func (s *Session) PostProcess(ctx context.Context, executionID string, forward *
 	}
 
 	sink := newForwardLogger(forward, redact, s.manager.cfg.MaxLogFrames)
-	err := s.d.impl.PostProcess(ctx, state.execution.Request, sink)
+	err := s.d.impl.PostProcess(ctx, state.request, sink)
 	if transportLost(err) {
 		waitClientExited(s.d.client)
 	}
@@ -423,7 +417,6 @@ func (s *Session) Close() {
 		if s.d != nil && s.d.client != nil && s.d.client.Exited() {
 			cause = exitDied
 		}
-		s.exitCause = cause
 		if s.d != nil && s.d.client != nil {
 			s.d.client.Kill()
 		}

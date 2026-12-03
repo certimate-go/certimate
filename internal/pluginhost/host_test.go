@@ -239,7 +239,7 @@ func TestAutomaticReloadDetectsChangedPluginManifest(t *testing.T) {
 	if result := reloader.reload(ctx, true); len(result.Changed) != 1 || result.Changed[0] != provider || len(result.Errors) != 0 {
 		t.Fatalf("changed plugin did not reload: %+v", result)
 	}
-	if entries := catalog.Entries(); len(entries) != 1 || entries[0].Description != "other" {
-		t.Fatalf("catalog did not update the description: %+v", entries)
+	if current := catalog.registered()[provider]; current == nil || current.source.Manifest.Description != "other" {
+		t.Fatalf("catalog did not reload the new manifest: %+v", current)
 	}
 }

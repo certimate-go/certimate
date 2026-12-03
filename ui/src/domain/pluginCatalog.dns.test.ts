@@ -12,7 +12,6 @@ it("resolves an installed DNS alias while listing only the canonical provider", 
 
   applyPluginCatalog([
     {
-      source: "plugin",
       capability: "dns",
       providerType: canonical,
       providerAliases: [alias],

@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 )
 
 const (
@@ -45,12 +44,9 @@ func ResolvePluginDir(installDir string) (string, error) {
 // MarketMeta records provenance and version information for a marketplace-installed
 // plugin. Stored as .market.json alongside the plugin's manifest.json.
 type MarketMeta struct {
-	Market                 *MarketSource `json:"market,omitempty"`
-	Source                 string        `json:"source"`
-	InstalledVersion       string        `json:"installed_version"`
-	MarketVersionAtInstall string        `json:"market_version_at_install"`
-	InstalledAt            string        `json:"installed_at"`
-	ReleaseTag             string        `json:"release_tag"`
+	Market           *MarketSource `json:"market,omitempty"`
+	Source           string        `json:"source"`
+	InstalledVersion string        `json:"installed_version"`
 }
 
 // ReadMarketMeta reads the .market.json file for a plugin in the given directory.
@@ -85,17 +81,6 @@ func WriteMarketMeta(pluginDir, providerType string, meta *MarketMeta) error {
 		return fmt.Errorf("plugin: write market meta for %q: %w", providerType, err)
 	}
 	return nil
-}
-
-// NewMarketMeta creates a MarketMeta with the current timestamp.
-func NewMarketMeta(source, installedVersion, marketVersion, releaseTag string) *MarketMeta {
-	return &MarketMeta{
-		Source:                 source,
-		InstalledVersion:       installedVersion,
-		MarketVersionAtInstall: marketVersion,
-		InstalledAt:            time.Now().UTC().Format(time.RFC3339),
-		ReleaseTag:             releaseTag,
-	}
 }
 
 // CompareVersions compares two version strings using semver comparison.

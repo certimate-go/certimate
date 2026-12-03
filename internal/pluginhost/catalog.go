@@ -20,11 +20,6 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
-const (
-	SourcePlugin      = "plugin"
-	SourceMarketplace = "marketplace"
-)
-
 var ErrAccessOwnerInUse = errors.New("pluginhost: access owner still in use")
 
 type AccessOwnerInUseError struct {
@@ -42,7 +37,6 @@ func (e *AccessOwnerInUseError) Unwrap() error {
 }
 
 type CatalogEntry struct {
-	Source               string                       `json:"source"`
 	Capability           string                       `json:"capability"`
 	ProviderType         string                       `json:"providerType"`
 	ProviderAliases      []string                     `json:"providerAliases,omitempty"`
@@ -54,9 +48,7 @@ type CatalogEntry struct {
 	Icon                 string                       `json:"icon,omitempty"`
 	I18n                 map[string]map[string]string `json:"i18n,omitempty"`
 	AccessUsages         []string                     `json:"accessUsages,omitempty"`
-	Priority             int                          `json:"priority"`
-	Description          string                       `json:"description,omitempty"`
-	Deployers            []string                     `json:"deployers,omitempty"`
+	priority             int
 }
 
 type Catalog struct {
@@ -75,23 +67,11 @@ func NewCatalog() *Catalog {
 
 func (c *Catalog) sortLocked() {
 	sort.SliceStable(c.entries, func(i, j int) bool {
-		if c.entries[i].Priority != c.entries[j].Priority {
-			return c.entries[i].Priority > c.entries[j].Priority
+		if c.entries[i].priority != c.entries[j].priority {
+			return c.entries[i].priority > c.entries[j].priority
 		}
 		return c.entries[i].ProviderType < c.entries[j].ProviderType
 	})
-}
-
-func (c *Catalog) buildDeployersLocked() {
-	byAccess := make(map[string][]string)
-	for _, e := range c.entries {
-		if e.Capability == plugin.CapabilityDeploy {
-			byAccess[e.AccessProviderType] = append(byAccess[e.AccessProviderType], e.ProviderType)
-		}
-	}
-	for _, e := range c.entries {
-		e.Deployers = byAccess[e.ProviderType]
-	}
 }
 
 func (c *Catalog) Entries() []CatalogEntry {
@@ -104,22 +84,13 @@ func (c *Catalog) Entries() []CatalogEntry {
 	return out
 }
 
-func (c *Catalog) Remove(providerType string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.removeEntryLocked(providerType) {
-		c.buildDeployersLocked()
-	}
-}
-
-func (c *Catalog) removeEntryLocked(providerType string) bool {
+func (c *Catalog) removeEntryLocked(providerType string) {
 	for i, entry := range c.entries {
 		if entry.ProviderType == providerType {
 			c.entries = append(c.entries[:i], c.entries[i+1:]...)
-			return true
+			return
 		}
 	}
-	return false
 }
 
 func (c *Catalog) registered() map[string]*registeredPlugin {
@@ -264,7 +235,6 @@ func (c *Catalog) publish(p *registeredPlugin) error {
 	c.removeEntryLocked(name)
 	c.entries = append(c.entries, p.entry)
 	c.sortLocked()
-	c.buildDeployersLocked()
 	reconcileAccessCheckRegistration(p)
 	return nil
 }
@@ -319,7 +289,6 @@ func (c *Catalog) unregister(name string) {
 	providerschema.Envelopes.ReplaceOwner(c.owner+":"+name, nil)
 	delete(c.plugins, name)
 	c.removeEntryLocked(name)
-	c.buildDeployersLocked()
 	dropAccessCheckRegistration(p)
 }
 

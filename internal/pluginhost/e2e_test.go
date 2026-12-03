@@ -106,7 +106,7 @@ func setupE2EPlugin(t *testing.T, root, providerType, accessType string, fixture
 	}
 	manifest := plugin.Manifest{
 		Version: "0.1.0", ProviderType: providerType, AccessProviderType: accessType,
-		Capability: capability,
+		Capability:     capability,
 		DisplayNameKey: "plugin.e2e.name", Category: "other",
 		ProtocolVersion: plugin.ProtocolVersion, Binary: "webhook-deployer",
 	}
@@ -168,8 +168,8 @@ func TestE2E_PilotDeploysThroughFullStack(t *testing.T) {
 	if len(entries) != 1 || entries[0].ProviderType != e2eDeployType {
 		t.Fatalf("catalog missing pilot entry: %+v", entries)
 	}
-	if entries[0].Source != pluginhost.SourcePlugin {
-		t.Fatalf("entry source = %q", entries[0].Source)
+	if entries[0].Capability != plugin.CapabilityDeploy || entries[0].AccessProviderType != e2eAccessType {
+		t.Fatalf("wrong catalog capability or access type: %+v", entries[0])
 	}
 
 	factory, err := deployers.Registries.Get(domain.DeploymentProviderType(e2eDeployType))

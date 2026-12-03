@@ -110,7 +110,7 @@ describe("DNS-PERSIST setup in the request form", () => {
     await waitFor(() => expect(screen.queryByText(prefix + "saved_binding")).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(failed).toHaveBeenCalledOnce());
-    expect(screen.getByText(prefix + "binding_required")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(prefix + "binding_required")).toBeVisible());
   });
 
   it("generates without DNS credentials or a prior binding and retains the binding when lookup settings change", async () => {
