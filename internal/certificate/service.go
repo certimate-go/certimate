@@ -33,13 +33,13 @@ func NewCertificateService(acmeAccountRepo acmeAccountRepository, certificateRep
 
 func (s *CertificateService) InitSchedule(ctx context.Context) error {
 	app.GetScheduler().MustAdd("cleanupCertificateExpired", "0 0 * * *", func() {
-		s.cleanupExpiredCertificates(context.Background())
+		s.cleanup(context.Background())
 	})
 
 	return nil
 }
 
-func (s *CertificateService) DownloadCertificate(ctx context.Context, req *dtos.CertificateDownloadReq) (*dtos.CertificateDownloadResp, error) {
+func (s *CertificateService) Download(ctx context.Context, req *dtos.CertificateDownloadReq) (*dtos.CertificateDownloadResp, error) {
 	certificate, err := s.certificateRepo.GetById(ctx, req.CertificateId)
 	if err != nil {
 		return nil, err
@@ -216,7 +216,7 @@ func (s *CertificateService) DownloadCertificate(ctx context.Context, req *dtos.
 	return resp, nil
 }
 
-func (s *CertificateService) RevokeCertificate(ctx context.Context, req *dtos.CertificateRevokeReq) (*dtos.CertificateRevokeResp, error) {
+func (s *CertificateService) Revoke(ctx context.Context, req *dtos.CertificateRevokeReq) (*dtos.CertificateRevokeResp, error) {
 	certificate, err := s.certificateRepo.GetById(ctx, req.CertificateId)
 	if err != nil {
 		return nil, err
@@ -256,10 +256,11 @@ func (s *CertificateService) RevokeCertificate(ctx context.Context, req *dtos.Ce
 	return &dtos.CertificateRevokeResp{}, nil
 }
 
-func (s *CertificateService) cleanupExpiredCertificates(ctx context.Context) error {
+func (s *CertificateService) cleanup(ctx context.Context) error {
 	globalSettingsForPersistence := settings.GetGlobalSettingsForPersistence()
 	if globalSettingsForPersistence.CertificatesRetentionMaxDays != 0 {
-		ret, err := s.certificateRepo.DeleteWithExprs(ctx,
+		ret, err := s.certificateRepo.DeleteWithExprs(
+			ctx,
 			dbx.NewExp(fmt.Sprintf("validityNotAfter<DATETIME('now', '-%d days')", globalSettingsForPersistence.CertificatesRetentionMaxDays)),
 		)
 		if err != nil {

@@ -164,7 +164,7 @@ const DataList = <T,>({
   return (
     <Spin className="select-none" spinning={loading}>
       <Card
-        className={mergeCls("relative overflow-hidden select-auto", className, classNames?.root)}
+        className={mergeCls("relative overflow-hidden select-text", className, classNames?.root)}
         style={{ ...style, ...styles?.root }}
         styles={{
           header: {

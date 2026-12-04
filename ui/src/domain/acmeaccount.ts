@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export interface ACMEAccountModel extends BaseModel {
+  ca: string;
+  email: string;
+  acmeDirUrl: string;
+  acmeAcctUrl: string;
+}
+
 export interface ACMEAccountView extends BaseModel {
   ca: string;
   email: string;
@@ -8,7 +15,7 @@ export interface ACMEAccountView extends BaseModel {
 }
 
 export interface ACMEAccountImportPayload {
-  privateKeyPem: string;
+  privateKey: string;
   ca: string;
   acmeDirUrl?: string;
   email?: string;

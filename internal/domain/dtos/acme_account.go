@@ -29,23 +29,32 @@ type ACMEAccountListResp struct {
 	PerPage    int                `json:"perPage"`
 }
 
-type ACMEAccountImportReq struct {
-	PrivateKeyPem string `json:"privateKeyPem"`
-	CA            string `json:"ca"`
-	ACMEDirUrl    string `json:"acmeDirUrl,omitempty"`
-	Email         string `json:"email,omitempty"`
+type ACMEAccountCreateReq struct {
+	CA         string `json:"ca"`
+	Email      string `json:"email,omitempty"`
+	PrivateKey string `json:"privateKey"`
+	ACMEDirUrl string `json:"acmeDirUrl,omitempty"`
 }
 
-type ACMEAccountImportResp struct {
-	Item *ACMEAccountView `json:"item"`
+type ACMEAccountCreateResp struct {
+	ACMEAccountView `json:",inline"`
 }
 
-type ACMEAccountExportResp struct {
-	PrivateKeyPem string `json:"privateKeyPem"`
+type ACMEAccountExportKeyReq struct {
+	AccountId string `json:"accountId"`
 }
 
-type ACMEAccountRotateResp struct {
-	Item *ACMEAccountView `json:"item"`
+type ACMEAccountExportKeyResp struct {
+	PrivateKey string `json:"privateKey"`
+}
+
+type ACMEAccountRotateKeyReq struct {
+	AccountId string `json:"accountId"`
+}
+
+type ACMEAccountRotateKeyResp struct {
+	ACMEAccountView `json:",inline"`
+	PrivateKey      string `json:"privateKey"`
 }
 
 type DNSPersistPrepareReq struct {

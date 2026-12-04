@@ -15,6 +15,7 @@
     "ok": "确定",
     "reload": "重新加载",
     "reset": "重置",
+    "reset_filters": "重置筛选",
     "save": "保存更改",
     "save_and_continue": "保存并继续",
     "submit": "提交",
@@ -44,8 +45,8 @@
     },
     "sortbutton": {
       "button": "排序",
-      "options.group.label": "字段",
-      "direction.group.label": "方向",
+      "options.group.label": "排序字段",
+      "direction.group.label": "排序方向",
       "direction.asc": "升序",
       "direction.desc": "降序"
     }

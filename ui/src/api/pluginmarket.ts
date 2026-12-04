@@ -1,8 +1,8 @@
 import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
 
-import { getPocketBase } from "@/repository/_pocketbase";
 import { get as httpGet, post as httpPost, put as httpPut } from "./_api";
+import { getPocketBase } from "./_pocketbase";
 
 const pb = getPocketBase();
 

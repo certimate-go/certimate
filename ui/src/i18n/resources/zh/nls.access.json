@@ -26,7 +26,7 @@
       "title": "复制授权"
     },
     "delete.menu": "删除授权",
-    "delete.model": {
+    "delete.modal": {
       "title": "删除「{{name}}」",
       "content": "确定要删除该授权吗？<br>注意此操作不可撤销，请谨慎操作。"
     },

@@ -1,6 +1,6 @@
 ﻿import { ClientResponseError, type SendOptions } from "pocketbase";
 
-import { getPocketBase } from "@/repository/_pocketbase";
+import { getPocketBase } from "./_pocketbase";
 
 const pb = getPocketBase();
 

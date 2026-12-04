@@ -18,7 +18,7 @@ export interface SortButtonProps {
   type?: ButtonProps["type"];
   value?: string;
   variant?: ButtonProps["variant"];
-  onChange?: (value: string, direction?: SortDirectionType) => void;
+  onChange?: ((value: string, direction: SortDirectionType | undefined) => void) | ((value: string, direction: SortDirectionType) => void);
   onDirectionChange?: (direction?: SortDirectionType) => void;
   onValueChange?: (value: string) => void;
 }
@@ -42,7 +42,7 @@ const SortButton = memo(
 
     const [direction, setDirection] = useControllableValue<SortDirectionType>(props, {
       valuePropName: "direction",
-      defaultValue: "asc",
+      defaultValue: "desc",
       defaultValuePropName: "defaultDirection",
       trigger: "onDirectionChange",
     });
@@ -67,7 +67,7 @@ const SortButton = memo(
       (newValue: string) => {
         if (newValue === value) return;
         setValue(newValue);
-        onChange?.(newValue, showDirection ? direction : undefined);
+        onChange?.(newValue, showDirection ? direction : (void 0 as unknown as SortDirectionType));
       },
       [direction, showDirection, value, onChange]
     );
@@ -164,5 +164,21 @@ const SortButton = memo(
     );
   }
 );
+
+export const decodeSorter = (str: string | null | undefined): { value?: string; direction?: SortDirectionType } => {
+  if (!str) {
+    return { value: undefined, direction: undefined };
+  }
+
+  const direction = str.startsWith("+") ? "asc" : str.startsWith("-") ? "desc" : void 0;
+  const value = str.startsWith("+") || str.startsWith("-") ? str.slice(1) : str || void 0;
+  return { value, direction };
+};
+
+export const encodeSorter = (value: string | null | undefined, direction: SortDirectionType | null | undefined): string | undefined => {
+  if (!value) return void 0;
+  if (!direction) return value || void 0;
+  return `${direction === "asc" ? "+" : "-"}${value}`;
+};
 
 export default SortButton;

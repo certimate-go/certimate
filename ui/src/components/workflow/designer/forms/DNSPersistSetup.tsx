@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Alert, Button, Form, type FormInstance, Space, Tag, Typography } from "antd";
 import { z } from "zod";
 
-import { checkDNSPersist, prepareDNSPersist } from "@/api/acmeAccounts";
-import { type DNSPersistCheck, type DNSPersistPreparation } from "@/domain/acmeAccount";
+import { checkDNSPersist, prepareDNSPersist } from "@/api/acmeaccounts";
+import { type DNSPersistCheck, type DNSPersistPreparation } from "@/domain/acmeaccount";
 import { unwrapErrMsg } from "@/utils/error";
 
 type SetupState =

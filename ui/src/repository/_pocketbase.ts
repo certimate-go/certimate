@@ -2,6 +2,7 @@ import PocketBase from "pocketbase";
 
 import { getBasePath } from "@/utils/url";
 
+// TODO: move this module to /src/api/collections
 let pb: PocketBase;
 export const getPocketBase = () => {
   if (pb) return pb;
@@ -18,6 +19,7 @@ export const getPocketBase = () => {
 
 export const COLLECTION_NAME_ADMIN = "_superusers";
 export const COLLECTION_NAME_ACCESS = "access";
+export const COLLECTION_NAME_ACMEACCOUNT = "acme_accounts";
 export const COLLECTION_NAME_CERTIFICATE = "certificate";
 export const COLLECTION_NAME_CERTIFICATE_SUMMARY = "certificate_summary";
 export const COLLECTION_NAME_SETTINGS = "settings";

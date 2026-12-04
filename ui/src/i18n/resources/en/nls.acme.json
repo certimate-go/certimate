@@ -25,21 +25,38 @@
     "heading": "ACME Accounts",
     "subheading": "Manage the account private keys used for automated certificate issuance via the ACME v2 API (RFC 8555).",
     "text": {
-      "nodata": "No ACME accounts",
-      "nodata_description": "It looks like you don't have any ACME accounts. Accounts will be created when requesting certificates, or you can import an existing one.",
+      "nodata": "No accounts",
+      "nodata_description": "It looks like you don't have any accounts. An account will be created when requesting certificates, or you can import an existing one.",
       "nodata_button": "Import account"
     },
     "actions": {
       "search.input": {
-        "placeholder": "Search by email or Account URL ..."
+        "placeholder": "Search by ID, email or account URL ..."
       },
       "search.filter.ca.placeholder": "All certificate authorities",
       "import.button": "Import account",
+      "view.menu": "View details",
+      "view.modal": {
+        "title": "ACME account"
+      },
       "export.menu": "Export key",
       "rotate.menu": "Rotate key",
-      "delete.menu": "Delete"
+      "delete.menu": "Delete",
+      "delete.modal": {
+        "title": "Delete \"{{name}}\"",
+        "content": "<p>Are you sure want to delete this account?</p><p>This may cause the related ACME EAB and DNS-PERSIST-01 information to fail.</p><p>This action cannot be undone.</p>"
+      },
+      "batch_delete.modal": {
+        "title": "Batch deletion of accounts",
+        "content": "<p>Are you sure want to delete these {{count}} selected accounts?</p><p>This may cause the related ACME EAB and DNS-PERSIST-01 information to fail.</p><p>This action cannot be undone.</p>"
+      }
     },
     "props": {
+      "ca": "Certificate authority",
+      "email": "Email",
+      "acme_dir_url": "ACME directory URL",
+      "acme_acct_url": "ACME account URL",
+      "private_key": "Private key",
       "created_at": "Created at",
       "updated_at": "Updated at",
       "updated_at.value": "Last updated at {{datetime}}"

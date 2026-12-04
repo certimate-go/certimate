@@ -130,7 +130,7 @@ const LogsViewer = memo(({ className, style, items = [], showTime = true, showLi
   const grouped = items.length > 0 && "group" in items[0];
 
   return (
-    <div className={mergeCls("overflow-hidden w-full bg-stone-950 select-auto", className)} style={style}>
+    <div className={mergeCls("overflow-hidden w-full bg-stone-950 select-text", className)} style={style}>
       {grouped
         ? (items as LogGroup[]).map((group) => <LogsViewerGroup key={group.id} group={group} showTime={showTime} showLineBreaks={showLineBreaks} />)
         : (items as LogLine[]).map((line) => <LogsViewerLine key={line.id} line={line} showTime={showTime} showLineBreaks={showLineBreaks} />)}

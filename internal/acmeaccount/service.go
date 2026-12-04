@@ -58,7 +58,7 @@ func (s *Service) List(ctx context.Context, req *dtos.ACMEAccountListReq) (*dtos
 	}, nil
 }
 
-func (s *Service) Import(ctx context.Context, req *dtos.ACMEAccountImportReq) (*dtos.ACMEAccountImportResp, error) {
+func (s *Service) Create(ctx context.Context, req *dtos.ACMEAccountCreateReq) (*dtos.ACMEAccountCreateResp, error) {
 	if req == nil {
 		return nil, domain.NewError(400, "request body is empty")
 	}
@@ -66,54 +66,44 @@ func (s *Service) Import(ctx context.Context, req *dtos.ACMEAccountImportReq) (*
 	account, err := certacme.ImportACMEAccount(ctx, &certacme.ImportACMEAccountOptions{
 		CA:            req.CA,
 		ACMEDirUrl:    req.ACMEDirUrl,
-		PrivateKeyPem: req.PrivateKeyPem,
+		PrivateKeyPem: req.PrivateKey,
 		Email:         req.Email,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	return &dtos.ACMEAccountImportResp{Item: toView(account)}, nil
+	return &dtos.ACMEAccountCreateResp{ACMEAccountView: *toView(account)}, nil
 }
 
-func (s *Service) Export(ctx context.Context, accountId string) (*dtos.ACMEAccountExportResp, error) {
-	if accountId == "" {
-		return nil, domain.NewError(400, "the account id is empty")
-	}
-
-	account, err := s.repo.GetById(ctx, accountId)
-	if err != nil {
-		if domain.IsRecordNotFoundError(err) {
-			return nil, domain.ErrRecordNotFound
-		}
-		return nil, fmt.Errorf("failed to get acme account: %w", err)
-	}
-	if account.PrivateKey == "" {
-		return nil, domain.NewError(404, "private key is empty")
-	}
-
-	return &dtos.ACMEAccountExportResp{PrivateKeyPem: account.PrivateKey}, nil
-}
-
-func (s *Service) Rotate(ctx context.Context, accountId string) (*dtos.ACMEAccountRotateResp, error) {
-	account, err := certacme.RotateACMEAccountKey(ctx, accountId)
+func (s *Service) ExportKey(ctx context.Context, req *dtos.ACMEAccountExportKeyReq) (*dtos.ACMEAccountExportKeyResp, error) {
+	account, err := s.repo.GetById(ctx, req.AccountId)
 	if err != nil {
 		return nil, err
 	}
-	return &dtos.ACMEAccountRotateResp{Item: toView(account)}, nil
+
+	return &dtos.ACMEAccountExportKeyResp{PrivateKey: account.PrivateKey}, nil
 }
 
-func toView(account *domain.ACMEAccount) *dtos.ACMEAccountView {
-	if account == nil {
+func (s *Service) RotateKey(ctx context.Context, req *dtos.ACMEAccountRotateKeyReq) (*dtos.ACMEAccountRotateKeyResp, error) {
+	account, err := certacme.RotateACMEAccountKey(ctx, req.AccountId)
+	if err != nil {
+		return nil, err
+	}
+	return &dtos.ACMEAccountRotateKeyResp{ACMEAccountView: *toView(account), PrivateKey: account.PrivateKey}, nil
+}
+
+func toView(model *domain.ACMEAccount) *dtos.ACMEAccountView {
+	if model == nil {
 		return nil
 	}
 	return &dtos.ACMEAccountView{
-		Id:               account.Id,
-		CA:               account.CA,
-		Email:            account.Email,
-		ACMEDirectoryUrl: account.ACMEDirectoryUrl,
-		ACMEAccountUrl:   account.ACMEAccountUrl,
-		CreatedAt:        account.CreatedAt,
-		UpdatedAt:        account.UpdatedAt,
+		Id:               model.Id,
+		CA:               model.CA,
+		Email:            model.Email,
+		ACMEDirectoryUrl: model.ACMEDirectoryUrl,
+		ACMEAccountUrl:   model.ACMEAccountUrl,
+		CreatedAt:        model.CreatedAt,
+		UpdatedAt:        model.UpdatedAt,
 	}
 }
