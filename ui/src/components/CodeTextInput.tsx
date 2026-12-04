@@ -22,6 +22,12 @@ export interface CodeTextInputProps extends Omit<ReactCodeMirrorProps, "extensio
   readOnly?: boolean;
 }
 
+/**
+ * 代码文本输入框组件。支持多种编程语言的语法高亮。
+ * 基于 `@uiw/react-codemirror` 实现。
+ * @param {CodeTextInputProps} props
+ * @returns
+ */
 const CodeTextInput = ({ className, style, disabled, language, lineNumbers = true, lineWrapping = true, readOnly, ...props }: CodeTextInputProps) => {
   const { token: themeToken } = theme.useToken();
 

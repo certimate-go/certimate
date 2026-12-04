@@ -19,6 +19,11 @@ export interface MultipleInputProps extends Omit<InputProps, "count" | "defaultV
   onValueSort?: (oldIndex: number, newIndex: number) => void;
 }
 
+/**
+ * 多值输入组件。支持动态添加、删除和排序输入项。
+ * @param {MultipleInputProps} props
+ * @returns
+ */
 const MultipleInput = ({
   allowClear = false,
   disabled,
@@ -183,6 +188,11 @@ type MultipleInputItemInstance = {
   select: InputRef["select"];
 };
 
+/**
+ * 多值输入项组件。
+ * @param {MultipleInputItemProps} props
+ * @returns
+ */
 const MultipleInputItem = forwardRef<MultipleInputItemInstance, MultipleInputItemProps>(
   (
     {

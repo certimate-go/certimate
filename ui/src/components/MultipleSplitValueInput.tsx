@@ -29,6 +29,11 @@ export interface MultipleSplitValueInputProps extends Omit<InputProps, "count" |
 
 const DEFAULT_SEPARATOR = ";";
 
+/**
+ * 多值输入框组件。支持通过分隔符输入多个值，并最终合并为单个字符串。
+ * @param {MultipleSplitValueInputProps} props
+ * @returns
+ */
 const MultipleSplitValueInput = ({
   className,
   style,

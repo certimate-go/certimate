@@ -9,6 +9,11 @@ export interface CopyableTextProps {
   text?: string;
 }
 
+/**
+ * 可点击复制的文本组件。
+ * @param {CopyableTextProps} props
+ * @returns
+ */
 const CopyableText = ({ className, style, children, text }: CopyableTextProps) => {
   const { t } = useTranslation();
 

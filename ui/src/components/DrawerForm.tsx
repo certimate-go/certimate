@@ -22,6 +22,12 @@ export interface DrawerFormProps<T extends NonNullable<unknown> = any> extends O
   onOpenChange?: (open: boolean) => void;
 }
 
+/**
+ * 抽屉表单组件。
+ * 基于 `antd.Drawer` 和 `antd.Form` 二次封装，以减少样板代码。
+ * @param {DrawerFormProps<T>} props
+ * @returns
+ */
 const DrawerForm = <T extends NonNullable<unknown> = any>({
   className,
   style,

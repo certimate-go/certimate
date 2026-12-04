@@ -37,6 +37,12 @@ export interface ModalFormProps<T extends NonNullable<unknown> = any> extends Om
   onOpenChange?: (open: boolean) => void;
 }
 
+/**
+ * 模态框表单组件。
+ * 基于 `antd.Modal` 和 `antd.Form` 二次封装，以减少样板代码。
+ * @param {ModalFormProps<T>} props
+ * @returns
+ */
 const ModalForm = <T extends NonNullable<unknown> = any>({
   className,
   style,

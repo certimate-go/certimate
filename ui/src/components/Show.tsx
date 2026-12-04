@@ -10,6 +10,32 @@ export type ShowProps =
       fallback?: React.ReactNode;
     };
 
+/**
+ * 条件渲染组件。
+ * @param {ShowProps} props
+ * @returns
+ *
+ * @example
+ * ```js
+ * // 使用示例之一：
+ * <Show when={condition} fallback={<div>Display when condition is false.</div>}>
+ *   <div>Display when condition is true.</div>
+ * </Show>
+ *
+ * // 使用示例之二：
+ * <Show>
+ *   <Show.Case when={foo}>
+ *     If foo is true.
+ *   </Show.Case>
+ *   <Show.Case when={bar}>
+ *     Else if bar is true.
+ *   </Show.Case>
+ *   <Show.Default>
+ *     Else.
+ *   </Show.Default>
+ * </Show>
+ * ```
+ */
 const Show = ({ children, ...props }: ShowProps) => {
   if ("when" in props) {
     const { when, fallback } = props;
@@ -23,9 +49,9 @@ const Show = ({ children, ...props }: ShowProps) => {
     type ElementProps = { when: boolean; children: React.ReactNode };
     const child = cases[i];
     if (isValidElement<ElementProps>(child)) {
-      if (child.type === Case && child.props.when) {
+      if (child.type === ShowCase && child.props.when) {
         return child.props.children;
-      } else if (child.type === Default) {
+      } else if (child.type === ShowDefault) {
         if (fallback) {
           console.warn("[certimate] multiple Default components found in Show. Only the first will be used.");
           continue;
@@ -38,17 +64,36 @@ const Show = ({ children, ...props }: ShowProps) => {
   return fallback;
 };
 
-const Case = ({ children, when }: { children: React.ReactNode; when: boolean }) => {
+interface ShowCaseProps {
+  children: React.ReactNode;
+  when: boolean;
+}
+
+/**
+ * 条件渲染的 Case 组件。
+ * @param {ShowCaseProps} param0
+ * @returns
+ */
+const ShowCase = ({ children, when }: ShowCaseProps) => {
   return when ? children : null;
 };
 
-const Default = ({ children }: { children: React.ReactNode }) => {
+interface ShowDefaultProps {
+  children: React.ReactNode;
+}
+
+/**
+ * 条件渲染的 Default 组件。
+ * @param {ShowDefaultProps} param0
+ * @returns
+ */
+const ShowDefault = ({ children }: ShowDefaultProps) => {
   return children;
 };
 
 const _default = Object.assign(Show, {
-  Case,
-  Default,
+  Case: ShowCase,
+  Default: ShowDefault,
 });
 
 export default _default;

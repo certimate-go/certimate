@@ -10,6 +10,11 @@ export interface PageHeaderProps {
   wrap?: boolean;
 }
 
+/**
+ * 基础页面头部组件。
+ * @param {PageHeaderProps} props
+ * @returns
+ */
 const PageHeader = ({ className, style, title, description, extra, action, wrap = true }: PageHeaderProps) => {
   return (
     <div className={mergeCls("flex gap-2 sm:gap-4 mb-4", wrap ? "flex-wrap sm:flex-nowrap" : "", className)} style={style}>

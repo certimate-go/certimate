@@ -51,6 +51,11 @@ interface DataListItemProps<T = any> {
   onSelectItem: (e: CheckboxChangeEvent, item: T, index: number) => void;
 }
 
+/**
+ * 数据列表项组件。
+ * @param {DataListItemProps} props
+ * @returns
+ */
 const DataListItem: React.FC<DataListItemProps> = memo(
   ({ item, index, rowSelection, selectedRowKeys, renderItem, rowKey, innerRowSelection, onSelectItem }) => {
     const checked = rowSelection && selectedRowKeys.includes(getRowKey(rowKey, item, index));
@@ -77,6 +82,11 @@ const DataListItem: React.FC<DataListItemProps> = memo(
   }
 );
 
+/**
+ * 数据列表组件。
+ * @param {DataListProps} props
+ * @returns
+ */
 const DataList = <T,>({
   className,
   classNames,

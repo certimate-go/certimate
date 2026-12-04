@@ -8,6 +8,11 @@ export interface PageSectionProps {
   children?: React.ReactNode;
 }
 
+/**
+ * 基础页面区块组件。
+ * @param {PageSectionProps} props
+ * @returns
+ */
 const PageSection = ({ className, style, children }: PageSectionProps) => {
   return (
     <section className={className} style={style}>
@@ -22,6 +27,11 @@ export interface PageSectionColProps {
   children?: React.ReactNode;
 }
 
+/**
+ * 基础页面区块列排列组件。
+ * @param {PageSectionColProps} props
+ * @returns
+ */
 export const PageSectionCol = ({ className, style, children }: PageSectionColProps) => {
   return (
     <div className={mergeCls("space-y-6 overflow-hidden", className)} style={style}>
@@ -54,6 +64,11 @@ export interface PageSectionCardProps {
   title?: React.ReactNode;
 }
 
+/**
+ * 基础页面区块卡片组件。
+ * @param {PageSectionCardProps} props
+ * @returns
+ */
 export const PageSectionCard = ({ className, classNames, style, styles, children, extra, size = "medium", description, title }: PageSectionCardProps) => {
   return (
     <PageSection className={mergeCls(className, classNames?.root)} style={{ ...style, ...styles?.root }}>

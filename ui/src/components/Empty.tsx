@@ -12,6 +12,11 @@ export interface EmptyProps {
   icon?: React.ReactNode;
 }
 
+/**
+ * 空状态组件。
+ * @param props {EmptyProps} props
+ * @returns
+ */
 const Empty = (props: EmptyProps) => {
   const { t } = useTranslation();
 

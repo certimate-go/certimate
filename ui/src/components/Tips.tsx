@@ -7,6 +7,11 @@ export interface TipsProps {
   message: React.ReactNode;
 }
 
+/**
+ * 提示信息组件。
+ * @param {TipsProps} props
+ * @returns
+ */
 const Tips = ({ className, style, message }: TipsProps) => {
   const { token: themeToken } = theme.useToken();
 

@@ -14,6 +14,11 @@ export interface FileTextInputProps extends Omit<TextAreaProps, "onChange"> {
   onChange?: (value: string) => void;
 }
 
+/**
+ * 文件文本输入框组件。支持从文件导入文本内容。
+ * @param {FileTextInputProps} props
+ * @returns
+ */
 const FileTextInput = ({ className, style, accept, disabled, readOnly, uploadText, uploadButtonProps, onChange, ...props }: FileTextInputProps) => {
   const { t } = useTranslation();
 

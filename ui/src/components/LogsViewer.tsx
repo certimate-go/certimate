@@ -123,6 +123,9 @@ const InternalLogGroup = memo(
   }
 );
 
+/**
+ * 日志查看组件。
+ */
 const LogsViewer = memo(({ className, style, items = [], showTime = true, showLineBreaks = true }: LogViewerProps) => {
   const grouped = items.length > 0 && "group" in items[0];
 
