@@ -28,7 +28,6 @@ var (
 	ErrOfficialIndexExpired = errors.New("market: official index signature has expired")
 	officialKeyIDPattern    = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$`)
 	officialVersionPattern  = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
-	officialCommitPattern   = regexp.MustCompile(`^[0-9a-f]{40}$`)
 	officialDigestPattern   = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	officialPlatforms       = []string{"darwin/amd64", "darwin/arm64", "linux/amd64", "linux/arm", "linux/arm64", "windows/386", "windows/amd64", "windows/arm64"}
 )
@@ -124,7 +123,7 @@ func VerifyOfficialMarketIndex(raw []byte, trust OfficialMarketTrust, floor Offi
 		return nil, fmt.Errorf("market: decode official index payload: %w", err)
 	}
 	if payload.FormatVersion != 1 || payload.Epoch == 0 || payload.Epoch != trust.Epoch ||
-		payload.Generation == 0 || !officialCommitPattern.MatchString(payload.SourceCommit) || payload.Plugins == nil {
+		payload.Generation == 0 || !gitCommitPattern.MatchString(payload.SourceCommit) || payload.Plugins == nil {
 		return nil, errors.New("market: invalid official index format, trust epoch or source commit")
 	}
 	if payload.IssuedAt.Year() < 2000 || payload.IssuedAt.After(now.Add(officialMaxClockSkew)) ||
@@ -160,7 +159,7 @@ func (summary officialMarketSummary) marketManifest() (*MarketManifest, error) {
 	slices.Sort(platforms)
 	if ValidateProviderType(summary.ProviderType) != nil || !validOfficialVersion(summary.Version) ||
 		!IsValidCapability(summary.Capability) || summary.ProtocolVersion == 0 ||
-		!validOfficialRepo(summary.Repository) || !officialCommitPattern.MatchString(summary.ReleaseCommit) ||
+		!validOfficialRepo(summary.Repository) || !gitCommitPattern.MatchString(summary.ReleaseCommit) ||
 		!officialDigestPattern.MatchString(summary.Detail.SHA256) || !slices.Equal(platforms, officialPlatforms) ||
 		!validOfficialIcon(summary.Icon) || !validOfficialBounds(summary.MinCoreVersion, summary.MaxCoreVersion) {
 		return nil, fmt.Errorf("market: invalid official summary for %q", summary.ProviderType)
@@ -205,7 +204,7 @@ func ParseOfficialMarketDetail(data []byte, summary *MarketManifest) (*MarketMan
 	if detail.ProviderType != summary.ProviderType || manifest.ProviderType != summary.ProviderType ||
 		detail.Version != summary.Version || manifest.Version != summary.Version || detail.Tag != "v"+summary.Version ||
 		detail.Repository != official.Repository || detail.ReleaseCommit != official.ReleaseCommit ||
-		!officialCommitPattern.MatchString(detail.SourceCommit) || detail.SourceCommit == detail.ReleaseCommit ||
+		!gitCommitPattern.MatchString(detail.SourceCommit) || detail.SourceCommit == detail.ReleaseCommit ||
 		runErr != nil || runID == 0 || strconv.FormatUint(runID, 10) != detail.BuildRunID ||
 		manifest.ProtocolVersion != summary.ProtocolVersion || manifest.Capability != summary.Capability ||
 		manifest.Category != summary.Category || manifest.DisplayNameKey != summary.DisplayNameKey || manifest.Description != summary.Description ||

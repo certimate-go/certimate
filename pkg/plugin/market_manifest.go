@@ -9,11 +9,13 @@ import (
 var (
 	providerTypePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]*$`)
 	repoPattern         = regexp.MustCompile(`^certimate-go/[a-z0-9_.-]+$`)
+	gitCommitPattern    = regexp.MustCompile(`^[0-9a-f]{40}$`)
 )
 
 type Release struct {
 	Repo      string            `json:"repo"`
 	Tag       string            `json:"tag"`
+	Commit    string            `json:"commit,omitempty"`
 	Assets    map[string]string `json:"assets"`
 	Checksums map[string]string `json:"checksums,omitempty"`
 }
@@ -45,6 +47,9 @@ func ParseMarketManifest(data []byte) (*MarketManifest, error) {
 	}
 	if m.Release == nil {
 		return nil, fmt.Errorf("plugin: market manifest for %q has no release block", m.ProviderType)
+	}
+	if m.Release.Commit != "" && !gitCommitPattern.MatchString(m.Release.Commit) {
+		return nil, fmt.Errorf("plugin: invalid release commit for %q", m.ProviderType)
 	}
 	return &m, nil
 }

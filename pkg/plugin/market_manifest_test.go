@@ -1,6 +1,7 @@
 package plugin
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -60,6 +61,13 @@ func TestParseMarketManifest_InvalidJSON(t *testing.T) {
 	_, err := ParseMarketManifest([]byte(`{invalid`))
 	if err == nil {
 		t.Fatal("expected error for invalid JSON")
+	}
+}
+
+func TestParseMarketManifest_RejectsBranchAsReleaseCommit(t *testing.T) {
+	_, err := ParseMarketManifest([]byte(`{"provider_type":"test","release":{"commit":"main"}}`))
+	if err == nil || !strings.Contains(err.Error(), "invalid release commit") {
+		t.Fatalf("expected invalid release commit error, got %v", err)
 	}
 }
 

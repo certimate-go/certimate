@@ -262,6 +262,9 @@ func releaseRedirect(mirror string) func(*http.Request, []*http.Request) error {
 		return nil
 	}
 	return func(req *http.Request, via []*http.Request) error {
+		if strings.EqualFold(via[0].URL.Host, "raw.githubusercontent.com") {
+			return catalogRedirect(req, via)
+		}
 		if len(via) < 10 && req.URL.User == nil && req.URL.Scheme == "https" {
 			switch strings.ToLower(req.URL.Host) {
 			case "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com":

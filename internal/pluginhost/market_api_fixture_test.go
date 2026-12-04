@@ -161,8 +161,13 @@ func TestMarketBrowserFixture(t *testing.T) {
 		return buildMarketReleaseCapability(t, provider, access, version, failure, reuse, plugin.CapabilityNotify)
 	}
 	a1 := makeFixtureRelease("fixture-a/releases", notifyRelease(fixtureProvider, fixtureAccess, "1.0.0", "", false))
-	a2 := makeFixtureRelease("fixture-a/releases", notifyRelease(fixtureProvider, fixtureAccess, "2.0.0", "", false))
-	broken := makeFixtureRelease("fixture-a/releases", notifyRelease(fixtureProvider, fixtureAccess, "2.0.0", "broken fixture", false))
+	sourceRelease := func(commit, failure string) fixtureRelease {
+		release := notifyRelease(fixtureProvider, fixtureAccess, "2.0.0", failure, false)
+		release.manifest.Release.Commit = commit
+		return makeFixtureRelease("fixture-a/releases", release)
+	}
+	a2 := sourceRelease(strings.Repeat("a", 40), "")
+	broken := sourceRelease(strings.Repeat("b", 40), "broken fixture")
 	b := makeFixtureRelease("fixture-b/releases", notifyRelease(fixtureProvider, fixtureAccess, "9.0.0", "", false), notifyRelease(fixtureConsumer, fixtureAccess, "1.0.0", "", true), notifyRelease(fixtureDuplicateOwner, fixtureAccess, "1.0.0", "", false), buildMarketReleaseCapability(t, fixturePurger, fixtureAccess, "1.0.0", "", true, plugin.CapabilityPurge))
 	now := time.Now().UTC()
 	legacy := buildMarketRelease(t, "fixture-legacy", "1.0.0", "")
@@ -266,12 +271,18 @@ func TestMarketBrowserFixture(t *testing.T) {
 			http.StripPrefix("/independent-fixture/catalog/refs/heads/main", independentCatalog).ServeHTTP(w, r)
 			return
 		}
-		if repo == "independent-fixture/releases" && independentReleases != nil && r.URL.Host == "github.com" {
-			asset := filepath.Base(r.URL.Path)
-			http.StripPrefix(strings.TrimSuffix(r.URL.Path, "/"+asset), independentReleases).ServeHTTP(w, r)
-			return
+		if repo == "independent-fixture/releases" && independentReleases != nil {
+			switch r.URL.Host {
+			case "raw.githubusercontent.com":
+				http.StripPrefix("/"+repo, independentReleases).ServeHTTP(w, r)
+				return
+			case "github.com":
+				asset := filepath.Base(r.URL.Path)
+				http.StripPrefix(strings.TrimSuffix(r.URL.Path, "/"+asset), independentReleases).ServeHTTP(w, r)
+				return
+			}
 		}
-		if r.URL.Host == "raw.githubusercontent.com" {
+		if r.URL.Host == "raw.githubusercontent.com" && repo != "fixture-a/releases" {
 			if repo != fixtureRepoA {
 				selected = markets[repo]
 				invalid = false
@@ -314,7 +325,9 @@ func TestMarketBrowserFixture(t *testing.T) {
 			return
 		}
 		for _, item := range selected.releases {
-			if r.URL.Path == "/"+repo+"/releases/download/"+item.manifest.Release.Tag+"/plugin.zip" {
+			release := item.manifest.Release
+			if (release.Commit == "" && r.URL.Host == "github.com" && parts[2] == "releases/download/"+release.Tag+"/plugin.zip") ||
+				(release.Commit != "" && r.URL.Host == "raw.githubusercontent.com" && parts[2] == release.Commit+"/build/plugin.zip") {
 				_, _ = w.Write(item.archive)
 				return
 			}

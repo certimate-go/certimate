@@ -510,28 +510,34 @@ func (s *marketCatalog) downloadArtifactFor(mm *plugin.MarketManifest, platform 
 		address, err := s.officialArtifactURL(mm.Official, artifact)
 		return marketDownload{url: address, checksum: artifact.SHA256, size: artifact.Size}, err
 	}
-	if mm.Release == nil {
+	release := mm.Release
+	if release == nil {
 		return marketDownload{}, fmt.Errorf("market: plugin %q has no release", mm.ProviderType)
 	}
-	if err := s.validateReleaseRepo(mm.Release.Repo); err != nil {
+	if err := s.validateReleaseRepo(release.Repo); err != nil {
 		return marketDownload{}, err
 	}
-	name := mm.Release.Assets[platform]
+	name := release.Assets[platform]
 	if name == "" {
 		return marketDownload{}, fmt.Errorf("market: plugin %q has no asset for %s", mm.ProviderType, platform)
 	}
 	if !strings.HasSuffix(name, marketArchiveSuffix) || strings.ContainsAny(name, "/\\") {
 		return marketDownload{}, fmt.Errorf("market: plugin %q asset %q is not a zip archive", mm.ProviderType, name)
 	}
-	tag := mm.Release.Tag
-	if tag == "" || strings.Contains(tag, "\\") || slices.ContainsFunc(strings.Split(tag, "/"), func(part string) bool { return part == "" || part == "." || part == ".." }) {
-		return marketDownload{}, fmt.Errorf("market: invalid release tag %q", tag)
+	var address string
+	if release.Commit != "" {
+		address = (&url.URL{Scheme: "https", Host: "raw.githubusercontent.com", Path: "/" + release.Repo + "/" + release.Commit + "/build/" + name}).String()
+	} else {
+		tag := release.Tag
+		if tag == "" || strings.Contains(tag, "\\") || slices.ContainsFunc(strings.Split(tag, "/"), func(part string) bool { return part == "" || part == "." || part == ".." }) {
+			return marketDownload{}, fmt.Errorf("market: invalid release tag %q", tag)
+		}
+		address = (&url.URL{Scheme: "https", Host: "github.com", Path: "/" + release.Repo + "/releases/download/" + tag + "/" + name}).String()
 	}
-	address := (&url.URL{Scheme: "https", Host: "github.com", Path: "/" + mm.Release.Repo + "/releases/download/" + tag + "/" + name}).String()
 	if s.downloadMirror != "" {
 		address = strings.TrimRight(s.downloadMirror, "/") + "/" + address
 	}
-	return marketDownload{url: address, checksum: mm.Release.Checksums[platform]}, nil
+	return marketDownload{url: address, checksum: release.Checksums[platform]}, nil
 }
 
 const maxDownloadRetries = 3
