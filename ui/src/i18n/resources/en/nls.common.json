@@ -41,6 +41,13 @@
   "components": {
     "datalist": {
       "header.selection": "{{selected}} of {{total}} selected"
+    },
+    "sortbutton": {
+      "button": "Sorting",
+      "options.group.label": "Sort by",
+      "direction.group.label": "Order",
+      "direction.asc": "Ascending",
+      "direction.desc": "Descending"
     }
   },
 

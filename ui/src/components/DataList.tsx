@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from "react";
+import { isValidElement, memo, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useControllableValue } from "ahooks";
 import { Card, Checkbox, type CheckboxChangeEvent, Empty, Listy, Spin, theme } from "antd";
@@ -18,7 +18,12 @@ export interface DataListProps<T = any> {
     header?: React.CSSProperties;
   };
   empty?: React.ReactNode;
-  header?: React.ReactNode;
+  header?:
+    | React.ReactNode
+    | {
+        extra?: React.ReactNode;
+        title?: React.ReactNode;
+      };
   items: T[];
   loading?: boolean;
   renderItem: (item: T, index: number) => React.ReactNode;
@@ -39,48 +44,6 @@ export type DataListRowSelection<T = any> = {
 const getRowKey = <T,>(rowKey: keyof T | ((item: T, index: number) => React.Key), item: T, index: number): React.Key => {
   return rowKey instanceof Function ? rowKey(item, index) : (item[rowKey] as React.Key);
 };
-
-interface DataListItemProps<T = any> {
-  item: T;
-  index: number;
-  rowSelection: boolean | DataListRowSelection<T>;
-  selectedRowKeys: React.Key[];
-  renderItem: (item: T, index: number) => React.ReactNode;
-  rowKey: keyof T | ((item: T, index: number) => React.Key);
-  innerRowSelection: DataListRowSelection<T>;
-  onSelectItem: (e: CheckboxChangeEvent, item: T, index: number) => void;
-}
-
-/**
- * 数据列表项组件。
- * @param {DataListItemProps} props
- * @returns
- */
-const DataListItem: React.FC<DataListItemProps> = memo(
-  ({ item, index, rowSelection, selectedRowKeys, renderItem, rowKey, innerRowSelection, onSelectItem }) => {
-    const checked = rowSelection && selectedRowKeys.includes(getRowKey(rowKey, item, index));
-
-    return (
-      <div className={mergeCls("flex gap-2 overflow-hidden sm:gap-4")}>
-        {rowSelection && (
-          <div className="select-none">
-            {innerRowSelection.renderCell?.(item, index, checked) || <Checkbox checked={checked} onChange={(e) => onSelectItem(e, item, index)} />}
-          </div>
-        )}
-        <div className="flex-1 overflow-hidden">{renderItem(item, index)}</div>
-      </div>
-    );
-  },
-  (prev, next) => {
-    const prevKey = getRowKey(prev.rowKey, prev.item, prev.index);
-    const nextKey = getRowKey(next.rowKey, next.item, next.index);
-    const prevChecked = prev.selectedRowKeys.includes(prevKey);
-    const nextChecked = next.selectedRowKeys.includes(nextKey);
-    return (
-      prev.item === next.item && prev.index === next.index && prevChecked === nextChecked && prev.renderItem === next.renderItem && prev.rowKey === next.rowKey
-    );
-  }
-);
 
 /**
  * 数据列表组件。
@@ -105,6 +68,20 @@ const DataList = <T,>({
   const { t } = useTranslation();
 
   const { token: themeToken } = theme.useToken();
+
+  const innerRowSelection = useMemo(() => (typeof rowSelection === "boolean" ? {} : rowSelection || {}), [rowSelection]);
+  const [selectedRowKeys, setSelectedRowKeys] = useControllableValue<React.Key[]>(innerRowSelection, {
+    valuePropName: "selectedRowKeys",
+    defaultValue: [],
+    defaultValuePropName: "defaultSelectedRowKeys",
+    trigger: "onChange",
+  });
+
+  const itemKeys = useMemo(() => items.map((e, i) => getRowKey(rowKey, e, i)), [items, rowKey]);
+
+  const hasSelectedAll = useMemo(() => {
+    return !!(itemKeys.length && itemKeys.length === selectedRowKeys.length && itemKeys.every((key) => selectedRowKeys.includes(key)));
+  }, [itemKeys, selectedRowKeys]);
 
   const mergedPaddings = useMemo(() => {
     const paddingBlockMap = { small: "8px", medium: "12px", large: "16px" };
@@ -131,43 +108,48 @@ const DataList = <T,>({
     [mergedPaddings]
   );
 
-  const innerRowSelection = useMemo(() => (typeof rowSelection === "boolean" ? {} : rowSelection || {}), [rowSelection]);
-  const [selectedRowKeys, setSelectedRowKeys] = useControllableValue<React.Key[]>(innerRowSelection, {
-    valuePropName: "selectedRowKeys",
-    defaultValue: [],
-    defaultValuePropName: "defaultSelectedRowKeys",
-    trigger: "onChange",
-  });
-
-  const itemKeys = useMemo(() => items.map((e, i) => getRowKey(rowKey, e, i)), [items, rowKey]);
-
-  const selectedAll = useMemo(() => {
-    return !!(itemKeys.length && itemKeys.length === selectedRowKeys.length && itemKeys.every((key) => selectedRowKeys.includes(key)));
-  }, [itemKeys, selectedRowKeys]);
-
   const mergedHeader = useMemo(() => {
-    if (header) return header;
-    if (rowSelection && selectedRowKeys.length) {
-      return t("common.components.datalist.header.selection", { selected: selectedRowKeys.length, total: items.length });
+    const defaultTitle =
+      rowSelection && selectedRowKeys.length
+        ? t("common.components.datalist.header.selection", { selected: selectedRowKeys.length, total: items.length })
+        : null;
+
+    if (header) {
+      if (isValidElement(header)) {
+        return header;
+      } else if (typeof header === "object") {
+        return (
+          <div className="flex size-full items-center justify-between gap-2 sm:gap-4">
+            <div className="flex-1 truncate">{"title" in header && header.title ? header.title : defaultTitle}</div>
+            <div className="overflow-hidden">{"extra" in header && header.extra}</div>
+          </div>
+        );
+      }
     }
-    return null;
+
+    return <div className="truncate">{defaultTitle}</div>;
   }, [header, rowSelection, selectedRowKeys, items.length, t]);
 
   const handleSelectItem = useCallback(
     (e: CheckboxChangeEvent, item: T, index: number) => {
       const checked = e.target.checked;
       const key = getRowKey(rowKey, item, index);
-      const keys = checked ? [...selectedRowKeys, key] : selectedRowKeys.filter((k) => k !== key);
-      setSelectedRowKeys(keys);
+      setSelectedRowKeys((prevKeys) => {
+        const keys = checked ? [...prevKeys, key] : prevKeys.filter((k) => k !== key);
 
-      innerRowSelection.onSelect?.(
-        item,
-        index,
-        checked,
-        items.filter((e, i) => keys.includes(getRowKey(rowKey, e, i)))
-      );
+        setTimeout(() => {
+          innerRowSelection.onSelect?.(
+            item,
+            index,
+            checked,
+            items.filter((e, i) => keys.includes(getRowKey(rowKey, e, i)))
+          );
+        }, 0);
+
+        return keys;
+      });
     },
-    [items, innerRowSelection, rowKey, selectedRowKeys, setSelectedRowKeys]
+    [items, innerRowSelection, rowKey]
   );
 
   const handleSelectAll = useCallback(
@@ -202,9 +184,9 @@ const DataList = <T,>({
               {rowSelection && (
                 <div className="select-none">
                   <Checkbox
-                    checked={selectedAll}
+                    checked={hasSelectedAll}
                     disabled={!items.length}
-                    indeterminate={selectedRowKeys.length > 0 && !selectedAll}
+                    indeterminate={selectedRowKeys.length > 0 && !hasSelectedAll}
                     onChange={handleSelectAll}
                   />
                 </div>
@@ -218,21 +200,25 @@ const DataList = <T,>({
           <Show.Case when={!!items.length}>
             <Listy<T>
               styles={{
-                item: mergedListItemStyles,
+                item: { padding: 0 },
               }}
               items={items}
-              itemRender={(item, index) => (
-                <DataListItem
-                  item={item}
-                  index={index}
-                  rowSelection={rowSelection}
-                  selectedRowKeys={selectedRowKeys}
-                  renderItem={renderItem}
-                  rowKey={rowKey}
-                  innerRowSelection={innerRowSelection}
-                  onSelectItem={handleSelectItem}
-                />
-              )}
+              itemRender={(item, index) => {
+                const selectable = !!rowSelection;
+                const selected = selectable && selectedRowKeys.includes(getRowKey(rowKey, item, index));
+                return (
+                  <DataListItem
+                    style={mergedListItemStyles}
+                    item={item}
+                    index={index}
+                    selectable={selectable}
+                    selected={selected}
+                    render={renderItem}
+                    renderSelectionCell={innerRowSelection?.renderCell}
+                    onSelect={handleSelectItem}
+                  />
+                );
+              }}
               rowKey={rowKey}
             />
           </Show.Case>
@@ -242,5 +228,58 @@ const DataList = <T,>({
     </Spin>
   );
 };
+
+interface DataListItemProps<T = any> {
+  className?: string;
+  style?: React.CSSProperties;
+  item: T;
+  index: number;
+  selectable: boolean;
+  selected: boolean;
+  render: (item: T, index: number) => React.ReactNode;
+  renderSelectionCell?: DataListRowSelection<T>["renderCell"];
+  onSelect: (e: CheckboxChangeEvent, item: T, index: number) => void;
+}
+
+/**
+ * 数据列表项组件。
+ * @param {DataListItemProps} props
+ * @returns
+ */
+const DataListItem: React.FC<DataListItemProps> = memo(
+  ({ className, style, item, index, selectable, selected, render, renderSelectionCell, onSelect }) => {
+    const { token: themeToken } = theme.useToken();
+
+    return (
+      <div
+        className={mergeCls("overflow-hidden", selectable ? "flex gap-2 sm:gap-4" : "", className)}
+        style={{
+          ...style,
+          backgroundColor: selected ? themeToken.colorPrimaryBgHover : undefined,
+        }}
+      >
+        {selectable && (
+          <div className="select-none">
+            {renderSelectionCell?.(item, index, selected) || <Checkbox checked={selected} onChange={(e) => onSelect(e, item, index)} />}
+          </div>
+        )}
+        <div className={mergeCls("overflow-hidden", selectable ? "flex-1" : "")}>{render(item, index)}</div>
+      </div>
+    );
+  },
+  (prev, next) => {
+    return (
+      prev.className === next.className &&
+      prev.style?.paddingBlock === next.style?.paddingBlock && // only compare the styles passed from the parent
+      prev.style?.paddingInline === next.style?.paddingInline && // only compare the styles passed from the parent
+      prev.item === next.item &&
+      prev.index === next.index &&
+      prev.selectable === next.selectable &&
+      prev.selected === next.selected &&
+      prev.render === next.render &&
+      prev.renderSelectionCell === next.renderSelectionCell
+    );
+  }
+);
 
 export default DataList;

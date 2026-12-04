@@ -40,7 +40,9 @@
       "delete.menu": "删除账户"
     },
     "props": {
-      "updated_at": "最近更新于 {{datetime}}"
+      "created_at": "创建时间",
+      "updated_at": "更新时间",
+      "updated_at.value": "最近更新于 {{datetime}}"
     },
     "import": {
       "modal": {

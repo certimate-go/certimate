@@ -37,7 +37,7 @@ const LEVELS = new Map<LogLevel, { cn: string | string[]; cn2: string | string[]
   ["error", { cn: ["text-error", "bg-error/6"], cn2: "border-error/30" }],
 ]);
 
-const InternalLogLine = memo(
+const LogsViewerLine = memo(
   ({ line, showTime, showLineBreaks }: { line: LogLine; showTime: boolean; showLineBreaks: boolean }) => {
     const lv = LEVELS.get(line.level);
 
@@ -86,7 +86,7 @@ const InternalLogLine = memo(
   }
 );
 
-const InternalLogGroup = memo(
+const LogsViewerGroup = memo(
   ({ group, showTime, showLineBreaks }: { group: LogGroup; showTime: boolean; showLineBreaks: boolean }) => {
     const [open, setOpen] = useState(true);
 
@@ -106,7 +106,7 @@ const InternalLogGroup = memo(
         </summary>
         <div className="my-2">
           {group?.items.map((line) => (
-            <InternalLogLine key={line.id} line={line} showTime={showTime} showLineBreaks={showLineBreaks} />
+            <LogsViewerLine key={line.id} line={line} showTime={showTime} showLineBreaks={showLineBreaks} />
           ))}
         </div>
       </details>
@@ -132,8 +132,8 @@ const LogsViewer = memo(({ className, style, items = [], showTime = true, showLi
   return (
     <div className={mergeCls("overflow-hidden w-full bg-stone-950 select-auto", className)} style={style}>
       {grouped
-        ? (items as LogGroup[]).map((group) => <InternalLogGroup key={group.id} group={group} showTime={showTime} showLineBreaks={showLineBreaks} />)
-        : (items as LogLine[]).map((line) => <InternalLogLine key={line.id} line={line} showTime={showTime} showLineBreaks={showLineBreaks} />)}
+        ? (items as LogGroup[]).map((group) => <LogsViewerGroup key={group.id} group={group} showTime={showTime} showLineBreaks={showLineBreaks} />)
+        : (items as LogLine[]).map((line) => <LogsViewerLine key={line.id} line={line} showTime={showTime} showLineBreaks={showLineBreaks} />)}
     </div>
   );
 });

@@ -40,7 +40,9 @@
       "delete.menu": "Delete"
     },
     "props": {
-      "updated_at": "Last updated at {{datetime}}"
+      "created_at": "Created at",
+      "updated_at": "Updated at",
+      "updated_at.value": "Last updated at {{datetime}}"
     },
     "import": {
       "modal": {

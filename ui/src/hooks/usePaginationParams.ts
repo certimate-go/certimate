@@ -4,9 +4,11 @@ import { useSearchParams } from "react-router-dom";
 import useAppSettings from "./useAppSettings";
 
 export interface UsePaginationParamsOptions {
-  syncUrl?: boolean;
   defaultPage?: number;
   defaultPageSize?: number;
+  syncUrl?: boolean;
+  pagePropName?: string;
+  pageSizePropName?: string;
 }
 
 export interface UsePaginationParamsReturns {
@@ -21,14 +23,20 @@ export interface UsePaginationParamsReturns {
  * @param {UsePaginationParamsOptions} options
  * @returns {UsePaginationParamsReturns}
  */
-const usePaginationParams = ({ syncUrl = true, defaultPage, defaultPageSize }: UsePaginationParamsOptions): UsePaginationParamsReturns => {
+const usePaginationParams = ({
+  defaultPage,
+  defaultPageSize,
+  syncUrl = true,
+  pagePropName = "page",
+  pageSizePropName = "perPage",
+}: UsePaginationParamsOptions): UsePaginationParamsReturns => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const { appSettings } = useAppSettings();
 
   const [page, setPage] = useState<number>(() => {
     if (syncUrl) {
-      const pageParam = searchParams.get("page");
+      const pageParam = searchParams.get(pagePropName);
       if (pageParam) {
         return parseInt(pageParam) || +defaultPage! || 1;
       }
@@ -38,7 +46,7 @@ const usePaginationParams = ({ syncUrl = true, defaultPage, defaultPageSize }: U
 
   const [pageSize, setPageSize] = useState<number>(() => {
     if (syncUrl) {
-      const perPageParam = searchParams.get("perPage");
+      const perPageParam = searchParams.get(pageSizePropName);
       if (perPageParam) {
         return parseInt(perPageParam) || +defaultPageSize! || appSettings.defaultPerPage!;
       }
@@ -49,20 +57,20 @@ const usePaginationParams = ({ syncUrl = true, defaultPage, defaultPageSize }: U
   useEffect(() => {
     setSearchParams((prev) => {
       if (syncUrl) {
-        prev.set("page", page.toString());
+        prev.set(pagePropName, page.toString());
       }
       return prev;
     });
-  }, [syncUrl, page]);
+  }, [syncUrl, page, pagePropName]);
 
   useEffect(() => {
     setSearchParams((prev) => {
       if (syncUrl) {
-        prev.set("perPage", pageSize.toString());
+        prev.set(pageSizePropName, pageSize.toString());
       }
       return prev;
     });
-  }, [syncUrl, pageSize]);
+  }, [syncUrl, pageSize, pageSizePropName]);
 
   return {
     page,

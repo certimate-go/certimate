@@ -1,20 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import {
-  IconCheck,
-  IconCirclePlus,
-  IconDots,
-  IconDownload,
-  IconMail,
-  IconPlus,
-  IconRefresh,
-  IconReload,
-  IconRobot,
-  IconSortAscending,
-  IconSortDescending,
-  IconTrash,
-} from "@tabler/icons-react";
+import { IconCirclePlus, IconDots, IconDownload, IconMail, IconPlus, IconRefresh, IconReload, IconRobot, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
 import { App, Button, Dropdown, Form, Input, Modal, Pagination, Select, Skeleton, Typography } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
@@ -28,6 +15,7 @@ import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
+import SortButton from "@/components/SortButton";
 import { type ACMEAccountView } from "@/domain/acmeAccount";
 import { CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
 import { useAntdForm, usePaginationParams } from "@/hooks";
@@ -295,85 +283,27 @@ const ACMEAccounts = () => {
                 />
               )
             }
-            header={
-              <Show>
-                <Show.Case when={listSelectedRowKeys.length > 0}>
-                  <div className="flex size-full items-center justify-between gap-2">
-                    <div className="flex-1 truncate">
-                      {t("common.components.datalist.header.selection", { selected: listSelectedRowKeys.length, total: listItems.length })}
-                    </div>
+            header={{
+              extra: (
+                <Show>
+                  <Show.Case when={listSelectedRowKeys.length > 0}>
                     <Button danger icon={<IconTrash size="1.25em" />} iconPlacement="start" type="text" onClick={() => alert("TODO: ")}>
                       {t("common.button.delete")}
                     </Button>
-                  </div>
-                </Show.Case>
-                <Show.Default>
-                  <div className="flex items-center justify-end gap-2">
-                    <Dropdown
-                      styles={{
-                        item: { padding: "0.375rem 0.5rem" },
-                        itemTitle: { padding: "0.375rem 0.75rem" },
-                        menu: { padding: "0.5rem 0.25rem" },
-                      }}
-                      disabled={listSelectedRowKeys.length > 0}
-                      menu={{
-                        items: [
-                          {
-                            key: "fields",
-                            type: "group",
-                            label: "Sort by",
-                            children: [
-                              {
-                                key: "created",
-                                label: "Created at",
-                                icon: <IconCheck className="visible" size="1.25em" />,
-                              },
-                              {
-                                key: "updated",
-                                label: "Updated at",
-                                icon: <IconCheck className="invisible" size="1.25em" />,
-                              },
-                            ],
-                          },
-                          {
-                            key: "order",
-                            type: "group",
-                            label: "Order",
-                            children: [
-                              {
-                                key: "asc",
-                                label: (
-                                  <div className="flex items-center gap-2">
-                                    <IconSortAscending className="text-foreground/70" size="1.25em" />
-                                    <span>Ascending</span>
-                                  </div>
-                                ),
-                                icon: <IconCheck className="visible" size="1.25em" />,
-                              },
-                              {
-                                key: "desc",
-                                label: (
-                                  <div className="flex items-center gap-2">
-                                    <IconSortDescending className="text-foreground/70" size="1.25em" />
-                                    <span>Descending</span>
-                                  </div>
-                                ),
-                                icon: <IconCheck className="invisible" size="1.25em" />,
-                              },
-                            ],
-                          },
-                        ],
-                      }}
-                      trigger={["click"]}
-                    >
-                      <Button className="text-foreground/70" icon={<IconSortDescending size="1.25em" />} iconPlacement="start" type="text">
-                        Sorting
-                      </Button>
-                    </Dropdown>
-                  </div>
-                </Show.Default>
-              </Show>
-            }
+                  </Show.Case>
+                  <Show.Default>
+                    <SortButton
+                      className="text-foreground/70"
+                      options={[
+                        { value: "created", label: t("acme.accounts.props.created_at") },
+                        { value: "updated", label: t("acme.accounts.props.updated_at") },
+                      ]}
+                      type="text"
+                    ></SortButton>
+                  </Show.Default>
+                </Show>
+              ),
+            }}
             loading={loading}
             renderItem={(item) => {
               const provider = caProvidersMap.get(item.ca);
@@ -391,7 +321,7 @@ const ACMEAccounts = () => {
                     <div className="flex w-full items-center gap-2">
                       <div className="size-4"></div>
                       <div className="text-xs text-foreground/70">
-                        {t("acme.accounts.props.updated_at", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+                        {t("acme.accounts.props.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
                       </div>
                     </div>
                   </div>

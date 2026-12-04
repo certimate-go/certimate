@@ -41,6 +41,13 @@
   "components": {
     "datalist": {
       "header.selection": "{{selected}} / {{total}} 已选择"
+    },
+    "sortbutton": {
+      "button": "排序",
+      "options.group.label": "字段",
+      "direction.group.label": "方向",
+      "direction.asc": "升序",
+      "direction.desc": "降序"
     }
   },
 
