@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { IconCirclePlus, IconCopy, IconDots, IconEdit, IconHierarchy3, IconPlayerPlay, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
+import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconHierarchy3, IconPlayerPlay, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useControllableValue, useMount, useRequest } from "ahooks";
 import { App, Button, Dropdown, Form, Input, Segmented, Skeleton, Switch, Table, type TableProps, Typography, theme } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
@@ -198,7 +198,7 @@ const WorkflowList = () => {
                 label: t("workflow.actions.duplicate.menu"),
                 icon: (
                   <span className="anticon scale-125">
-                    <IconCopy size="1em" />
+                    <IconBoxMultiple size="1em" />
                   </span>
                 ),
                 onClick: () => {

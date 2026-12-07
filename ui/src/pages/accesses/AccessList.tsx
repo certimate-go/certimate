@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { IconCirclePlus, IconCopy, IconDots, IconEdit, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
+import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useMount, useRequest } from "ahooks";
 import { App, Avatar, Button, Dropdown, Input, Skeleton, Table, type TableProps, Tabs, Typography, theme } from "antd";
 import dayjs from "dayjs";
@@ -9,7 +9,6 @@ import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
 
 import AccessEditDrawer, { type AccessEditDrawerProps } from "@/components/access/AccessEditDrawer";
-import CopyableText from "@/components/CopyableText";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
@@ -64,11 +63,7 @@ const AccessList = () => {
       title: "ID",
       width: 160,
       render: (_, record) => {
-        return (
-          <div onClick={(e) => e.stopPropagation()}>
-            <CopyableText className="font-mono">{record.id}</CopyableText>
-          </div>
-        );
+        return <div className="font-mono">{record.id}</div>;
       },
     },
     {
@@ -123,7 +118,7 @@ const AccessList = () => {
                 label: t("access.actions.duplicate.menu"),
                 icon: (
                   <span className="anticon scale-125">
-                    <IconCopy size="1em" />
+                    <IconBoxMultiple size="1em" />
                   </span>
                 ),
                 onClick: () => {

@@ -40,6 +40,10 @@
   },
 
   "components": {
+    "copybutton": {
+      "button": "Copy",
+      "button.copied": "Copied"
+    },
     "datalist": {
       "header.selection": "{{selected}} of {{total}} selected"
     },

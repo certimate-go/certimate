@@ -1,9 +1,9 @@
-import { CopyToClipboard } from "react-copy-to-clipboard";
 import { useTranslation } from "react-i18next";
-import { IconClipboard, IconDownload } from "@tabler/icons-react";
-import { App, Button, Form, Input, Tag, Tooltip } from "antd";
+import { IconDownload } from "@tabler/icons-react";
+import { Button, Form, Input, Tag } from "antd";
 import dayjs from "dayjs";
 
+import CopyableText from "@/components/CopyableText";
 import { type CertificateModel } from "@/domain/certificate";
 
 import CertificateDownloadModal from "./CertificateDownloadModal";
@@ -16,8 +16,6 @@ export interface CertificateDetailProps {
 
 const CertificateDetail = ({ data, ...props }: CertificateDetailProps) => {
   const { t } = useTranslation();
-
-  const { message } = App.useApp();
 
   return (
     <div {...props}>
@@ -64,35 +62,11 @@ const CertificateDetail = ({ data, ...props }: CertificateDetailProps) => {
         </Form.Item>
 
         <Form.Item label={t("certificate.props.certificate")}>
-          <div className="absolute -top-1.5 right-0 -translate-y-full">
-            <Tooltip title={t("common.button.copy")}>
-              <CopyToClipboard
-                text={data.certificate}
-                onCopy={() => {
-                  message.success(t("common.text.copied"));
-                }}
-              >
-                <Button size="small" type="text" icon={<IconClipboard size="1.25em" />}></Button>
-              </CopyToClipboard>
-            </Tooltip>
-          </div>
-          <Input.TextArea value={data.certificate} variant="filled" autoSize={{ minRows: 5, maxRows: 5 }} readOnly />
+          <CopyableText.Area autoSize={{ minRows: 3, maxRows: 10 }} value={data.certificate} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("certificate.props.private_key")}>
-          <div className="absolute -top-1.5 right-0 -translate-y-full">
-            <Tooltip title={t("common.button.copy")}>
-              <CopyToClipboard
-                text={data.privateKey}
-                onCopy={() => {
-                  message.success(t("common.text.copied"));
-                }}
-              >
-                <Button size="small" type="text" icon={<IconClipboard size="1.25em" />}></Button>
-              </CopyToClipboard>
-            </Tooltip>
-          </div>
-          <Input.TextArea value={data.privateKey} variant="filled" autoSize={{ minRows: 5, maxRows: 5 }} readOnly />
+          <CopyableText.Area autoSize={{ minRows: 3, maxRows: 10 }} value={data.privateKey} variant="filled" />
         </Form.Item>
       </Form>
 

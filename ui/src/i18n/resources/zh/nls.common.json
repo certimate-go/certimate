@@ -40,6 +40,10 @@
   },
 
   "components": {
+    "copybutton": {
+      "button": "复制",
+      "button.copied": "已复制"
+    },
     "datalist": {
       "header.selection": "{{selected}} / {{total}} 已选择"
     },

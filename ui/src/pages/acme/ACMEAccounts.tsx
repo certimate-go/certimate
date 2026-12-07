@@ -1,40 +1,28 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import {
-  IconBrowserShare,
-  IconCirclePlus,
-  IconDots,
-  IconDownload,
-  IconEraser,
-  IconMail,
-  IconPlus,
-  IconRefresh,
-  IconReload,
-  IconRobot,
-  IconTrash,
-} from "@tabler/icons-react";
+import { IconBrowserShare, IconCirclePlus, IconDots, IconEraser, IconMail, IconPlus, IconReload, IconRobot, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Form, Input, Modal, Pagination, Select, Skeleton, Typography } from "antd";
+import { App, Button, Dropdown, Form, Input, Modal, Pagination, Select, Skeleton } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
-import { saveAs } from "file-saver";
 import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
 
-import { create as createACMEAccount, exportKey, rotateKey } from "@/api/acmeaccounts";
+import { create as createACMEAccount } from "@/api/acmeaccounts";
 import { get as getACMEAccount, list as listACMEAccounts, remove as removeACMEAccount } from "@/api/collections/acmeaccount";
 import ACMEAccountDetailDrawer from "@/components/acme/ACMEAccountDetailDrawer";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
-import SortButton, { type SortDirectionType, decodeSorter, encodeSorter } from "@/components/SortButton";
+import SortButton from "@/components/SortButton";
 import { type ACMEAccountModel, type ACMEAccountView } from "@/domain/acmeaccount";
 import { CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
 import { useAntdForm, usePaginationParams } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
 import { matchSearchOption } from "@/utils/search";
+import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 
 const ACMEAccounts = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -223,7 +211,6 @@ const ACMEAccounts = () => {
 
   // #region TODO: refactor
   const [importOpen, setImportOpen] = useState(false);
-  const [exportPem, setExportPem] = useState<{ id: string; pem: string } | null>(null);
 
   const importSchema = z
     .object({
@@ -263,43 +250,6 @@ const ACMEAccounts = () => {
   });
 
   const caWatch = Form.useWatch("ca", importForm);
-
-  const handleExport = (record: ACMEAccountView) => {
-    modal.confirm({
-      title: t("acme.accounts.export.confirm.title"),
-      content: t("acme.accounts.export.confirm.content"),
-      okText: t("common.button.confirm"),
-      cancelText: t("common.button.cancel"),
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          const res = await exportKey(record.id);
-          setExportPem({ id: record.id, pem: res.data.privateKey });
-        } catch (err) {
-          notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-        }
-      },
-    });
-  };
-
-  const handleRotate = (record: ACMEAccountView) => {
-    modal.confirm({
-      title: t("acme.accounts.rotate.confirm.title"),
-      content: t("acme.accounts.rotate.confirm.content"),
-      okText: t("common.button.confirm"),
-      cancelText: t("common.button.cancel"),
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          await rotateKey(record.id);
-          message.success(t("common.text.operation_succeeded"));
-          refreshData();
-        } catch (err) {
-          notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-        }
-      },
-    });
-  };
   // #endregion
 
   return (
@@ -422,10 +372,9 @@ const ACMEAccounts = () => {
                 item={item}
                 index={index}
                 showAction={listSelectedRowKeys.length === 0}
-                onViewClick={() => handleRecordDetailClick(item)}
-                onExportClick={() => handleExport(item)}
-                onRotateClick={() => handleRotate(item)}
-                onDeleteClick={() => handleRecordDeleteClick(item)}
+                onClick={() => handleRecordDetailClick(item)}
+                onViewActionClick={() => handleRecordDetailClick(item)}
+                onDeleteActionClick={() => handleRecordDeleteClick(item)}
               />
             )}
             rowSelection={listRowSelection}
@@ -489,40 +438,12 @@ const ACMEAccounts = () => {
         </Form>
       </Modal>
 
-      <Modal
-        title={t("acme.accounts.export.modal.title")}
-        open={!!exportPem}
-        onCancel={() => setExportPem(null)}
-        footer={[
-          <Button
-            key="copy"
-            onClick={async () => {
-              if (!exportPem) return;
-              await navigator.clipboard.writeText(exportPem.pem);
-              message.success(t("common.text.copied"));
-            }}
-          >
-            {t("common.button.copy")}
-          </Button>,
-          <Button
-            key="download"
-            type="primary"
-            onClick={() => {
-              if (!exportPem) return;
-              const blob = new Blob([exportPem.pem], { type: "application/x-pem-file" });
-              saveAs(blob, `acme-account-${exportPem.id}.pem`);
-            }}
-          >
-            {t("common.button.download")}
-          </Button>,
-        ]}
-        width={640}
-      >
-        <Typography.Paragraph type="secondary">{t("acme.accounts.export.modal.tips")}</Typography.Paragraph>
-        <Input.TextArea value={exportPem?.pem ?? ""} readOnly autoSize={{ minRows: 8, maxRows: 16 }} />
-      </Modal>
-
-      <ACMEAccountDetailDrawer {...detailDrawerProps} />
+      <ACMEAccountDetailDrawer
+        {...detailDrawerProps}
+        onDataUpdate={(data) => {
+          setListData((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
+        }}
+      />
     </div>
   );
 };
@@ -530,25 +451,23 @@ const ACMEAccounts = () => {
 const ACMEAccountListItem = ({
   item,
   showAction,
-  onViewClick,
-  onExportClick,
-  onRotateClick,
-  onDeleteClick,
+  onClick,
+  onViewActionClick,
+  onDeleteActionClick,
 }: {
   item: ACMEAccountModel;
   index: number;
   showAction: boolean;
-  onViewClick: () => void;
-  onExportClick: () => void;
-  onRotateClick: () => void;
-  onDeleteClick: () => void;
+  onClick?: () => void;
+  onViewActionClick: () => void;
+  onDeleteActionClick: () => void;
 }) => {
   const { t } = useTranslation();
 
   const provider = caProvidersMap.get(item.ca);
   return (
     <div className="flex gap-2 overflow-hidden sm:gap-4">
-      <div className="flex flex-1 cursor-pointer flex-wrap items-center gap-2 overflow-hidden sm:gap-x-4" onClick={onViewClick}>
+      <div className="flex flex-1 cursor-pointer flex-wrap items-center gap-2 overflow-hidden sm:gap-x-4" onClick={onClick}>
         <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
           <img className="size-4" src={provider?.icon} />
           <div className="flex-1 truncate">{provider ? t(provider.name) : item.ca}</div>
@@ -577,27 +496,7 @@ const ACMEAccountListItem = ({
                       <IconBrowserShare size="1em" />
                     </span>
                   ),
-                  onClick: onViewClick,
-                },
-                {
-                  key: "export",
-                  label: t("acme.accounts.actions.export.menu"),
-                  icon: (
-                    <span className="anticon scale-125">
-                      <IconDownload size="1em" />
-                    </span>
-                  ),
-                  onClick: onExportClick,
-                },
-                {
-                  key: "rotate",
-                  label: <span className="text-warning">{t("acme.accounts.actions.rotate.menu")}</span>,
-                  icon: (
-                    <span className="anticon scale-125 text-warning">
-                      <IconRefresh size="1em" />
-                    </span>
-                  ),
-                  onClick: onRotateClick,
+                  onClick: onViewActionClick,
                 },
                 {
                   type: "divider",
@@ -611,7 +510,7 @@ const ACMEAccountListItem = ({
                       <IconTrash size="1em" />
                     </span>
                   ),
-                  onClick: onDeleteClick,
+                  onClick: onDeleteActionClick,
                 },
               ],
             }}

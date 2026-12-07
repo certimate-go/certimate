@@ -38,8 +38,6 @@
       "view.modal": {
         "title": "ACME account"
       },
-      "export.menu": "Export key",
-      "rotate.menu": "Rotate key",
       "delete.menu": "Delete",
       "delete.modal": {
         "title": "Delete \"{{name}}\"",
@@ -52,9 +50,9 @@
     },
     "props": {
       "ca": "Certificate authority",
-      "email": "Email",
+      "email": "Contact email",
       "acme_dir_url": "ACME directory URL",
-      "acme_acct_url": "ACME account URL",
+      "acme_acct_url": "ACME account URI",
       "private_key": "Private key",
       "created_at": "Created at",
       "updated_at": "Updated at",
@@ -77,21 +75,11 @@
         "email_extra": "Required when the CA account has no mailto contact."
       }
     },
-    "export": {
-      "confirm": {
-        "title": "Export private key?",
-        "content": "The ACME account private key controls certificate issuance and revocation for this account. Only export it to a trusted environment."
-      },
-      "modal": {
-        "title": "Account private key",
-        "tips": "Store this key securely. Anyone with this key can act as this ACME account."
-      }
-    },
-    "rotate": {
-      "confirm": {
-        "title": "Rotate account key?",
-        "content": "The CA will invalidate the current private key immediately. Ensure no other ACME clients still use the old key. The Account URI stays the same."
-      }
+    "rotation": {
+      "title": "Rotate key",
+      "content": "<p>An ACME account key can be rotated without creating a new account or changing the account URI.</p><p>Because the account URI remains unchanged, existing information bound to the account (such as DNS-PERSIST-01 records) remain valid.</p>",
+      "button": "Rotate",
+      "confirm": "I've confirmed that no other ACME clients still use the old key."
     }
   },
 

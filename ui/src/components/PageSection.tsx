@@ -60,6 +60,7 @@ export interface PageSectionCardProps {
   children?: React.ReactNode;
   extra?: React.ReactNode;
   size?: "small" | "medium";
+  status?: "error" | "warning";
   description?: React.ReactNode;
   title?: React.ReactNode;
 }
@@ -69,13 +70,24 @@ export interface PageSectionCardProps {
  * @param {PageSectionCardProps} props
  * @returns
  */
-export const PageSectionCard = ({ className, classNames, style, styles, children, extra, size = "medium", description, title }: PageSectionCardProps) => {
+export const PageSectionCard = ({
+  className,
+  classNames,
+  style,
+  styles,
+  children,
+  extra,
+  size = "medium",
+  status,
+  description,
+  title,
+}: PageSectionCardProps) => {
   return (
     <PageSection className={mergeCls(className, classNames?.root)} style={{ ...style, ...styles?.root }}>
       <Card
-        className={mergeCls("size-full", classNames?.card)}
+        className={mergeCls("size-full", status === "error" ? "border-error" : status === "warning" ? "border-warning" : "", classNames?.card)}
         classNames={{
-          header: classNames?.header,
+          header: mergeCls(status === "error" ? "!border-b-error/50" : status === "warning" ? "!border-b-warning/50" : "", classNames?.header),
           extra: classNames?.extra,
           body: classNames?.body,
         }}

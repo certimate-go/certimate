@@ -1,11 +1,13 @@
 import { startTransition, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconEye, IconEyeOff, IconX } from "@tabler/icons-react";
+import { IconEye, IconEyeOff, IconRefresh, IconX } from "@tabler/icons-react";
 import { useControllableValue, useGetState } from "ahooks";
-import { App, Button, Drawer, Flex, Form, Input } from "antd";
+import { App, Button, Checkbox, Divider, Drawer, Flex, Form, Input } from "antd";
 
 import { ClientResponseError } from "pocketbase";
-import { exportKey as exportACMEAccountKey } from "@/api/acmeaccounts";
+import { exportKey as exportACMEAccountKey, rotateKey as rotateACMEAccountKey } from "@/api/acmeaccounts";
+import CopyableText from "@/components/CopyableText";
+import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { caProvidersMap } from "@/domain/provider";
@@ -18,10 +20,11 @@ export interface ACMEAccountDetailDrawerProps {
   loading?: boolean;
   open?: boolean;
   trigger?: React.ReactNode;
+  onDataUpdate?: (data: ACMEAccountModel) => void;
   onOpenChange?: (open: boolean) => void;
 }
 
-const ACMEAccountDetailDrawer = ({ afterClose, data, loading, trigger, ...props }: ACMEAccountDetailDrawerProps) => {
+const ACMEAccountDetailDrawer = ({ afterClose, data, loading, trigger, onDataUpdate, ...props }: ACMEAccountDetailDrawerProps) => {
   const { t } = useTranslation();
 
   const [open, setOpen] = useControllableValue<boolean>(props, {
@@ -62,17 +65,17 @@ const ACMEAccountDetailDrawer = ({ afterClose, data, loading, trigger, ...props 
         onClose={() => setOpen(false)}
       >
         <Show when={!!data}>
-          <ACMEAccountDetailDrawerContent data={data!} />
+          <ACMEAccountDetailDrawerContent data={data!} onDataUpdate={onDataUpdate} />
         </Show>
       </Drawer>
     </>
   );
 };
 
-const ACMEAccountDetailDrawerContent = ({ data }: { data: ACMEAccountModel }) => {
+const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAccountModel; onDataUpdate?: (data: ACMEAccountModel) => void }) => {
   const { t } = useTranslation();
 
-  const { notification } = App.useApp();
+  const { message, notification } = App.useApp();
 
   const provider = caProvidersMap.get(data.ca);
 
@@ -80,15 +83,17 @@ const ACMEAccountDetailDrawerContent = ({ data }: { data: ACMEAccountModel }) =>
   const [privkeyValue, setPrivkeyValue] = useState<string | undefined>();
   const [privkeyLoading, setPrivkeyLoading] = useState(false);
 
-  // const [rotationPending, setRotationPending] = useState(false);
-  // const [rorationChecked, setRorationChecked] = useState(false);
+  const [rotationVisible, setRotationVisible] = useState(false);
+  const [rotationPending, setRotationPending] = useState(false);
+  const [rotationChecked, setRotationChecked] = useState(false);
 
   useEffect(() => {
     setPrivkeyVisible(false);
     setPrivkeyLoading(false);
     setPrivkeyValue(void 0);
-    // setRotationPending(false);
-    // setRorationChecked(false);
+    setRotationVisible(false);
+    setRotationPending(false);
+    setRotationChecked(false);
   }, [data.id]);
 
   const handlePrivkeyShow = async () => {
@@ -96,7 +101,7 @@ const ACMEAccountDetailDrawerContent = ({ data }: { data: ACMEAccountModel }) =>
 
     try {
       const res = await exportACMEAccountKey(data.id);
-      setPrivkeyValue(res.data.privateKey.trim());
+      setPrivkeyValue(res.data.privateKey);
       setPrivkeyVisible(true);
     } catch (err) {
       if (err instanceof ClientResponseError && err.isAbort) {
@@ -117,17 +122,36 @@ const ACMEAccountDetailDrawerContent = ({ data }: { data: ACMEAccountModel }) =>
     setPrivkeyVisible(false);
   };
 
-  // const handlePrivkeyRotate = () => {
-  //   setPrivkeyState("rotating");
-  // };
+  const handleRotationClick = () => {
+    setRotationVisible(true);
+    setRotationPending(false);
+    setRotationChecked(false);
+  };
 
-  // const handleRotationConfirm = () => {
-  //   alert("TODO: ");
-  // };
+  const handleRotationConfirm = async () => {
+    setRotationPending(true);
 
-  // const handleRotationCancel = () => {
-  //   alert("TODO: ");
-  // };
+    try {
+      const res = await rotateACMEAccountKey(data.id);
+      onDataUpdate?.(res.data);
+
+      message.success(t("common.text.operation_succeeded"));
+
+      setRotationVisible(false);
+
+      if (privkeyVisible) {
+        setPrivkeyValue(res.data.privateKey);
+      }
+    } catch (err) {
+      notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+    } finally {
+      setRotationPending(false);
+    }
+  };
+
+  const handleRotationCancel = () => {
+    setRotationVisible(false);
+  };
 
   return (
     <>
@@ -137,38 +161,70 @@ const ACMEAccountDetailDrawerContent = ({ data }: { data: ACMEAccountModel }) =>
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.email")}>
-          <Input placeholder="" value={data.email} variant="filled" />
+          <CopyableText value={data.email} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.acme_dir_url")}>
-          <Input placeholder="" value={data.acmeDirUrl} variant="filled" />
+          <CopyableText value={data.acmeDirUrl} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.acme_acct_url")}>
-          <Input placeholder="" value={data.acmeAcctUrl} variant="filled" />
+          <CopyableText value={data.acmeAcctUrl} variant="filled" />
         </Form.Item>
 
-        <Form.Item label={t("acme.accounts.props.private_key")} hidden>
-          <Show>
-            <Show.Case when={privkeyVisible}>
-              <div className="relative">
-                <Input.TextArea autoSize={{ minRows: 5, maxRows: 5 }} placeholder="" readOnly value={privkeyValue} variant="filled" />
-                <div className="absolute top-1 right-4 z-1">
-                  <Button icon={<IconEyeOff size="1.25em" />} size="small" type="text" onClick={handlePrivkeyHide} />
-                </div>
-              </div>
-            </Show.Case>
-            <Show.Default>
-              <div className="relative">
-                <Input value="**********" variant="filled" />
-                <div className="absolute top-1 right-4 z-1">
-                  <Button icon={<IconEye size="1.25em" />} loading={privkeyLoading} size="small" type="text" onClick={handlePrivkeyShow} />
-                </div>
-              </div>
-            </Show.Default>
-          </Show>
+        <Form.Item label={t("acme.accounts.props.private_key")}>
+          <CopyableText.Area
+            autoSize={{ minRows: 3, maxRows: 10 }}
+            showCopy={privkeyVisible}
+            suffix={
+              <Button
+                icon={privkeyVisible ? <IconEyeOff size="1.25em" /> : <IconEye size="1.25em" />}
+                loading={privkeyLoading}
+                size="small"
+                type="text"
+                onClick={privkeyVisible ? handlePrivkeyHide : handlePrivkeyShow}
+              />
+            }
+            suffixPlacement="end"
+            value={privkeyVisible ? privkeyValue! : "•".repeat(10)}
+            variant="filled"
+          />
         </Form.Item>
       </Form>
+
+      <PageSection.Card
+        className="mt-6"
+        status="error"
+        title={
+          <div className="flex items-center gap-2 text-error">
+            <IconRefresh size="1em" />
+            <span className="flex-1">{t("acme.accounts.rotation.title")}</span>
+          </div>
+        }
+      >
+        <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.rotation.content") }}></div>
+
+        {rotationVisible ? (
+          <>
+            <Divider />
+            <Checkbox checked={rotationChecked} disabled={rotationPending} onChange={(e) => setRotationChecked(e.target.checked)}>
+              {t("acme.accounts.rotation.confirm")}
+            </Checkbox>
+            <Flex className="mt-4" align="center" gap="small">
+              <Button disabled={!rotationChecked} loading={rotationPending} danger variant="filled" onClick={handleRotationConfirm}>
+                {t("common.button.confirm")}
+              </Button>
+              <Button disabled={rotationPending} onClick={handleRotationCancel}>
+                {t("common.button.cancel")}
+              </Button>
+            </Flex>
+          </>
+        ) : (
+          <Button className="mt-2" danger onClick={handleRotationClick}>
+            {t("acme.accounts.rotation.button")}
+          </Button>
+        )}
+      </PageSection.Card>
     </>
   );
 };

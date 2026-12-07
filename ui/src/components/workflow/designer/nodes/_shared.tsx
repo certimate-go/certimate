@@ -9,7 +9,7 @@ import {
   useWatchFormState,
   useWatchFormValueIn,
 } from "@flowgram.ai/fixed-layout-editor";
-import { IconCopy, IconDotsVertical, IconGripVertical, IconLabel, IconX } from "@tabler/icons-react";
+import { IconBoxMultiple, IconDotsVertical, IconGripVertical, IconLabel, IconX } from "@tabler/icons-react";
 import { Button, type ButtonProps, Card, Dropdown, Input, type InputRef, Popover, theme } from "antd";
 
 import { mergeCls } from "@/utils/css";
@@ -256,7 +256,7 @@ const InternalNodeMenuButton = ({
           {
             key: "duplicate",
             label: nodeRender.isBlockOrderIcon ? t("workflow.detail.design.editor.duplicate_branch") : t("workflow.detail.design.editor.duplicate_node"),
-            icon: <IconCopy size="1em" />,
+            icon: <IconBoxMultiple size="1em" />,
             disabled: menuDuplicateDisabled,
             onClick: handleClickDuplicate,
           },

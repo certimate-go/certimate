@@ -38,8 +38,6 @@
       "view.modal": {
         "title": "ACME 账户"
       },
-      "export.menu": "导出密钥",
-      "rotate.menu": "轮转密钥",
       "delete.menu": "删除账户",
       "delete.modal": {
         "title": "删除「{{name}}」",
@@ -52,10 +50,10 @@
     },
     "props": {
       "ca": "证书颁发机构",
-      "email": "邮箱",
+      "email": "联系邮箱",
       "acme_dir_url": "ACME Directory URL",
-      "acme_acct_url": "ACME Account URL",
-      "private_key": "私钥",
+      "acme_acct_url": "ACME Account URI",
+      "private_key": "密钥私钥",
       "created_at": "创建时间",
       "updated_at": "更新时间",
       "updated_at.value": "最近更新于 {{datetime}}"
@@ -77,21 +75,11 @@
         "email_extra": "当 CA 账户没有 mailto 联系方式时必填。"
       }
     },
-    "export": {
-      "confirm": {
-        "title": "导出私钥？",
-        "content": "ACME 账户私钥可用于签发与吊销证书。请仅导出到可信环境。"
-      },
-      "modal": {
-        "title": "账户私钥",
-        "tips": "请妥善保管。持有该私钥即可冒充此 ACME 账户。"
-      }
-    },
-    "rotate": {
-      "confirm": {
-        "title": "轮转账户密钥？",
-        "content": "CA 将立即作废当前私钥。请确认没有其他 ACME 客户端仍在使用旧密钥。Account URI 保持不变。"
-      }
+    "rotation": {
+      "title": "轮换密钥",
+      "content": "<p>ACME 账户密钥可以轮换，而无需创建新账户或更改账户 URI。</p><p>由于账户 URI 保持不变，绑定到账户的现有信息（如 DNS-PERSIST-01 记录）仍然有效。</p>",
+      "button": "轮换",
+      "confirm": "我已确认没有其他 ACME 客户端仍在使用旧密钥。"
     }
   },
 

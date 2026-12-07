@@ -2,7 +2,7 @@
 import { CopyToClipboard } from "react-copy-to-clipboard";
 import { useTranslation } from "react-i18next";
 import { FlowNodeBaseType, FlowNodeSplitType } from "@flowgram.ai/fixed-layout-editor";
-import { IconClipboard } from "@tabler/icons-react";
+import { IconCopy } from "@tabler/icons-react";
 import { App, Button, Form, Radio, Tooltip } from "antd";
 import { stringify as stringifyYaml } from "yaml";
 
@@ -126,7 +126,7 @@ const WorkflowGraphExportBox = ({ className, style, data }: WorkflowGraphExportB
                 message.success(t("common.text.copied"));
               }}
             >
-              <Button icon={<IconClipboard size="1.25em" />} disabled={!content} size="small" type="text" />
+              <Button icon={<IconCopy size="1.25em" />} disabled={!content} size="small" type="text" />
             </CopyToClipboard>
           </Tooltip>
         </div>
