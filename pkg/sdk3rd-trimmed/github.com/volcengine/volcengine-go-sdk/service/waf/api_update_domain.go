@@ -34,6 +34,22 @@ func (c *WAF) UpdateDomainWithContext(ctx volcengine.Context, input *UpdateDomai
 	return out, req.Send()
 }
 
+// UpdateDomainRawWithContext 发送原始 JSON 参数，以保留 SDK 模型尚未定义的字段。
+func (c *WAF) UpdateDomainRawWithContext(ctx volcengine.Context, input map[string]interface{}, opts ...request.Option) (*UpdateDomainOutput, error) {
+	op := &request.Operation{
+		Name:       opUpdateDomain,
+		HTTPMethod: "POST",
+		HTTPPath:   "/",
+	}
+
+	output := &UpdateDomainOutput{}
+	req := c.newRequest(op, input, output)
+	req.HTTPRequest.Header.Set("Content-Type", "application/json; charset=utf-8")
+	req.SetContext(ctx)
+	req.ApplyOptions(opts...)
+	return output, req.Send()
+}
+
 type UpdateDomainInput = waf.UpdateDomainInput
 
 type UpdateDomainOutput = waf.UpdateDomainOutput
