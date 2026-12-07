@@ -1,4 +1,4 @@
-package certacme_test
+package e2e_test
 
 import (
 	"bytes"
@@ -141,7 +141,7 @@ func TestPluginDNSWorkflow(t *testing.T) {
 		binary = filepath.Join(buildDir, "core")
 		fixture := filepath.Join(buildDir, "workflowplugin")
 		runGo(coreRoot, "build", "-ldflags=-s -w", "-o", binary, ".")
-		runGo(coreRoot, "build", "-o", fixture, "./internal/certacme/testdata/workflowplugin")
+		runGo(".", "build", "-o", fixture, "./testdata/workflowplugin")
 		pluginDir = filepath.Join(buildDir, "plugins")
 		stageWorkflowPluginFixtures(t, fixture, pluginDir)
 		if runtime.GOOS != "linux" {

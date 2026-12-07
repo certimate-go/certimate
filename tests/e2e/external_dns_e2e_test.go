@@ -1,4 +1,4 @@
-package certacme_test
+package e2e_test
 
 import (
 	"encoding/json"
@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -36,13 +37,33 @@ func TestExternalDNSPluginsWorkflow(t *testing.T) {
 	}
 	pluginRoot := os.Getenv("CERTIMATE_EXTERNAL_DNS_PLUGIN_ROOT")
 	if pluginRoot == "" {
-		pluginRoot = filepath.Join("..", "..", "..", "plugins")
+		workspace := filepath.Join("..", "..", "..")
+		pluginRoot = filepath.Join(workspace, "plugin-implements")
+		if _, err := os.Stat(pluginRoot); os.IsNotExist(err) {
+			pluginRoot = filepath.Join(workspace, "plugins")
+		}
 	}
-	if _, err := os.Stat(filepath.Join(pluginRoot, "go.mod")); os.IsNotExist(err) {
-		t.Skip("requires the sibling plugins checkout")
+	if _, err := os.Stat(pluginRoot); os.IsNotExist(err) {
+		t.Skip("requires the workspace plugin implementations or CERTIMATE_EXTERNAL_DNS_PLUGIN_ROOT")
 	} else if err != nil {
 		t.Fatal(err)
 	}
+	_, err := os.Stat(filepath.Join(pluginRoot, "go.mod"))
+	standalone := os.IsNotExist(err)
+	if err != nil && !standalone {
+		t.Fatal(err)
+	}
+	dnsSource := func(name, legacyPath string) string {
+		if standalone {
+			return filepath.Join(pluginRoot, "plugin-provider-"+name+"-dns-acmedns01challenger")
+		}
+		return filepath.Join(pluginRoot, legacyPath)
+	}
+	notifierSource := filepath.Join(pluginRoot, "dingtalkbot")
+	if standalone {
+		notifierSource = filepath.Join(pluginRoot, "plugin-provider-dingtalkbot-notifier")
+	}
+
 	core := filepath.Join(t.TempDir(), "certimate")
 	cmd := exec.Command("go", "build", "-o", core, ".")
 	cmd.Dir = filepath.Join("..", "..")
@@ -59,15 +80,25 @@ func TestExternalDNSPluginsWorkflow(t *testing.T) {
 	} {
 		t.Run(provider.name, func(t *testing.T) {
 			plugins := t.TempDir()
+			accessByProvider := map[string]string{"dingtalkbot": "dingtalkbot"}
 			for _, name := range []string{"rfc2136", "powerdns"} {
-				source := filepath.Join(filepath.Dir(pluginRoot), "plugin-provider-"+name+"-dns-acmedns01challenger")
+				source := dnsSource(name, filepath.Join("..", "plugin-provider-"+name+"-dns-acmedns01challenger"))
 				stageDNSWorkflowPlugin(t, source, plugins, runtime.GOOS)
+				id := name
+				if standalone {
+					id += "-dns"
+				}
+				accessByProvider[id] = id
 			}
-			stageDNSWorkflowPlugin(t, filepath.Join(pluginRoot, "dingtalkbot"), plugins, runtime.GOOS)
+			binary := provider.name + ".exe"
+			if standalone {
+				binary = provider.name + "-dns.exe"
+			}
+			stageDNSWorkflowPlugin(t, notifierSource, plugins, runtime.GOOS)
 			runDNSWorkflow(t, core, provider.name, dnsWorkflowPlugins{
 				dir:              plugins,
-				accessByProvider: map[string]string{"rfc2136": "rfc2136", "powerdns": "powerdns", "dingtalkbot": "dingtalkbot"},
-				applyPlugin:      provider.name + ".exe",
+				accessByProvider: accessByProvider,
+				applyPlugin:      binary,
 				configureDNS:     provider.configure,
 				wildcardOrder:    true,
 			})
@@ -80,7 +111,7 @@ func TestExternalDNSPluginsWorkflow(t *testing.T) {
 			if err := os.Mkdir(pluginDir, 0o755); err != nil {
 				t.Fatal(err)
 			}
-			source := filepath.Join(pluginRoot, provider.name)
+			source := dnsSource(strings.TrimSuffix(provider.name, "-dns"), provider.name)
 			stageDNSWorkflowPlugin(t, source, pluginDir, "linux")
 			if runtime.GOOS == "linux" {
 				provider.run(t, core, pluginDir)

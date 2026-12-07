@@ -1,4 +1,4 @@
-package pluginhost_test
+package e2e_test
 
 import (
 	"bytes"
@@ -24,9 +24,9 @@ import (
 
 	"github.com/certimate-go/certimate/internal/app"
 	"github.com/certimate-go/certimate/internal/pluginhost"
-	"github.com/certimate-go/certimate/internal/pluginhost/internal/markettest"
 	"github.com/certimate-go/certimate/internal/repository"
 	"github.com/certimate-go/certimate/internal/rest/routes"
+	"github.com/certimate-go/certimate/internal/testutil/markettest"
 	_ "github.com/certimate-go/certimate/migrations"
 	"github.com/certimate-go/certimate/pkg/plugin"
 	"github.com/certimate-go/certimate/ui"

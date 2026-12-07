@@ -1,4 +1,4 @@
-package certacme_test
+package e2e_test
 
 import (
 	"crypto/sha1"

@@ -1,4 +1,4 @@
-package pluginhost_test
+package e2e_test
 
 import (
 	"archive/zip"
@@ -21,12 +21,14 @@ import (
 	"testing"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+
 	"github.com/certimate-go/certimate/internal/certmgmt/deployers"
 	"github.com/certimate-go/certimate/internal/domain"
 	"github.com/certimate-go/certimate/internal/pluginhost"
-	"github.com/certimate-go/certimate/internal/pluginhost/internal/markettest"
 	"github.com/certimate-go/certimate/internal/providerschema"
 	"github.com/certimate-go/certimate/internal/repository"
+	"github.com/certimate-go/certimate/internal/testutil/markettest"
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
@@ -128,6 +130,44 @@ func marketJobResult(t *testing.T, job *pluginhost.InstallJob) pluginhost.JobSta
 	}
 }
 
+func newLifecycleMarket(t *testing.T, root string, server *httptest.Server) (*pluginhost.MarketService, plugin.MarketSource) {
+	t.Helper()
+	ctx := t.Context()
+	pb := core.NewBaseApp(core.BaseAppConfig{DataDir: t.TempDir()})
+	if err := pb.Bootstrap(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = pb.ResetBootstrapState() })
+	if err := pb.RunAllMigrations(); err != nil {
+		t.Fatal(err)
+	}
+	source, err := plugin.ParseMarketSource("https://github.com/fixture/markets")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sources := repository.NewPluginMarketSources(pb)
+	if err := sources.Add(ctx, source); err != nil {
+		t.Fatal(err)
+	}
+	indexBase := strings.TrimSuffix(source.IndexURL(), "index.json")
+	transport := fixtureTransport(func(req *http.Request) (*http.Response, error) {
+		path, ok := strings.CutPrefix(req.URL.String(), indexBase)
+		if !ok {
+			return nil, fmt.Errorf("unexpected fixture catalog URL %s", req.URL)
+		}
+		request, err := http.NewRequestWithContext(req.Context(), req.Method, server.URL+"/"+path, nil)
+		if err != nil {
+			return nil, err
+		}
+		request.Header = req.Header.Clone()
+		return server.Client().Transport.RoundTrip(request)
+	})
+	return pluginhost.NewMarketService(pluginhost.MarketConfig{
+		Sources: sources, PluginDir: root, CatalogTransport: transport,
+		DownloadMirror: server.URL, CacheTTL: time.Nanosecond,
+	}), source
+}
+
 func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	const providerType = "e2e-market-lifecycle"
 	release := buildMarketRelease(t, providerType, "1.0.0", "")
@@ -165,8 +205,8 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 	previousReloader := pluginhost.GlobalReloader()
 	pluginhost.SetGlobalReloader(pluginhost.NewReloader(plugin.PluginConfig{PluginDir: root, CoreVersion: "0.4.28"}, catalog, slog.Default()))
 	t.Cleanup(func() { pluginhost.SetGlobalReloader(previousReloader) })
-	market := pluginhost.NewThirdPartyFixtureMarket(pluginhost.MarketConfig{PluginDir: root, IndexURL: server.URL + "/index.json", DownloadMirror: server.URL, CacheTTL: time.Nanosecond})
-	job, err := market.Install(context.Background(), providerType)
+	market, fixtureSource := newLifecycleMarket(t, root, server)
+	job, err := market.Install(context.Background(), providerType, fixtureSource.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +269,6 @@ func TestE2E_MarketInstallUpgradeRollbackAndDelete(t *testing.T) {
 		t.Fatalf("failed update changed access schema: %+v %v", preservedSchema, err)
 	}
 	metadata, err := plugin.ReadMarketMeta(root, providerType)
-	fixtureSource, _ := plugin.ParseMarketSource("https://github.com/fixture/markets")
 	if err != nil || metadata == nil || metadata.InstalledVersion != "1.0.0" || metadata.Origin() != fixtureSource {
 		t.Fatalf("failed update changed installed version: %+v %v", metadata, err)
 	}
@@ -327,22 +366,22 @@ func TestE2E_MarketDeleteRefusedWhileAccessReuserInstalled(t *testing.T) {
 	previous := pluginhost.GlobalReloader()
 	pluginhost.SetGlobalReloader(pluginhost.NewReloader(plugin.PluginConfig{PluginDir: root, CoreVersion: "0.4.28"}, catalog, slog.Default()))
 	t.Cleanup(func() { pluginhost.SetGlobalReloader(previous) })
-	market := pluginhost.NewThirdPartyFixtureMarket(pluginhost.MarketConfig{PluginDir: root, IndexURL: server.URL + "/index.json", DownloadMirror: server.URL, CacheTTL: time.Nanosecond})
+	market, source := newLifecycleMarket(t, root, server)
 
-	if job, err := market.Install(context.Background(), reuserType); err != nil {
+	if job, err := market.Install(context.Background(), reuserType, source.ID); err != nil {
 		t.Fatal(err)
 	} else if status := marketJobResult(t, job); status.State != pluginhost.JobFailed || !strings.Contains(status.Error, sharedAccess) {
 		t.Fatalf("reuser install before owner must fail naming the access type: %+v", status)
 	}
 
-	ownerJob, err := market.Install(context.Background(), ownerType)
+	ownerJob, err := market.Install(context.Background(), ownerType, source.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if status := marketJobResult(t, ownerJob); status.State != pluginhost.JobInstalled {
 		t.Fatalf("owner install failed: %+v", status)
 	}
-	reuserJob, err := market.Install(context.Background(), reuserType)
+	reuserJob, err := market.Install(context.Background(), reuserType, source.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -407,8 +446,8 @@ func TestE2E_MarketMissingReleaseFailsWithoutStoppingService(t *testing.T) {
 	previous := pluginhost.GlobalReloader()
 	pluginhost.SetGlobalReloader(pluginhost.NewReloader(plugin.PluginConfig{PluginDir: root}, catalog, slog.Default()))
 	t.Cleanup(func() { pluginhost.SetGlobalReloader(previous) })
-	market := pluginhost.NewThirdPartyFixtureMarket(pluginhost.MarketConfig{PluginDir: root, IndexURL: server.URL + "/index.json", DownloadMirror: server.URL, CacheTTL: time.Nanosecond})
-	job, err := market.Install(context.Background(), providerType)
+	market, source := newLifecycleMarket(t, root, server)
+	job, err := market.Install(context.Background(), providerType, source.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -425,7 +464,7 @@ func TestE2E_MarketMissingReleaseFailsWithoutStoppingService(t *testing.T) {
 	indexMu.Lock()
 	index = string(valid)
 	indexMu.Unlock()
-	retry, err := market.Install(context.Background(), providerType)
+	retry, err := market.Install(context.Background(), providerType, source.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -468,8 +507,8 @@ func TestE2E_MarketCannotReplaceManualPluginInAnotherDirectory(t *testing.T) {
 		}
 	})))
 	defer server.Close()
-	market := pluginhost.NewThirdPartyFixtureMarket(pluginhost.MarketConfig{PluginDir: root, IndexURL: server.URL + "/index.json", DownloadMirror: server.URL})
-	job, err := market.Install(context.Background(), providerType)
+	market, source := newLifecycleMarket(t, root, server)
+	job, err := market.Install(context.Background(), providerType, source.ID)
 	if err != nil {
 		t.Fatal(err)
 	}

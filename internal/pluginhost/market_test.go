@@ -24,7 +24,7 @@ import (
 	"time"
 
 	"github.com/certimate-go/certimate/internal/domain"
-	"github.com/certimate-go/certimate/internal/pluginhost/internal/markettest"
+	"github.com/certimate-go/certimate/internal/testutil/markettest"
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
@@ -32,14 +32,14 @@ func newTestService(t *testing.T, handler http.HandlerFunc) *MarketService {
 	t.Helper()
 	srv := httptest.NewServer(markettest.WithReleaseDetails(handler))
 	t.Cleanup(srv.Close)
-	return NewThirdPartyFixtureMarket(MarketConfig{
+	return newThirdPartyFixtureMarket(MarketConfig{
 		IndexURL:  srv.URL,
 		PluginDir: t.TempDir(),
 		CacheTTL:  time.Hour,
 	})
 }
 
-func NewThirdPartyFixtureMarket(config MarketConfig) *MarketService {
+func newThirdPartyFixtureMarket(config MarketConfig) *MarketService {
 	source, _ := plugin.ParseMarketSource("https://github.com/fixture/markets")
 	return newMarketService(config, source)
 }
@@ -300,7 +300,7 @@ func newZipTestService(t *testing.T, indexBody string, zipBytes []byte) *MarketS
 		}
 	})))
 	t.Cleanup(srv.Close)
-	return NewThirdPartyFixtureMarket(MarketConfig{
+	return newThirdPartyFixtureMarket(MarketConfig{
 		IndexURL:       srv.URL + "/index.json",
 		DownloadMirror: srv.URL,
 		PluginDir:      t.TempDir(),
