@@ -214,7 +214,7 @@ const CertificateList = () => {
             items: [
               {
                 key: "view",
-                label: t("certificate.action.view.menu"),
+                label: t("certificate.actions.view.menu"),
                 icon: (
                   <span className="anticon scale-125">
                     <IconBrowserShare size="1em" />
@@ -226,7 +226,7 @@ const CertificateList = () => {
               },
               {
                 key: "revoke",
-                label: t("certificate.action.revoke.menu"),
+                label: t("certificate.actions.revoke.menu"),
                 danger: true,
                 disabled: record.source !== CERTIFICATE_SOURCES.REQUEST || record.isRevoked,
                 icon: (
@@ -243,7 +243,7 @@ const CertificateList = () => {
               },
               {
                 key: "delete",
-                label: t("certificate.action.delete.menu"),
+                label: t("certificate.actions.delete.menu"),
                 danger: true,
                 icon: (
                   <span className="anticon scale-125">
@@ -409,8 +409,8 @@ const CertificateList = () => {
 
   const handleRecordRevokeClick = (certificate: CertificateListItem) => {
     modal.confirm({
-      title: <span className="text-error">{t("certificate.action.revoke.modal.title", { name: certificate.subjectAltNames })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.action.revoke.modal.content") }} />,
+      title: <span className="text-error">{t("certificate.actions.revoke.modal.title", { name: certificate.subjectAltNames })}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.actions.revoke.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
           <IconShieldCancel className="text-error" size="1em" />
@@ -436,8 +436,8 @@ const CertificateList = () => {
 
   const handleRecordDeleteClick = (certificate: CertificateListItem) => {
     modal.confirm({
-      title: <span className="text-error">{t("certificate.action.delete.modal.title", { name: certificate.subjectAltNames })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.action.delete.modal.content") }} />,
+      title: <span className="text-error">{t("certificate.actions.delete.modal.title", { name: certificate.subjectAltNames })}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -469,8 +469,8 @@ const CertificateList = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("certificate.action.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.action.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <span className="text-error">{t("certificate.actions.batch_delete.modal.title")}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -532,7 +532,7 @@ const CertificateList = () => {
               }}
               allowClear
               defaultValue={filters.keyword}
-              placeholder={t("certificate.action.search.input.placeholder")}
+              placeholder={t("certificate.actions.search.input.placeholder")}
               size="large"
               onSearch={handleSearch}
             />
@@ -568,7 +568,7 @@ const CertificateList = () => {
                       </Button>
                     ) : !isFiltered ? (
                       <Button icon={<IconExternalLink size="1.25em" />} type="primary" onClick={() => navigate("/workflows")}>
-                        {t("certificate.text.nodata_button")}
+                        {t("certificate.actions.goto_workflows.button")}
                       </Button>
                     ) : null
                   }

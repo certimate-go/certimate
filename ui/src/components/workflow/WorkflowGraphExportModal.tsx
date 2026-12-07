@@ -43,7 +43,7 @@ const WorkflowGraphExportModal = ({ afterClose, data, loading, trigger, ...props
         footer={null}
         loading={loading}
         open={open}
-        title={t("workflow.detail.design.action.export.modal.title")}
+        title={t("workflow.detail.design.actions.export.modal.title")}
         width="768px"
         onCancel={handleCancelClick}
       >

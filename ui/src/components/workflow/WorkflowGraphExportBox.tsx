@@ -110,14 +110,14 @@ const WorkflowGraphExportBox = ({ className, style, data }: WorkflowGraphExportB
 
   return (
     <Form className={className} style={style} layout="vertical">
-      <Form.Item className="mb-4" label={t("workflow.detail.design.action.export.form.format.label")}>
+      <Form.Item className="mb-4" label={t("workflow.detail.design.actions.export.form.format.label")}>
         <Radio.Group block value={format} onChange={(e) => setFormat(e.target.value)}>
           <Radio.Button value="yaml">YAML</Radio.Button>
           <Radio.Button value="json">JSON</Radio.Button>
         </Radio.Group>
       </Form.Item>
 
-      <Form.Item label={t("workflow.detail.design.action.export.form.content.label")}>
+      <Form.Item label={t("workflow.detail.design.actions.export.form.content.label")}>
         <div className="absolute -top-1.5 right-0 -translate-y-full">
           <Tooltip title={t("common.button.copy")}>
             <CopyToClipboard

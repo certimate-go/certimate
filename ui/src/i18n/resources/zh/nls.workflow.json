@@ -4,7 +4,6 @@
   "text": {
     "nodata": "暂无工作流",
     "nodata_description": "当前未找到工作流。请先创建。",
-    "nodata_button": "新建工作流",
     "unpublished_warning": "请先完成流程编排并发布更改",
     "running_prompt": "运行中……请稍后查看运行历史"
   },
@@ -14,7 +13,7 @@
     "subheading": "工作流是自动化流程的节点集合。当满足触发条件时，工作流开始顺序运行各节点以完成复杂的任务。"
   },
 
-  "action": {
+  "actions": {
     "search.input": {
       "placeholder": "按工作流名称搜索……"
     },
@@ -27,11 +26,11 @@
     "delete.menu": "删除工作流",
     "delete.modal": {
       "title": "删除「{{name}}」",
-      "content": "确定要删除该工作流吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "content": "<p>确定要删除该工作流吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "batch_delete.modal": {
-      "title": "删除工作流",
-      "content": "确定要删除这 {{count}} 个被选中的工作流吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "title": "批量删除工作流",
+      "content": "<p>确定要删除被选中的 {{count}} 个工作流吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "enable.button": "启用",
     "disable.button": "停用",
@@ -151,7 +150,7 @@
           }
         }
       },
-      "action": {
+      "actions": {
         "publish": {
           "button": "发布更改",
           "modal": {

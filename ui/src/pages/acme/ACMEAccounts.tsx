@@ -311,7 +311,7 @@ const ACMEAccounts = () => {
           extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
           action={
             <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={() => setImportOpen(true)}>
-              <span className="text-sm">{t("acme.accounts.actions.import.button")}</span>
+              <span className="text-sm">{t("acme.accounts.actions.create.button")}</span>
             </Button>
           }
         />
@@ -384,7 +384,7 @@ const ACMEAccounts = () => {
                           </Button>
                         )}
                         <Button ghost icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={() => setImportOpen(true)}>
-                          {t("acme.accounts.text.nodata_button")}
+                          {t("acme.accounts.actions.create.button")}
                         </Button>
                       </div>
                     )
@@ -421,6 +421,7 @@ const ACMEAccounts = () => {
               <ACMEAccountListItem
                 item={item}
                 index={index}
+                showAction={listSelectedRowKeys.length === 0}
                 onViewClick={() => handleRecordDetailClick(item)}
                 onExportClick={() => handleExport(item)}
                 onRotateClick={() => handleRotate(item)}
@@ -528,6 +529,7 @@ const ACMEAccounts = () => {
 
 const ACMEAccountListItem = ({
   item,
+  showAction,
   onViewClick,
   onExportClick,
   onRotateClick,
@@ -535,6 +537,7 @@ const ACMEAccountListItem = ({
 }: {
   item: ACMEAccountModel;
   index: number;
+  showAction: boolean;
   onViewClick: () => void;
   onExportClick: () => void;
   onRotateClick: () => void;
@@ -562,60 +565,62 @@ const ACMEAccountListItem = ({
         </div>
       </div>
       <div>
-        <Dropdown
-          menu={{
-            items: [
-              {
-                key: "view",
-                label: t("acme.accounts.actions.view.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconBrowserShare size="1em" />
-                  </span>
-                ),
-                onClick: onViewClick,
-              },
-              {
-                key: "export",
-                label: t("acme.accounts.actions.export.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconDownload size="1em" />
-                  </span>
-                ),
-                onClick: onExportClick,
-              },
-              {
-                key: "rotate",
-                label: <span className="text-warning">{t("acme.accounts.actions.rotate.menu")}</span>,
-                icon: (
-                  <span className="anticon scale-125 text-warning">
-                    <IconRefresh size="1em" />
-                  </span>
-                ),
-                onClick: onRotateClick,
-              },
-              {
-                type: "divider",
-              },
-              {
-                key: "delete",
-                label: t("acme.accounts.actions.delete.menu"),
-                danger: true,
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconTrash size="1em" />
-                  </span>
-                ),
-                onClick: onDeleteClick,
-              },
-            ],
-          }}
-          mouseEnterDelay={0.5}
-          trigger={["click", "hover"]}
-        >
-          <Button icon={<IconDots size="1.25em" />} type="text" />
-        </Dropdown>
+        {showAction && (
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: "view",
+                  label: t("acme.accounts.actions.view.menu"),
+                  icon: (
+                    <span className="anticon scale-125">
+                      <IconBrowserShare size="1em" />
+                    </span>
+                  ),
+                  onClick: onViewClick,
+                },
+                {
+                  key: "export",
+                  label: t("acme.accounts.actions.export.menu"),
+                  icon: (
+                    <span className="anticon scale-125">
+                      <IconDownload size="1em" />
+                    </span>
+                  ),
+                  onClick: onExportClick,
+                },
+                {
+                  key: "rotate",
+                  label: <span className="text-warning">{t("acme.accounts.actions.rotate.menu")}</span>,
+                  icon: (
+                    <span className="anticon scale-125 text-warning">
+                      <IconRefresh size="1em" />
+                    </span>
+                  ),
+                  onClick: onRotateClick,
+                },
+                {
+                  type: "divider",
+                },
+                {
+                  key: "delete",
+                  label: t("acme.accounts.actions.delete.menu"),
+                  danger: true,
+                  icon: (
+                    <span className="anticon scale-125">
+                      <IconTrash size="1em" />
+                    </span>
+                  ),
+                  onClick: onDeleteClick,
+                },
+              ],
+            }}
+            mouseEnterDelay={0.5}
+            trigger={["click", "hover"]}
+          >
+            <Button icon={<IconDots size="1.25em" />} type="text" />
+          </Dropdown>
+        )}
       </div>
     </div>
   );

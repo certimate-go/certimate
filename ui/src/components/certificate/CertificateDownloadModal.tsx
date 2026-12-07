@@ -53,11 +53,11 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
   const tableColumns: TableProps<TableRecord>["columns"] = [
     {
       key: "format",
-      title: t("certificate.action.download.modal.form.format.label"),
+      title: t("certificate.actions.download.modal.form.format.label"),
       render: (_, record) => (
         <div className="space-y-2">
-          <div>{t(`certificate.action.download.modal.form.format.option.${record.format.toLowerCase()}.label`)}</div>
-          <div>{t(`certificate.action.download.modal.form.format.option.${record.format.toLowerCase()}.description`)}</div>
+          <div>{t(`certificate.actions.download.modal.form.format.option.${record.format.toLowerCase()}.label`)}</div>
+          <div>{t(`certificate.actions.download.modal.form.format.option.${record.format.toLowerCase()}.description`)}</div>
         </div>
       ),
     },
@@ -83,7 +83,7 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
               formInst.resetFields();
             }}
           >
-            {t("certificate.action.download.modal.action.advanced.button")}
+            {t("certificate.actions.download.modal.actions.advanced.button")}
           </Button>
         </div>
       ),
@@ -100,18 +100,18 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
         <Form form={formInst} layout="vertical" {...formProps}>
           <div className="flex gap-x-4 not-md:flex-wrap">
             <div className="w-1/2 not-md:w-full">
-              <Form.Item name="pfxPassword" label={t("certificate.action.download.modal.form.pfx_password.label")}>
-                <Input placeholder={t("certificate.action.download.modal.form.pfx_password.placeholder")} />
+              <Form.Item name="pfxPassword" label={t("certificate.actions.download.modal.form.pfx_password.label")}>
+                <Input placeholder={t("certificate.actions.download.modal.form.pfx_password.placeholder")} />
               </Form.Item>
             </div>
             <div className="w-1/2 not-md:w-full">
-              <Form.Item name="pfxEncoder" label={t("certificate.action.download.modal.form.pfx_encoder.label")}>
+              <Form.Item name="pfxEncoder" label={t("certificate.actions.download.modal.form.pfx_encoder.label")}>
                 <Select
                   options={["LegacyRC2", "LegacyDES", "Modern2023", "Modern2026"].map((s) => ({
-                    label: t(`certificate.action.download.modal.form.pfx_encoder.option.${s.toLowerCase()}.label`),
+                    label: t(`certificate.actions.download.modal.form.pfx_encoder.option.${s.toLowerCase()}.label`),
                     value: s,
                   }))}
-                  placeholder={t("certificate.action.download.modal.form.pfx_encoder.placeholder")}
+                  placeholder={t("certificate.actions.download.modal.form.pfx_encoder.placeholder")}
                 />
               </Form.Item>
             </div>
@@ -126,20 +126,20 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
         <Form form={formInst} layout="vertical" {...formProps}>
           <div className="flex gap-x-4 not-md:flex-wrap">
             <div className="w-1/2 not-md:w-full">
-              <Form.Item name="jksAlias" label={t("certificate.action.download.modal.form.jks_alias.label")}>
-                <Input placeholder={t("certificate.action.download.modal.form.jks_alias.placeholder")} />
+              <Form.Item name="jksAlias" label={t("certificate.actions.download.modal.form.jks_alias.label")}>
+                <Input placeholder={t("certificate.actions.download.modal.form.jks_alias.placeholder")} />
               </Form.Item>
             </div>
             <div className="w-1/2 not-md:w-full">
-              <Form.Item name="jksKeypass" label={t("certificate.action.download.modal.form.jks_keypass.label")}>
-                <Input placeholder={t("certificate.action.download.modal.form.jks_keypass.placeholder")} />
+              <Form.Item name="jksKeypass" label={t("certificate.actions.download.modal.form.jks_keypass.label")}>
+                <Input placeholder={t("certificate.actions.download.modal.form.jks_keypass.placeholder")} />
               </Form.Item>
             </div>
           </div>
           <div className="flex gap-x-4 not-md:flex-wrap">
             <div className="w-1/2 not-md:w-full">
-              <Form.Item name="jksStorepass" label={t("certificate.action.download.modal.form.jks_storepass.label")}>
-                <Input placeholder={t("certificate.action.download.modal.form.jks_storepass.placeholder")} />
+              <Form.Item name="jksStorepass" label={t("certificate.actions.download.modal.form.jks_storepass.label")}>
+                <Input placeholder={t("certificate.actions.download.modal.form.jks_storepass.placeholder")} />
               </Form.Item>
             </div>
           </div>
@@ -181,7 +181,7 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
         destroyOnHidden
         footer={null}
         open={open}
-        title={t("certificate.action.download.modal.title")}
+        title={t("certificate.actions.download.modal.title")}
         width="768px"
         onCancel={handleCancelClick}
       >

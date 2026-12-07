@@ -58,12 +58,12 @@ const WorkflowGraphImportModal = ({ afterClose, trigger, onCancel, onOk, ...prop
           <Flex className="px-2" justify="end" gap="small">
             <Button onClick={handleCancelClick}>{t("common.button.cancel")}</Button>
             <Button type="primary" onClick={handleOkClick}>
-              {t("workflow.detail.design.action.import.modal.ok_button")}
+              {t("workflow.detail.design.actions.import.modal.ok_button")}
             </Button>
           </Flex>
         }
         open={open}
-        title={t("workflow.detail.design.action.import.modal.title")}
+        title={t("workflow.detail.design.actions.import.modal.title")}
         width="768px"
         onCancel={handleCancelClick}
       >

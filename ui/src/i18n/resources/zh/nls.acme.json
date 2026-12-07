@@ -26,15 +26,14 @@
     "subheading": "管理用于通过 ACME v2 API（RFC 8555）自动化签发证书的账户信息及私钥。",
     "text": {
       "nodata": "暂无账户",
-      "nodata_description": "当前未找到账户。申请证书时会自动创建账户，也可手动导入。",
-      "nodata_button": "导入账户"
+      "nodata_description": "当前未找到账户。申请证书时会自动创建账户，也可手动导入。"
     },
     "actions": {
       "search.input": {
         "placeholder": "按 ID、邮箱或 Account URL 搜索……"
       },
       "search.filter.ca.placeholder": "全部证书颁发机构",
-      "import.button": "导入账户",
+      "create.button": "导入账户",
       "view.menu": "查看详情",
       "view.modal": {
         "title": "ACME 账户"

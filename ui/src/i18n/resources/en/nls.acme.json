@@ -26,15 +26,14 @@
     "subheading": "Manage the account private keys used for automated certificate issuance via the ACME v2 API (RFC 8555).",
     "text": {
       "nodata": "No accounts",
-      "nodata_description": "It looks like you don't have any accounts. An account will be created when requesting certificates, or you can import an existing one.",
-      "nodata_button": "Import account"
+      "nodata_description": "It looks like you don't have any accounts. An account will be created when requesting certificates, or you can import an existing one."
     },
     "actions": {
       "search.input": {
         "placeholder": "Search by ID, email or account URL ..."
       },
       "search.filter.ca.placeholder": "All certificate authorities",
-      "import.button": "Import account",
+      "create.button": "Import account",
       "view.menu": "View details",
       "view.modal": {
         "title": "ACME account"
@@ -44,11 +43,11 @@
       "delete.menu": "Delete",
       "delete.modal": {
         "title": "Delete \"{{name}}\"",
-        "content": "<p>Are you sure want to delete this account?</p><p>This may cause the related ACME EAB and DNS-PERSIST-01 information to fail.</p><p>This action cannot be undone.</p>"
+        "content": "<p>Are you sure want to delete this account?</p><p>This may cause the related ACME EAB and DNS-PERSIST-01 information to fail.</p><p>Attention, this action cannot be undone.</p>"
       },
       "batch_delete.modal": {
-        "title": "Batch deletion of accounts",
-        "content": "<p>Are you sure want to delete these {{count}} selected accounts?</p><p>This may cause the related ACME EAB and DNS-PERSIST-01 information to fail.</p><p>This action cannot be undone.</p>"
+        "title": "Batch delete accounts",
+        "content": "<p>Are you sure want to delete these {{count}} selected accounts?</p><p>This may cause the related ACME EAB and DNS-PERSIST-01 information to fail.</p><p>Attention, this action cannot be undone.</p>"
       }
     },
     "props": {

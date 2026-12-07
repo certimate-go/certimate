@@ -62,8 +62,8 @@ const PresetListWorkflowTemplates = () => {
 
   const handleDeleteClick = (template: WorkflowTemplateModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("preset.action.delete.modal.title", { name: template.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("preset.action.delete.modal.content") }} />,
+      title: <span className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />

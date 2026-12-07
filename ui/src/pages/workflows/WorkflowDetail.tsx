@@ -72,8 +72,8 @@ const WorkflowDetail = () => {
     const { promise, resolve } = Promise.withResolvers();
     if (workflow.hasDraft) {
       modal.confirm({
-        title: t("workflow.action.execute.modal.title"),
-        content: t("workflow.action.execute.modal.content"),
+        title: t("workflow.actions.execute.modal.title"),
+        content: t("workflow.actions.execute.modal.content"),
         onOk: () => resolve(void 0),
       });
     } else {
@@ -120,7 +120,7 @@ const WorkflowDetail = () => {
             action={
               <Show when={initialized}>
                 <Button className="flex-1 sm:flex-none" size="large" onClick={handleActiveClick}>
-                  {workflow.enabled ? t("workflow.action.disable.button") : t("workflow.action.enable.button")}
+                  {workflow.enabled ? t("workflow.actions.disable.button") : t("workflow.actions.enable.button")}
                 </Button>
                 <Button
                   className="flex-1 sm:flex-none"
@@ -131,7 +131,7 @@ const WorkflowDetail = () => {
                   type="primary"
                   onClick={handleRunClick}
                 >
-                  {t("workflow.action.execute.button")}
+                  {t("workflow.actions.execute.button")}
                 </Button>
               </Show>
             }

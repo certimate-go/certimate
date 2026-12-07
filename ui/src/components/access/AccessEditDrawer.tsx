@@ -195,11 +195,11 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
                   loading={isTesting}
                   onClick={handleTestPushClick}
                 >
-                  {t("access.action.test_notify.button")}
+                  {t("access.actions.test_notify.button")}
                 </Button>
               ) : connTest.supported ? (
                 <Button className="max-sm:invisible" disabled={loading} loading={connTest.testing} onClick={connTest.run}>
-                  {t("access.action.test_conn.button")}
+                  {t("access.actions.test_conn.button")}
                 </Button>
               ) : null}
               <Flex className="ml-auto" gap="small">
@@ -241,7 +241,7 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
         title={
           <Flex align="center" justify="space-between" gap="small">
             <div className="flex-1 truncate">
-              {mode === "modify" && !!data?.id ? t("access.action.modify.modal.title") + ` #${data.id}` : t(`access.action.${mode}.modal.title`)}
+              {mode === "modify" && !!data?.id ? t("access.actions.modify.modal.title") + ` #${data.id}` : t(`access.actions.${mode}.modal.title`)}
             </div>
             <Button
               className="ant-drawer-close"
@@ -320,8 +320,10 @@ const useDrawer = () => {
       return {
         safeUpdate: ({ data, loading }: { data?: NonNullable<DataType>; loading?: boolean }) => {
           if (data != null) {
-            if (data.id !== getData()?.id) return; // 确保数据不脏读
-
+            if (data.id !== getData()?.id) {
+              console.warn(`[certimate] dirty data update (expected: ${getData()?.id}, actual: ${data.id})`);
+              return;
+            }
             setData(data);
           }
 

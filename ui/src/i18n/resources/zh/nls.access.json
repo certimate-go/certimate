@@ -1,15 +1,17 @@
 {
   "$ns": "access",
+
   "text": {
     "nodata": "暂无授权",
-    "nodata_description": "当前未找到授权信息。请先创建。",
-    "nodata_button": "新建授权"
+    "nodata_description": "当前未找到授权信息。请先创建。"
   },
+
   "page": {
     "heading": "授权凭据",
     "subheading": "授权凭据存储有用于访问特定第三方应用程序或服务的身份验证信息（如账号密码、接口密钥、API 令牌等）。"
   },
-  "action": {
+
+  "actions": {
     "search.input": {
       "placeholder": "按授权名称搜索……"
     },
@@ -28,15 +30,16 @@
     "delete.menu": "删除授权",
     "delete.modal": {
       "title": "删除「{{name}}」",
-      "content": "确定要删除该授权吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "content": "<p>确定要删除该授权吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "batch_delete.modal": {
-      "title": "删除授权",
-      "content": "确定要删除这 {{count}} 个被选中的授权吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "title": "批量删除授权",
+      "content": "<p>确定要删除被选中的 {{count}} 个授权吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "test_notify.button": "测试通知",
     "test_conn.button": "测试连接"
   },
+
   "test": {
     "status": {
       "passed": "连接测试通过",
@@ -82,6 +85,7 @@
       "inconclusive": "本次测试未能判断凭据是否有效。"
     }
   },
+
   "props": {
     "name": "名称",
     "provider": {
@@ -101,10 +105,12 @@
     "created_at": "创建时间",
     "updated_at": "更新时间"
   },
+
   "new": {
     "heading": "新建授权",
     "subheading": "使用此授权访问特定的第三方应用程序或服务。"
   },
+
   "form": {
     "name": {
       "label": "名称",

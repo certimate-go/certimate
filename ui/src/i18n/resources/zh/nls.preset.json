@@ -10,7 +10,7 @@
     "subheading": "预设模板代表一组可复用的数据片段，可以快速填充特定表单。"
   },
 
-  "action": {
+  "actions": {
     "create.button": "新建模板",
     "create.modal": {
       "title": "新建模板"
@@ -22,7 +22,7 @@
     "delete.menu": "删除模板",
     "delete.modal": {
       "title": "删除「{{name}}」",
-      "content": "确定要删除该模板吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "content": "<p>确定要删除该模板吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     }
   },
 

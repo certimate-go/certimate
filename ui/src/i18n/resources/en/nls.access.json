@@ -1,15 +1,17 @@
 {
   "$ns": "access",
+
   "text": {
     "nodata": "No credentials",
-    "nodata_description": "It looks like you don't have any credentials. Get started by adding one.",
-    "nodata_button": "Create credential"
+    "nodata_description": "It looks like you don't have any credentials. Get started by adding one."
   },
+
   "page": {
     "heading": "Credentials",
     "subheading": "Credentials store authentication information (username and password, API key, tokens, etc.) to connect with specific third-party apps and services."
   },
-  "action": {
+
+  "actions": {
     "search.input": {
       "placeholder": "Search by credential name ..."
     },
@@ -28,15 +30,16 @@
     "delete.menu": "Delete",
     "delete.modal": {
       "title": "Delete \"{{name}}\"",
-      "content": "Are you sure want to delete this credential? <br>This action cannot be undone."
+      "content": "<p>Are you sure want to delete this credential?</p><p>Attention, this action cannot be undone.</p>"
     },
     "batch_delete.modal": {
-      "title": "Delete credentials",
-      "content": "Are you sure want to delete these {{count}} selected credentials? <br>This action cannot be undone."
+      "title": "Batch delete credentials",
+      "content": "<p>Are you sure want to delete these {{count}} selected credentials?</p><p>Attention, this action cannot be undone.</p>"
     },
     "test_notify.button": "Test notify",
     "test_conn.button": "Test connection"
   },
+
   "test": {
     "status": {
       "passed": "Connection test passed",
@@ -82,6 +85,7 @@
       "inconclusive": "This run could not determine whether the credential is valid."
     }
   },
+
   "props": {
     "name": "Name",
     "provider": {
@@ -101,10 +105,12 @@
     "created_at": "Created at",
     "updated_at": "Updated at"
   },
+
   "new": {
     "heading": "Create Credential",
     "subheading": "Use this credential to connect with specific third-party apps and services."
   },
+
   "form": {
     "name": {
       "label": "Name",

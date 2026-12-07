@@ -4,7 +4,6 @@
   "text": {
     "nodata": "No workflows",
     "nodata_description": "It looks like you don't have any workflows. Get started by adding one.",
-    "nodata_button": "Create workflow",
     "unpublished_warning": "Please complete the orchestration and publish the changes first",
     "running_prompt": "Running... Please check the history later"
   },
@@ -14,7 +13,7 @@
     "subheading": "Workflows are collections of nodes that automate a process. Workflows begin execution when a trigger condition occurs and execute sequentially to achieve complex tasks."
   },
 
-  "action": {
+  "actions": {
     "search.input": {
       "placeholder": "Search by workflow name ..."
     },
@@ -27,11 +26,11 @@
     "delete.menu": "Delete",
     "delete.modal": {
       "title": "Delete \"{{name}}\"",
-      "content": "Are you sure want to delete this workflow? <br>This action cannot be undone."
+      "content": "<p>Are you sure want to delete this workflow?</p><p>Attention, this action cannot be undone.</p>"
     },
     "batch_delete.modal": {
-      "title": "Delete workflows",
-      "content": "Are you sure want to delete these {{count}} selected workflows? <br>This action cannot be undone."
+      "title": "Batch delete workflows",
+      "content": "<p>Are you sure want to delete these {{count}} selected workflows?</p><p>Attention, this action cannot be undone.</p>"
     },
     "enable.button": "Activate",
     "disable.button": "Deactivate",
@@ -152,7 +151,7 @@
           }
         }
       },
-      "action": {
+      "actions": {
         "publish": {
           "button": "Publish",
           "modal": {

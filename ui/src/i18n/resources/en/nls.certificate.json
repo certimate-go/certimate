@@ -3,9 +3,8 @@
 
   "text": {
     "nodata": "No Certificates",
-    "no_matches": "No certificates match these filters",
     "nodata_description": "It looks like you don't have any certificates. Get started by running a workflow.",
-    "nodata_button": "Go to workflows"
+    "no_matches": "No certificates match these filters"
   },
 
   "page": {
@@ -13,10 +12,11 @@
     "subheading": "SSL certificates contain the website's public key and the website's identity, along with related information. They are generated from the execution output of workflows."
   },
 
-  "action": {
+  "actions": {
     "search.input": {
       "placeholder": "Search by certificate name or serial number ..."
     },
+    "goto_workflows.button": "Go to workflows",
     "view.menu": "View details",
     "revoke.menu": "Revoke",
     "revoke.modal": {
@@ -26,11 +26,11 @@
     "delete.menu": "Delete",
     "delete.modal": {
       "title": "Delete \"{{name}}\"",
-      "content": "Are you sure want to delete this certificate? <br>This action cannot be undone."
+      "content": "<p>Are you sure want to delete this certificate?</p><p>Attention, this action cannot be undone.</p>"
     },
     "batch_delete.modal": {
-      "title": "Delete certificates",
-      "content": "Are you sure want to delete these {{count}} selected certificates? <br>This action cannot be undone."
+      "title": "Batch delete certificates",
+      "content": "<p>Are you sure want to delete these {{count}} selected certificates?</p><p>Attention, this action cannot be undone.</p>"
     },
     "download.modal": {
       "title": "Download certificate",
@@ -87,7 +87,7 @@
           "placeholder": "Please enter JKS store password"
         }
       },
-      "action": {
+      "actions": {
         "advanced.button": "Advanced"
       }
     }

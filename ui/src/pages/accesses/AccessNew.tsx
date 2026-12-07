@@ -131,7 +131,7 @@ const AccessNew = () => {
           <Flex gap="small">
             {connTest.supported ? (
               <Button disabled={formPending} loading={connTest.testing} onClick={connTest.run}>
-                {t("access.action.test_conn.button")}
+                {t("access.actions.test_conn.button")}
               </Button>
             ) : null}
             <Button type="primary" onClick={handleSubmitClick}>

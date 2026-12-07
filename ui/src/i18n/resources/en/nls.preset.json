@@ -10,7 +10,7 @@
     "subheading": "Presets are a set of reusable data snippets, for filling forms conveniently."
   },
 
-  "action": {
+  "actions": {
     "create.button": "Create preset",
     "create.modal": {
       "title": "Create preset"
@@ -22,7 +22,7 @@
     "delete.menu": "Delete",
     "delete.modal": {
       "title": "Delete \"{{name}}\"",
-      "content": "Are you sure want to delete this preset? <br>This action cannot be undone."
+      "content": "<p>Are you sure want to delete this preset?</p><p>Attention, This action cannot be undone.</p>"
     }
   },
 

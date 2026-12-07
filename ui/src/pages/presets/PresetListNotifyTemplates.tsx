@@ -63,8 +63,8 @@ const PresetListNotifyTemplates = () => {
 
   const handleRecordDeleteClick = (template: PresetTemplate, index: number) => {
     modal.confirm({
-      title: <span className="text-error">{t("preset.action.delete.modal.title", { name: template.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("preset.action.delete.modal.content") }} />,
+      title: <span className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -123,7 +123,7 @@ const PresetListNotifyTemplates = () => {
           >
             <div className="flex size-full flex-col items-center justify-center gap-4 py-4">
               <IconPlus size={36} stroke="1" />
-              <div>{t("preset.action.create.button")}</div>
+              <div>{t("preset.actions.create.button")}</div>
             </div>
           </Card>
         </div>
@@ -143,7 +143,7 @@ const PresetListNotifyTemplates = () => {
                     items: [
                       {
                         key: "edit",
-                        label: t("preset.action.modify.menu"),
+                        label: t("preset.actions.modify.menu"),
                         icon: (
                           <span className="anticon scale-125">
                             <IconEdit size="1em" />
@@ -159,7 +159,7 @@ const PresetListNotifyTemplates = () => {
                       },
                       {
                         key: "delete",
-                        label: t("preset.action.delete.menu"),
+                        label: t("preset.actions.delete.menu"),
                         danger: true,
                         icon: (
                           <span className="anticon scale-125">
@@ -306,7 +306,7 @@ const InternalEditDrawer = ({
       okText={mode === "create" ? t("common.button.create") : mode === "modify" ? t("common.button.save") : void 0}
       open={open}
       preserve={false}
-      title={mode === "create" ? t("preset.action.create.modal.title") : mode === "modify" ? t("preset.action.modify.modal.title") : void 0}
+      title={mode === "create" ? t("preset.actions.create.modal.title") : mode === "modify" ? t("preset.actions.modify.modal.title") : void 0}
       validateTrigger="onSubmit"
       onFinish={handleFormFinish}
       onOpenChange={props.onOpenChange}

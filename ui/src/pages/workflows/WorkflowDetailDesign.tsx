@@ -65,8 +65,8 @@ const WorkflowDetailDesign = () => {
 
   const handleRollbackClick = () => {
     modal.confirm({
-      title: t("workflow.detail.design.action.rollback.modal.title"),
-      content: t("workflow.detail.design.action.rollback.modal.content"),
+      title: t("workflow.detail.design.actions.rollback.modal.title"),
+      content: t("workflow.detail.design.actions.rollback.modal.content"),
       onOk: async () => {
         try {
           await workflowStore.rollback();
@@ -87,8 +87,8 @@ const WorkflowDetailDesign = () => {
     }
 
     modal.confirm({
-      title: t("workflow.detail.design.action.publish.modal.title"),
-      content: t("workflow.detail.design.action.publish.modal.content"),
+      title: t("workflow.detail.design.actions.publish.modal.title"),
+      content: t("workflow.detail.design.actions.publish.modal.content"),
       onOk: async () => {
         try {
           await workflowStore.publish();
@@ -186,7 +186,7 @@ const WorkflowDetailDesign = () => {
                     }}
                   >
                     <Button disabled={workflowPublishDisabled} ghost type="primary" onClick={handlePublishClick}>
-                      {t("workflow.detail.design.action.publish.button")}
+                      {t("workflow.detail.design.actions.publish.button")}
                     </Button>
                     <Dropdown
                       menu={{
@@ -194,7 +194,7 @@ const WorkflowDetailDesign = () => {
                           {
                             key: "rollback",
                             disabled: workflowRollbackDisabled,
-                            label: t("workflow.detail.design.action.rollback.button"),
+                            label: t("workflow.detail.design.actions.rollback.button"),
                             icon: <IconArrowBackUp size="1.25em" />,
                             onClick: handleRollbackClick,
                           },
@@ -204,13 +204,13 @@ const WorkflowDetailDesign = () => {
                           // },
                           // {
                           //   key: "saveAsTemplate",
-                          //   label: t("workflow.detail.design.action.save_as_template.button"),
+                          //   label: t("workflow.detail.design.actions.save_as_template.button"),
                           //   icon: <IconDeviceFloppy size="1.25em" />,
                           //   onClick: handleSaveAsTemplateClick,
                           // },
                           // {
                           //   key: "updateTemplate",
-                          //   label: t("workflow.detail.design.action.update_template.button"),
+                          //   label: t("workflow.detail.design.actions.update_template.button"),
                           //   icon: <IconFileDatabase size="1.25em" />,
                           //   onClick: handleUpdateTemplateClick,
                           // },
@@ -219,13 +219,13 @@ const WorkflowDetailDesign = () => {
                           },
                           {
                             key: "import",
-                            label: t("workflow.detail.design.action.import.button"),
+                            label: t("workflow.detail.design.actions.import.button"),
                             icon: <IconTransferIn size="1.25em" />,
                             onClick: handleImportClick,
                           },
                           {
                             key: "export",
-                            label: t("workflow.detail.design.action.export.button"),
+                            label: t("workflow.detail.design.actions.export.button"),
                             icon: <IconTransferOut size="1.25em" />,
                             onClick: handleExportClick,
                           },

@@ -131,7 +131,7 @@ const WorkflowDetailRuns = () => {
               items: [
                 {
                   key: "view",
-                  label: t("workflow_run.action.view.menu"),
+                  label: t("workflow_run.actions.view.menu"),
                   icon: (
                     <span className="anticon scale-125">
                       <IconBrowserShare size="1em" />
@@ -143,7 +143,7 @@ const WorkflowDetailRuns = () => {
                 },
                 {
                   key: "cancel",
-                  label: <span style={{ color: cancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.action.cancel.menu")}</span>,
+                  label: <span style={{ color: cancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>,
                   icon: (
                     <span className="anticon scale-125">
                       <IconPlayerPause size="1em" color={cancelDisabled ? void 0 : "var(--color-warning)"} />
@@ -159,7 +159,7 @@ const WorkflowDetailRuns = () => {
                 },
                 {
                   key: "delete",
-                  label: t("workflow_run.action.delete.menu"),
+                  label: t("workflow_run.actions.delete.menu"),
                   icon: (
                     <span className="anticon scale-125">
                       <IconTrash size="1em" />
@@ -292,8 +292,8 @@ const WorkflowDetailRuns = () => {
 
   const handleRecordCancelClick = (workflowRun: WorkflowRunModel) => {
     modal.confirm({
-      title: t("workflow_run.action.cancel.modal.title"),
-      content: t("workflow_run.action.cancel.modal.content"),
+      title: t("workflow_run.actions.cancel.modal.title"),
+      content: t("workflow_run.actions.cancel.modal.content"),
       onOk: async () => {
         try {
           const resp = await cancelWorkflowRun(workflow.id, workflowRun.id);
@@ -310,8 +310,8 @@ const WorkflowDetailRuns = () => {
 
   const handleRecordDeleteClick = (workflowRun: WorkflowRunModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("workflow_run.action.delete.modal.title", { name: `#${workflowRun.id}` })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow_run.action.delete.modal.content") }} />,
+      title: <span className="text-error">{t("workflow_run.actions.delete.modal.title", { name: `#${workflowRun.id}` })}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -341,8 +341,8 @@ const WorkflowDetailRuns = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("workflow_run.action.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow_run.action.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <span className="text-error">{t("workflow_run.actions.batch_delete.modal.title")}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />

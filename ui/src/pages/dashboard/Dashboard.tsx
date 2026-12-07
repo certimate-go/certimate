@@ -430,7 +430,7 @@ const WorkflowRunHistoryTable = ({ className, style }: { className?: string; sty
             <Empty
               className="py-24"
               title={loadError ? t("common.text.nodata_failed") : t("common.text.nodata")}
-              description={loadError ? unwrapErrMsg(loadError) : t("dashboard.recent_workflow_runs.nodata.description")}
+              description={loadError ? unwrapErrMsg(loadError) : t("dashboard.recent_workflow_runs.nodata_description")}
               icon={<IconHistory size={24} />}
               extra={
                 loadError ? (

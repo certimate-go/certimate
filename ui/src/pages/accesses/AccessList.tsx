@@ -108,7 +108,7 @@ const AccessList = () => {
             items: [
               {
                 key: "edit",
-                label: t("access.action.modify.menu"),
+                label: t("access.actions.modify.menu"),
                 icon: (
                   <span className="anticon scale-125">
                     <IconEdit size="1em" />
@@ -120,7 +120,7 @@ const AccessList = () => {
               },
               {
                 key: "duplicate",
-                label: t("access.action.duplicate.menu"),
+                label: t("access.actions.duplicate.menu"),
                 icon: (
                   <span className="anticon scale-125">
                     <IconCopy size="1em" />
@@ -135,7 +135,7 @@ const AccessList = () => {
               },
               {
                 key: "delete",
-                label: t("access.action.delete.menu"),
+                label: t("access.actions.delete.menu"),
                 danger: true,
                 icon: (
                   <span className="anticon scale-125">
@@ -303,8 +303,8 @@ const AccessList = () => {
 
   const handleRecordDeleteClick = async (access: AccessModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("access.action.delete.modal.title", { name: access.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("access.action.delete.modal.content") }} />,
+      title: <span className="text-error">{t("access.actions.delete.modal.title", { name: access.name })}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("access.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -332,8 +332,8 @@ const AccessList = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("access.action.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("access.action.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <span className="text-error">{t("access.actions.batch_delete.modal.title")}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("access.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -366,7 +366,7 @@ const AccessList = () => {
           extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
           action={
             <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
-              <span className="text-sm">{t("access.action.create.button")}</span>
+              <span className="text-sm">{t("access.actions.create.button")}</span>
             </Button>
           }
         />
@@ -381,7 +381,7 @@ const AccessList = () => {
               }}
               allowClear
               defaultValue={filters["keyword"] as string}
-              placeholder={t("access.action.search.input.placeholder")}
+              placeholder={t("access.actions.search.input.placeholder")}
               size="large"
               onSearch={handleSearch}
             />
@@ -433,7 +433,7 @@ const AccessList = () => {
                       </Button>
                     ) : (
                       <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleCreateClick}>
-                        {t("access.text.nodata_button")}
+                        {t("access.actions.create.button")}
                       </Button>
                     )
                   }

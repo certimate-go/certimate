@@ -183,7 +183,7 @@ const WorkflowList = () => {
             items: [
               {
                 key: "modify",
-                label: t("workflow.action.modify.menu"),
+                label: t("workflow.actions.modify.menu"),
                 icon: (
                   <span className="anticon scale-125">
                     <IconEdit size="1em" />
@@ -195,7 +195,7 @@ const WorkflowList = () => {
               },
               {
                 key: "duplicate",
-                label: t("workflow.action.duplicate.menu"),
+                label: t("workflow.actions.duplicate.menu"),
                 icon: (
                   <span className="anticon scale-125">
                     <IconCopy size="1em" />
@@ -207,7 +207,7 @@ const WorkflowList = () => {
               },
               {
                 key: "execute",
-                label: t("workflow.action.execute.menu"),
+                label: t("workflow.actions.execute.menu"),
                 icon: (
                   <span className="anticon scale-125">
                     <IconPlayerPlay size="1em" />
@@ -223,7 +223,7 @@ const WorkflowList = () => {
               },
               {
                 key: "delete",
-                label: t("workflow.action.delete.menu"),
+                label: t("workflow.actions.delete.menu"),
                 danger: true,
                 icon: (
                   <span className="anticon scale-125">
@@ -418,8 +418,8 @@ const WorkflowList = () => {
 
   const handleRecordDeleteClick = (workflow: WorkflowModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("workflow.action.delete.modal.title", { name: workflow.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow.action.delete.modal.content") }} />,
+      title: <span className="text-error">{t("workflow.actions.delete.modal.title", { name: workflow.name })}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("workflow.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -449,8 +449,8 @@ const WorkflowList = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("workflow.action.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow.action.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <span className="text-error">{t("workflow.actions.batch_delete.modal.title")}</span>,
+      content: <span dangerouslySetInnerHTML={{ __html: t("workflow.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash className="text-error" size="1em" />
@@ -503,7 +503,7 @@ const WorkflowList = () => {
           }
           action={
             <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
-              <span className="text-sm">{t("workflow.action.create.button")}</span>
+              <span className="text-sm">{t("workflow.actions.create.button")}</span>
             </Button>
           }
         />
@@ -533,7 +533,7 @@ const WorkflowList = () => {
               }}
               allowClear
               defaultValue={filters["keyword"] as string}
-              placeholder={t("workflow.action.search.input.placeholder")}
+              placeholder={t("workflow.actions.search.input.placeholder")}
               size="large"
               onSearch={handleSearch}
             />
@@ -561,7 +561,7 @@ const WorkflowList = () => {
                       </Button>
                     ) : (
                       <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleCreateClick}>
-                        {t("workflow.text.nodata_button")}
+                        {t("workflow.actions.create.button")}
                       </Button>
                     )
                   }
@@ -671,7 +671,7 @@ const InternalDuplicateDrawer = ({
       okText={t("common.button.create")}
       open={open}
       preserve={false}
-      title={t("workflow.action.create.modal.title")}
+      title={t("workflow.actions.create.modal.title")}
       trigger={trigger}
       validateTrigger="onSubmit"
       onFinish={handleFormFinish}

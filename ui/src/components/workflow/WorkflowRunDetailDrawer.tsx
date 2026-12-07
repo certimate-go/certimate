@@ -96,8 +96,10 @@ const useDrawer = () => {
       return {
         safeUpdate: ({ data, loading }: { data?: NonNullable<DataType>; loading?: boolean }) => {
           if (data != null) {
-            if (data.id !== getData()?.id) return; // 确保数据不脏读
-
+            if (data.id !== getData()?.id) {
+              console.warn(`[certimate] dirty data update (expected: ${getData()?.id}, actual: ${data.id})`);
+              return;
+            }
             setData(data);
           }
 

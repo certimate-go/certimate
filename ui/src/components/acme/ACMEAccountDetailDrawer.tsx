@@ -219,6 +219,9 @@ const useDrawer = () => {
         },
       };
     },
+    close: () => {
+      setOpen(false);
+    },
   };
 };
 

@@ -3,9 +3,8 @@
 
   "text": {
     "nodata": "暂无证书",
-    "no_matches": "没有符合筛选条件的证书",
     "nodata_description": "当前未找到证书。请先运行一个工作流。",
-    "nodata_button": "前往工作流"
+    "no_matches": "没有符合筛选条件的证书"
   },
 
   "page": {
@@ -13,10 +12,11 @@
     "subheading": "SSL 证书中包含网站的公钥和网站标识以及其他相关信息。它们来自于工作流的运行输出。"
   },
 
-  "action": {
+  "actions": {
     "search.input": {
       "placeholder": "按证书名称或序列号搜索……"
     },
+    "goto_workflows.button": "前往工作流",
     "view.menu": "查看详情",
     "revoke.menu": "吊销证书",
     "revoke.modal": {
@@ -26,11 +26,11 @@
     "delete.menu": "删除证书",
     "delete.modal": {
       "title": "删除「{{name}}」",
-      "content": "确定要删除该证书吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "content": "<p>确定要删除该证书吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "batch_delete.modal": {
-      "title": "删除证书",
-      "content": "确定要删除这 {{count}} 个被选中的证书吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "title": "批量删除证书",
+      "content": "<p>确定要删除被选中的 {{count}} 个证书吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "download.modal": {
       "title": "下载证书",
@@ -87,7 +87,7 @@
           "placeholder": "请输入 JKS 密钥库存储口令"
         }
       },
-      "action": {
+      "actions": {
         "advanced.button": "高级"
       }
     }

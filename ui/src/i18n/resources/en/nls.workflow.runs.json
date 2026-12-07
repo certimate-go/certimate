@@ -8,9 +8,9 @@
     "cancellation_warning": "If the process is unexpectedly terminated or the server times out, you can manually cancel long-hanging runs to prevent blocking subsequent executions."
   },
 
-  "action": {
+  "actions": {
     "view.menu": "View details",
-    "cancel.menu": "Cancel",
+    "cancel.menu": "Cancel running",
     "cancel.modal": {
       "title": "Cancel workflow run",
       "content": "Are you sure to cancel this run?"
@@ -18,11 +18,11 @@
     "delete.menu": "Delete",
     "delete.modal": {
       "title": "Delete \"{{name}}\"",
-      "content": "Are you sure want to delete this workflow run? <br>This action cannot be undone."
+      "content": "<p>Are you sure want to delete this workflow run?</p><p>This will only delete the execution result and will not affect the requested certificates. But it may cause the next workflow run to trigger re-application or re-deployment of certificates due to the inability to find the previous execution result.</p><p>Attention, this action cannot be undone.</p>"
     },
     "batch_delete.modal": {
-      "title": "Delete workflow runs",
-      "content": "Are you sure want to delete these {{count}} selected workflow runs? <br>This action cannot be undone."
+      "title": "Batch delete workflow runs",
+      "content": "<p>Are you sure want to delete these {{count}} selected workflow runs?</p><p>This will only delete the execution results and will not affect the requested certificates. But it may cause the next workflow run to trigger re-application or re-deployment of certificates due to the inability to find the previous execution result.</p><p>Attention, this action cannot be undone.</p>"
     }
   },
 
