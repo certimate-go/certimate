@@ -43,6 +43,10 @@ type Deployer struct {
 	sdkCertmgr core.Certmgr
 }
 
+type listDomainRawOutput struct {
+	Data []map[string]interface{}
+}
+
 var _ Provider = (*Deployer)(nil)
 
 func NewDeployer(config *DeployerConfig) (*Deployer, error) {
@@ -121,7 +125,8 @@ func (d *Deployer) deployWithCNAME(ctx context.Context, cloudCertId string) erro
 		Page:          ve.Int32(1),
 		PageSize:      ve.Int32(1),
 	}
-	listDomainResp, err := d.sdkClient.ListDomainWithContext(ctx, listDomainReq)
+	listDomainResp := &listDomainRawOutput{}
+	err := d.sdkClient.ListDomainRawWithContext(ctx, listDomainReq, listDomainResp)
 	d.logger.Debug("sdk request 'waf.ListDomain'", slog.Any("request", listDomainReq), slog.Any("response", listDomainResp))
 	if err != nil {
 		return fmt.Errorf("failed to execute sdk request 'waf.ListDomain': %w", err)
@@ -132,67 +137,80 @@ func (d *Deployer) deployWithCNAME(ctx context.Context, cloudCertId string) erro
 	// 更新云 WAF 实例的防护网站信息
 	// REF: https://www.volcengine.com/docs/6511/1214835
 	domainInfo := listDomainResp.Data[0]
-	updateDomainReq := &vewaf.UpdateDomainInput{
-		ProjectName:      lo.EmptyableToPtr(d.config.ProjectName),
-		Region:           ve.String(d.config.Region),
-		Domain:           ve.String(d.config.Domain),
-		AccessMode:       ve.Int32(10),
-		LBAlgorithm:      domainInfo.LBAlgorithm,
-		PublicRealServer: ve.Int32(1),
-		VpcID:            domainInfo.VpcID,
-		BackendGroups: lo.Map(domainInfo.BackendGroups, func(g *vewaf.BackendGroupForListDomainOutput, _ int) *vewaf.BackendGroupForUpdateDomainInput {
-			return &vewaf.BackendGroupForUpdateDomainInput{
-				Name:       g.Name,
-				AccessPort: lo.Clone(g.AccessPort),
-				Backends: lo.Map(g.Backends, func(b *vewaf.BackendForListDomainOutput, _ int) *vewaf.BackendForUpdateDomainInput {
-					return &vewaf.BackendForUpdateDomainInput{
-						IP:       b.IP,
-						Port:     b.Port,
-						Protocol: b.Protocol,
-						Weight:   b.Weight,
-					}
-				}),
-			}
-		}),
-		CloudAccessConfig: lo.Map(domainInfo.CloudAccessConfig, func(c *vewaf.CloudAccessConfigForListDomainOutput, _ int) *vewaf.CloudAccessConfigForUpdateDomainInput {
-			return &vewaf.CloudAccessConfigForUpdateDomainInput{
-				InstanceID:     c.InstanceID,
-				InstanceName:   c.InstanceName,
-				ListenerID:     c.ListenerID,
-				AccessProtocol: c.AccessProtocol,
-				Protocol:       c.Protocol,
-				Port:           c.Port,
-				DefenceMode:    c.DefenceMode,
-			}
-		}),
-		Protocols: ve.StringSlice([]string{"HTTP", "HTTPS"}),
-		ProtocolPorts: &vewaf.ProtocolPortsForUpdateDomainInput{
-			HTTP:  ve.Int32Slice([]int32{80}),
-			HTTPS: ve.Int32Slice([]int32{443}),
-		},
-		VolcCertificateID:   ve.String(cloudCertId),
-		CertificatePlatform: ve.String("certificate-service"),
+	updateDomainReq := copyUpdateDomainConfig(domainInfo)
+	if _, ok := updateDomainReq["ProjectName"]; !ok && d.config.ProjectName != "" {
+		updateDomainReq["ProjectName"] = d.config.ProjectName
 	}
-	if domainInfo.Protocols != nil {
-		protocols := strings.Split(ve.StringValue(domainInfo.Protocols), ",")
-		if !lo.Contains(protocols, "HTTPS") {
-			protocols = append(protocols, "HTTPS")
-		}
-		updateDomainReq.Protocols = ve.StringSlice(protocols)
+	if _, ok := updateDomainReq["Region"]; !ok {
+		updateDomainReq["Region"] = d.config.Region
 	}
-	if domainInfo.ProtocolPorts != nil {
-		updateDomainReq.ProtocolPorts.HTTP = domainInfo.ProtocolPorts.HTTP
-		if domainInfo.ProtocolPorts.HTTPS != nil {
-			updateDomainReq.ProtocolPorts.HTTPS = domainInfo.ProtocolPorts.HTTPS
-		}
+	if _, ok := updateDomainReq["Domain"]; !ok {
+		updateDomainReq["Domain"] = d.config.Domain
 	}
-	updateDomainResp, err := d.sdkClient.UpdateDomainWithContext(ctx, updateDomainReq)
+	updateDomainReq["VolcCertificateID"] = cloudCertId
+	updateDomainReq["CertificatePlatform"] = "certificate-service"
+
+	updateDomainResp, err := d.sdkClient.UpdateDomainRawWithContext(ctx, updateDomainReq)
 	d.logger.Debug("sdk request 'waf.UpdateDomain'", slog.Any("request", updateDomainReq), slog.Any("response", updateDomainResp))
 	if err != nil {
 		return fmt.Errorf("failed to execute sdk request 'waf.UpdateDomain': %w", err)
 	}
 
 	return nil
+}
+
+// UpdateDomain 使用全量配置更新。使用原始 JSON 复制字段，避免 SDK 丢弃新增的嵌套配置。
+func copyUpdateDomainConfig(domainInfo map[string]interface{}) map[string]interface{} {
+	fields := []string{
+		"ProjectName",
+		"Region",
+		"Domain",
+		"AccessMode",
+		"BackendGroups",
+		"ClientIPLocation",
+		"ClientMaxBodySize",
+		"CloudAccessConfig",
+		"CustomHeader",
+		"CustomSNI",
+		"EnableCustomRedirect",
+		"EnableHTTP2",
+		"EnableIPv6",
+		"EnableSNI",
+		"KeepAliveRequest",
+		"KeepAliveTimeOut",
+		"LBAlgorithm",
+		"ProtocolFollow",
+		"ProtocolPorts",
+		"ProxyConfig",
+		"ProxyConnectTimeOut",
+		"ProxyKeepAlive",
+		"ProxyKeepAliveTimeOut",
+		"ProxyReadTimeOut",
+		"ProxyRetry",
+		"ProxyWriteTimeOut",
+		"PublicRealServer",
+		"RedirectHTTPS",
+		"SSLCiphers",
+		"SSLProtocols",
+		"TLSEnable",
+		"TLSFieldsConfig",
+		"TrafficTagConfig",
+		"VpcID",
+	}
+
+	out := make(map[string]interface{}, len(fields)+3)
+	for _, field := range fields {
+		if value, ok := domainInfo[field]; ok {
+			out[field] = value
+		}
+	}
+
+	// ListDomain 将协议返回为逗号分隔字符串，UpdateDomain 则需要字符串数组。
+	if protocols, ok := domainInfo["Protocols"].(string); ok {
+		out["Protocols"] = strings.Split(protocols, ",")
+	}
+
+	return out
 }
 
 func createSDKClient(accessKeyId, secretAccessKey, region string) (*vewaf.WAF, error) {

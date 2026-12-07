@@ -2,8 +2,10 @@ package volcenginecertcenter
 
 import (
 	"context"
+	"crypto/x509"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/samber/lo"
 	ve "github.com/volcengine/volcengine-go-sdk/volcengine"
@@ -12,6 +14,8 @@ import (
 	vecertificateservice "github.com/certimate-go/certimate/pkg/sdk3rd-trimmed/github.com/volcengine/volcengine-go-sdk/service/certificateservice"
 
 	"github.com/certimate-go/certimate/pkg/core"
+	xcert "github.com/certimate-go/certimate/pkg/utils/cert"
+	xcertx509 "github.com/certimate-go/certimate/pkg/utils/cert/x509"
 )
 
 type (
@@ -65,6 +69,11 @@ func (c *Certmgr) SetLogger(logger *slog.Logger) {
 }
 
 func (c *Certmgr) Upload(ctx context.Context, certPEM, privkeyPEM string) (*UploadResult, error) {
+	certX509, err := xcert.ParseCertificateFromPEM(certPEM)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse certificate file: %w", err)
+	}
+
 	// 上传证书
 	// REF: https://www.volcengine.com/docs/6638/1365580
 	importCertificateReq := &vecertificateservice.ImportCertificateInput{
@@ -74,6 +83,7 @@ func (c *Certmgr) Upload(ctx context.Context, certPEM, privkeyPEM string) (*Uplo
 			PrivateKey:       ve.String(privkeyPEM),
 		},
 		Repeatable: ve.Bool(false),
+		Tag:        ve.String(formatCertificateTag(certX509)),
 	}
 	importCertificateResp, err := c.sdkClient.ImportCertificateWithContext(ctx, importCertificateReq)
 	c.logger.Debug("sdk request 'certificateservice.ImportCertificate'", slog.Any("request", importCertificateReq), slog.Any("response", importCertificateResp))
@@ -96,6 +106,16 @@ func (c *Certmgr) Upload(ctx context.Context, certPEM, privkeyPEM string) (*Uplo
 	return &UploadResult{
 		CertId: sslId,
 	}, nil
+}
+
+// 按“域名-证书到期时间”生成证书标签。
+func formatCertificateTag(cert *x509.Certificate) string {
+	domain := xcertx509.GetSubjectCommonName(cert)
+	if domain == "" {
+		domain = "unknown"
+	}
+
+	return fmt.Sprintf("%s-%s", domain, cert.NotAfter.Local().Format(time.DateTime))
 }
 
 func (c *Certmgr) Replace(ctx context.Context, certIdOrName string, certPEM, privkeyPEM string) (*ReplaceResult, error) {
