@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Form, Input, InputNumber, Radio, Select, Switch } from "antd";
 
 import type { ProviderSchemaEnvelope, SchemaColumn } from "@/api/providerschema";
-import CodeTextInput from "@/components/CodeTextInput";
-import FileTextInput from "@/components/FileTextInput";
+import CodeTextArea from "@/components/CodeTextArea";
+import FileTextArea from "@/components/FileTextArea";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Tips from "@/components/Tips";
 
@@ -90,11 +90,9 @@ const renderControl = (col: SchemaColumn, t: (key: string) => string): ReactNode
     case "secret":
       return <Input.Password placeholder={placeholder} autoComplete="new-password" />;
     case "fileText":
-      return <FileTextInput placeholder={placeholder} autoSize={{ minRows: 3, maxRows: 10 }} />;
+      return <FileTextArea placeholder={placeholder} autoSize={{ minRows: 3, maxRows: 10 }} />;
     case "code":
-      return (
-        <CodeTextInput language={col.language ?? "json"} lineWrapping={false} height="auto" minHeight="64px" maxHeight="256px" placeholder={placeholder} />
-      );
+      return <CodeTextArea language={col.language ?? "json"} lineWrapping={false} height="auto" minHeight="64px" maxHeight="256px" placeholder={placeholder} />;
     case "multipleSplit":
       return (
         <MultipleSplitValueInput
@@ -106,7 +104,15 @@ const renderControl = (col: SchemaColumn, t: (key: string) => string): ReactNode
         />
       );
     case "textarea":
-      return <Input.TextArea placeholder={placeholder} autoSize={{ minRows: 2, maxRows: 6 }} />;
+      return (
+        <Input.TextArea
+          classNames={{
+            textarea: "scrollbar-thin",
+          }}
+          placeholder={placeholder}
+          autoSize={{ minRows: 2, maxRows: 6 }}
+        />
+      );
     case "text":
     case "autocomplete":
     default:

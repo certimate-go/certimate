@@ -10,7 +10,7 @@ import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
 
 import { startRun as startWorkflowRun } from "@/api/workflows";
-import CodeTextInput from "@/components/CodeTextInput";
+import CodeTextArea from "@/components/CodeTextArea";
 import DrawerForm from "@/components/DrawerForm";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
@@ -692,7 +692,7 @@ const InternalDuplicateDrawer = ({
       </Form.Item>
 
       <Form.Item label={t("workflow.detail.baseinfo.graph.label")}>
-        <CodeTextInput
+        <CodeTextArea
           height="calc(min(60vh, 512px))"
           language="yaml"
           lineWrapping={false}

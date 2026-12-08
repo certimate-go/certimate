@@ -3,6 +3,8 @@ import { useSize } from "ahooks";
 import { type ButtonProps, Input, type InputProps, theme } from "antd";
 import { type TextAreaProps, type TextAreaRef } from "antd/es/input/TextArea";
 
+import { mergeCls } from "@/utils/css";
+
 import CopyButton, { type CopyButtonProps } from "./CopyButton";
 
 export interface CopyableTextProps {
@@ -22,27 +24,25 @@ export type CopyableTextShowCopyConfig = {
   onCopied?: CopyButtonProps["onCopied"];
 };
 
-const useCopyButtonProps = ({ showCopy, size }: { showCopy: boolean | CopyableTextShowCopyConfig; size: Exclude<ButtonProps["size"], "middle"> }) => {
+const useCopyButtonProps = ({ showCopyConfig, size }: { showCopyConfig: CopyableTextShowCopyConfig; size: ButtonProps["size"] }) => {
   return useMemo(() => {
-    let temp: Omit<CopyButtonProps, "value"> = { type: "text" };
+    let temp: Omit<CopyButtonProps, "value"> = { type: "text", showText: false };
 
-    if (typeof showCopy === "boolean") {
-      temp.showText = false;
-    } else {
+    if (showCopyConfig) {
       temp = {
         ...temp,
-        ...showCopy,
+        ...showCopyConfig,
       };
     }
 
-    if (size === "large") {
+    if (size === "large" || size === "middle") {
       temp.size = "medium";
     } else {
       temp.size = "small";
     }
 
     return temp;
-  }, [showCopy, size]);
+  }, [showCopyConfig, size]);
 };
 
 /**
@@ -51,7 +51,8 @@ const useCopyButtonProps = ({ showCopy, size }: { showCopy: boolean | CopyableTe
  * @returns
  */
 const CopyableText = ({ className, style, showCopy = true, size, suffix, suffixPlacement = "start", value, variant }: CopyableTextProps) => {
-  const copyButtonProps = useCopyButtonProps({ showCopy, size });
+  const copyConfigObj = useMemo(() => (typeof showCopy === "boolean" ? {} : showCopy || {}), [showCopy]);
+  const copyButtonProps = useCopyButtonProps({ showCopyConfig: copyConfigObj, size });
 
   return (
     <Input
@@ -90,7 +91,7 @@ const CopyableTextArea = ({
   suffix,
   suffixPlacement,
   value,
-  variant,
+  ...props
 }: CopyableTextAreaProps) => {
   const { token: themeToken } = theme.useToken();
 
@@ -103,30 +104,38 @@ const CopyableTextArea = ({
   const suffixElSize = useSize(suffixElRef);
   const suffixElHeight = useMemo(() => suffixElSize?.height, [suffixElSize?.height]);
   const suffixElStyle = useMemo(() => {
+    const OFFSET = 4;
     const temp: React.CSSProperties = {
-      right: `${themeToken.paddingContentHorizontal - 4}px`,
+      right: `${themeToken.paddingContentHorizontal - OFFSET}px`,
     };
 
     if (autoSize && typeof autoSize === "object" && autoSize.maxRows === 1) {
       temp.top = `50%`;
       temp.transform = `translateY(-50%)`;
+      temp.msTransform = temp.transform;
+      temp.MozTransform = temp.transform;
+      temp.WebkitTransform = temp.transform;
       return temp;
     }
 
-    if (suffixElHeight != null && inputElHeight != null && suffixElHeight + (themeToken.paddingContentVertical - 4) >= inputElHeight) {
+    if (suffixElHeight != null && inputElHeight != null && suffixElHeight + (themeToken.paddingContentVertical - OFFSET) >= inputElHeight) {
       temp.top = `50%`;
       temp.transform = `translateY(-50%)`;
+      temp.msTransform = temp.transform;
+      temp.MozTransform = temp.transform;
+      temp.WebkitTransform = temp.transform;
       return temp;
     }
 
-    temp.top = `${themeToken.paddingContentVertical - 4}px`;
+    temp.top = `${themeToken.paddingContentVertical - OFFSET}px`;
     return temp;
   }, [autoSize, themeToken, inputElHeight, suffixElHeight]);
 
-  const copyButtonProps = useCopyButtonProps({ showCopy, size });
+  const copyConfigObj = useMemo(() => (typeof showCopy === "boolean" ? {} : showCopy || {}), [showCopy]);
+  const copyButtonProps = useCopyButtonProps({ showCopyConfig: copyConfigObj, size });
 
   return (
-    <div className={"relative"}>
+    <div className="relative">
       <Input.TextArea
         ref={setInputRef}
         className={className}
@@ -139,14 +148,14 @@ const CopyableTextArea = ({
           },
         }}
         style={style}
+        {...props}
         autoSize={autoSize}
         placeholder=""
         readOnly
         size={size}
         value={value}
-        variant={variant}
       />
-      <span ref={suffixElRef} className={`absolute flex items-center ${suffixPlacement === "end" ? "flex-row-reverse" : ""}`} style={suffixElStyle}>
+      <span ref={suffixElRef} className={mergeCls("absolute flex items-center", suffixPlacement === "end" ? "flex-row-reverse" : "")} style={suffixElStyle}>
         {suffix}
         {showCopy ? <CopyButton value={value} {...copyButtonProps} /> : null}
       </span>

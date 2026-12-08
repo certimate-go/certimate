@@ -6,16 +6,9 @@ import { App, Button, type ButtonProps } from "antd";
 
 import { mergeCls } from "@/utils/css";
 
-export interface CopyButtonProps {
-  className?: string;
-  style?: React.CSSProperties;
-  color?: ButtonProps["color"];
-  disabled?: boolean;
+export interface CopyButtonProps extends Omit<ButtonProps, "children" | "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
   showText?: boolean;
-  size?: Exclude<ButtonProps["size"], "middle">;
-  type?: ButtonProps["type"];
   value: string;
-  variant?: ButtonProps["variant"];
   onCopied?: () => void;
 }
 
@@ -24,7 +17,7 @@ export interface CopyButtonProps {
  * @param {CopyButtonProps} props
  * @returns
  */
-const CopyButton = ({ className, style, color, disabled, size, showText = true, type, value, variant, onCopied }: CopyButtonProps) => {
+const CopyButton = ({ className, style, showText = true, value, onCopied, ...props }: CopyButtonProps) => {
   const { t } = useTranslation();
 
   const { message } = App.useApp();
@@ -54,19 +47,17 @@ const CopyButton = ({ className, style, color, disabled, size, showText = true, 
   return (
     <CopyToClipboard text={value} onCopy={handleCopy}>
       <Button
+        aria-label={t("common.components.copybutton.button")}
         className={mergeCls("group/copybutton", className)}
         classNames={{
           content: "transition-transform group-active/copybutton:scale-95",
           icon: "transition-transform group-active/copybutton:scale-95",
         }}
         style={style}
-        color={color}
-        disabled={disabled}
+        {...props}
         icon={copied ? <IconCheck color="var(--color-success)" size="1.25em" /> : <IconCopy size="1.25em" />}
         iconPlacement="start"
-        size={size}
-        type={type}
-        variant={variant}
+        onChange={void 0}
       >
         {showText && (copied ? t("common.components.copybutton.button.copied") : t("common.components.copybutton.button"))}
       </Button>

@@ -128,7 +128,13 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
                 </PresetNotifyTemplatesPopselect>
               </div>
               <Form.Item name="message" noStyle rules={[formRule]}>
-                <Input.TextArea autoSize={{ minRows: 3, maxRows: 10 }} placeholder={t("workflow_node.notify.form.message.placeholder")} />
+                <Input.TextArea
+                  classNames={{
+                    textarea: "scrollbar-thin",
+                  }}
+                  autoSize={{ minRows: 3, maxRows: 10 }}
+                  placeholder={t("workflow_node.notify.form.message.placeholder")}
+                />
               </Form.Item>
             </Form.Item>
 

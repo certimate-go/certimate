@@ -6,6 +6,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import { create as createACMEAccount } from "@/api/acmeaccounts";
+import FileTextArea from "@/components/FileTextArea";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
@@ -160,7 +161,7 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
           </Form.Item>
 
           <Form.Item name="privateKey" label={t("acme.accounts.form.private_key.label")} rules={[formRule]}>
-            <Input.TextArea autoSize={{ minRows: 3, maxRows: 10 }} placeholder={t("acme.accounts.form.private_key.placeholder")} />
+            <FileTextArea autoSize={{ minRows: 3, maxRows: 10 }} placeholder={t("acme.accounts.form.private_key.placeholder")} />
           </Form.Item>
         </Form>
       </Drawer>

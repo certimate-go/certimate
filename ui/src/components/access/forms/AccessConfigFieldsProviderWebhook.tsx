@@ -4,7 +4,7 @@ import { Button, Dropdown, Form, Input, Select, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import CodeTextInput from "@/components/CodeTextInput";
+import CodeTextArea from "@/components/CodeTextArea";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { isJsonObject } from "@/utils/validator";
@@ -286,7 +286,7 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
         rules={[formRule]}
         tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_headers.tooltip") }}></span>}
       >
-        <CodeTextInput
+        <CodeTextArea
           lineWrapping={false}
           height="auto"
           minHeight="64px"
@@ -318,7 +318,7 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
             </Dropdown>
           </div>
           <Form.Item name={[parentNamePath, "data"]} initialValue={initialValues.data} noStyle rules={[formRule]}>
-            <CodeTextInput
+            <CodeTextArea
               lineWrapping={false}
               height="auto"
               minHeight="64px"
@@ -368,7 +368,7 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
             </Dropdown>
           </div>
           <Form.Item name={[parentNamePath, "data"]} initialValue={initialValues.data} noStyle rules={[formRule]}>
-            <CodeTextInput
+            <CodeTextArea
               lineWrapping={false}
               height="auto"
               minHeight="64px"

@@ -5,7 +5,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
-import CodeTextInput from "@/components/CodeTextInput";
+import CodeTextArea from "@/components/CodeTextArea";
 import { WORKFLOW_NODE_TYPES, type WorkflowGraph, type WorkflowNode, type WorkflowNodeType } from "@/domain/workflow";
 import { useAntdForm } from "@/hooks";
 import { applyTrimmedFormValues } from "@/utils/form";
@@ -238,7 +238,7 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
       </Form.Item>
 
       <Form.Item name="content" label={t("workflow.detail.design.actions.import.form.content.label")} rules={[formRule]}>
-        <CodeTextInput height="calc(min(60vh, 512px))" language={fieldFormat} lineWrapping={false} value={fieldContent} />
+        <CodeTextArea height="calc(min(60vh, 512px))" language={fieldFormat} lineWrapping={false} value={fieldContent} />
       </Form.Item>
     </Form>
   );

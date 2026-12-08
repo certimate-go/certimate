@@ -4,7 +4,7 @@ import { Button, Form, Input, Popover } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import CodeTextInput from "@/components/CodeTextInput";
+import CodeTextArea from "@/components/CodeTextArea";
 import { isJsonObject } from "@/utils/validator";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -41,7 +41,7 @@ const BizNotifyNodeConfigFieldsProviderWebhook = () => {
           </Popover>
         </div>
         <Form.Item name={[parentNamePath, "webhookData"]} initialValue={initialValues.webhookData} noStyle rules={[formRule]}>
-          <CodeTextInput
+          <CodeTextArea
             lineWrapping={false}
             height="auto"
             minHeight="64px"

@@ -7,7 +7,7 @@ import type { ProviderSchemaEnvelope } from "@/api/providerschema";
 import { FormNestedFieldsContextProvider } from "./_context";
 import SchemaConfigFields from "./SchemaConfigFields";
 
-vi.mock("@/components/CodeTextInput", () => ({ default: () => null }));
+vi.mock("@/components/CodeTextArea", () => ({ default: () => null }));
 
 const envelope: ProviderSchemaEnvelope = {
   schemaVersion: "form/v1",

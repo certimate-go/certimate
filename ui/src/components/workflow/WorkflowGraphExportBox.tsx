@@ -6,7 +6,7 @@ import { IconCopy } from "@tabler/icons-react";
 import { App, Button, Form, Radio, Tooltip } from "antd";
 import { stringify as stringifyYaml } from "yaml";
 
-import CodeTextInput from "@/components/CodeTextInput";
+import CodeTextArea from "@/components/CodeTextArea";
 import { type WorkflowGraph, type WorkflowNode } from "@/domain/workflow";
 
 import { getAllNodeRegistries } from "./designer/nodes";
@@ -130,7 +130,7 @@ const WorkflowGraphExportBox = ({ className, style, data }: WorkflowGraphExportB
             </CopyToClipboard>
           </Tooltip>
         </div>
-        <CodeTextInput height="calc(min(60vh, 512px))" language={format} lineWrapping={false} value={content} readOnly />
+        <CodeTextArea height="calc(min(60vh, 512px))" language={format} lineWrapping={false} value={content} readOnly />
       </Form.Item>
     </Form>
   );

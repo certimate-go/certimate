@@ -69,8 +69,8 @@ const DataList = <T,>({
 
   const { token: themeToken } = theme.useToken();
 
-  const innerRowSelection = useMemo(() => (typeof rowSelection === "boolean" ? {} : rowSelection || {}), [rowSelection]);
-  const [selectedRowKeys, setSelectedRowKeys] = useControllableValue<React.Key[]>(innerRowSelection, {
+  const rowSelectionObj = useMemo(() => (typeof rowSelection === "boolean" ? {} : rowSelection || {}), [rowSelection]);
+  const [selectedRowKeys, setSelectedRowKeys] = useControllableValue<React.Key[]>(rowSelectionObj, {
     valuePropName: "selectedRowKeys",
     defaultValue: [],
     defaultValuePropName: "defaultSelectedRowKeys",
@@ -138,7 +138,7 @@ const DataList = <T,>({
         const keys = checked ? [...prevKeys, key] : prevKeys.filter((k) => k !== key);
 
         setTimeout(() => {
-          innerRowSelection.onSelect?.(
+          rowSelectionObj.onSelect?.(
             item,
             index,
             checked,
@@ -149,7 +149,7 @@ const DataList = <T,>({
         return keys;
       });
     },
-    [items, innerRowSelection, rowKey]
+    [items, rowSelectionObj, rowKey]
   );
 
   const handleSelectAll = useCallback(
@@ -214,7 +214,7 @@ const DataList = <T,>({
                     selectable={selectable}
                     selected={selected}
                     render={renderItem}
-                    renderSelectionCell={innerRowSelection?.renderCell}
+                    renderSelectionCell={rowSelectionObj?.renderCell}
                     onSelect={handleSelectItem}
                   />
                 );

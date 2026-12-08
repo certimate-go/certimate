@@ -24,7 +24,6 @@
 
   "text": {
     "copied": "Copied",
-    "import_from_file": "Import from file ...",
     "happy_browser": "The browser version is too low to make Certimate WebUI working well. Recommend using modern browsers such as Google Chrome v{{minver}} or higher.",
     "loading": "Loading ...",
     "nodata": "No data available",
@@ -46,6 +45,9 @@
     },
     "datalist": {
       "header.selection": "{{selected}} of {{total}} selected"
+    },
+    "filetextarea": {
+      "button": "Import from file"
     },
     "sortbutton": {
       "button": "Sorting",

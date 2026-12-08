@@ -326,7 +326,13 @@ const InternalEditDrawer = ({
       </Form.Item>
 
       <Form.Item name="message" label={t("preset.form.notification_message.label")} rules={[formRule]}>
-        <Input.TextArea autoSize={{ minRows: 10 }} placeholder={t("preset.form.notification_message.placeholder")} />
+        <Input.TextArea
+          classNames={{
+            textarea: "scrollbar-thin",
+          }}
+          autoSize={{ minRows: 10 }}
+          placeholder={t("preset.form.notification_message.placeholder")}
+        />
       </Form.Item>
 
       <Divider />

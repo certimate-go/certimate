@@ -6,20 +6,13 @@ import { Button, type ButtonProps, Dropdown, type MenuProps } from "antd";
 
 import { type SortDirectionType } from "@/utils/sort";
 
-export interface SortButtonProps {
-  className?: string;
-  style?: React.CSSProperties;
-  children?: React.ReactNode;
-  color?: ButtonProps["color"];
+export interface SortButtonProps extends Omit<ButtonProps, "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
   defaultDirection?: SortDirectionType;
   defaultValue?: string;
   direction?: SortDirectionType;
   options: string[] | SortItemType[];
   showDirection?: boolean;
-  size?: Exclude<ButtonProps["size"], "middle">;
-  type?: ButtonProps["type"];
   value?: string;
-  variant?: ButtonProps["variant"];
   onChange?: ((value: string, direction: SortDirectionType | undefined) => void) | ((value: string, direction: SortDirectionType) => void);
   onDirectionChange?: (direction?: SortDirectionType) => void;
   onValueChange?: (value: string) => void;
@@ -38,7 +31,7 @@ export { type SortDirectionType };
  * @param {SortButtonProps} props
  * @returns
  */
-const SortButton = ({ className, style, children, color, options = [], showDirection = true, size, type, variant, onChange, ...props }: SortButtonProps) => {
+const SortButton = ({ className, style, children, options = [], showDirection = true, onChange, ...props }: SortButtonProps) => {
   const { t } = useTranslation();
 
   const [direction, setDirection] = useControllableValue<SortDirectionType>(props, {
@@ -152,12 +145,10 @@ const SortButton = ({ className, style, children, color, options = [], showDirec
       <Button
         className={className}
         style={style}
-        color={color}
+        {...props}
         icon={direction === "asc" ? <IconSortAscending size="1.25em" /> : <IconSortDescending size="1.25em" />}
         iconPlacement="start"
-        size={size}
-        type={type}
-        variant={variant}
+        onChange={void 0}
       >
         {children ?? selectedItemLabel ?? t("common.components.sortbutton.button")}
       </Button>

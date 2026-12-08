@@ -24,7 +24,6 @@
 
   "text": {
     "copied": "已复制到剪贴板",
-    "import_from_file": "从文件导入 ……",
     "happy_browser": "当前浏览器版本过低，Certimate WebUI 无法正常工作。推荐使用 Google Chrome v{{minver}} 或更高版本的现代浏览器。",
     "loading": "正在加载 ...",
     "nodata": "暂无数据",
@@ -46,6 +45,9 @@
     },
     "datalist": {
       "header.selection": "{{selected}} / {{total}} 已选择"
+    },
+    "filetextarea": {
+      "button": "从文件导入"
     },
     "sortbutton": {
       "button": "排序",

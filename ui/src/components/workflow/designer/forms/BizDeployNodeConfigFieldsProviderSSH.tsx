@@ -4,7 +4,7 @@ import { Button, Divider, Form, Input, Popover, Select, Space, Switch, Tooltip }
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import CodeTextInput from "@/components/CodeTextInput";
+import CodeTextArea from "@/components/CodeTextArea";
 import PresetScriptTemplatesPopselect from "@/components/preset/PresetScriptTemplatesPopselect";
 import Show from "@/components/Show";
 import { CERTIFICATE_FORMATS } from "@/domain/certificate";
@@ -462,7 +462,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
           </PresetScriptTemplatesPopselect>
         </div>
         <Form.Item name={[parentNamePath, "preCommand"]} initialValue={initialValues.preCommand} noStyle rules={[formRule]}>
-          <CodeTextInput
+          <CodeTextArea
             height="auto"
             minHeight="64px"
             maxHeight="256px"
@@ -510,7 +510,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
           </Space>
         </div>
         <Form.Item name={[parentNamePath, "postCommand"]} initialValue={initialValues.postCommand} noStyle rules={[formRule]}>
-          <CodeTextInput
+          <CodeTextArea
             height="auto"
             minHeight="64px"
             maxHeight="256px"
