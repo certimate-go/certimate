@@ -28,11 +28,12 @@ type MarketDetailRef struct {
 
 type MarketManifest struct {
 	Manifest
-	Release  *Release                     `json:"release,omitempty"`
-	Detail   *MarketDetailRef             `json:"detail,omitempty"`
-	IconPath string                       `json:"icon_path,omitempty"`
-	I18n     map[string]MarketTranslation `json:"i18n,omitempty"`
-	Official *OfficialMarketRelease       `json:"-"`
+	HasAccessSchema bool                         `json:"has_access_schema,omitempty"`
+	Release         *Release                     `json:"release,omitempty"`
+	Detail          *MarketDetailRef             `json:"detail,omitempty"`
+	IconPath        string                       `json:"icon_path,omitempty"`
+	I18n            map[string]MarketTranslation `json:"i18n,omitempty"`
+	Official        *OfficialMarketRelease       `json:"-"`
 }
 
 type MarketTranslation struct {

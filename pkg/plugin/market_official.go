@@ -76,6 +76,7 @@ type officialMarketSummary struct {
 	Category        string                       `json:"category"`
 	DisplayNameKey  string                       `json:"display_name_key"`
 	Description     string                       `json:"description"`
+	HasAccessSchema bool                         `json:"has_access_schema"`
 	ProtocolVersion uint32                       `json:"protocol_version"`
 	MinCoreVersion  string                       `json:"min_core_version"`
 	MaxCoreVersion  string                       `json:"max_core_version"`
@@ -170,9 +171,10 @@ func (summary officialMarketSummary) marketManifest() (*MarketManifest, error) {
 			DisplayNameKey: summary.DisplayNameKey, Description: summary.Description, ProtocolVersion: summary.ProtocolVersion,
 			MinCoreVersion: summary.MinCoreVersion, MaxCoreVersion: summary.MaxCoreVersion,
 		},
-		Detail:   &MarketDetailRef{SHA256: summary.Detail.SHA256, Repo: summary.Repository, Platforms: platforms},
-		I18n:     summary.I18n,
-		Official: &OfficialMarketRelease{Repository: summary.Repository, ReleaseCommit: summary.ReleaseCommit, Icon: summary.Icon},
+		HasAccessSchema: summary.HasAccessSchema,
+		Detail:          &MarketDetailRef{SHA256: summary.Detail.SHA256, Repo: summary.Repository, Platforms: platforms},
+		I18n:            summary.I18n,
+		Official:        &OfficialMarketRelease{Repository: summary.Repository, ReleaseCommit: summary.ReleaseCommit, Icon: summary.Icon},
 	}, nil
 }
 
@@ -228,7 +230,7 @@ func ParseOfficialMarketDetail(data []byte, summary *MarketManifest) (*MarketMan
 	}
 	release := *official
 	release.Artifacts = artifacts
-	return &MarketManifest{Manifest: manifest, Detail: summary.Detail, I18n: summary.I18n, Official: &release}, nil
+	return &MarketManifest{Manifest: manifest, HasAccessSchema: summary.HasAccessSchema, Detail: summary.Detail, I18n: summary.I18n, Official: &release}, nil
 }
 
 func validOfficialVersion(value string) bool {

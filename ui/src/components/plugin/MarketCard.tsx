@@ -242,6 +242,7 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
               v{entry.version}
             </Typography.Text>
           )}
+          {entry.has_access_schema && <Tag>{t("plugin.market.label.has_access_schema")}</Tag>}
           {renderStatus()}
         </div>
         {actions && <div className="ml-auto flex items-center">{actions}</div>}

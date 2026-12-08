@@ -84,6 +84,9 @@ func makeOfficialCDNFixture(t *testing.T, epoch uint32, generation uint64, issue
 			"platforms": platforms, "detail": map[string]string{"sha256": detailSHA},
 			"icon": icon,
 		})
+		if release.manifest.HasAccessSchema {
+			summaries[len(summaries)-1]["has_access_schema"] = true
+		}
 	}
 	payload, err := json.Marshal(map[string]any{
 		"format_version": 1, "epoch": epoch, "generation": generation, "issued_at": issuedAt, "expires_at": expiresAt,
@@ -107,6 +110,7 @@ func TestE2E_SignedOfficialMarketInstallAndRejectTampering(t *testing.T) {
 	now := time.Now().UTC().Truncate(time.Second)
 	first := buildMarketReleaseCapability(t, provider, provider+"-access", "1.0.0", "", false, plugin.CapabilityDns, alias)
 	first.manifest.ProviderAliases = nil
+	first.manifest.HasAccessSchema = true
 	next := buildMarketReleaseCapability(t, provider, provider+"-access", "2.0.0", "", false, plugin.CapabilityDns)
 	signed := makeOfficialCDNFixture(t, 1, 11, now, now.Add(time.Hour), first)
 	update := makeOfficialCDNFixture(t, 1, 12, now, now.Add(time.Hour), next)
@@ -185,6 +189,10 @@ func TestE2E_SignedOfficialMarketInstallAndRejectTampering(t *testing.T) {
 	setMode("missing-detail")
 	if status, err := market.RefreshSource(t.Context(), "official"); err != nil || status.Error != "" {
 		t.Fatalf("refresh signed index: %+v, %v", status, err)
+	}
+	page, err := market.ListMarketPage(t.Context(), pluginhost.MarketQuery{Page: 1, PerPage: 1})
+	if err != nil || len(page.Items) != 1 || !page.Items[0].HasAccessSchema || !page.Items[0].CanInstall {
+		t.Fatalf("signed market listing did not advertise the access schema before installation: %+v, %v", page, err)
 	}
 	install(pluginhost.JobFailed, "status 404")
 	setMode("bad-detail")

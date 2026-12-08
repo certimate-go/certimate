@@ -67,6 +67,7 @@ const marketEntrySchema = z.object({
   display_name: z.string().optional(),
   category: z.string(),
   capability: z.string().optional(),
+  has_access_schema: z.boolean().optional(),
   version: z.string(),
   description: z.string(),
   icon_url: z.string().optional(),

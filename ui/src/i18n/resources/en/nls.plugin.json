@@ -101,6 +101,7 @@
       "failed": "Install failed"
     },
     "label": {
+      "has_access_schema": "Provides credential form",
       "update_available": "Update available",
       "manual": "Manual",
       "unsupported_platform": "Unsupported platform"

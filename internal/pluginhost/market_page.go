@@ -50,16 +50,17 @@ type MarketCard struct {
 	CanUpdate       bool                 `json:"canUpdate"`
 	CanDelete       bool                 `json:"canDelete"`
 
-	ProviderType   string     `json:"provider_type"`
-	DisplayNameKey string     `json:"display_name_key"`
-	DisplayName    string     `json:"display_name,omitempty"`
-	Category       string     `json:"category"`
-	Capability     string     `json:"capability,omitempty"`
-	Version        string     `json:"version"`
-	Description    string     `json:"description"`
-	IconURL        string     `json:"icon_url,omitempty"`
-	Status         string     `json:"status"`
-	Job            *JobStatus `json:"job,omitempty"`
+	ProviderType    string     `json:"provider_type"`
+	DisplayNameKey  string     `json:"display_name_key"`
+	DisplayName     string     `json:"display_name,omitempty"`
+	Category        string     `json:"category"`
+	Capability      string     `json:"capability,omitempty"`
+	HasAccessSchema bool       `json:"has_access_schema,omitempty"`
+	Version         string     `json:"version"`
+	Description     string     `json:"description"`
+	IconURL         string     `json:"icon_url,omitempty"`
+	Status          string     `json:"status"`
+	Job             *JobStatus `json:"job,omitempty"`
 }
 
 type MarketPage struct {
@@ -154,6 +155,9 @@ func (s *MarketService) ListMarketPage(ctx context.Context, query MarketQuery) (
 		var runtimePlugin *registeredPlugin
 		if owns {
 			runtimePlugin = registered[card.ProviderType]
+			if runtimePlugin != nil && runtimePlugin.source.Manifest.Version == card.Version {
+				card.HasAccessSchema = runtimePlugin.ownsAccess
+			}
 		}
 		translation := marketTranslation(mm, runtimePlugin, query.Locale)
 		card.DisplayName, card.Description = translation.Name, translation.Description
@@ -258,7 +262,7 @@ func newMarketCard(mm *plugin.MarketManifest, source plugin.MarketSource) Market
 	return MarketCard{
 		Source: source, Official: source == plugin.OfficialMarketSource(),
 		ProviderType: mm.ProviderType, DisplayNameKey: mm.DisplayNameKey,
-		Category: mm.Category, Capability: capability, Version: mm.Version, Description: mm.Description,
+		Category: mm.Category, Capability: capability, HasAccessSchema: mm.HasAccessSchema, Version: mm.Version, Description: mm.Description,
 	}
 }
 

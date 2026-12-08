@@ -101,6 +101,7 @@
       "failed": "安装失败"
     },
     "label": {
+      "has_access_schema": "提供授权表单",
       "update_available": "有新版本",
       "manual": "手动安装",
       "unsupported_platform": "不支持当前平台"

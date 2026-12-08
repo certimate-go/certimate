@@ -142,6 +142,20 @@ it("badges the official listing and sends the selected custom source without pol
   expect(MarketAPI.getInstallStatus).not.toHaveBeenCalled();
 });
 
+it("labels plugins that provide a credential form before installation", async () => {
+  vi.mocked(MarketAPI.fetchMarketListing).mockResolvedValue({
+    ...listing,
+    items: [
+      { ...base, has_access_schema: true },
+      { ...base, source: custom, official: false },
+    ],
+  });
+  renderPluginList();
+
+  await screen.findByText(custom.repository);
+  expect(await screen.findAllByText("plugin.market.label.has_access_schema")).toHaveLength(1);
+});
+
 it("explains when official update content fails verification", async () => {
   vi.mocked(MarketAPI.fetchMarketListing).mockResolvedValue({
     ...listing,
