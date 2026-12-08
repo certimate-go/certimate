@@ -115,7 +115,7 @@ func formatCertificateTag(cert *x509.Certificate) string {
 		domain = "unknown"
 	}
 
-	return fmt.Sprintf("%s-%s", domain, cert.NotAfter.Local().Format(time.DateTime))
+	return fmt.Sprintf("certimate-%s-%s", domain, cert.NotAfter.Local().Format(time.DateTime))
 }
 
 func (c *Certmgr) Replace(ctx context.Context, certIdOrName string, certPEM, privkeyPEM string) (*ReplaceResult, error) {
