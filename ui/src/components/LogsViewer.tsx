@@ -1,8 +1,9 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { forwardRef, memo, useCallback, useImperativeHandle, useMemo, useState } from "react";
 import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import dayjs from "dayjs";
 
 import { mergeCls } from "@/utils/css";
+import { saveFileAsText } from "@/utils/file";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -16,13 +17,14 @@ export interface LogLine {
 
 export interface LogGroup {
   id: string;
-  group: React.ReactNode;
+  title: string;
   items: LogLine[];
+  renderTitle?: (group: Omit<LogGroup, "renderTitle">) => React.ReactNode;
 }
 
 export type LogItemType = LogGroup | LogLine;
 
-export interface LogViewerProps {
+export interface LogsViewerProps {
   className?: string;
   style?: React.CSSProperties;
   items: LogItemType[];
@@ -30,11 +32,15 @@ export interface LogViewerProps {
   showLineBreaks?: boolean;
 }
 
-const LEVELS = new Map<LogLevel, { cn: string | string[]; cn2: string | string[] }>([
-  ["debug", { cn: "text-stone-400", cn2: "border-stone-400/30" }],
-  ["info", { cn: "text-stone-200", cn2: "border-stone-200/30" }],
-  ["warn", { cn: ["text-warning", "bg-warning/6"], cn2: "border-warning/30" }],
-  ["error", { cn: ["text-error", "bg-error/6"], cn2: "border-error/30" }],
+export interface LogsViewerRef {
+  download: (options?: { filename?: string }) => void;
+}
+
+const LEVELS = new Map<LogLevel, { short: string; cn: string | string[]; cn2: string | string[] }>([
+  ["debug", { short: "DBG", cn: "text-stone-400", cn2: "border-stone-400/30" }],
+  ["info", { short: "INF", cn: "text-stone-200", cn2: "border-stone-200/30" }],
+  ["warn", { short: "WRN", cn: ["text-warning", "bg-warning/6"], cn2: "border-warning/30" }],
+  ["error", { short: "ERR", cn: ["text-error", "bg-error/6"], cn2: "border-error/30" }],
 ]);
 
 const LogsViewerLine = memo(
@@ -101,7 +107,7 @@ const LogsViewerGroup = memo(
         <summary className={mergeCls("mb-1 list-none rounded-xl px-2 py-2 hover:bg-stone-200/6 cursor-pointer transition-colors", { "bg-stone-200/6": open })}>
           <div className="flex items-center gap-2 overflow-hidden">
             {groupIcon}
-            <div className={mergeCls("flex-1 text-sm", { truncate: typeof group.group === "string" })}>{group.group}</div>
+            <div className={mergeCls("flex-1 text-sm", { truncate: !group.renderTitle })}>{group.renderTitle?.(group) ?? group.title}</div>
           </div>
         </summary>
         <div className="my-2">
@@ -126,8 +132,8 @@ const LogsViewerGroup = memo(
 /**
  * 日志查看组件。
  */
-const LogsViewer = memo(({ className, style, items = [], showTime = true, showLineBreaks = true }: LogViewerProps) => {
-  const grouped = items.length > 0 && "group" in items[0];
+const LogsViewer = memo(({ className, style, items = [], showTime = true, showLineBreaks = true }: LogsViewerProps) => {
+  const grouped = items.length > 0 && "items" in items[0];
 
   return (
     <div className={mergeCls("overflow-hidden w-full bg-stone-950 select-text", className)} style={style}>
@@ -138,4 +144,32 @@ const LogsViewer = memo(({ className, style, items = [], showTime = true, showLi
   );
 });
 
-export default LogsViewer;
+const LogsViewerWithRef = forwardRef<LogsViewerRef, LogsViewerProps>((props, ref) => {
+  useImperativeHandle(ref, () => {
+    return {
+      download: ({ filename }: { filename?: string } = {}) => {
+        const NEWLINE = "\n";
+        const escape = (str: string) => str.replaceAll("\r", "\\r").replaceAll("\n", "\\n");
+        const formatGroup = (group: LogGroup) => {
+          return `#${group.id} ${group.title}` + NEWLINE + group.items.map(formatLine).join(NEWLINE);
+        };
+        const formatLine = (line: LogLine) => {
+          const time = dayjs(line.time).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+          const level = LEVELS.get(line.level)?.short ?? "UNK";
+          const message = line.message;
+          const data = line.data && Object.keys(line.data).length > 0 ? JSON.stringify(line.data) : "";
+          return `[${time}] [${level}] ${escape(message)} ${escape(data)}`.trim();
+        };
+
+        const items = props.items ?? [];
+        const grouped = items.length > 0 && "items" in items[0];
+        const logs = grouped ? (items as LogGroup[]).map(formatGroup).join(NEWLINE.repeat(2)) : (items as LogLine[]).map(formatLine).join(NEWLINE);
+        saveFileAsText(logs, { filename: filename });
+      },
+    };
+  });
+
+  return <LogsViewer {...props} />;
+});
+
+export default LogsViewerWithRef;

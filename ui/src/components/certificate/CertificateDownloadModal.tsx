@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { useControllableValue } from "ahooks";
 import { App, Button, Divider, Form, Input, Modal, Select, Table, type TableProps } from "antd";
-import { saveAs } from "file-saver";
 
 import { download as downloadCertificate } from "@/api/certificates";
 import { CERTIFICATE_FORMATS, type CertificateFormatType, type CertificateModel } from "@/domain/certificate";
 import { useAntdForm, useTriggerElement } from "@/hooks";
+import { saveFile } from "@/utils/file";
 import { applyTrimmedFormValues } from "@/utils/form";
 
 export interface CertificateDownloadModalProps {
@@ -161,8 +161,10 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
       const res = await downloadCertificate(data.id, format, formValues);
       const bstr = atob(res.data.zipBytes);
       const u8arr = Uint8Array.from(bstr, (ch) => ch.charCodeAt(0));
-      const blob = new Blob([u8arr], { type: "application/zip" });
-      saveAs(blob, `${data.subjectAltNames}_${data.id}_${format}.zip`.toLowerCase());
+      saveFile(u8arr, {
+        filename: `${data.subjectAltNames}_${data.id}_${format}.zip`.toLowerCase(),
+        type: "application/zip",
+      });
 
       setOpen(false);
     } catch (err) {

@@ -8,7 +8,7 @@ import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import CertificateDetailDrawer from "@/components/certificate/CertificateDetailDrawer";
-import LogsViewer from "@/components/LogsViewer";
+import LogsViewer, { type LogsViewerRef } from "@/components/LogsViewer";
 import Show from "@/components/Show";
 import { type CertificateModel } from "@/domain/certificate";
 import { WorkflowLogLevel, type WorkflowLogModel } from "@/domain/workflowLog";
@@ -229,44 +229,14 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
     }
   );
 
+  const logsViewerRef = useRef<LogsViewerRef>(null);
+
   const [showTimestamp, setShowTimestamp] = useState(true);
   const [showWhitespace, setShowWhitespace] = useState(true);
 
   const handleDownloadClick = () => {
-    const NEWLINE = "\n";
-    const logstr = listData
-      .map((group) => {
-        const escape = (str: string) => str.replaceAll("\r", "\\r").replaceAll("\n", "\\n");
-        return (
-          `#${group.id} ${group.group}` +
-          NEWLINE +
-          group.items
-            .map((record) => {
-              const datetime = dayjs(record.timestamp).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-              const level =
-                record.level < WorkflowLogLevel.Info
-                  ? "DBUG"
-                  : record.level < WorkflowLogLevel.Warn
-                    ? "INFO"
-                    : record.level < WorkflowLogLevel.Error
-                      ? "WARN"
-                      : "ERRO";
-              const message = record.message;
-              const data = record.data && Object.keys(record.data).length > 0 ? JSON.stringify(record.data) : "";
-              return `[${datetime}] [${level}] ${escape(message)} ${escape(data)}`.trim();
-            })
-            .join(NEWLINE)
-        );
-      })
-      .join(NEWLINE + NEWLINE);
-    const blob = new Blob([logstr], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `certimate_workflow_run_#${runId}_logs.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    a.remove();
+    const filename = `certimate_workflow_run_#${runId}_logs.txt`;
+    logsViewerRef.current?.download({ filename });
   };
 
   return (
@@ -297,7 +267,7 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
                 {
                   key: "download-logs",
                   label: t("workflow_run.logs.menu.download_logs"),
-                  icon: <IconDownload className="invisible" size="1.25em" />,
+                  icon: <IconDownload size="1.25em" />,
                   onClick: handleDownloadClick,
                 },
               ],
@@ -314,6 +284,7 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
       <div className="min-h-8">
         <Show when={!loading || listData.length > 0} fallback={<Skeleton />}>
           <LogsViewer
+            ref={logsViewerRef}
             items={listData.map((group) => {
               enum LogLevel {
                 Info = WorkflowLogLevel.Info,
@@ -323,12 +294,7 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
 
               return {
                 id: group.id,
-                group: (
-                  <div className="flex items-center overflow-hidden">
-                    <div className="flex-1 truncate">{group.group}</div>
-                    <div className="font-mono text-xs text-stone-400">{`#${group.id}`}</div>
-                  </div>
-                ),
+                title: group.group,
                 items: group.items?.map((record, index) => {
                   return {
                     id: `${group.id}-${index}`,
@@ -338,6 +304,12 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
                     data: record.data,
                   };
                 }),
+                renderTitle: (group) => (
+                  <div className="flex items-center overflow-hidden">
+                    <div className="flex-1 truncate">{group.title}</div>
+                    <div className="font-mono text-xs text-stone-400">{`#${group.id}`}</div>
+                  </div>
+                ),
               };
             })}
             showTime={showTimestamp}
