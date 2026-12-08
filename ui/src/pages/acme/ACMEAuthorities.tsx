@@ -51,13 +51,13 @@ const ACMEAuthorities = () => {
             updateSettings: updateContextSettings,
           }}
         >
-          <PageSection.Col>
+          <div className="space-y-6 overflow-hidden">
             <div>
               <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.tips") }}></span>} />
             </div>
 
             <InternalSettings />
-          </PageSection.Col>
+          </div>
         </InternalSettingsContext.Provider>
       </div>
     </div>
@@ -94,74 +94,76 @@ const InternalSettings = () => {
   }, [settings.provider]);
 
   return (
-    <PageSection.Card title={t("acme.ca.sslprovider.title")}>
-      <Show when={!loading} fallback={<Skeleton active />}>
-        <Form form={formInst} layout="vertical" initialValues={{ provider: providerValue }}>
-          <Form.Item
-            name="provider"
-            label={t("acme.ca.sslprovider.form.provider.label")}
-            extra={t("acme.ca.sslprovider.form.provider.help")}
-            rules={[formRule]}
-          >
-            <div className="flex w-full flex-wrap items-center gap-4">
-              {providers.map((provider) => (
-                <Card
-                  key={provider.value}
-                  className={mergeCls("relative overflow-hidden w-full sm:w-[280px] md:w-[240px]", { ["border-primary"]: providerValue === provider.value })}
-                  styles={{ body: { padding: 0 } }}
-                  hoverable
-                  onClick={() => setProviderValue(provider.value)}
-                >
-                  <div className="relative z-1 px-3 py-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <img src={provider.icon} className="size-8" />
-                      </div>
-                      <div className="flex-1 overflow-hidden">
-                        <div className="truncate">{provider.name}</div>
-                        <div className="mt-1 truncate text-xs">{provider.description}</div>
+    <PageSection>
+      <PageSection.Card title={t("acme.ca.sslprovider.title")}>
+        <Show when={!loading} fallback={<Skeleton active />}>
+          <Form form={formInst} layout="vertical" initialValues={{ provider: providerValue }}>
+            <Form.Item
+              name="provider"
+              label={t("acme.ca.sslprovider.form.provider.label")}
+              extra={t("acme.ca.sslprovider.form.provider.help")}
+              rules={[formRule]}
+            >
+              <div className="flex w-full flex-wrap items-center gap-4">
+                {providers.map((provider) => (
+                  <Card
+                    key={provider.value}
+                    className={mergeCls("relative overflow-hidden w-full sm:w-[280px] md:w-[240px]", { ["border-primary"]: providerValue === provider.value })}
+                    styles={{ body: { padding: 0 } }}
+                    hoverable
+                    onClick={() => setProviderValue(provider.value)}
+                  >
+                    <div className="relative z-1 px-3 py-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <img src={provider.icon} className="size-8" />
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                          <div className="truncate">{provider.name}</div>
+                          <div className="mt-1 truncate text-xs">{provider.description}</div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  {providerValue === provider.value && <div className="absolute top-0 left-0 size-full bg-primary opacity-20"></div>}
-                </Card>
-              ))}
-            </div>
-          </Form.Item>
-        </Form>
+                    {providerValue === provider.value && <div className="absolute top-0 left-0 size-full bg-primary opacity-20"></div>}
+                  </Card>
+                ))}
+              </div>
+            </Form.Item>
+          </Form>
 
-        <div className="md:max-w-160">
-          {(() => {
-            switch (providerValue) {
-              case CA_PROVIDERS.LETSENCRYPT:
-                return <InternalFormProviderLetsEncrypt />;
-              case CA_PROVIDERS.LETSENCRYPTSTAGING:
-                return <InternalFormProviderLetsEncryptStaging />;
-              case CA_PROVIDERS.ACTALISSSL:
-                return <InternalFormProviderActalisSSL />;
-              case CA_PROVIDERS.DIGICERT:
-                return <InternalFormProviderDigiCert />;
-              case CA_PROVIDERS.GLOBALSIGNATLAS:
-                return <InternalFormProviderGlobalSignAtlas />;
-              case CA_PROVIDERS.GOOGLETRUSTSERVICES:
-                return <InternalFormProviderGoogleTrustServices />;
-              case CA_PROVIDERS.LITESSL:
-                return <InternalFormProviderLiteSSL />;
-              case CA_PROVIDERS.SECTIGO:
-                return <InternalFormProviderSectigo />;
-              case CA_PROVIDERS.SSLCOM:
-                return <InternalFormProviderSSLCom />;
-              case CA_PROVIDERS.ZEROSSL:
-                return <InternalFormProviderZeroSSL />;
-              case CA_PROVIDERS.ACMECA:
-                return <InternalFormProviderACMECA />;
-              default:
-                return null;
-            }
-          })()}
-        </div>
-      </Show>
-    </PageSection.Card>
+          <div className="md:max-w-160">
+            {(() => {
+              switch (providerValue) {
+                case CA_PROVIDERS.LETSENCRYPT:
+                  return <InternalFormProviderLetsEncrypt />;
+                case CA_PROVIDERS.LETSENCRYPTSTAGING:
+                  return <InternalFormProviderLetsEncryptStaging />;
+                case CA_PROVIDERS.ACTALISSSL:
+                  return <InternalFormProviderActalisSSL />;
+                case CA_PROVIDERS.DIGICERT:
+                  return <InternalFormProviderDigiCert />;
+                case CA_PROVIDERS.GLOBALSIGNATLAS:
+                  return <InternalFormProviderGlobalSignAtlas />;
+                case CA_PROVIDERS.GOOGLETRUSTSERVICES:
+                  return <InternalFormProviderGoogleTrustServices />;
+                case CA_PROVIDERS.LITESSL:
+                  return <InternalFormProviderLiteSSL />;
+                case CA_PROVIDERS.SECTIGO:
+                  return <InternalFormProviderSectigo />;
+                case CA_PROVIDERS.SSLCOM:
+                  return <InternalFormProviderSSLCom />;
+                case CA_PROVIDERS.ZEROSSL:
+                  return <InternalFormProviderZeroSSL />;
+                case CA_PROVIDERS.ACMECA:
+                  return <InternalFormProviderACMECA />;
+                default:
+                  return null;
+              }
+            })()}
+          </div>
+        </Show>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 

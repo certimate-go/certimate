@@ -41,9 +41,9 @@ const SettingsACME = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <PageSection.Col>
+      <div className="space-y-6 overflow-hidden">
         <SettingsACMEOthers />
-      </PageSection.Col>
+      </div>
     </InternalSettingsContext.Provider>
   );
 };
@@ -82,34 +82,36 @@ const SettingsACMEOthers = () => {
   };
 
   return (
-    <PageSection.Card title={t("settings.acme.others.title")}>
-      <Show when={!loading} fallback={<Skeleton active />}>
-        <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
-          <Form.Item
-            name="timeout"
-            label={t("settings.acme.others.form.timeout.label")}
-            extra={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.help") }}></span>}
-            rules={[formRule]}
-            tooltip={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.tooltip") }}></span>}
-          >
-            <Input
-              type="number"
-              allowClear
-              min={0}
-              max={3600}
-              placeholder={t("settings.acme.others.form.timeout.placeholder")}
-              suffix={t("settings.acme.others.form.timeout.unit")}
-            />
-          </Form.Item>
+    <PageSection>
+      <PageSection.Card title={t("settings.acme.others.title")}>
+        <Show when={!loading} fallback={<Skeleton active />}>
+          <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
+            <Form.Item
+              name="timeout"
+              label={t("settings.acme.others.form.timeout.label")}
+              extra={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.help") }}></span>}
+              rules={[formRule]}
+              tooltip={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.tooltip") }}></span>}
+            >
+              <Input
+                type="number"
+                allowClear
+                min={0}
+                max={3600}
+                placeholder={t("settings.acme.others.form.timeout.placeholder")}
+                suffix={t("settings.acme.others.form.timeout.unit")}
+              />
+            </Form.Item>
 
-          <Form.Item noStyle>
-            <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-              {t("common.button.save")}
-            </Button>
-          </Form.Item>
-        </Form>
-      </Show>
-    </PageSection.Card>
+            <Form.Item noStyle>
+              <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
+                {t("common.button.save")}
+              </Button>
+            </Form.Item>
+          </Form>
+        </Show>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 

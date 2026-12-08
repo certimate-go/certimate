@@ -12,11 +12,11 @@ import { unwrapErrMsg } from "@/utils/error";
 
 const SettingsSecurity = () => {
   return (
-    <PageSection.Col>
+    <div className="space-y-6 overflow-hidden">
       <SettingsSecurityUsername />
 
       <SettingsSecurityPassword />
-    </PageSection.Col>
+    </div>
   );
 };
 
@@ -74,38 +74,40 @@ const SettingsSecurityUsername = () => {
   };
 
   return (
-    <PageSection.Card title={t("settings.security.username.title")} description={t("settings.security.username.subtitle")}>
-      <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
-        {formVisible ? (
-          <>
-            <Form.Item name="username" label={t("settings.security.username.form.email.label")} rules={[formRule]}>
-              <Input autoFocus placeholder={t("settings.security.username.form.email.placeholder")} onChange={handleInputChange} />
-            </Form.Item>
+    <PageSection>
+      <PageSection.Card title={t("settings.security.username.title")} description={t("settings.security.username.subtitle")}>
+        <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
+          {formVisible ? (
+            <>
+              <Form.Item name="username" label={t("settings.security.username.form.email.label")} rules={[formRule]}>
+                <Input autoFocus placeholder={t("settings.security.username.form.email.placeholder")} onChange={handleInputChange} />
+              </Form.Item>
 
-            <Form.Item noStyle>
-              <Flex align="center" gap="small">
-                <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-                  {t("common.button.save")}
-                </Button>
-                <Button disabled={formPending} onClick={handleCancelClick}>
-                  {t("common.button.cancel")}
-                </Button>
-              </Flex>
-            </Form.Item>
-          </>
-        ) : (
-          <>
-            <Form.Item label={t("settings.security.username.form.email.label")}>
-              <Input value={getAuthStore().record?.email} placeholder="" variant="filled" onChange={handleInputChange} />
-            </Form.Item>
+              <Form.Item noStyle>
+                <Flex align="center" gap="small">
+                  <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
+                    {t("common.button.save")}
+                  </Button>
+                  <Button disabled={formPending} onClick={handleCancelClick}>
+                    {t("common.button.cancel")}
+                  </Button>
+                </Flex>
+              </Form.Item>
+            </>
+          ) : (
+            <>
+              <Form.Item label={t("settings.security.username.form.email.label")}>
+                <Input value={getAuthStore().record?.email} placeholder="" variant="filled" onChange={handleInputChange} />
+              </Form.Item>
 
-            <Form.Item noStyle>
-              <Button onClick={handleEditClick}>{t("settings.security.username.button")}</Button>
-            </Form.Item>
-          </>
-        )}
-      </Form>
-    </PageSection.Card>
+              <Form.Item noStyle>
+                <Button onClick={handleEditClick}>{t("settings.security.username.button")}</Button>
+              </Form.Item>
+            </>
+          )}
+        </Form>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 
@@ -174,42 +176,44 @@ const SettingsSecurityPassword = () => {
   };
 
   return (
-    <PageSection.Card title={t("settings.security.password.title")} description={t("settings.security.password.subtitle")}>
-      <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
-        {formVisible ? (
-          <>
-            <Form.Item name="oldPassword" label={t("settings.security.password.form.old_password.label")} rules={[formRule]}>
-              <Input.Password autoFocus placeholder={t("settings.security.password.form.old_password.placeholder")} onChange={handleInputChange} />
-            </Form.Item>
+    <PageSection>
+      <PageSection.Card title={t("settings.security.password.title")} description={t("settings.security.password.subtitle")}>
+        <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
+          {formVisible ? (
+            <>
+              <Form.Item name="oldPassword" label={t("settings.security.password.form.old_password.label")} rules={[formRule]}>
+                <Input.Password autoFocus placeholder={t("settings.security.password.form.old_password.placeholder")} onChange={handleInputChange} />
+              </Form.Item>
 
-            <Form.Item name="newPassword" label={t("settings.security.password.form.new_password.label")} rules={[formRule]}>
-              <Input.Password placeholder={t("settings.security.password.form.new_password.placeholder")} onChange={handleInputChange} />
-            </Form.Item>
+              <Form.Item name="newPassword" label={t("settings.security.password.form.new_password.label")} rules={[formRule]}>
+                <Input.Password placeholder={t("settings.security.password.form.new_password.placeholder")} onChange={handleInputChange} />
+              </Form.Item>
 
-            <Form.Item name="confirmPassword" label={t("settings.security.password.form.confirm_password.label")} rules={[formRule]}>
-              <Input.Password placeholder={t("settings.security.password.form.confirm_password.placeholder")} onChange={handleInputChange} />
-            </Form.Item>
+              <Form.Item name="confirmPassword" label={t("settings.security.password.form.confirm_password.label")} rules={[formRule]}>
+                <Input.Password placeholder={t("settings.security.password.form.confirm_password.placeholder")} onChange={handleInputChange} />
+              </Form.Item>
 
-            <Form.Item noStyle>
-              <Flex align="center" gap="small">
-                <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-                  {t("common.button.save")}
-                </Button>
-                <Button disabled={formPending} onClick={handleCancelClick}>
-                  {t("common.button.cancel")}
-                </Button>
-              </Flex>
-            </Form.Item>
-          </>
-        ) : (
-          <>
-            <Form.Item noStyle>
-              <Button onClick={handleEditClick}>{t("settings.security.password.button")}</Button>
-            </Form.Item>
-          </>
-        )}
-      </Form>
-    </PageSection.Card>
+              <Form.Item noStyle>
+                <Flex align="center" gap="small">
+                  <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
+                    {t("common.button.save")}
+                  </Button>
+                  <Button disabled={formPending} onClick={handleCancelClick}>
+                    {t("common.button.cancel")}
+                  </Button>
+                </Flex>
+              </Form.Item>
+            </>
+          ) : (
+            <>
+              <Form.Item noStyle>
+                <Button onClick={handleEditClick}>{t("settings.security.password.button")}</Button>
+              </Form.Item>
+            </>
+          )}
+        </Form>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 

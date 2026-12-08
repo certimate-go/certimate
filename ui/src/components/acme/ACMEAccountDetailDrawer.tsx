@@ -196,7 +196,7 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
         className="mt-6"
         status="error"
         title={
-          <div className="flex items-center gap-2 text-error">
+          <div className="flex items-center gap-2">
             <IconRefresh size="1em" />
             <span className="flex-1">{t("acme.accounts.rotation.title")}</span>
           </div>

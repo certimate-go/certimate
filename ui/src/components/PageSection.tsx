@@ -21,30 +21,10 @@ const PageSection = ({ className, style, children }: PageSectionProps) => {
   );
 };
 
-export interface PageSectionColProps {
-  className?: string;
-  style?: React.CSSProperties;
-  children?: React.ReactNode;
-}
-
-/**
- * 基础页面区块列排列组件。
- * @param {PageSectionColProps} props
- * @returns
- */
-export const PageSectionCol = ({ className, style, children }: PageSectionColProps) => {
-  return (
-    <div className={mergeCls("space-y-6 overflow-hidden", className)} style={style}>
-      {children}
-    </div>
-  );
-};
-
 export interface PageSectionCardProps {
   className?: string;
   classNames?: {
     root?: string;
-    card?: string;
     header?: string;
     extra?: string;
     body?: string;
@@ -52,7 +32,6 @@ export interface PageSectionCardProps {
   style?: React.CSSProperties;
   styles?: {
     root?: React.CSSProperties;
-    card?: React.CSSProperties;
     header?: React.CSSProperties;
     extra?: React.CSSProperties;
     body?: React.CSSProperties;
@@ -82,17 +61,24 @@ export const PageSectionCard = ({
   description,
   title,
 }: PageSectionCardProps) => {
+  const STATUSES = {
+    error: { root: "border-error", header: "!border-b-error/50", title: "text-error" },
+    warning: { root: "border-warning", header: "!border-b-warning/50", title: "text-warning" },
+  };
+
   return (
     <PageSection className={mergeCls(className, classNames?.root)} style={{ ...style, ...styles?.root }}>
       <Card
-        className={mergeCls("size-full", status === "error" ? "border-error" : status === "warning" ? "border-warning" : "", classNames?.card)}
+        className={mergeCls("size-full", STATUSES[status!]?.root, className)}
         classNames={{
-          header: mergeCls(status === "error" ? "!border-b-error/50" : status === "warning" ? "!border-b-warning/50" : "", classNames?.header),
+          root: classNames?.root,
+          header: mergeCls(STATUSES[status!]?.header, classNames?.header),
           extra: classNames?.extra,
           body: classNames?.body,
         }}
-        style={styles?.card}
+        style={style}
         styles={{
+          root: styles?.root,
           header: styles?.header,
           extra: styles?.extra,
           body: styles?.body,
@@ -101,7 +87,7 @@ export const PageSectionCard = ({
         title={
           (title || description) && (
             <div className={mergeCls("mb-0 overflow-hidden", description ? "mt-4" : "mt-2")}>
-              {title && <h3 className="truncate text-base font-semibold">{title}</h3>}
+              {title && <h3 className={mergeCls("truncate text-base font-semibold", STATUSES[status!]?.title)}>{title}</h3>}
               {description && <p className="mt-1 mb-4 text-sm font-normal whitespace-normal text-foreground/70">{description}</p>}
             </div>
           )
@@ -115,6 +101,5 @@ export const PageSectionCard = ({
 };
 
 export default Object.assign(PageSection, {
-  Col: PageSectionCol,
   Card: PageSectionCard,
 });

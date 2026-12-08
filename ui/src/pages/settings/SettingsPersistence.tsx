@@ -41,11 +41,11 @@ const SettingsPersistence = () => {
         updateSettings: updateContextSettings,
       }}
     >
-      <PageSection.Col>
+      <div className="space-y-6 overflow-hidden">
         <SettingsPersistenceAlerting />
 
         <SettingsPersistenceDataRetention />
-      </PageSection.Col>
+      </div>
     </InternalSettingsContext.Provider>
   );
 };
@@ -83,33 +83,35 @@ const SettingsPersistenceAlerting = () => {
   };
 
   return (
-    <PageSection.Card title={t("settings.persistence.alerting.title")}>
-      <Show when={!loading} fallback={<Skeleton active />}>
-        <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
-          <Form.Item
-            name="certificatesWarningDaysBeforeExpire"
-            label={t("settings.persistence.alerting.form.certificates_warning_days_before_expire.label")}
-            extra={<span dangerouslySetInnerHTML={{ __html: t("settings.persistence.alerting.form.certificates_warning_days_before_expire.help") }}></span>}
-            rules={[formRule]}
-          >
-            <InputNumber
-              style={{ width: "100%" }}
-              min={1}
-              max={365}
-              placeholder={t("settings.persistence.alerting.form.certificates_warning_days_before_expire.placeholder")}
-              suffix={t("settings.persistence.alerting.form.certificates_warning_days_before_expire.unit")}
-              onChange={handleInputChange}
-            />
-          </Form.Item>
+    <PageSection>
+      <PageSection.Card title={t("settings.persistence.alerting.title")}>
+        <Show when={!loading} fallback={<Skeleton active />}>
+          <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
+            <Form.Item
+              name="certificatesWarningDaysBeforeExpire"
+              label={t("settings.persistence.alerting.form.certificates_warning_days_before_expire.label")}
+              extra={<span dangerouslySetInnerHTML={{ __html: t("settings.persistence.alerting.form.certificates_warning_days_before_expire.help") }}></span>}
+              rules={[formRule]}
+            >
+              <InputNumber
+                style={{ width: "100%" }}
+                min={1}
+                max={365}
+                placeholder={t("settings.persistence.alerting.form.certificates_warning_days_before_expire.placeholder")}
+                suffix={t("settings.persistence.alerting.form.certificates_warning_days_before_expire.unit")}
+                onChange={handleInputChange}
+              />
+            </Form.Item>
 
-          <Form.Item noStyle>
-            <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-              {t("common.button.save")}
-            </Button>
-          </Form.Item>
-        </Form>
-      </Show>
-    </PageSection.Card>
+            <Form.Item noStyle>
+              <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
+                {t("common.button.save")}
+              </Button>
+            </Form.Item>
+          </Form>
+        </Show>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 

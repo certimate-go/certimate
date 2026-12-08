@@ -36,7 +36,7 @@ const SettingsAbout = () => {
   };
 
   return (
-    <PageSection.Col>
+    <div className="space-y-6 overflow-hidden">
       <PageSection>
         <Card>
           <h2 className="text-center text-2xl font-semibold">Certimate</h2>
@@ -81,7 +81,7 @@ const SettingsAbout = () => {
           </div>
         </Card>
       </PageSection>
-    </PageSection.Col>
+    </div>
   );
 };
 

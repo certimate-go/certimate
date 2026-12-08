@@ -11,13 +11,13 @@ import { withBasePath } from "@/utils/url";
 
 const SettingsAppearance = () => {
   return (
-    <PageSection.Col>
+    <div className="space-y-6 overflow-hidden">
       <SettingsAppearanceTheme />
 
       <SettingsAppearanceLanguage />
 
       <SettingsAppearancePreferences />
-    </PageSection.Col>
+    </div>
   );
 };
 
@@ -49,32 +49,34 @@ const SettingsAppearanceTheme = () => {
   };
 
   return (
-    <PageSection.Card title={t("settings.appearance.theme.title")} description={t("settings.appearance.theme.subtitle")}>
-      <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
-        <Form.Item name="value" help={formChanged ? t("settings.appearance.theme.form.value.help") : void 0}>
-          <Radio.Group block onChange={handleRadioChange}>
-            <div className="flex w-full items-center gap-4 max-md:flex-wrap">
-              {themeItems.map((item) => (
-                <div className="relative max-w-44 flex-1/3 max-md:flex-1/2 max-sm:flex-1" key={item.key}>
-                  <div className="overflow-hidden rounded-xl border border-solid" style={{ borderColor: themeToken.colorBorder }}>
-                    <img className="mb-2 w-full" src={withBasePath(`/imgs/themes/${item.key}.png`)} />
-                    <div className="mb-2 px-2">
-                      <Radio value={item.key}>{item.label}</Radio>
+    <PageSection>
+      <PageSection.Card title={t("settings.appearance.theme.title")} description={t("settings.appearance.theme.subtitle")}>
+        <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
+          <Form.Item name="value" help={formChanged ? t("settings.appearance.theme.form.value.help") : void 0}>
+            <Radio.Group block onChange={handleRadioChange}>
+              <div className="flex w-full items-center gap-4 max-md:flex-wrap">
+                {themeItems.map((item) => (
+                  <div className="relative max-w-44 flex-1/3 max-md:flex-1/2 max-sm:flex-1" key={item.key}>
+                    <div className="overflow-hidden rounded-xl border border-solid" style={{ borderColor: themeToken.colorBorder }}>
+                      <img className="mb-2 w-full" src={withBasePath(`/imgs/themes/${item.key}.png`)} />
+                      <div className="mb-2 px-2">
+                        <Radio value={item.key}>{item.label}</Radio>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </Radio.Group>
-        </Form.Item>
+                ))}
+              </div>
+            </Radio.Group>
+          </Form.Item>
 
-        <Form.Item noStyle>
-          <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-            {t("common.button.save")}
-          </Button>
-        </Form.Item>
-      </Form>
-    </PageSection.Card>
+          <Form.Item noStyle>
+            <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
+              {t("common.button.save")}
+            </Button>
+          </Form.Item>
+        </Form>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 
@@ -103,27 +105,29 @@ const SettingsAppearanceLanguage = () => {
   };
 
   return (
-    <PageSection.Card title={t("settings.appearance.language.title")} description={t("settings.appearance.language.subtitle")}>
-      <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
-        <Form.Item name="value" help={formChanged ? t("settings.appearance.language.form.value.help") : void 0}>
-          <Select
-            options={localeItems.map((item) => ({
-              key: item.key,
-              value: item.key,
-              label: item.label,
-            }))}
-            value={i18n.resolvedLanguage ?? i18n.language}
-            onChange={handleSelectChange}
-          />
-        </Form.Item>
+    <PageSection>
+      <PageSection.Card title={t("settings.appearance.language.title")} description={t("settings.appearance.language.subtitle")}>
+        <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
+          <Form.Item name="value" help={formChanged ? t("settings.appearance.language.form.value.help") : void 0}>
+            <Select
+              options={localeItems.map((item) => ({
+                key: item.key,
+                value: item.key,
+                label: item.label,
+              }))}
+              value={i18n.resolvedLanguage ?? i18n.language}
+              onChange={handleSelectChange}
+            />
+          </Form.Item>
 
-        <Form.Item noStyle>
-          <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-            {t("common.button.save")}
-          </Button>
-        </Form.Item>
-      </Form>
-    </PageSection.Card>
+          <Form.Item noStyle>
+            <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
+              {t("common.button.save")}
+            </Button>
+          </Form.Item>
+        </Form>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 
@@ -159,35 +163,37 @@ const SettingsAppearancePreferences = () => {
   };
 
   return (
-    <PageSection.Card title={t("settings.appearance.preferences.title")} description={t("settings.appearance.preferences.subtitle")}>
-      <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
-        <Form.Item name="defaultPerPage" label={t("settings.appearance.preferences.form.default_per_page.label")}>
-          <Select
-            options={[10, 15, 20, 30, 50, 100].map((value) => ({
-              value: value,
-              label: `${value} ${t("settings.appearance.preferences.form.default_per_page.unit")}`,
-            }))}
-            placeholder={t("settings.appearance.preferences.form.default_per_page.placeholder")}
-          />
-        </Form.Item>
+    <PageSection>
+      <PageSection.Card title={t("settings.appearance.preferences.title")} description={t("settings.appearance.preferences.subtitle")}>
+        <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
+          <Form.Item name="defaultPerPage" label={t("settings.appearance.preferences.form.default_per_page.label")}>
+            <Select
+              options={[10, 15, 20, 30, 50, 100].map((value) => ({
+                value: value,
+                label: `${value} ${t("settings.appearance.preferences.form.default_per_page.unit")}`,
+              }))}
+              placeholder={t("settings.appearance.preferences.form.default_per_page.placeholder")}
+            />
+          </Form.Item>
 
-        <Form.Item name="defaultWorkflowLayout" label={t("settings.appearance.preferences.form.default_workflow_layout.label")}>
-          <Select
-            options={["horizontal", "vertical"].map((value) => ({
-              value: value,
-              label: t(`settings.appearance.preferences.form.default_workflow_layout.option.${value}`),
-            }))}
-            placeholder={t("settings.appearance.preferences.form.default_workflow_layout.placeholder")}
-          />
-        </Form.Item>
+          <Form.Item name="defaultWorkflowLayout" label={t("settings.appearance.preferences.form.default_workflow_layout.label")}>
+            <Select
+              options={["horizontal", "vertical"].map((value) => ({
+                value: value,
+                label: t(`settings.appearance.preferences.form.default_workflow_layout.option.${value}`),
+              }))}
+              placeholder={t("settings.appearance.preferences.form.default_workflow_layout.placeholder")}
+            />
+          </Form.Item>
 
-        <Form.Item noStyle>
-          <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-            {t("common.button.save")}
-          </Button>
-        </Form.Item>
-      </Form>
-    </PageSection.Card>
+          <Form.Item noStyle>
+            <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
+              {t("common.button.save")}
+            </Button>
+          </Form.Item>
+        </Form>
+      </PageSection.Card>
+    </PageSection>
   );
 };
 
