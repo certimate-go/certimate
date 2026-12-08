@@ -34,6 +34,9 @@
       },
       "search.filter.ca.placeholder": "全部证书颁发机构",
       "create.button": "导入账户",
+      "create.modal": {
+        "title": "导入 ACME 账户"
+      },
       "view.menu": "查看详情",
       "view.modal": {
         "title": "ACME 账户"
@@ -53,26 +56,29 @@
       "email": "联系邮箱",
       "acme_dir_url": "ACME Directory URL",
       "acme_acct_url": "ACME Account URI",
-      "private_key": "密钥私钥",
+      "private_key": "账户私钥",
       "created_at": "创建时间",
       "updated_at": "更新时间",
       "updated_at.value": "最近更新于 {{datetime}}"
     },
-    "import": {
-      "modal": {
-        "title": "导入 ACME 账户"
+    "form": {
+      "guide": "仅支持导入已注册的 ACME 账户。",
+      "ca": {
+        "label": "证书颁发机构",
+        "placeholder": "请选择证书颁发机构"
       },
-      "form": {
-        "ca": "证书颁发机构",
-        "ca_placeholder": "请选择 CA",
-        "directory": "ACME Directory URL",
-        "directory_placeholder": "https://example.com/acme/directory",
-        "private_key": "账户私钥（PEM）",
-        "private_key_placeholder": "-----BEGIN ... PRIVATE KEY-----",
-        "private_key_extra": "将通过 ACME 服务器自动探测 Account URI（仅恢复已存在账户，不会新建）。",
-        "email": "邮箱",
-        "email_placeholder": "若 CA 返回联系邮箱可留空",
-        "email_extra": "当 CA 账户没有 mailto 联系方式时必填。"
+      "acme_dir_url": {
+        "label": "ACME Directory URL",
+        "placeholder": "请输入 ACME Directory URL"
+      },
+      "email": {
+        "label": "联系邮箱（可选）",
+        "placeholder": "请输入联系邮箱",
+        "help": "提示：仅当证书颁发机构未返回联系邮箱时需要填写。"
+      },
+      "private_key": {
+        "label": "账户私钥",
+        "placeholder": "请输入账户私钥\r\n\r\n-----BEGIN (RSA|EC) PRIVATE KEY-----\r\n...\r\n-----END (RSA|EC) PRIVATE KEY-----"
       }
     },
     "rotation": {

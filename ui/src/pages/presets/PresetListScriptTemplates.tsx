@@ -39,12 +39,12 @@ const PresetListScriptTemplates = () => {
     });
   });
 
-  const [createDrawerOpen, setCreateDrawerOpen] = useState(false);
+  const [creationDrawerOpen, setCreationDrawerOpen] = useState(false);
   const [detailDrawerOpen, setDetailDrawerOpen] = useState(false);
   const [detailDrawerRecord, setDetailDrawerRecord] = useState<PresetTemplate>();
   const [detailDrawerIndex, setDetailDrawerIndex] = useState<number>();
 
-  const handleCreateClick = () => {
+  const handleRecordCreateClick = () => {
     if (!loadedAtOnce) return;
 
     if (templates.length >= MAX_TEMPLATE_COUNT) {
@@ -52,7 +52,7 @@ const PresetListScriptTemplates = () => {
       return;
     }
 
-    setCreateDrawerOpen(true);
+    setCreationDrawerOpen(true);
   };
 
   const handleRecordDetailClick = (template: PresetTemplate, index: number) => {
@@ -83,18 +83,18 @@ const PresetListScriptTemplates = () => {
     });
   };
 
-  const handleCreateDrawerSubmit = async (values: PresetTemplate) => {
+  const handleCreationDrawerSubmit = async (values: PresetTemplate) => {
     try {
       await addTemplate(values);
 
-      setCreateDrawerOpen(false);
+      setCreationDrawerOpen(false);
     } catch (err) {
       console.error(err);
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
     }
   };
 
-  const handleModifyDrawerSubmit = async (values: PresetTemplate) => {
+  const handleModificationDrawerSubmit = async (values: PresetTemplate) => {
     try {
       const newTemplates = [...templates];
       newTemplates[detailDrawerIndex!] = values;
@@ -119,7 +119,7 @@ const PresetListScriptTemplates = () => {
             className="size-full text-gray-500 transition-all select-none hover:text-stone-800 dark:hover:text-stone-200"
             classNames={{ body: "!h-full" }}
             hoverable
-            onClick={handleCreateClick}
+            onClick={handleRecordCreateClick}
           >
             <div className="flex size-full flex-col items-center justify-center gap-4 py-4">
               <IconPlus size={36} stroke="1" />
@@ -207,10 +207,10 @@ const PresetListScriptTemplates = () => {
       <InternalEditDrawer
         data={{ name: "", command: "" }}
         mode={"create"}
-        open={createDrawerOpen}
-        afterClose={() => setCreateDrawerOpen(false)}
-        onOpenChange={(open) => setCreateDrawerOpen(open)}
-        onSubmit={handleCreateDrawerSubmit}
+        open={creationDrawerOpen}
+        afterClose={() => setCreationDrawerOpen(false)}
+        onOpenChange={(open) => setCreationDrawerOpen(open)}
+        onSubmit={handleCreationDrawerSubmit}
       />
       <InternalEditDrawer
         data={detailDrawerRecord}
@@ -218,7 +218,7 @@ const PresetListScriptTemplates = () => {
         open={detailDrawerOpen}
         afterClose={() => setDetailDrawerOpen(false)}
         onOpenChange={(open) => setDetailDrawerOpen(open)}
-        onSubmit={handleModifyDrawerSubmit}
+        onSubmit={handleModificationDrawerSubmit}
       />
     </>
   );
@@ -296,10 +296,16 @@ const InternalEditDrawer = ({
     <DrawerForm
       {...formProps}
       clearOnDestroy
-      drawerProps={{ autoFocus: true, destroyOnHidden: true, size: "large", afterOpenChange: (open) => !open && afterClose?.() }}
+      drawerProps={{
+        afterOpenChange: (open) => !open && afterClose?.(),
+        autoFocus: true,
+        closable: { placement: "end" },
+        destroyOnHidden: true,
+        size: "large",
+      }}
       form={formInst}
       layout="vertical"
-      okText={mode === "create" ? t("common.button.create") : mode === "modify" ? t("common.button.save") : void 0}
+      okText={mode === "create" ? t("common.button.submit") : mode === "modify" ? t("common.button.save") : void 0}
       open={open}
       preserve={false}
       title={mode === "create" ? t("preset.actions.create.modal.title") : mode === "modify" ? t("preset.actions.modify.modal.title") : void 0}

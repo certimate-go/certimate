@@ -1,10 +1,9 @@
 import { startTransition, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconEye, IconEyeOff, IconRefresh, IconX } from "@tabler/icons-react";
+import { IconEye, IconEyeOff, IconRefresh } from "@tabler/icons-react";
 import { useControllableValue, useGetState } from "ahooks";
 import { App, Button, Checkbox, Divider, Drawer, Flex, Form, Input } from "antd";
 
-import { ClientResponseError } from "pocketbase";
 import { exportKey as exportACMEAccountKey, rotateKey as rotateACMEAccountKey } from "@/api/acmeaccounts";
 import CopyableText from "@/components/CopyableText";
 import PageSection from "@/components/PageSection";
@@ -16,21 +15,22 @@ import { unwrapErrMsg } from "@/utils/error";
 
 export interface ACMEAccountDetailDrawerProps {
   afterClose?: () => void;
+  afterDataUpdated?: (data: ACMEAccountModel) => void;
+  afterDataDeleted?: () => void;
   data?: ACMEAccountModel;
   loading?: boolean;
   open?: boolean;
   trigger?: React.ReactNode;
-  onDataUpdate?: (data: ACMEAccountModel) => void;
   onOpenChange?: (open: boolean) => void;
 }
 
-const ACMEAccountDetailDrawer = ({ afterClose, data, loading, trigger, onDataUpdate, ...props }: ACMEAccountDetailDrawerProps) => {
+const ACMEAccountDetailDrawer = ({ afterClose, afterDataUpdated, data, loading, trigger, ...props }: ACMEAccountDetailDrawerProps) => {
   const { t } = useTranslation();
 
-  const [open, setOpen] = useControllableValue<boolean>(props, {
-    valuePropName: "open",
-    defaultValuePropName: "defaultOpen",
-    trigger: "onOpenChange",
+  const [open, setOpen] = useControllableValue({
+    defaultValue: false,
+    value: props.open,
+    onChange: props.onOpenChange,
   });
 
   const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
@@ -41,38 +41,36 @@ const ACMEAccountDetailDrawer = ({ afterClose, data, loading, trigger, onDataUpd
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus
-        closeIcon={false}
+        closable={{ placement: "end" }}
         destroyOnHidden
         open={open}
         loading={loading}
         placement="right"
         size="large"
         title={
-          <Flex align="center" justify="space-between" gap="small">
-            <div className="flex-1 truncate">
-              {data?.id ? `${t("acme.accounts.actions.view.modal.title")} #${data.id}` : t("acme.accounts.actions.view.modal.title")}
-            </div>
-            <Button
-              className="ant-drawer-close"
-              style={{ marginInline: 0 }}
-              icon={<IconX size="1.25em" />}
-              size="small"
-              type="text"
-              onClick={() => setOpen(false)}
-            />
-          </Flex>
+          <div className="flex-1 truncate">
+            {data?.id ? `${t("acme.accounts.actions.view.modal.title")} #${data.id}` : t("acme.accounts.actions.view.modal.title")}
+          </div>
         }
         onClose={() => setOpen(false)}
       >
         <Show when={!!data}>
-          <ACMEAccountDetailDrawerContent data={data!} onDataUpdate={onDataUpdate} />
+          <ACMEAccountDetailDrawerContent data={data!} afterDataUpdated={afterDataUpdated} />
         </Show>
       </Drawer>
     </>
   );
 };
 
-const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAccountModel; onDataUpdate?: (data: ACMEAccountModel) => void }) => {
+const ACMEAccountDetailDrawerContent = ({
+  data,
+  afterDataUpdated,
+  // afterDataDeleted,
+}: {
+  data: ACMEAccountModel;
+  afterDataUpdated?: (data: ACMEAccountModel) => void;
+  afterDataDeleted?: () => void;
+}) => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
@@ -87,6 +85,10 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
   const [rotationPending, setRotationPending] = useState(false);
   const [rotationChecked, setRotationChecked] = useState(false);
 
+  // const [unregistrationVisible, setUnregistrationVisible] = useState(false);
+  // const [unregistrationPending, setUnregistrationPending] = useState(false);
+  // const [unregistrationChecked, setUnregistrationChecked] = useState(false);
+
   useEffect(() => {
     setPrivkeyVisible(false);
     setPrivkeyLoading(false);
@@ -94,6 +96,9 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
     setRotationVisible(false);
     setRotationPending(false);
     setRotationChecked(false);
+    // setUnregistrationVisible(false);
+    // setUnregistrationPending(false);
+    // setUnregistrationChecked(false);
   }, [data.id]);
 
   const handlePrivkeyShow = async () => {
@@ -104,11 +109,6 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
       setPrivkeyValue(res.data.privateKey);
       setPrivkeyVisible(true);
     } catch (err) {
-      if (err instanceof ClientResponseError && err.isAbort) {
-        return;
-      }
-
-      console.error(err);
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
 
       throw err;
@@ -133,7 +133,7 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
 
     try {
       const res = await rotateACMEAccountKey(data.id);
-      onDataUpdate?.(res.data);
+      afterDataUpdated?.(res.data);
 
       message.success(t("common.text.operation_succeeded"));
 
@@ -153,15 +153,38 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
     setRotationVisible(false);
   };
 
+  // const handleUnregistrationClick = () => {
+  //   setUnregistrationVisible(true);
+  //   setUnregistrationPending(false);
+  //   setUnregistrationChecked(false);
+  // };
+
+  // const handleUnregistrationConfirm = async () => {
+  //   setUnregistrationPending(true);
+
+  //   try {
+  //     await unregisterACMEAccount(data.id);
+  //     afterDataDeleted?.();
+
+  //     message.success(t("common.text.operation_succeeded"));
+
+  //     setUnregistrationVisible(false);
+  //   } catch (err) {
+  //     notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+  //   } finally {
+  //     setUnregistrationPending(false);
+  //   }
+  // };
+
+  // const handleUnregistrationCancel = () => {
+  //   setUnregistrationVisible(false);
+  // };
+
   return (
     <>
       <Form layout="vertical">
         <Form.Item label={t("acme.accounts.props.ca")}>
           <Input placeholder="" value={provider ? t(provider.name) : data.ca} variant="filled" />
-        </Form.Item>
-
-        <Form.Item label={t("acme.accounts.props.email")}>
-          <CopyableText value={data.email} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.acme_dir_url")}>
@@ -170,6 +193,10 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
 
         <Form.Item label={t("acme.accounts.props.acme_acct_url")}>
           <CopyableText value={data.acmeAcctUrl} variant="filled" />
+        </Form.Item>
+
+        <Form.Item label={t("acme.accounts.props.email")}>
+          <CopyableText value={data.email} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.private_key")}>
@@ -225,6 +252,42 @@ const ACMEAccountDetailDrawerContent = ({ data, onDataUpdate }: { data: ACMEAcco
           </Button>
         )}
       </PageSection.Card>
+
+      {/*
+      // TODO: 注销账号，同时删除
+      <PageSection.Card
+        className="mt-6"
+        status="error"
+        title={
+          <div className="flex items-center gap-2">
+            <IconRefresh size="1em" />
+            <span className="flex-1">{t("acme.accounts.unregistration.title")}</span>
+          </div>
+        }
+      >
+        <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.unregistration.content") }}></div>
+
+        {unregistrationVisible ? (
+          <>
+            <Divider />
+            <Checkbox checked={unregistrationChecked} disabled={unregistrationPending} onChange={(e) => setUnregistrationChecked(e.target.checked)}>
+              {t("acme.accounts.unregistration.confirm")}
+            </Checkbox>
+            <Flex className="mt-4" align="center" gap="small">
+              <Button disabled={!unregistrationChecked} loading={unregistrationPending} danger variant="filled" onClick={handleUnregistrationConfirm}>
+                {t("common.button.confirm")}
+              </Button>
+              <Button disabled={unregistrationPending} onClick={handleUnregistrationCancel}>
+                {t("common.button.cancel")}
+              </Button>
+            </Flex>
+          </>
+        ) : (
+          <Button className="mt-2" danger onClick={handleUnregistrationClick}>
+            {t("acme.accounts.unregistration.button")}
+          </Button>
+        )}
+      </PageSection.Card> */}
     </>
   );
 };
@@ -252,6 +315,7 @@ const useDrawer = () => {
       data,
       loading,
       open,
+      onDataDeleted: () => setOpen(false),
       onOpenChange,
     },
     open: ({ data, loading }: { data: NonNullable<DataType>; loading?: boolean }) => {

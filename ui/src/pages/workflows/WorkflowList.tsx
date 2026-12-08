@@ -356,7 +356,7 @@ const WorkflowList = () => {
     setPageSize(pageSize);
   };
 
-  const handleCreateClick = () => {
+  const handleRecordCreateClick = () => {
     navigate("/workflows/new");
   };
 
@@ -502,7 +502,7 @@ const WorkflowList = () => {
             />
           }
           action={
-            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
+            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
               <span className="text-sm">{t("workflow.actions.create.button")}</span>
             </Button>
           }
@@ -560,7 +560,7 @@ const WorkflowList = () => {
                         {t("common.button.reload")}
                       </Button>
                     ) : (
-                      <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleCreateClick}>
+                      <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
                         {t("workflow.actions.create.button")}
                       </Button>
                     )
@@ -665,10 +665,16 @@ const InternalDuplicateDrawer = ({
     <DrawerForm
       {...formProps}
       clearOnDestroy
-      drawerProps={{ autoFocus: true, destroyOnHidden: true, size: "large", afterOpenChange: (open) => !open && afterClose?.() }}
+      drawerProps={{
+        afterOpenChange: (open) => !open && afterClose?.(),
+        autoFocus: true,
+        closable: { placement: "end" },
+        destroyOnHidden: true,
+        size: "large",
+      }}
       form={formInst}
       layout="vertical"
-      okText={t("common.button.create")}
+      okText={t("common.button.submit")}
       open={open}
       preserve={false}
       title={t("workflow.actions.create.modal.title")}

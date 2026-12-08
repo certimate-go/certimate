@@ -268,18 +268,11 @@ const AccessList = () => {
     setPageSize(pageSize);
   };
 
-  const handleCreateClick = () => {
-    navigate(`/accesses/new?usage=${filters["usage"]}`);
-  };
-
-  const { drawerProps: createDrawerProps, ...createDrawer } = AccessEditDrawer.useDrawer();
+  const { drawerProps: creationDrawerProps, ...creationDrawer } = AccessEditDrawer.useDrawer();
   const { drawerProps: detailDrawerProps, ...detailDrawer } = AccessEditDrawer.useDrawer();
 
-  const handleRecordDetailClick = (access: AccessModel) => {
-    const drawer = detailDrawer.open({ data: access, loading: true });
-    getAccess(access.id).then((data) => {
-      drawer.safeUpdate({ data, loading: false });
-    });
+  const handleRecordCreateClick = () => {
+    navigate(`/accesses/new?usage=${filters["usage"]}`);
   };
 
   const handleRecordDuplicateClick = (access: AccessModel) => {
@@ -292,7 +285,14 @@ const AccessList = () => {
         return draft;
       });
     getAccess(access.id).then((data) => {
-      createDrawer.open({ data: copier(data) });
+      creationDrawer.open({ data: copier(data) });
+    });
+  };
+
+  const handleRecordDetailClick = (access: AccessModel) => {
+    const drawer = detailDrawer.open({ data: access, loading: true });
+    getAccess(access.id).then((data) => {
+      drawer.safeUpdate({ data, loading: false });
     });
   };
 
@@ -360,7 +360,7 @@ const AccessList = () => {
           description={t("access.page.subheading")}
           extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
           action={
-            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleCreateClick}>
+            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
               <span className="text-sm">{t("access.actions.create.button")}</span>
             </Button>
           }
@@ -427,7 +427,7 @@ const AccessList = () => {
                         {t("common.button.reload")}
                       </Button>
                     ) : (
-                      <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleCreateClick}>
+                      <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
                         {t("access.actions.create.button")}
                       </Button>
                     )
@@ -472,7 +472,7 @@ const AccessList = () => {
           </Show>
         </div>
 
-        <AccessEditDrawer afterSubmit={() => refreshData()} mode="create" usage={filters["usage"] as AccessUsages} {...createDrawerProps} />
+        <AccessEditDrawer afterSubmit={() => refreshData()} mode="create" usage={filters["usage"] as AccessUsages} {...creationDrawerProps} />
         <AccessEditDrawer afterSubmit={() => refreshData()} mode="modify" usage={filters["usage"] as AccessUsages} {...detailDrawerProps} />
       </div>
     </div>

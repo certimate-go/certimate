@@ -3,23 +3,21 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { IconBrowserShare, IconCirclePlus, IconDots, IconEraser, IconMail, IconPlus, IconReload, IconRobot, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Form, Input, Modal, Pagination, Select, Skeleton } from "antd";
-import { createSchemaFieldRule } from "antd-zod";
+import { App, Button, Dropdown, Input, Pagination, Select, Skeleton } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
-import { z } from "zod";
 
-import { create as createACMEAccount } from "@/api/acmeaccounts";
 import { get as getACMEAccount, list as listACMEAccounts, remove as removeACMEAccount } from "@/api/collections/acmeaccount";
 import ACMEAccountDetailDrawer from "@/components/acme/ACMEAccountDetailDrawer";
+import ACMEAccountNewDrawer from "@/components/acme/ACMEAccountNewDrawer";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import SortButton from "@/components/SortButton";
 import { type ACMEAccountModel, type ACMEAccountView } from "@/domain/acmeaccount";
-import { CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
-import { useAntdForm, usePaginationParams } from "@/hooks";
+import { caProvidersMap } from "@/domain/provider";
+import { usePaginationParams } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
 import { matchSearchOption } from "@/utils/search";
 import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
@@ -29,7 +27,7 @@ const ACMEAccounts = () => {
 
   const { t } = useTranslation();
 
-  const { message, modal, notification } = App.useApp();
+  const { modal, notification } = App.useApp();
 
   const [filters, setFilters] = useState<Record<string, unknown>>(() => {
     return {
@@ -141,7 +139,12 @@ const ACMEAccounts = () => {
     setPageSize(nextPageSize);
   };
 
+  const { drawerProps: creationDrawerProps, ...creationDrawer } = ACMEAccountNewDrawer.useDrawer();
   const { drawerProps: detailDrawerProps, ...detailDrawer } = ACMEAccountDetailDrawer.useDrawer();
+
+  const handleRecordCreateClick = () => {
+    creationDrawer.open({ data: { ca: filters["ca"] as string } });
+  };
 
   const handleRecordDetailClick = async (account: ACMEAccountModel) => {
     const drawer = detailDrawer.open({ data: account, loading: true });
@@ -209,49 +212,6 @@ const ACMEAccounts = () => {
     });
   };
 
-  // #region TODO: refactor
-  const [importOpen, setImportOpen] = useState(false);
-
-  const importSchema = z
-    .object({
-      privateKey: z.string().min(1, t("common.errmsg.form_invalid")),
-      ca: z.string().min(1, t("common.errmsg.form_invalid")),
-      acmeDirUrl: z.string().optional(),
-      email: z.union([z.string().email(), z.literal("")]).optional(),
-    })
-    .superRefine((val, ctx) => {
-      if (val.ca === CA_PROVIDERS.ACMECA && !val.acmeDirUrl?.trim()) {
-        ctx.addIssue({ code: "custom", message: t("common.errmsg.form_invalid"), path: ["acmeDirUrl"] });
-      }
-    });
-  const importRule = createSchemaFieldRule(importSchema);
-  const {
-    form: importForm,
-    formPending: importPending,
-    formProps: importFormProps,
-  } = useAntdForm<z.infer<typeof importSchema>>({
-    onSubmit: async (values) => {
-      try {
-        await createACMEAccount({
-          privateKey: values.privateKey,
-          ca: values.ca,
-          acmeDirUrl: values.acmeDirUrl || undefined,
-          email: values.email || undefined,
-        });
-        message.success(t("common.text.operation_succeeded"));
-        setImportOpen(false);
-        importForm.resetFields();
-        setPage(1);
-        refreshData();
-      } catch (err) {
-        notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-      }
-    },
-  });
-
-  const caWatch = Form.useWatch("ca", importForm);
-  // #endregion
-
   return (
     <div className="px-6 py-4">
       <div className="container">
@@ -260,7 +220,7 @@ const ACMEAccounts = () => {
           description={t("acme.accounts.subheading")}
           extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
           action={
-            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={() => setImportOpen(true)}>
+            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
               <span className="text-sm">{t("acme.accounts.actions.create.button")}</span>
             </Button>
           }
@@ -333,7 +293,7 @@ const ACMEAccounts = () => {
                             {t("common.button.reset_filters")}
                           </Button>
                         )}
-                        <Button ghost icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={() => setImportOpen(true)}>
+                        <Button ghost icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
                           {t("acme.accounts.actions.create.button")}
                         </Button>
                       </div>
@@ -393,54 +353,16 @@ const ACMEAccounts = () => {
         </div>
       </div>
 
-      <Modal
-        title={t("acme.accounts.import.modal.title")}
-        open={importOpen}
-        onCancel={() => {
-          setImportOpen(false);
-          importForm.resetFields();
+      <ACMEAccountNewDrawer
+        {...creationDrawerProps}
+        afterDataCreated={(data) => {
+          setListData((prev) => [data, ...prev]);
+          refreshData();
         }}
-        onOk={() => importForm.submit()}
-        confirmLoading={importPending}
-        destroyOnHidden
-        width={640}
-      >
-        <Form {...importFormProps} form={importForm} layout="vertical" className="mt-4">
-          <Form.Item name="ca" label={t("acme.accounts.import.form.ca")} rules={[importRule]}>
-            <Select
-              options={Array.from(caProvidersMap.values()).map((p) => ({
-                value: p.type,
-                label: t(p.name),
-              }))}
-              showSearch={{
-                filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
-                optionFilterProp: "label",
-              }}
-              placeholder={t("acme.accounts.import.form.ca_placeholder")}
-            />
-          </Form.Item>
-          <Show when={caWatch === CA_PROVIDERS.ACMECA}>
-            <Form.Item name="acmeDirUrl" label={t("acme.accounts.import.form.directory")} rules={[importRule]}>
-              <Input placeholder={t("acme.accounts.import.form.directory_placeholder")} />
-            </Form.Item>
-          </Show>
-          <Form.Item
-            name="privateKey"
-            label={t("acme.accounts.import.form.private_key")}
-            rules={[importRule]}
-            extra={t("acme.accounts.import.form.private_key_extra")}
-          >
-            <Input.TextArea autoSize={{ minRows: 6, maxRows: 12 }} placeholder={t("acme.accounts.import.form.private_key_placeholder")} />
-          </Form.Item>
-          <Form.Item name="email" label={t("acme.accounts.import.form.email")} rules={[importRule]} extra={t("acme.accounts.import.form.email_extra")}>
-            <Input placeholder={t("acme.accounts.import.form.email_placeholder")} />
-          </Form.Item>
-        </Form>
-      </Modal>
-
+      />
       <ACMEAccountDetailDrawer
         {...detailDrawerProps}
-        onDataUpdate={(data) => {
+        afterDataUpdated={(data) => {
           setListData((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
         }}
       />

@@ -34,6 +34,9 @@
       },
       "search.filter.ca.placeholder": "All certificate authorities",
       "create.button": "Import account",
+      "create.modal": {
+        "title": "Import ACME account"
+      },
       "view.menu": "View details",
       "view.modal": {
         "title": "ACME account"
@@ -58,21 +61,24 @@
       "updated_at": "Updated at",
       "updated_at.value": "Last updated at {{datetime}}"
     },
-    "import": {
-      "modal": {
-        "title": "Import ACME account"
+    "form": {
+      "guide": "Only supports importing a registered ACME account.",
+      "ca": {
+        "label": "Certificate authority",
+        "placeholder": "Please select certificate authority"
       },
-      "form": {
-        "ca": "Certificate authority",
-        "ca_placeholder": "Select CA",
-        "directory": "ACME directory URL",
-        "directory_placeholder": "https://example.com/acme/directory",
-        "private_key": "Account private key (PEM)",
-        "private_key_placeholder": "-----BEGIN ... PRIVATE KEY-----",
-        "private_key_extra": "The Account URI is resolved automatically via the ACME server (existing account only).",
-        "email": "Email",
-        "email_placeholder": "Optional if the CA returns a contact email",
-        "email_extra": "Required when the CA account has no mailto contact."
+      "acme_dir_url": {
+        "label": "ACME directory URL",
+        "placeholder": "Please enter ACME directory URL"
+      },
+      "email": {
+        "label": "Contact email (Optional)",
+        "placeholder": "Please enter contact email",
+        "help": "Notes: Only required if the CA has no provided contact."
+      },
+      "private_key": {
+        "label": "Private key",
+        "placeholder": "Please enter private key\r\n\r\n-----BEGIN (RSA|EC) PRIVATE KEY-----\r\n...\r\n-----END (RSA|EC) PRIVATE KEY-----"
       }
     },
     "rotation": {
