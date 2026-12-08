@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { IconChevronDown, IconReload, IconRobot } from "@tabler/icons-react";
 import { useMount } from "ahooks";
-import { App, Button, Card, Form, Input, Select, Skeleton } from "antd";
+import { App, Button, Card, Collapse, Flex, Form, Input, Select, Tag, theme } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
@@ -22,8 +24,8 @@ const ACMEAuthorities = () => {
 
   const { message, notification } = App.useApp();
 
-  const { settings, loading, loadSettings, saveSettings } = useSSLProviderSettingsStore(
-    useZustandShallowSelector(["settings", "loading", "loadSettings", "saveSettings"])
+  const { settings, loading, loadedAtOnce, loadSettings, saveSettings } = useSSLProviderSettingsStore(
+    useZustandShallowSelector(["settings", "loading", "loadedAtOnce", "loadSettings", "saveSettings"])
   );
   useMount(() => loadSettings());
 
@@ -35,6 +37,10 @@ const ACMEAuthorities = () => {
     } catch (err) {
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
     }
+  };
+
+  const handleReloadClick = () => {
+    loadSettings();
   };
 
   return (
@@ -51,13 +57,26 @@ const ACMEAuthorities = () => {
             updateSettings: updateContextSettings,
           }}
         >
-          <div className="space-y-6 overflow-hidden">
-            <div>
-              <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.tips") }}></span>} />
-            </div>
-
+          <Show
+            when={loading || loadedAtOnce}
+            fallback={
+              <Card>
+                <Empty
+                  className="py-24"
+                  title={t("common.text.nodata_failed")}
+                  description={unwrapErrMsg(null)}
+                  icon={<IconRobot size={24} />}
+                  extra={
+                    <Button className="text-foreground/70" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                      {t("common.button.reload")}
+                    </Button>
+                  }
+                />
+              </Card>
+            }
+          >
             <InternalSettings />
-          </div>
+          </Show>
         </InternalSettingsContext.Provider>
       </div>
     </div>
@@ -67,101 +86,106 @@ const ACMEAuthorities = () => {
 const InternalSettings = () => {
   const { t } = useTranslation();
 
+  const { token: themeToken } = theme.useToken();
+
   const { loading, settings } = useContext(InternalSettingsContext);
 
-  const formSchema = z.object({
-    provider: z.string().nonempty(),
-    configs: z.object().nullish(),
-  });
-  const formRule = createSchemaFieldRule(formSchema);
-  const [formInst] = Form.useForm<z.infer<typeof formSchema>>();
-
-  const providers = caProvidersMap
-    .values()
-    .toArray()
-    .map((item) => {
-      return {
-        value: item.type,
-        name: t(item.name),
-        description: item.description,
-        icon: item.icon,
-      };
-    });
-  const [providerValue, setProviderValue] = useState(settings.provider);
-
-  useEffect(() => {
-    setProviderValue(settings.provider);
-  }, [settings.provider]);
+  const [activeKey, setActiveKey] = useState<string>(settings.provider);
+  useEffect(() => setActiveKey((prev) => prev || settings.provider), [settings.provider]);
 
   return (
     <PageSection>
-      <PageSection.Card title={t("acme.ca.sslprovider.title")}>
-        <Show when={!loading} fallback={<Skeleton active />}>
-          <Form form={formInst} layout="vertical" initialValues={{ provider: providerValue }}>
-            <Form.Item
-              name="provider"
-              label={t("acme.ca.sslprovider.form.provider.label")}
-              extra={t("acme.ca.sslprovider.form.provider.help")}
-              rules={[formRule]}
-            >
-              <div className="flex w-full flex-wrap items-center gap-4">
-                {providers.map((provider) => (
-                  <Card
-                    key={provider.value}
-                    className={mergeCls("relative overflow-hidden w-full sm:w-[280px] md:w-[240px]", { ["border-primary"]: providerValue === provider.value })}
-                    styles={{ body: { padding: 0 } }}
-                    hoverable
-                    onClick={() => setProviderValue(provider.value)}
-                  >
-                    <div className="relative z-1 px-3 py-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <img src={provider.icon} className="size-8" />
-                        </div>
-                        <div className="flex-1 overflow-hidden">
-                          <div className="truncate">{provider.name}</div>
-                          <div className="mt-1 truncate text-xs">{provider.description}</div>
+      <PageSection.Card title={t("acme.ca.sslprovider.title")} description={t("acme.ca.sslprovider.subtitle")} loading={loading}>
+        <div className="flex flex-col gap-4">
+          {caProvidersMap
+            .values()
+            .toArray()
+            .map((provider) => (
+              <Collapse
+                key={provider.type}
+                styles={{
+                  root: {
+                    backgroundColor: themeToken.colorBgContainer,
+                  },
+                }}
+                activeKey={activeKey ? [activeKey] : []}
+                items={[
+                  {
+                    key: provider.type,
+                    label: (
+                      <div className="relative z-1">
+                        <div className="flex items-center justify-between gap-4">
+                          <div>
+                            <img src={provider.icon} className="size-8" />
+                          </div>
+                          <div className="flex-1 overflow-hidden">
+                            <div className="truncate">{t(provider.name)}</div>
+                            <div className="mt-1 truncate text-xs">{provider.description}</div>
+                          </div>
+                          <div>
+                            <Flex align="center" gap="small">
+                              {provider.type === settings.provider && (
+                                <Tag className="px-2 py-px" color={themeToken.colorPrimary}>
+                                  {t("acme.ca.sslprovider.text.default")}
+                                </Tag>
+                              )}
+                              <Button
+                                size="small"
+                                onClick={(e) => {
+                                  setActiveKey(provider.type);
+                                  e.stopPropagation();
+                                }}
+                              >
+                                {t("acme.ca.sslprovider.actions.configure.button")}
+                              </Button>
+                              <IconChevronDown className={mergeCls("transition-transform", { ["rotate-180"]: activeKey === provider.type })} size="1.25em" />
+                            </Flex>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    {providerValue === provider.value && <div className="absolute top-0 left-0 size-full bg-primary opacity-20"></div>}
-                  </Card>
-                ))}
-              </div>
-            </Form.Item>
-          </Form>
-
-          <div className="md:max-w-160">
-            {(() => {
-              switch (providerValue) {
-                case CA_PROVIDERS.LETSENCRYPT:
-                  return <InternalFormProviderLetsEncrypt />;
-                case CA_PROVIDERS.LETSENCRYPTSTAGING:
-                  return <InternalFormProviderLetsEncryptStaging />;
-                case CA_PROVIDERS.ACTALISSSL:
-                  return <InternalFormProviderActalisSSL />;
-                case CA_PROVIDERS.DIGICERT:
-                  return <InternalFormProviderDigiCert />;
-                case CA_PROVIDERS.GLOBALSIGNATLAS:
-                  return <InternalFormProviderGlobalSignAtlas />;
-                case CA_PROVIDERS.GOOGLETRUSTSERVICES:
-                  return <InternalFormProviderGoogleTrustServices />;
-                case CA_PROVIDERS.LITESSL:
-                  return <InternalFormProviderLiteSSL />;
-                case CA_PROVIDERS.SECTIGO:
-                  return <InternalFormProviderSectigo />;
-                case CA_PROVIDERS.SSLCOM:
-                  return <InternalFormProviderSSLCom />;
-                case CA_PROVIDERS.ZEROSSL:
-                  return <InternalFormProviderZeroSSL />;
-                case CA_PROVIDERS.ACMECA:
-                  return <InternalFormProviderACMECA />;
-                default:
-                  return null;
-              }
-            })()}
-          </div>
-        </Show>
+                    ),
+                    children: (
+                      <div className="md:max-w-160">
+                        {(() => {
+                          switch (provider.type) {
+                            case CA_PROVIDERS.LETSENCRYPT:
+                              return <InternalFormProviderLetsEncrypt />;
+                            case CA_PROVIDERS.LETSENCRYPTSTAGING:
+                              return <InternalFormProviderLetsEncryptStaging />;
+                            case CA_PROVIDERS.ACTALISSSL:
+                              return <InternalFormProviderActalisSSL />;
+                            case CA_PROVIDERS.DIGICERT:
+                              return <InternalFormProviderDigiCert />;
+                            case CA_PROVIDERS.GLOBALSIGNATLAS:
+                              return <InternalFormProviderGlobalSignAtlas />;
+                            case CA_PROVIDERS.GOOGLETRUSTSERVICES:
+                              return <InternalFormProviderGoogleTrustServices />;
+                            case CA_PROVIDERS.LITESSL:
+                              return <InternalFormProviderLiteSSL />;
+                            case CA_PROVIDERS.SECTIGO:
+                              return <InternalFormProviderSectigo />;
+                            case CA_PROVIDERS.SSLCOM:
+                              return <InternalFormProviderSSLCom />;
+                            case CA_PROVIDERS.ZEROSSL:
+                              return <InternalFormProviderZeroSSL />;
+                            case CA_PROVIDERS.ACMECA:
+                              return <InternalFormProviderACMECA />;
+                            default:
+                              return null;
+                          }
+                        })()}
+                      </div>
+                    ),
+                    showArrow: false,
+                  },
+                ]}
+                onChange={(keys) => {
+                  if (keys.length === 0) return;
+                  setActiveKey(keys.at(-1)!);
+                }}
+              />
+            ))}
+        </div>
       </PageSection.Card>
     </PageSection>
   );
@@ -215,7 +239,7 @@ const InternalSharedForm = ({ children, provider }: { children?: React.ReactNode
       {children}
       <Form.Item noStyle>
         <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-          {t("common.button.save")}
+          {t("acme.ca.sslprovider.form.submit.button")}
         </Button>
       </Form.Item>
     </Form>
@@ -223,11 +247,9 @@ const InternalSharedForm = ({ children, provider }: { children?: React.ReactNode
 };
 
 const InternalSharedFormEabFields = ({ provider }: { provider: CAProviderType }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const accessOptional = caProvidersMap.get(provider)?.accessOptional ?? false;
-  const hasGuide = i18n.exists(`access.form.${provider}_eab.guide`);
-  const hasAutoGuide = accessOptional && i18n.exists(`access.form.${provider}_eab_auto.guide`);
 
   const formSchema = z
     .object({
@@ -258,14 +280,6 @@ const InternalSharedFormEabFields = ({ provider }: { provider: CAProviderType })
       <Form.Item name="eabHmacKey" dependencies={["eabKid"]} label={t("access.form.shared_acme_eab_hmac_key.label")} rules={[formRule]}>
         <Input.Password allowClear={accessOptional} autoComplete="new-password" placeholder={t("access.form.shared_acme_eab_hmac_key.placeholder")} />
       </Form.Item>
-
-      <Form.Item hidden={!hasAutoGuide}>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t(`access.form.${provider}_eab_auto.guide`) }}></span>} />
-      </Form.Item>
-
-      <Form.Item hidden={!hasGuide}>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t(`access.form.${provider}_eab.guide`) }}></span>} />
-      </Form.Item>
     </>
   );
 };
@@ -280,48 +294,78 @@ const InternalFormProviderLetsEncryptStaging = () => {
   return (
     <InternalSharedForm provider={CA_PROVIDERS.LETSENCRYPTSTAGING}>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging_alert") }}></span>} />
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging.guide") }}></span>} />
       </Form.Item>
     </InternalSharedForm>
   );
 };
 
 const InternalFormProviderActalisSSL = () => {
+  const { t } = useTranslation();
+
   return (
     <InternalSharedForm provider={CA_PROVIDERS.ACTALISSSL}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.ACTALISSSL} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };
 
 const InternalFormProviderDigiCert = () => {
+  const { t } = useTranslation();
+
   return (
     <InternalSharedForm provider={CA_PROVIDERS.DIGICERT}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.DIGICERT} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };
 
 const InternalFormProviderGlobalSignAtlas = () => {
+  const { t } = useTranslation();
+
   return (
     <InternalSharedForm provider={CA_PROVIDERS.GLOBALSIGNATLAS}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.GLOBALSIGNATLAS} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };
 
 const InternalFormProviderGoogleTrustServices = () => {
+  const { t } = useTranslation();
+
   return (
     <InternalSharedForm provider={CA_PROVIDERS.GOOGLETRUSTSERVICES}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.GOOGLETRUSTSERVICES} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };
 
 const InternalFormProviderLiteSSL = () => {
+  const { t } = useTranslation();
+
   return (
     <InternalSharedForm provider={CA_PROVIDERS.LITESSL}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.LITESSL} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };
@@ -347,22 +391,38 @@ const InternalFormProviderSectigo = () => {
       </Form.Item>
 
       <InternalSharedFormEabFields provider={CA_PROVIDERS.SECTIGO} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };
 
 const InternalFormProviderSSLCom = () => {
+  const { t } = useTranslation();
+
   return (
     <InternalSharedForm provider={CA_PROVIDERS.SSLCOM}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.SSLCOM} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.sslcom_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };
 
 const InternalFormProviderZeroSSL = () => {
+  const { t } = useTranslation();
+
   return (
     <InternalSharedForm provider={CA_PROVIDERS.ZEROSSL}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.ZEROSSL} />
+
+      <Form.Item>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }}></span>} />
+      </Form.Item>
     </InternalSharedForm>
   );
 };

@@ -17,6 +17,11 @@
   "search.exclude": {
     "/pkg/sdk3rd-trimmed/*": true,
   },
+  "tailwindCSS.classAttributes": [
+    "class",
+    "className",
+    "classNames"
+  ],
   "[go]": {
     "editor.defaultFormatter": "golang.go"
   },

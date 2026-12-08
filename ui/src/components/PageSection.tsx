@@ -38,6 +38,7 @@ export interface PageSectionCardProps {
   };
   children?: React.ReactNode;
   extra?: React.ReactNode;
+  loading?: boolean;
   size?: "small" | "medium";
   status?: "error" | "warning";
   description?: React.ReactNode;
@@ -55,10 +56,11 @@ export const PageSectionCard = ({
   style,
   styles,
   children,
+  description,
   extra,
+  loading,
   size = "medium",
   status,
-  description,
   title,
 }: PageSectionCardProps) => {
   const STATUSES = {
@@ -83,6 +85,8 @@ export const PageSectionCard = ({
           extra: styles?.extra,
           body: styles?.body,
         }}
+        extra={extra}
+        loading={loading}
         size={size}
         title={
           (title || description) && (
@@ -92,7 +96,6 @@ export const PageSectionCard = ({
             </div>
           )
         }
-        extra={extra}
       >
         {children}
       </Card>

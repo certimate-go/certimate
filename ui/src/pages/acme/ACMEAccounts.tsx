@@ -271,11 +271,14 @@ const ACMEAccounts = () => {
             rowKey="id"
             items={listData}
             empty={
-              loading ? (
-                <div className="px-4 py-8">
-                  <Skeleton />
-                </div>
-              ) : (
+              <Show
+                when={!loading}
+                fallback={
+                  <div className="px-4 py-8">
+                    <Skeleton active />
+                  </div>
+                }
+              >
                 <Empty
                   className="py-24"
                   title={loadError ? t("common.text.nodata_failed") : t("acme.accounts.text.nodata")}
@@ -300,7 +303,7 @@ const ACMEAccounts = () => {
                     )
                   }
                 />
-              )
+              </Show>
             }
             header={{
               extra: (

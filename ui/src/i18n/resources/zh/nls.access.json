@@ -164,7 +164,7 @@
     },
     "acmeca_endpoint": {
       "label": "服务端点",
-      "placeholder": "请输入服务端点",
+      "placeholder": "请输入服务端点（即 ACME Directory URL）",
       "tooltip": "这是什么？请参阅 <a href=\"https://datatracker.ietf.org/doc/html/rfc8555#section-7.1.1\" target=\"_blank\">https://datatracker.ietf.org/doc/html/rfc8555#section-7.1.1</a>"
     },
     "acmeca_eab_kid": {
@@ -1016,13 +1016,7 @@
       "guide": "新网数码 API 仅支持代理商调用。点击下方链接了解更多：<br><a href=\"https://apidoc.xin.cn/doc-7283837\" target=\"_blank\">https://apidoc.xin.cn/doc-7283837</a>"
     },
     "zerossl_eab": {
-      "guide": "点击下方链接了解如何获取 ZeroSSL EAB：<br><a href=\"https://zerossl.com/documentation/acme/\" target=\"_blank\">https://zerossl.com/documentation/acme/</a>"
-    },
-    "zerossl_eab_auto": {
-      "guide": "两项均留空时，使用全局设置的工作流将以其证书联系邮箱自动向 ZeroSSL 获取 EAB 凭据，该邮箱会被发送给 ZeroSSL。也可以两项都填写，使用你手动获取的 EAB 凭据。"
-    },
-    "zerossl_eab_auto_access": {
-      "guide": "两项均留空时，选用此授权的工作流将以其证书联系邮箱自动向 ZeroSSL 获取 EAB 凭据，该邮箱会被发送给 ZeroSSL。也可以两项都填写，使用你手动获取的 EAB 凭据。"
+      "guide": "点击下方链接了解如何获取 ZeroSSL EAB：<br><a href=\"https://zerossl.com/documentation/acme/\" target=\"_blank\">https://zerossl.com/documentation/acme/</a><br><br>两项均留空时，选用此授权的工作流将以其证书联系邮箱自动向 ZeroSSL 获取 EAB 凭据，该邮箱会被发送给 ZeroSSL。也可以两项都填写，使用你手动获取的 EAB 凭据。"
     }
   }
 }

@@ -1,6 +1,6 @@
-import { isValidElement, memo, useCallback, useMemo } from "react";
+import { isValidElement, memo, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useControllableValue } from "ahooks";
+import { useControllableValue, useHover } from "ahooks";
 import { Card, Checkbox, type CheckboxChangeEvent, Empty, Listy, Spin, theme } from "antd";
 
 import Show from "@/components/Show";
@@ -250,12 +250,17 @@ const DataListItem: React.FC<DataListItemProps> = memo(
   ({ className, style, item, index, selectable, selected, render, renderSelectionCell, onSelect }) => {
     const { token: themeToken } = theme.useToken();
 
+    const itemElRef = useRef<HTMLDivElement>(null);
+
+    const isHovering = useHover(itemElRef);
+
     return (
       <div
+        ref={itemElRef}
         className={mergeCls("overflow-hidden", selectable ? "flex gap-2 sm:gap-4" : "", className)}
         style={{
           ...style,
-          backgroundColor: selected ? themeToken.colorPrimaryBgHover : undefined,
+          backgroundColor: selected ? (isHovering ? themeToken.colorPrimaryBgHover : themeToken.colorPrimaryBg) : void 0,
         }}
       >
         {selectable && (

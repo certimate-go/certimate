@@ -8,15 +8,22 @@
   "ca": {
     "heading": "ACME 证书颁发机构",
     "subheading": "管理用于通过 ACME v2 API（RFC 8555）自动化签发证书的证书颁发机构。",
-    "tips": "如果你希望在每个工作流中选择不同的证书颁发机构，请前往「授权凭据」页面。",
     "sslprovider": {
-      "title": "证书颁发机构",
+      "title": "全局提供商",
+      "subtitle": "配置默认的证书颁发机构。如果你希望在每个工作流中选择不同的证书颁发机构，请前往「授权凭据」页面。",
+      "text": {
+        "default": "默认"
+      },
+      "actions": {
+        "configure.button": "配置"
+      },
       "form": {
-        "provider": {
-          "label": "全局提供商",
-          "help": "提示：不同服务商所支持的证书有效期、私钥算法、多域名数量上限、是否允许泛域名等可能不同，切换服务商后请注意检查已有工作流的配置是否需要调整。"
+        "letsencryptstaging": {
+          "guide": "测试环境比生产环境有更宽松的速率限制，可进行测试性部署。<br><br>点击下方链接了解更多：<br><a href=\"https://letsencrypt.org/zh-cn/docs/staging-environment/\" target=\"_blank\">https://letsencrypt.org/zh-cn/docs/staging-environment/</a>"
         },
-        "letsencryptstaging_alert": "测试环境比生产环境有更宽松的速率限制，可进行测试性部署。<br><br>点击下方链接了解更多：<br><a href=\"https://letsencrypt.org/zh-cn/docs/staging-environment/\" target=\"_blank\">https://letsencrypt.org/zh-cn/docs/staging-environment/</a>"
+        "submit": {
+          "button": "保存并设为默认"
+        }
       }
     }
   },

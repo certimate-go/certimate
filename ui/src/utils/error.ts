@@ -12,8 +12,8 @@ export const unwrapErrMsg = (error: unknown): string => {
       return unwrapErrMsg(error.msg);
     }
   } else if (typeof error === "string") {
-    return error || "Unknown error";
+    return error || "Unknown error.";
   }
 
-  return "Unknown error";
+  return "Unknown error.";
 };

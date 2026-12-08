@@ -40,10 +40,6 @@ const AccessConfigFormFieldsProviderZeroSSL = () => {
       </Form.Item>
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab_auto_access.guide") }}></span>} />
-      </Form.Item>
-
-      <Form.Item>
         <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }}></span>} />
       </Form.Item>
     </>
