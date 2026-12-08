@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { IconDots, IconDownload, IconPuzzle, IconRefresh, IconTrash } from "@tabler/icons-react";
+import { IconDots, IconDownload, IconKey, IconPuzzle, IconRefresh, IconTrash } from "@tabler/icons-react";
 import { Button, Card, Dropdown, type MenuProps, Progress, Tag, Tooltip, Typography, theme } from "antd";
 
 import { type InstallJobStatus, type MarketEntry, isTerminalState } from "@/api/pluginmarket";
@@ -83,25 +83,7 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
         </Tooltip>
       );
     }
-    if (activeJob) {
-      const total = activeJob.total ?? 0;
-      const downloaded = activeJob.downloaded ?? 0;
-      if (activeJob.state === "downloading" && total > 0) {
-        const pct = Math.min(100, Math.round((downloaded / total) * 100));
-        return (
-          <span className="text-xs text-info">
-            {t("plugin.market.job.downloading")} · {pct}%
-          </span>
-        );
-      }
-      return (
-        <span className="flex items-center gap-1 text-xs text-info">
-          <IconRefresh size={10} className="animate-spin" />
-          {t(jobStageLabelKey(activeJob.state))}
-        </span>
-      );
-    }
-    if (entry.status === "installed" || entry.status === "not_installed") return null;
+    if (activeJob || entry.status === "installed" || entry.status === "not_installed") return null;
 
     const { color, label } = statusTags[entry.status];
 
@@ -126,32 +108,40 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
     if (activeJob) {
       const total = activeJob.total ?? 0;
       const downloaded = activeJob.downloaded ?? 0;
-      const detailParts: string[] = [t(jobStageLabelKey(activeJob.state))];
+      const stage = t(jobStageLabelKey(activeJob.state));
+      const detailParts = [stage];
       if (total > 0) {
-        const pct = Math.min(100, Math.round((downloaded / total) * 100));
-        detailParts.push(`${formatBytes(downloaded)} / ${formatBytes(total)} (${pct}%)`);
+        detailParts.push(`${formatBytes(downloaded)} / ${formatBytes(total)}`);
       } else if (downloaded > 0) {
         detailParts.push(formatBytes(downloaded));
       }
       if (speed && speed > 0) {
         detailParts.push(`${formatBytes(speed)}/s`);
       }
-      const detail = detailParts.join("  ·  ");
+      const detail = detailParts.join(" · ");
 
       if (activeJob.state === "downloading" && total > 0) {
-        const pct = Math.min(100, Math.max(0, Math.round((downloaded / total) * 100)));
+        const percent = Math.min(100, Math.max(0, Math.round((downloaded / total) * 100)));
         return (
           <Tooltip title={detail}>
-            <Progress type="circle" percent={pct} size={34} strokeWidth={10} />
+            <div className="flex w-30 flex-col gap-1">
+              <div className="flex items-baseline justify-between gap-1 text-xs leading-none text-info">
+                <span className="truncate">{stage}</span>
+                <span aria-hidden className="shrink-0 tabular-nums">
+                  {percent}%
+                </span>
+              </div>
+              <Progress size={["100%", 3]} percent={percent} showInfo={false} status="active" aria-label={stage} className="leading-none" />
+            </div>
           </Tooltip>
         );
       }
       return (
         <Tooltip title={detail}>
-          <Tag color="processing" className="flex items-center gap-1">
-            <IconRefresh size={12} className="animate-spin" />
-            {activeJob.state === "downloading" ? formatBytes(downloaded) : t(jobStageLabelKey(activeJob.state))}
-          </Tag>
+          <span role="status" className="inline-flex items-center gap-1.5 text-xs text-info">
+            <IconRefresh size={12} className="shrink-0 animate-spin" aria-hidden />
+            {stage}
+          </span>
         </Tooltip>
       );
     }
@@ -220,17 +210,27 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
           </div>
         </div>
       </div>
-      {(entry.capability || entry.category || entry.description) && (
+      {(entry.capability || entry.category || entry.description || entry.has_access_schema) && (
         <div className="flex flex-col gap-1">
-          {(entry.capability || entry.category) && (
-            <Typography.Text type="secondary" className="text-xs wrap-anywhere">
-              {[
-                entry.capability && t(`plugin.market.capability.${entry.capability}`, entry.capability),
-                entry.category && t(`provider.category.${entry.category}`, entry.category),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </Typography.Text>
+          {(entry.capability || entry.category || entry.has_access_schema) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {(entry.capability || entry.category) && (
+                <Typography.Text type="secondary" className="text-xs wrap-anywhere">
+                  {[
+                    entry.capability && t(`plugin.market.capability.${entry.capability}`, entry.capability),
+                    entry.category && t(`provider.category.${entry.category}`, entry.category),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Typography.Text>
+              )}
+              {entry.has_access_schema && (
+                <Typography.Text type="secondary" className="inline-flex items-center gap-1 text-xs">
+                  <IconKey size={12} aria-hidden />
+                  {t("plugin.market.label.has_access_schema")}
+                </Typography.Text>
+              )}
+            </div>
           )}
           {entry.description && <Typography.Text className="line-clamp-2 text-sm wrap-anywhere">{entry.description}</Typography.Text>}
         </div>
@@ -242,7 +242,6 @@ const MarketCard = ({ entry, job, pollingError, speed, busy, onRetry, onInstall,
               v{entry.version}
             </Typography.Text>
           )}
-          {entry.has_access_schema && <Tag>{t("plugin.market.label.has_access_schema")}</Tag>}
           {renderStatus()}
         </div>
         {actions && <div className="ml-auto flex items-center">{actions}</div>}
