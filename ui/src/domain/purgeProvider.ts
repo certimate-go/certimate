@@ -1,19 +1,10 @@
-import { PURGE_PROVIDERS, type PurgeProvider, purgeProvidersMap } from "./provider";
-
-export const purgeProviderAliases: ReadonlyMap<string, string> = new Map(Object.values(PURGE_PROVIDERS).map((id) => [id, `${id}-purger`] as const));
-
-export const resolvePurgeProvider = (provider: string): string => purgeProviderAliases.get(provider) ?? provider;
-
-export const normalizePurgeProviderType = (provider: string): string => {
-  const resolved = resolvePurgeProvider(provider);
-  return purgeProvidersMap.has(resolved) ? resolved : provider;
-};
+import { type PurgeProvider, purgeProvidersMap } from "./provider";
 
 export const getPurgeProvider = (provider: string | null | undefined): PurgeProvider | undefined => {
   if (!provider) return undefined;
-  return purgeProvidersMap.get(resolvePurgeProvider(provider)) ?? purgeProvidersMap.get(provider);
+  return purgeProvidersMap.get(provider) ?? (provider.endsWith("-purger") ? undefined : purgeProvidersMap.get(`${provider}-purger`));
 };
 
-export const listPurgeProviders = (): PurgeProvider[] => {
-  return Array.from(purgeProvidersMap.values()).filter((provider) => provider.source === "plugin");
-};
+export const normalizePurgeProviderType = (provider: string): string => getPurgeProvider(provider)?.type ?? provider;
+
+export const listPurgeProviders = (): PurgeProvider[] => Array.from(purgeProvidersMap.values());

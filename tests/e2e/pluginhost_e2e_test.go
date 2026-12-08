@@ -827,6 +827,23 @@ func TestE2E_AccessOwnershipSingleOwnerRules(t *testing.T) {
 		}
 	})
 
+	t.Run("reload registers the owner before a reuser", func(t *testing.T) {
+		root := t.TempDir()
+		cfg := plugin.PluginConfig{PluginDir: root}
+		catalog, errs := pluginhost.ScanAndRegister(context.Background(), cfg, slog.Default())
+		t.Cleanup(catalog.Close)
+		if len(errs) != 0 {
+			t.Fatal(errs)
+		}
+		setupE2EPlugin(t, root, "e2e-a-reuser", accessType, map[string]any{"omitAccessSchema": true})
+		setupE2EPlugin(t, root, "e2e-z-owner", accessType, map[string]any{"capability": plugin.CapabilityDns})
+		reloader := pluginhost.NewReloader(cfg, catalog, slog.Default())
+		result := reloader.ReloadNow(context.Background())
+		if len(result.Errors) != 0 || len(result.Added) != 2 {
+			t.Fatalf("expected owner and reuser in the same reload: %+v", result)
+		}
+	})
+
 	t.Run("owner updates schema and vanishing reports missing", func(t *testing.T) {
 		root := t.TempDir()
 		owner := setupE2EPlugin(t, root, "e2e-dns-owner", accessType, map[string]any{"accessField": "tokenA"})

@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Avatar, Select, Typography, theme } from "antd";
 
-import { type NotificationProvider, getNotificationProvider, notificationProvidersMap } from "@/domain/provider";
-import { usePluginCatalogStore } from "@/stores/pluginCatalog";
+import { type NotificationProvider, notificationProvidersMap } from "@/domain/provider";
+import { useCatalogProviders } from "@/stores/pluginCatalog";
 import { matchSearchOption } from "@/utils/search";
 
 import { type SharedSelectProps, useSelectDataSource } from "./_shared";
@@ -16,10 +16,10 @@ const NotificationProviderSelect = ({ showAvailability = false, onFilter, ...pro
 
   const { token: themeToken } = theme.useToken();
 
-  usePluginCatalogStore((state) => state.version);
+  const providers = useCatalogProviders(notificationProvidersMap);
 
   const dataSource = useSelectDataSource({
-    dataSource: Array.from(notificationProvidersMap.values()),
+    dataSource: providers,
     filters: [onFilter!],
   });
 
@@ -48,12 +48,12 @@ const NotificationProviderSelect = ({ showAvailability = false, onFilter, ...pro
   })();
 
   const renderOption = (key: string) => {
-    const provider = getNotificationProvider(key);
+    const provider = providers.find((provider) => provider.type === key);
     return (
       <div className="flex items-center gap-2 truncate overflow-hidden">
         <Avatar shape="square" src={provider?.icon} size="small" />
         <Typography.Text ellipsis>{t(provider?.name ?? key)}</Typography.Text>
-        {!notificationProvidersMap.has(key) && <Typography.Text type="secondary">{t("plugin.market.status.not_installed")}</Typography.Text>}
+        {!provider && <Typography.Text type="secondary">{t("plugin.market.status.not_installed")}</Typography.Text>}
       </div>
     );
   };

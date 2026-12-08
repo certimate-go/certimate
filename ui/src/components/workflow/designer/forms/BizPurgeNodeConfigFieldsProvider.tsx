@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { type ProviderSchemaEnvelope, getProviderSchema } from "@/api/providerschema";
-import { resolvePurgeProvider } from "@/domain/purgeProvider";
+import { getPurgeProvider } from "@/domain/purgeProvider";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 
 import SchemaConfigFields from "./SchemaConfigFields";
@@ -15,10 +15,11 @@ const useComponent = (provider: string, { initProps, deps = [] }: { initProps?: 
   useEffect(() => {
     let cancelled = false;
     setEnvelope(null);
-    if (!provider) {
+    const registeredProvider = getPurgeProvider(provider);
+    if (!registeredProvider) {
       return;
     }
-    void getProviderSchema(resolvePurgeProvider(provider), "purge").then((env) => {
+    void getProviderSchema(registeredProvider.type, "purge").then((env) => {
       if (!cancelled) {
         setEnvelope(env);
       }

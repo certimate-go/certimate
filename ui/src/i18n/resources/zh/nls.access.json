@@ -300,16 +300,6 @@
       "placeholder": "请输入 Azure 主权云环境（例如：public）",
       "tooltip": "这是什么？请参阅 <a href=\"https://learn.microsoft.com/zh-cn/azure/developer/azure-developer-cli/sovereign-clouds\" target=\"_blank\">https://learn.microsoft.com/zh-cn/azure/developer/azure-developer-cli/sovereign-clouds</a>"
     },
-    "baiducloud_access_key_id": {
-      "label": "百度智能云 AccessKeyID",
-      "placeholder": "请输入百度智能云 AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://cloud.baidu.com/doc/Reference/s/jjwvz2e3p\" target=\"_blank\">https://cloud.baidu.com/doc/Reference/s/jjwvz2e3p</a>"
-    },
-    "baiducloud_secret_access_key": {
-      "label": "百度智能云 SecretAccessKey",
-      "placeholder": "请输入百度智能云 SecretAccessKey",
-      "tooltip": "这是什么？请参阅 <a href=\"https://cloud.baidu.com/doc/Reference/s/jjwvz2e3p\" target=\"_blank\">https://cloud.baidu.com/doc/Reference/s/jjwvz2e3p</a>"
-    },
     "beget_username": {
       "label": "Beget 用户名",
       "placeholder": "请输入 Beget 用户名"
@@ -326,26 +316,6 @@
     "bookmyname_password": {
       "label": "BookMyName 用户密码",
       "placeholder": "请输入 BookMyName 用户密码"
-    },
-    "bunny_api_key": {
-      "label": "Bunny API Key",
-      "placeholder": "请输入 Bunny API Key",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.bunny.net/reference/bunnynet-api-overview\" target=\"_blank\">https://docs.bunny.net/reference/bunnynet-api-overview</a>"
-    },
-    "byteplus_access_key_id": {
-      "label": "BytePlus AccessKeyID",
-      "placeholder": "请输入 BytePlus AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.byteplus.com/zh-CN/docs/byteplus-platform/docs-managing-keys\" target=\"_blank\">https://docs.byteplus.com/zh-CN/docs/byteplus-platform/docs-managing-keys</a>"
-    },
-    "byteplus_secret_access_key": {
-      "label": "BytePlus SecretAccessKey",
-      "placeholder": "请输入 BytePlus SecretAccessKey",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.byteplus.com/zh-CN/docs/byteplus-platform/docs-managing-keys\" target=\"_blank\">https://docs.byteplus.com/zh-CN/docs/byteplus-platform/docs-managing-keys</a>"
-    },
-    "byteplus_project_name": {
-      "label": "BytePlus 项目名称（可选）",
-      "placeholder": "请输入 BytePlus 项目名称",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.byteplus.com/zh-CN/docs/resourcemanagement/Project_Management\" target=\"_blank\">https://docs.byteplus.com/zh-CN/docs/resourcemanagement/Project_Management</a>"
     },
     "cloudflare_api_token": {
       "label": "Cloudflare API 令牌",
@@ -367,16 +337,6 @@
       "label": "ClouDNS API 用户密码",
       "placeholder": "请输入 ClouDNS API 用户密码",
       "tooltip": "这是什么？请参阅 <a href=\"https://www.cloudns.net/wiki/article/42/\" target=\"_blank\">https://www.cloudns.net/wiki/article/42/</a>"
-    },
-    "cmcccloud_access_key_id": {
-      "label": "移动云 AccessKeyID",
-      "placeholder": "请输入移动云 AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://ecloud.10086.cn/op-help-center/doc/article/49739\" target=\"_blank\">https://ecloud.10086.cn/op-help-center/doc/article/49739</a>"
-    },
-    "cmcccloud_access_key_secret": {
-      "label": "移动云 AccessKeySecret",
-      "placeholder": "请输入移动云 AccessKeySecret",
-      "tooltip": "这是什么？请参阅 <a href=\"https://ecloud.10086.cn/op-help-center/doc/article/49739\" target=\"_blank\">https://ecloud.10086.cn/op-help-center/doc/article/49739</a>"
     },
     "conohavps_api_version": {
       "label": "ConoHa VPS 版本",
@@ -444,29 +404,6 @@
       "placeholder": "请输入 Constellix Secret Key",
       "tooltip": "这是什么？请参阅 <a href=\"https://support.constellix.com/hc/en-us/articles/34574197390491-How-to-Generate-an-API-Key\" target=\"_blank\">https://support.constellix.com/hc/en-us/articles/34574197390491-How-to-Generate-an-API-Key</a>"
     },
-    "cpanel_server_url": {
-      "label": "cPanel 服务地址",
-      "placeholder": "请输入 cPanel 服务地址"
-    },
-    "cpanel_username": {
-      "label": "cPanel 用户名",
-      "placeholder": "请输入 cPanel 用户名"
-    },
-    "cpanel_api_token": {
-      "label": "cPanel API Token",
-      "placeholder": "请输入 cPanel API Token",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.cpanel.net/cpanel/security/manage-api-tokens-in-cpanel/\" target=\"_blank\">https://docs.cpanel.net/cpanel/security/manage-api-tokens-in-cpanel/</a>"
-    },
-    "ctcccloud_access_key_id": {
-      "label": "天翼云 AccessKeyID",
-      "placeholder": "请输入天翼云 AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://www.ctyun.cn/document/10015882/10015953\" target=\"_blank\">https://www.ctyun.cn/document/10015882/10015953</a>"
-    },
-    "ctcccloud_secret_access_key": {
-      "label": "天翼云 SecretAccessKey",
-      "placeholder": "请输入天翼云 SecretAccessKey",
-      "tooltip": "这是什么？请参阅 <a href=\"https://www.ctyun.cn/document/10015882/10015953\" target=\"_blank\">https://www.ctyun.cn/document/10015882/10015953</a>"
-    },
     "desec_token": {
       "label": "deSEC Token",
       "placeholder": "请输入 deSEC Token",
@@ -474,11 +411,6 @@
     },
     "digicert_eab": {
       "guide": "点击下方链接了解如何获取 DigiCert EAB：<br><a href=\"https://docs.digicert.com/zh/certcentral/certificate-tools/certificate-lifecycle-automation-guides/third-party-acme-integration/use-legacy-certcentral-acme-credentials.html\" target=\"_blank\">https://docs.digicert.com/zh/certcentral/certificate-tools/certificate-lifecycle-automation-guides/third-party-acme-integration/use-legacy-certcentral-acme-credentials.html</a>"
-    },
-    "digitalocean_access_token": {
-      "label": "DigitalOcean Access Token",
-      "placeholder": "请输入 DigitalOcean Access Token",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.digitalocean.com/reference/api/create-personal-access-token/\" target=\"_blank\">https://docs.digitalocean.com/reference/api/create-personal-access-token/</a>"
     },
     "dnsmadeeasy_api_key": {
       "label": "DNS Made Easy API Key",
@@ -602,11 +534,6 @@
       "placeholder": "请输入 Gandi.net Personal Access Token",
       "tooltip": "这是什么？请参阅 <a href=\"https://api.gandi.net/docs/authentication/\" target=\"_blank\">https://api.gandi.net/docs/authentication/</a>"
     },
-    "gcore_api_token": {
-      "label": "G-Core API Token",
-      "placeholder": "请输入 G-Core API Token",
-      "tooltip": "这是什么？请参阅 <a href=\"https://api.gcore.com/docs/iam#section/Authentication\" target=\"_blank\">https://api.gcore.com/docs/iam#section/Authentication</a>"
-    },
     "globalsignatlas_eab": {
       "guide": "点击下方链接了解如何获取 GlobalSign Atlas EAB：<br><a href=\"https://globalsign.cn/acme-automated-certificate-management\" target=\"_blank\">https://globalsign.cn/acme-automated-certificate-management</a>"
     },
@@ -630,16 +557,6 @@
       "placeholder": "请输入 GoDaddy API Secret",
       "tooltip": "这是什么？请参阅 <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
     },
-    "googlecloud_project_id": {
-      "label": "GCP 项目 ID",
-      "placeholder": "请输入 GCP 项目 ID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects?hl=zh-cn\" target=\"_blank\">https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects</a>"
-    },
-    "googlecloud_service_account_key": {
-      "label": "GCP 服务账号密钥",
-      "placeholder": "请输入 GCP 服务账号密钥\r\n\r\n{\r\n  \"name\": \"projects/PROJECT_ID/serviceAccounts/SERVICE_ACCOUNT_EMAIL/keys/KEY_ID\",\r\n  \"privateKeyType\": \"TYPE_GOOGLE_CREDENTIALS_FILE\",\r\n  \"privateKeyData\": \"ENCODED_PRIVATE_KEY\",\r\n  \"validAfterTime\": \"DATE\",\r\n  \"validBeforeTime\": \"DATE\",\r\n  \"keyAlgorithm\": \"KEY_ALG_RSA_2048\"\r\n}",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.cloud.google.com/iam/docs/keys-create-delete?hl=zh-cn\" target=\"_blank\">https://docs.cloud.google.com/iam/docs/keys-create-delete</a>"
-    },
     "googletrustservices_eab": {
       "guide": "点击下方链接了解如何获取 Google Trust Services EAB：<br><a href=\"https://cloud.google.com/certificate-manager/docs/public-ca-tutorial\" target=\"_blank\">https://cloud.google.com/certificate-manager/docs/public-ca-tutorial</a>"
     },
@@ -658,21 +575,6 @@
       "placeholder": "请输入 Hostinger API Token",
       "tooltip": "这是什么？请参阅 <a href=\"https://developers.hostinger.com/#description/authentication\" target=\"_blank\">https://developers.hostinger.com/#description/authentication</a>"
     },
-    "huaweicloud_access_key_id": {
-      "label": "华为云 AccessKeyID",
-      "placeholder": "请输入华为云 AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://support.huaweicloud.com/usermanual-ca/ca_01_0003.html\" target=\"_blank\">https://support.huaweicloud.com/usermanual-ca/ca_01_0003.html</a>"
-    },
-    "huaweicloud_secret_access_key": {
-      "label": "华为云 SecretAccessKey",
-      "placeholder": "请输入华为云 SecretAccessKey",
-      "tooltip": "这是什么？请参阅 <a href=\"https://support.huaweicloud.com/usermanual-ca/ca_01_0003.html\" target=\"_blank\">https://support.huaweicloud.com/usermanual-ca/ca_01_0003.html</a>"
-    },
-    "huaweicloud_enterprise_project_id": {
-      "label": "华为云企业项目 ID（可选）",
-      "placeholder": "请输入华为云企业项目 ID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://support.huaweicloud.com/usermanual-em/zh-cn_topic_0126101490.html\" target=\"_blank\">https://support.huaweicloud.com/usermanual-em/zh-cn_topic_0126101490.html</a>"
-    },
     "infomaniak_access_token": {
       "label": "Infomaniak AccessToken",
       "placeholder": "请输入 Infomaniak AccessToken",
@@ -688,26 +590,11 @@
       "placeholder": "请输入 IONOS API Key Secret",
       "tooltip": "这是什么？请参阅 <a href=\"https://developer.hosting.ionos.com/docs/getstarted\" target=\"_blank\">https://developer.hosting.ionos.com/docs/getstarted</a>"
     },
-    "jdcloud_access_key_id": {
-      "label": "京东云 AccessKeyID",
-      "placeholder": "请输入京东云 AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.jdcloud.com/cn/account-management/accesskey-management\" target=\"_blank\">https://docs.jdcloud.com/cn/account-management/accesskey-management</a>"
-    },
-    "jdcloud_access_key_secret": {
-      "label": "京东云 AccessKeySecret",
-      "placeholder": "请输入京东云 AccessKeySecret",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.jdcloud.com/cn/account-management/accesskey-management\" target=\"_blank\">https://docs.jdcloud.com/cn/account-management/accesskey-management</a>"
-    },
     "k8s_kubeconfig": {
       "label": "KubeConfig（可选）",
       "placeholder": "请输入 KubeConfig 文件内容",
       "help": "提示：不填写时，将使用 Pod 的 ServiceAccount 作为凭证。",
       "tooltip": "这是什么？请参阅 <a href=\"https://kubernetes.io/zh-cn/docs/concepts/configuration/organize-cluster-access-kubeconfig/\" target=\"_blank\">https://kubernetes.io/zh-cn/docs/concepts/configuration/organize-cluster-access-kubeconfig/</a>"
-    },
-    "linode_access_token": {
-      "label": "Linode AccessToken",
-      "placeholder": "请输入 Linode AccessToken",
-      "tooltip": "这是什么？请参阅 <a href=\"https://techdocs.akamai.com/linode-api/reference/get-started\" target=\"_blank\">https://techdocs.akamai.com/linode-api/reference/get-started</a>"
     },
     "luadns_username": {
       "label": "LuaDNS 用户名",
@@ -746,11 +633,6 @@
       "placeholder": "请输入 NameSilo API Key",
       "tooltip": "这是什么？请参阅 <a href=\"https://www.namesilo.com/support/v2/articles/account-options/api-manager\" target=\"_blank\">https://www.namesilo.com/support/v2/articles/account-options/api-manager</a>"
     },
-    "netlify_api_token": {
-      "label": "Netlify API Token",
-      "placeholder": "请输入 Netlify API Token",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.netlify.com/api/get-started/#authentication\" target=\"_blank\">https://docs.netlify.com/api/get-started/#authentication</a>"
-    },
     "netcup_customer_number": {
       "label": "netcup 客户编号",
       "placeholder": "请输入 netcup 客户编号",
@@ -765,46 +647,6 @@
       "label": "netcup API Key 密码",
       "placeholder": "请输入 netcup API Key 密码",
       "tooltip": "这是什么？请参阅 <a href=\"https://helpcenter.netcup.com/en/wiki/general/our-api/\" target=\"_blank\">https://helpcenter.netcup.com/en/wiki/general/our-api/</a>"
-    },
-    "oraclecloud_auth_method": {
-      "label": "OCI API 认证方式",
-      "placeholder": "请选择 OCI API 认证方式",
-      "option": {
-        "apikey": {
-          "label": "API Key"
-        },
-        "instanceprincipal": {
-          "label": "Instance Principal"
-        },
-        "resourceprincipal": {
-          "label": "Resource Principal"
-        }
-      }
-    },
-    "oraclecloud_private_key": {
-      "label": "OCI API 签名私钥",
-      "placeholder": "请输入 OCI API 签名私钥",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_private_key_passphrase": {
-      "label": "OCI API 签名私钥口令（可选）",
-      "placeholder": "请输入 OCI API 签名私钥口令",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_public_key_fingerprint": {
-      "label": "OCI API 签名公钥指纹",
-      "placeholder": "请输入 OCI API 签名公钥指纹",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_tenancy_ocid": {
-      "label": "OCI 租户 OCID",
-      "placeholder": "请输入 OCI 租户 OCID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_user_ocid": {
-      "label": "OCI 用户 OCID",
-      "placeholder": "请输入 OCI 用户 OCID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
     },
     "ns1_api_key": {
       "label": "NS1 API Key",
@@ -870,21 +712,6 @@
       "label": "PowerDNS API Key",
       "placeholder": "请输入 PowerDNS API Key",
       "tooltip": "这是什么？请参阅 <a href=\"https://doc.powerdns.com/authoritative/http-api/index.html#enabling-the-api\" target=\"_blank\">https://doc.powerdns.com/authoritative/http-api/index.html#enabling-the-api</a>"
-    },
-    "qingcloud_access_key_id": {
-      "label": "青云 AccessKeyID",
-      "placeholder": "请输入青云 AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://console.qingcloud.com/access_keys/\" target=\"_blank\">https://console.qingcloud.com/access_keys/</a>"
-    },
-    "qingcloud_secret_access_key": {
-      "label": "青云 SecretAccessKey",
-      "placeholder": "请输入青云 SecretAccessKey",
-      "tooltip": "这是什么？请参阅 <a href=\"https://console.qingcloud.com/access_keys/\" target=\"_blank\">https://console.qingcloud.com/access_keys/</a>"
-    },
-    "rainyun_api_key": {
-      "label": "雨云 API 密钥",
-      "placeholder": "请输入雨云 API 密钥",
-      "tooltip": "这是什么？请参阅 <a href=\"https://app.rainyun.com/account/settings/api-key\" target=\"_blank\">https://app.rainyun.com/account/settings/api-key</a>"
     },
     "regru_username": {
       "label": "Reg.ru 用户名",
@@ -1123,46 +950,6 @@
     "todaynic_agent": {
       "guide": "时代互联 API 仅支持代理商调用。点击下方链接了解更多：<br><a href=\"https://docs.apipost.net/docs/detail/49dcef10a876000?target_id=371b384\" target=\"_blank\">https://docs.apipost.net/docs/detail/49dcef10a876000?target_id=371b384</a>"
     },
-    "ucloud_public_key": {
-      "label": "优刻得 API 公钥",
-      "placeholder": "请输入优刻得 API 公钥（AccessKeyID）",
-      "tooltip": "这是什么？请参阅 <a href=\"https://console.ucloud.cn/uaccount/api_manage\" target=\"_blank\">https://console.ucloud.cn/uaccount/api_manage</a>"
-    },
-    "ucloud_private_key": {
-      "label": "优刻得 API 私钥",
-      "placeholder": "请输入优刻得 API 私钥（AccessKeySecret）",
-      "tooltip": "这是什么？请参阅 <a href=\"https://console.ucloud.cn/uaccount/api_manage\" target=\"_blank\">https://console.ucloud.cn/uaccount/api_manage</a>"
-    },
-    "ucloud_project_id": {
-      "label": "优刻得项目 ID（可选）",
-      "placeholder": "请输入优刻得项目 ID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://console.ucloud.cn/uaccount/iam/project_manage\" target=\"_blank\">https://console.ucloud.cn/uaccount/iam/project_manage</a>"
-    },
-    "vercel_api_access_token": {
-      "label": "Vercel API Access Token",
-      "placeholder": "请输入 Vercel API Access Token",
-      "tooltip": "这是什么？请参阅 <a href=\"https://vercel.com/guides/how-do-i-use-a-vercel-api-access-token\" target=\"_blank\">https://vercel.com/guides/how-do-i-use-a-vercel-api-access-token</a>"
-    },
-    "vercel_team_id": {
-      "label": "Vercel 团队 ID（可选）",
-      "placeholder": "请输入 Vercel 团队 ID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://vercel.com/docs/accounts#find-your-team-id\" target=\"_blank\">https://vercel.com/docs/accounts#find-your-team-id</a>"
-    },
-    "volcengine_access_key_id": {
-      "label": "火山引擎 AccessKeyID",
-      "placeholder": "请输入火山引擎 AccessKeyID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://www.volcengine.com/docs/6291/65568\" target=\"_blank\">https://www.volcengine.com/docs/6291/65568</a>"
-    },
-    "volcengine_secret_access_key": {
-      "label": "火山引擎 SecretAccessKey",
-      "placeholder": "请输入火山引擎 SecretAccessKey",
-      "tooltip": "这是什么？请参阅 <a href=\"https://www.volcengine.com/docs/6291/65568\" target=\"_blank\">https://www.volcengine.com/docs/6291/65568</a>"
-    },
-    "volcengine_project_name": {
-      "label": "火山引擎项目名称（可选）",
-      "placeholder": "请输入火山引擎项目名称",
-      "tooltip": "这是什么？请参阅 <a href=\"https://www.volcengine.com/docs/6649/94336\" target=\"_blank\">https://www.volcengine.com/docs/6649/94336</a>"
-    },
     "vultr_api_key": {
       "label": "Vultr API Key",
       "placeholder": "请输入 Vultr API Key",
@@ -1227,16 +1014,6 @@
     },
     "xinnet_agent": {
       "guide": "新网数码 API 仅支持代理商调用。点击下方链接了解更多：<br><a href=\"https://apidoc.xin.cn/doc-7283837\" target=\"_blank\">https://apidoc.xin.cn/doc-7283837</a>"
-    },
-    "yandexcloud_folder_id": {
-      "label": "Yandex Cloud 项目文件夹 ID",
-      "placeholder": "请输入 Yandex Cloud 项目文件夹 ID",
-      "tooltip": "这是什么？请参阅 <a href=\"https://yandex.cloud/en/docs/resource-manager/operations/folder/get-id\" target=\"_blank\">https://yandex.cloud/en/docs/resource-manager/operations/folder/get-id</a>"
-    },
-    "yandexcloud_service_account_key": {
-      "label": "Yandex Cloud 服务账号授权密钥",
-      "placeholder": "请输入Yandex Cloud 服务账号授权密钥\r\n\r\n{\r\n  \"id\": \"AUTHORIZED_KEY_ID\",\r\n  \"service_account_id\": \"SERVICE_ACCOUNT_ID\",\r\n  \"created_at\": \"DATE\",\r\n  \"key_algorithm\": \"RSA_2048\",\r\n  \"public_key\": \"ENCODED_PUBLIC_KEY\",\r\n  \"private_key\": \"ENCODED_PRIVATE_KEY\"\r\n}",
-      "tooltip": "这是什么？请参阅 <a href=\"https://yandex.cloud/en/docs/iam/operations/authentication/manage-authorized-keys\" target=\"_blank\">https://yandex.cloud/en/docs/iam/operations/authentication/manage-authorized-keys</a>"
     },
     "zerossl_eab": {
       "guide": "点击下方链接了解如何获取 ZeroSSL EAB：<br><a href=\"https://zerossl.com/documentation/acme/\" target=\"_blank\">https://zerossl.com/documentation/acme/</a>"

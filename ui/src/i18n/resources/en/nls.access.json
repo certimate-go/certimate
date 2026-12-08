@@ -300,16 +300,6 @@
       "placeholder": "Please enter Azure sovereign cloud name (e.g. public)",
       "tooltip": "For more information, see <a href=\"https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/sovereign-clouds\" target=\"_blank\">https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/sovereign-clouds</a>"
     },
-    "baiducloud_access_key_id": {
-      "label": "Baidu Cloud AccessKeyID",
-      "placeholder": "Please enter Baidu Cloud AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://intl.cloud.baidu.com/doc/Reference/s/jjwvz2e3p-en\" target=\"_blank\">https://intl.cloud.baidu.com/doc/Reference/s/jjwvz2e3p-en</a>"
-    },
-    "baiducloud_secret_access_key": {
-      "label": "Baidu Cloud SecretAccessKey",
-      "placeholder": "Please enter Baidu Cloud SecretAccessKey",
-      "tooltip": "For more information, see <a href=\"https://intl.cloud.baidu.com/doc/Reference/s/jjwvz2e3p-en\" target=\"_blank\">https://intl.cloud.baidu.com/doc/Reference/s/jjwvz2e3p-en</a>"
-    },
     "beget_username": {
       "label": "Beget username",
       "placeholder": "Please enter Beget username"
@@ -326,26 +316,6 @@
     "bookmyname_password": {
       "label": "BookMyName password",
       "placeholder": "Please enter BookMyName password"
-    },
-    "bunny_api_key": {
-      "label": "Bunny API key",
-      "placeholder": "Please enter Bunny API key",
-      "tooltip": "For more information, see <a href=\"https://docs.bunny.net/reference/bunnynet-api-overview\" target=\"_blank\">https://docs.bunny.net/reference/bunnynet-api-overview</a>"
-    },
-    "byteplus_access_key_id": {
-      "label": "BytePlus AccessKeyID",
-      "placeholder": "Please enter BytePlus AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://docs.byteplus.com/en/docs/byteplus-platform/docs-managing-keys\" target=\"_blank\">https://docs.byteplus.com/en/docs/byteplus-platform/docs-managing-keys</a>"
-    },
-    "byteplus_secret_access_key": {
-      "label": "BytePlus SecretAccessKey",
-      "placeholder": "Please enter BytePlus SecretAccessKey",
-      "tooltip": "For more information, see <a href=\"https://docs.byteplus.com/en/docs/byteplus-platform/docs-managing-keys\" target=\"_blank\">https://docs.byteplus.com/en/docs/byteplus-platform/docs-managing-keys</a>"
-    },
-    "byteplus_project_name": {
-      "label": "BytePlus project ID",
-      "placeholder": "Please enter BytePlus project ID",
-      "tooltip": "For more information, see <a href=\"https://docs.byteplus.com/en/docs/resourcemanagement/Project_Management\" target=\"_blank\">https://docs.byteplus.com/en/docs/resourcemanagement/Project_Management</a>"
     },
     "cloudflare_api_token": {
       "label": "Cloudflare API token",
@@ -367,16 +337,6 @@
       "label": "ClouDNS API user password",
       "placeholder": "Please enter ClouDNS API user password",
       "tooltip": "For more information, see <a href=\"https://www.cloudns.net/wiki/article/42/\" target=\"_blank\">https://www.cloudns.net/wiki/article/42/</a>"
-    },
-    "cmcccloud_access_key_id": {
-      "label": "CMCC ECloud AccessKeyID",
-      "placeholder": "Please enter CMCC ECloud AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://ecloud.10086.cn/op-help-center/doc/article/49739\" target=\"_blank\">https://ecloud.10086.cn/op-help-center/doc/article/49739</a>"
-    },
-    "cmcccloud_access_key_secret": {
-      "label": "CMCC ECloud AccessKeySecret",
-      "placeholder": "Please enter CMCC ECloud AccessKeySecret",
-      "tooltip": "For more information, see <a href=\"https://ecloud.10086.cn/op-help-center/doc/article/49739\" target=\"_blank\">https://ecloud.10086.cn/op-help-center/doc/article/49739</a>"
     },
     "conohavps_api_version": {
       "label": "ConoHa VPS version",
@@ -444,29 +404,6 @@
       "placeholder": "Please enter Constellix API secret key",
       "tooltip": "For more information, see <a href=\"https://support.constellix.com/hc/en-us/articles/34574197390491-How-to-Generate-an-API-Key\" target=\"_blank\">https://support.constellix.com/hc/en-us/articles/34574197390491-How-to-Generate-an-API-Key</a>"
     },
-    "cpanel_server_url": {
-      "label": "cPanel server URL",
-      "placeholder": "Please enter cPanel server URL"
-    },
-    "cpanel_username": {
-      "label": "cPanel username",
-      "placeholder": "Please enter cPanel username"
-    },
-    "cpanel_api_token": {
-      "label": "cPanel API token",
-      "placeholder": "Please enter cPanel API token",
-      "tooltip": "For more information, see <a href=\"https://docs.cpanel.net/cpanel/security/manage-api-tokens-in-cpanel/\" target=\"_blank\">https://docs.cpanel.net/cpanel/security/manage-api-tokens-in-cpanel/</a>"
-    },
-    "ctcccloud_access_key_id": {
-      "label": "CTCC StateCloud AccessKeyID",
-      "placeholder": "Please enter CTCC StateCloud AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://www.ctyun.cn/document/10015882/10015953\" target=\"_blank\">https://www.ctyun.cn/document/10015882/10015953</a>"
-    },
-    "ctcccloud_secret_access_key": {
-      "label": "CTCC StateCloud SecretAccessKey",
-      "placeholder": "Please enter CTCC StateCloud SecretAccessKey",
-      "tooltip": "For more information, see <a href=\"https://www.ctyun.cn/document/10015882/10015953\" target=\"_blank\">https://www.ctyun.cn/document/10015882/10015953</a>"
-    },
     "desec_token": {
       "label": "deSEC token",
       "placeholder": "Please enter deSEC token",
@@ -474,11 +411,6 @@
     },
     "digicert_eab": {
       "guide": "Learn more about using EAB key in DigiCert: <br><a href=\"https://docs.digicert.com/en/certcentral/certificate-tools/certificate-lifecycle-automation-guides/third-party-acme-integration/use-legacy-certcentral-acme-credentials.html\" target=\"_blank\">https://docs.digicert.com/en/certcentral/certificate-tools/certificate-lifecycle-automation-guides/third-party-acme-integration/use-legacy-certcentral-acme-credentials.html</a>"
-    },
-    "digitalocean_access_token": {
-      "label": "DigitalOcean access token",
-      "placeholder": "Please enter DigitalOcean access token",
-      "tooltip": "For more information, see <a href=\"https://docs.digitalocean.com/reference/api/create-personal-access-token/\" target=\"_blank\">https://docs.digitalocean.com/reference/api/create-personal-access-token/</a>"
     },
     "dnsexit_api_key": {
       "label": "DNSExit API key",
@@ -602,11 +534,6 @@
       "placeholder": "Please enter Gandi.net personal access token",
       "tooltip": "For more information, see <a href=\"https://api.gandi.net/docs/authentication/\" target=\"_blank\">https://api.gandi.net/docs/authentication/</a>"
     },
-    "gcore_api_token": {
-      "label": "G-Core API token",
-      "placeholder": "Please enter G-Core API token",
-      "tooltip": "For more information, see <a href=\"https://api.gcore.com/docs/iam#section/Authentication\" target=\"_blank\">https://api.gcore.com/docs/iam#section/Authentication</a>"
-    },
     "globalsignatlas_eab": {
       "guide": "Learn more about using EAB key in GlobalSign Atlas: <br><a href=\"https://www.globalsign.com/en/acme-automated-certificate-management\" target=\"_blank\">https://www.globalsign.com/en/acme-automated-certificate-management</a>"
     },
@@ -630,16 +557,6 @@
       "placeholder": "Please enter GoDaddy API secret",
       "tooltip": "For more information, see <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
     },
-    "googlecloud_project_id": {
-      "label": "GCP project ID",
-      "placeholder": "Please enter GCP project ID\r\n\r\n{\r\n  \"name\": \"projects/PROJECT_ID/serviceAccounts/SERVICE_ACCOUNT_EMAIL/keys/KEY_ID\",\r\n  \"privateKeyType\": \"TYPE_GOOGLE_CREDENTIALS_FILE\",\r\n  \"privateKeyData\": \"ENCODED_PRIVATE_KEY\",\r\n  \"validAfterTime\": \"DATE\",\r\n  \"validBeforeTime\": \"DATE\",\r\n  \"keyAlgorithm\": \"KEY_ALG_RSA_2048\"\r\n}",
-      "tooltip": "For more information, see <a href=\"https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects\" target=\"_blank\">https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects</a>"
-    },
-    "googlecloud_service_account_key": {
-      "label": "GCP service account key",
-      "placeholder": "Please enter GCP service account key",
-      "tooltip": "For more information, see <a href=\"https://docs.cloud.google.com/iam/docs/keys-create-delete\" target=\"_blank\">https://docs.cloud.google.com/iam/docs/keys-create-delete</a>"
-    },
     "googletrustservices_eab": {
       "guide": "Learn more about using EAB key in Google Trust Services: <br><a href=\"https://cloud.google.com/certificate-manager/docs/public-ca-tutorial\" target=\"_blank\">https://cloud.google.com/certificate-manager/docs/public-ca-tutorial</a>"
     },
@@ -658,21 +575,6 @@
       "placeholder": "Please enter Hostinger API token",
       "tooltip": "For more information, see <a href=\"https://developers.hostinger.com/#description/authentication\" target=\"_blank\">https://developers.hostinger.com/#description/authentication</a>"
     },
-    "huaweicloud_access_key_id": {
-      "label": "Huawei Cloud AccessKeyID",
-      "placeholder": "Please enter Huawei Cloud AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://support.huaweicloud.com/intl/en-us/usermanual-ca/ca_01_0003.html\" target=\"_blank\">https://support.huaweicloud.com/intl/en-us/usermanual-ca/ca_01_0003.html</a>"
-    },
-    "huaweicloud_secret_access_key": {
-      "label": "Huawei Cloud SecretAccessKey",
-      "placeholder": "Please enter Huawei Cloud SecretAccessKey",
-      "tooltip": "For more information, see <a href=\"https://support.huaweicloud.com/intl/en-us/usermanual-ca/ca_01_0003.html\" target=\"_blank\">https://support.huaweicloud.com/intl/en-us/usermanual-ca/ca_01_0003.html</a>"
-    },
-    "huaweicloud_enterprise_project_id": {
-      "label": "Huawei Cloud enterprise project ID (Optional)",
-      "placeholder": "Please enter Huawei Cloud enterprise project ID",
-      "tooltip": "For more information, see <a href=\"https://support.huaweicloud.com/intl/en-us/usermanual-em/em_03_0000.html\" target=\"_blank\">https://support.huaweicloud.com/intl/en-us/usermanual-em/em_03_0000.html</a>"
-    },
     "infomaniak_access_token": {
       "label": "Infomaniak access token",
       "placeholder": "Please enter Infomaniak access token",
@@ -688,26 +590,11 @@
       "placeholder": "Please enter IONOS API key secret",
       "tooltip": "For more information, see <a href=\"https://developer.hosting.ionos.com/docs/getstarted\" target=\"_blank\">https://developer.hosting.ionos.com/docs/getstarted</a>"
     },
-    "jdcloud_access_key_id": {
-      "label": "JD Cloud AccessKeyID",
-      "placeholder": "Please enter JD Cloud AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://docs.jdcloud.com/en/account-management/accesskey-management\" target=\"_blank\">https://docs.jdcloud.com/en/account-management/accesskey-management</a>"
-    },
-    "jdcloud_access_key_secret": {
-      "label": "JD Cloud AccessKeySecret",
-      "placeholder": "Please enter JD Cloud AccessKeySecret",
-      "tooltip": "For more information, see <a href=\"https://docs.jdcloud.com/en/account-management/accesskey-management\" target=\"_blank\">https://docs.jdcloud.com/en/account-management/accesskey-management</a>"
-    },
     "k8s_kubeconfig": {
       "label": "KubeConfig (Optional)",
       "placeholder": "Please enter KubeConfig file",
       "help": "Notes: Leave it blank to use the Pod's ServiceAccount.",
       "tooltip": "For more information, see <a href=\"https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/\" target=\"_blank\">https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/</a>"
-    },
-    "linode_access_token": {
-      "label": "Linode access token",
-      "placeholder": "Please enter Linode access token",
-      "tooltip": "For more information, see <a href=\"https://techdocs.akamai.com/linode-api/reference/get-started\" target=\"_blank\">https://techdocs.akamai.com/linode-api/reference/get-started</a>"
     },
     "litessl_eab": {
       "guide": "Learn more about using EAB key in LiteSSL: <br><a href=\"https://freessl.cn/automation/eab-manager\" target=\"_blank\">https://freessl.cn/automation/eab-manager</a>"
@@ -746,11 +633,6 @@
       "placeholder": "Please enter NameSilo API key",
       "tooltip": "For more information, see <a href=\"https://www.namesilo.com/support/v2/articles/account-options/api-manager\" target=\"_blank\">https://www.namesilo.com/support/v2/articles/account-options/api-manager</a>"
     },
-    "netlify_api_token": {
-      "label": "Netlify API token",
-      "placeholder": "Please enter Netlify API token",
-      "tooltip": "For more information, see <a href=\"https://docs.netlify.com/api/get-started/#authentication\" target=\"_blank\">https://docs.netlify.com/api/get-started/#authentication</a>"
-    },
     "netcup_customer_number": {
       "label": "netcup customer number",
       "placeholder": "Please enter netcup customer number",
@@ -770,46 +652,6 @@
       "label": "NS1 API key",
       "placeholder": "Please enter NS1 API key",
       "tooltip": "For more information, see <a href=\"https://www.ibm.com/docs/en/ns1-connect?topic=introduction-using-api\" target=\"_blank\">https://www.ibm.com/docs/en/ns1-connect?topic=introduction-using-api</a>"
-    },
-    "oraclecloud_auth_method": {
-      "label": "OCI API authentication method",
-      "placeholder": "Please select OCI API authentication method",
-      "option": {
-        "apikey": {
-          "label": "API key"
-        },
-        "instanceprincipal": {
-          "label": "Instance principal"
-        },
-        "resourceprincipal": {
-          "label": "Resource principal"
-        }
-      }
-    },
-    "oraclecloud_private_key": {
-      "label": "OCI API signing private key",
-      "placeholder": "Please enter OCI API signing private key",
-      "tooltip": "For more information, see <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_private_key_passphrase": {
-      "label": "OCI API signing private key passphrase (Optional)",
-      "placeholder": "Please enter OCI API signing private key passphrase",
-      "tooltip": "For more information, see <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_public_key_fingerprint": {
-      "label": "OCI API signing public key fingerprint",
-      "placeholder": "Please enter OCI API signing public key fingerprint",
-      "tooltip": "For more information, see <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_tenancy_ocid": {
-      "label": "OCI tenancy OCID",
-      "placeholder": "Please enter OCI tenancy OCID",
-      "tooltip": "For more information, see <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
-    },
-    "oraclecloud_user_ocid": {
-      "label": "OCI user OCID",
-      "placeholder": "Please enter OCI user OCID",
-      "tooltip": "For more information, see <a href=\"https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm</a>"
     },
     "ovhcloud_endpoint": {
       "label": "OVHcloud API endpoint",
@@ -870,21 +712,6 @@
       "label": "PowerDNS API key",
       "placeholder": "Please enter PowerDNS API key",
       "tooltip": "For more information, see <a href=\"https://doc.powerdns.com/authoritative/http-api/index.html#enabling-the-api\" target=\"_blank\">https://doc.powerdns.com/authoritative/http-api/index.html#enabling-the-api</a>"
-    },
-    "qingcloud_access_key_id": {
-      "label": "QingCloud AccessKeyID",
-      "placeholder": "Please enter QingCloud AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://console.qingcloud.com/access_keys/\" target=\"_blank\">https://console.qingcloud.com/access_keys/</a>"
-    },
-    "qingcloud_secret_access_key": {
-      "label": "QingCloud SecretAccessKey",
-      "placeholder": "Please enter QingCloud SecretAccessKey",
-      "tooltip": "For more information, see <a href=\"https://console.qingcloud.com/access_keys/\" target=\"_blank\">https://console.qingcloud.com/access_keys/</a>"
-    },
-    "rainyun_api_key": {
-      "label": "Rain Yun API key",
-      "placeholder": "Please enter Rain Yun API key",
-      "tooltip": "For more information, see <a href=\"https://app.rainyun.com/account/settings/api-key\" target=\"_blank\">https://app.rainyun.com/account/settings/api-key</a>"
     },
     "regru_username": {
       "label": "Reg.ru username",
@@ -1123,46 +950,6 @@
     "todaynic_agent": {
       "guide": "TodayNIC.com API only supports calls from agents. Learn more about this: <br><a href=\"https://docs.apipost.net/docs/detail/49dcef10a876000?target_id=371b384\" target=\"_blank\">https://docs.apipost.net/docs/detail/49dcef10a876000?target_id=371b384</a>"
     },
-    "ucloud_public_key": {
-      "label": "UCloud API public key",
-      "placeholder": "Please enter UCloud API public key (AccessKeyID)",
-      "tooltip": "For more information, see <a href=\"https://console.ucloud-global.com/uaccount/api_manage\" target=\"_blank\">https://console.ucloud-global.com/uaccount/api_manage</a>"
-    },
-    "ucloud_private_key": {
-      "label": "UCloud API private key",
-      "placeholder": "Please enter UCloud API private key (AccessKeySecret)",
-      "tooltip": "For more information, see <a href=\"https://console.ucloud-global.com/uaccount/api_manage\" target=\"_blank\">https://console.ucloud-global.com/uaccount/api_manage</a>"
-    },
-    "ucloud_project_id": {
-      "label": "UCloud project ID (Optional)",
-      "placeholder": "Please enter UCloud project ID",
-      "tooltip": "For more information, see <a href=\"https://console.ucloud-global.com/uaccount/iam/project_manage\" target=\"_blank\">https://console.ucloud-global.com/uaccount/iam/project_manage</a>"
-    },
-    "vercel_api_access_token": {
-      "label": "Vercel API access token",
-      "placeholder": "Please enter Vercel API access token",
-      "tooltip": "For more information, see <a href=\"https://vercel.com/guides/how-do-i-use-a-vercel-api-access-token\" target=\"_blank\">https://vercel.com/guides/how-do-i-use-a-vercel-api-access-token</a>"
-    },
-    "vercel_team_id": {
-      "label": "Vercel team ID (Optional)",
-      "placeholder": "Please enter Vercel team ID",
-      "tooltip": "For more information, see <a href=\"https://vercel.com/docs/accounts#find-your-team-id\" target=\"_blank\">https://vercel.com/docs/accounts#find-your-team-id</a>"
-    },
-    "volcengine_access_key_id": {
-      "label": "VolcEngine AccessKeyID",
-      "placeholder": "Please enter VolcEngine AccessKeyID",
-      "tooltip": "For more information, see <a href=\"https://www.volcengine.com/docs/6291/65568\" target=\"_blank\">https://www.volcengine.com/docs/6291/65568</a>"
-    },
-    "volcengine_secret_access_key": {
-      "label": "VolcEngine SecretAccessKey",
-      "placeholder": "Please enter VolcEngine SecretAccessKey",
-      "tooltip": "For more information, see <a href=\"https://www.volcengine.com/docs/6291/65568\" target=\"_blank\">https://www.volcengine.com/docs/6291/65568</a>"
-    },
-    "volcengine_project_name": {
-      "label": "VolcEngine project ID",
-      "placeholder": "Please enter VolcEngine project ID",
-      "tooltip": "For more information, see <a href=\"https://www.volcengine.com/docs/6649/94336\" target=\"_blank\">https://www.volcengine.com/docs/6649/94336</a>"
-    },
     "vultr_api_key": {
       "label": "Vultr API key",
       "placeholder": "Please enter Vultr API key",
@@ -1227,16 +1014,6 @@
     },
     "xinnet_agent": {
       "guide": "Xinnet.com API only supports calls from agents. Learn more about this: <br><a href=\"https://apidoc.xin.cn/doc-7283837\" target=\"_blank\">https://apidoc.xin.cn/doc-7283837</a>"
-    },
-    "yandexcloud_folder_id": {
-      "label": "Yandex Cloud folder ID",
-      "placeholder": "Please enter Yandex Cloud folder ID",
-      "tooltip": "For more information, see <a href=\"https://yandex.cloud/en/docs/resource-manager/operations/folder/get-id\" target=\"_blank\">https://yandex.cloud/en/docs/resource-manager/operations/folder/get-id</a>"
-    },
-    "yandexcloud_service_account_key": {
-      "label": "Yandex Cloud service account authorized key",
-      "placeholder": "Please enter Yandex Cloud service account authorized key\r\n\r\n{\r\n  \"id\": \"AUTHORIZED_KEY_ID\",\r\n  \"service_account_id\": \"SERVICE_ACCOUNT_ID\",\r\n  \"created_at\": \"DATE\",\r\n  \"key_algorithm\": \"RSA_2048\",\r\n  \"public_key\": \"ENCODED_PUBLIC_KEY\",\r\n  \"private_key\": \"ENCODED_PRIVATE_KEY\"\r\n}",
-      "tooltip": "For more information, see <a href=\"https://yandex.cloud/en/docs/iam/operations/authentication/manage-authorized-keys\" target=\"_blank\">https://yandex.cloud/en/docs/iam/operations/authentication/manage-authorized-keys</a>"
     },
     "zerossl_eab": {
       "guide": "Learn more about using EAB key in ZeroSSL: <br><a href=\"https://zerossl.com/documentation/acme/\" target=\"_blank\">https://zerossl.com/documentation/acme/</a>"

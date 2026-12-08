@@ -26,7 +26,8 @@ export interface SchemaColumn {
   name: string;
   valueType: string;
   numericValue?: "integer" | "positiveInteger";
-  inputType?: "number";
+  inputType?: "number" | "url";
+  autoComplete?: string;
   allowClear?: boolean;
   separator?: string;
   modalTitleKey?: string;

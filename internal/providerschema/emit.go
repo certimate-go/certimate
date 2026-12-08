@@ -23,6 +23,7 @@ type Column struct {
 	ModalPlaceholderKey string           `json:"modalPlaceholderKey,omitempty"`
 	NumericValue        string           `json:"numericValue,omitempty"`
 	InputType           string           `json:"inputType,omitempty"`
+	AutoComplete        string           `json:"autoComplete,omitempty"`
 	Name                string           `json:"name"`
 	ValueType           ValueType        `json:"valueType"`
 	LabelKey            string           `json:"labelKey,omitempty"`

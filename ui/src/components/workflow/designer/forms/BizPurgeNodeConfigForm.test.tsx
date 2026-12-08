@@ -8,7 +8,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { type PluginCatalogEntry } from "@/api/plugincatalog";
 import * as ProviderSchemaAPI from "@/api/providerschema";
 import { applyPluginCatalog } from "@/domain/pluginCatalog";
-import { PURGE_PROVIDERS } from "@/domain/provider";
 
 import BizPurgeNodeConfigForm from "./BizPurgeNodeConfigForm";
 
@@ -39,7 +38,7 @@ vi.mock("react-i18next", async (importOriginal) => ({
 }));
 
 const catalogVersionRef = { value: 0 };
-const legacyProvider = PURGE_PROVIDERS.BAIDUCLOUD_CERT;
+const legacyProvider = "baiducloud-cert";
 const canonicalProvider = `${legacyProvider}-purger`;
 const savedConfig = { provider: legacyProvider, providerAccessId: "access-1", providerConfig: { region: "bj" }, expiredDays: 7 };
 
@@ -114,7 +113,7 @@ describe("BizPurgeNodeConfigForm.getSchema", () => {
     expect(res.success).toBe(true);
   });
 
-  it.each([legacyProvider, PURGE_PROVIDERS.ALIYUN_CAS])("rejects the legacy provider %s while the plugin is missing", (provider) => {
+  it.each([legacyProvider, canonicalProvider])("rejects the provider %s while the plugin is missing", (provider) => {
     const res = BizPurgeNodeConfigForm.getSchema({}).safeParse({ ...savedConfig, provider });
     expect(res.success).toBe(false);
     if (!res.success) {

@@ -4,7 +4,7 @@ import { Avatar, Card, Empty, Input, type InputRef, Tag, Typography } from "antd
 
 import Show from "@/components/Show";
 import { ACCESS_USAGES, type AccessProvider, type AccessUsageType, accessProvidersMap } from "@/domain/provider";
-import { usePluginCatalogStore } from "@/stores/pluginCatalog";
+import { useCatalogProviders } from "@/stores/pluginCatalog";
 import { mergeCls } from "@/utils/css";
 
 import { type SharedPickerProps, usePickerDataSource, usePickerWrapperCols } from "./_shared";
@@ -30,13 +30,13 @@ const AccessProviderPicker = forwardRef<AccessProviderPickerInstance, AccessProv
 
     const { wrapperElRef, cols } = usePickerWrapperCols(showOptionTagAnyhow ? 240 : 200);
 
-    usePluginCatalogStore((s) => s.version);
+    const providers = useCatalogProviders(accessProvidersMap);
 
     const [keyword, setKeyword] = useState<string>();
     const keywordInputRef = useRef<InputRef>(null);
 
     const dataSource = usePickerDataSource({
-      dataSource: Array.from(accessProvidersMap.values()),
+      dataSource: providers,
       filters: [onFilter!],
       keyword: keyword,
     });

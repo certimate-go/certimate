@@ -50,7 +50,7 @@ export const applyPluginCatalog = (entries: PluginCatalogEntry[]): void => {
     if (val.source === "plugin") {
       accessProvidersMap.delete(key);
     } else if (!builtinDNSAccessTypes.has(key) && val.usages.includes(ACCESS_USAGES.DNS)) {
-      val.usages = val.usages.filter((usage) => usage !== ACCESS_USAGES.DNS);
+      accessProvidersMap.set(key, { ...val, usages: val.usages.filter((usage) => usage !== ACCESS_USAGES.DNS) });
     }
   }
 
@@ -62,9 +62,9 @@ export const applyPluginCatalog = (entries: PluginCatalogEntry[]): void => {
     if (entry.capability === "dns") {
       if (entry.providerType && !acmeDns01ProvidersMap.has(entry.providerType)) {
         acmeDns01ProvidersMap.set(entry.providerType, {
-          type: entry.providerType as never,
+          type: entry.providerType,
           aliases: entry.providerAliases,
-          provider: accessType as never,
+          provider: accessType,
           name: entry.displayNameKey || `${pluginNamespace(entry.providerType)}.name`,
           icon: entry.icon || PLUGIN_PLACEHOLDER_ICON,
           builtin: false,
@@ -85,8 +85,8 @@ export const applyPluginCatalog = (entries: PluginCatalogEntry[]): void => {
     } else if (entry.capability === "purge") {
       if (entry.providerType && !purgeProvidersMap.has(entry.providerType)) {
         purgeProvidersMap.set(entry.providerType, {
-          type: entry.providerType as never,
-          provider: accessType as never,
+          type: entry.providerType,
+          provider: accessType,
           name: entry.displayNameKey || `${pluginNamespace(entry.providerType)}.name`,
           icon: entry.icon || PLUGIN_PLACEHOLDER_ICON,
           builtin: false,
@@ -107,7 +107,7 @@ export const applyPluginCatalog = (entries: PluginCatalogEntry[]): void => {
 
     if (entry.ownsAccess && accessType && !accessProvidersMap.has(accessType)) {
       accessProvidersMap.set(accessType, {
-        type: accessType as never,
+        type: accessType,
         name: entry.accessDisplayNameKey || `${pluginNamespace(accessType)}.name`,
         icon: entry.icon || PLUGIN_PLACEHOLDER_ICON,
         usages: usages as never,
@@ -126,7 +126,7 @@ export const applyPluginCatalog = (entries: PluginCatalogEntry[]): void => {
   for (const { provider } of acmeDns01ProvidersMap.values()) {
     const access = accessProvidersMap.get(provider);
     if (access && !access.usages.includes(ACCESS_USAGES.DNS)) {
-      access.usages = [...access.usages, ACCESS_USAGES.DNS];
+      accessProvidersMap.set(provider, { ...access, usages: [...access.usages, ACCESS_USAGES.DNS] });
     }
   }
 };

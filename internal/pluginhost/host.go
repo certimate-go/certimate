@@ -90,23 +90,6 @@ func ScanAndRegister(ctx context.Context, cfg plugin.PluginConfig, logger *slog.
 	return catalog, errs
 }
 
-func registerOne(ctx context.Context, manager *plugin.Manager, dp *plugin.DiscoveredPlugin, catalog *Catalog, logger *slog.Logger, fingerprint string) error {
-	prepared, err := preparePlugin(ctx, manager, dp, logger, fingerprint)
-	if err != nil {
-		return err
-	}
-	ordered, resolveErrs := catalog.resolveAccessOwnership([]*registeredPlugin{prepared})
-	if len(resolveErrs) > 0 {
-		os.RemoveAll(prepared.runtimeDir)
-		return resolveErrs[0]
-	}
-	if err := catalog.publish(ordered[0]); err != nil {
-		os.RemoveAll(prepared.runtimeDir)
-		return err
-	}
-	return nil
-}
-
 func configSchemaCategory(capability string) providerschema.Category {
 	switch capability {
 	case plugin.CapabilityDns:

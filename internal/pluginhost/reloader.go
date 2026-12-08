@@ -90,6 +90,7 @@ func (r *Reloader) reloadLocked(ctx context.Context, checkStamps bool) *ReloadRe
 		return result
 	}
 	current := r.catalog.registered()
+	var prepared []*registeredPlugin
 	loaded := make(map[string]bool)
 	for _, dp := range discovered {
 		name := dp.Manifest.ProviderType
@@ -117,16 +118,34 @@ func (r *Reloader) reloadLocked(ctx context.Context, checkStamps bool) *ReloadRe
 			}
 			continue
 		}
-		if err := registerOne(ctx, r.manager, dp, r.catalog, r.logger, fingerprint); err != nil {
+		candidate, err := preparePlugin(ctx, r.manager, dp, r.logger, fingerprint)
+		if err != nil {
 			registerIncompatibleAccessOwner(r.catalog, dp, err, r.logger)
 			result.Errors = append(result.Errors, fmt.Sprintf("load %q: %v", name, err))
 			continue
 		}
+		prepared = append(prepared, candidate)
+	}
+	ordered, ownershipErrors := r.catalog.resolveAccessOwnership(prepared)
+	for _, err := range ownershipErrors {
+		result.Errors = append(result.Errors, err.Error())
+	}
+	for _, candidate := range ordered {
+		name := candidate.source.Manifest.ProviderType
+		if err := r.catalog.publish(candidate); err != nil {
+			result.Errors = append(result.Errors, fmt.Sprintf("load %q: %v", name, err))
+			continue
+		}
 		loaded[name] = true
-		if old == nil {
+		if current[name] == nil {
 			result.Added = append(result.Added, name)
 		} else {
 			result.Changed = append(result.Changed, name)
+		}
+	}
+	for _, candidate := range prepared {
+		if !loaded[candidate.source.Manifest.ProviderType] {
+			os.RemoveAll(candidate.runtimeDir)
 		}
 	}
 	for name, old := range current {

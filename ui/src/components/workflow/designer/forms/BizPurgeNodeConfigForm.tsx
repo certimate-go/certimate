@@ -14,7 +14,7 @@ import PurgeProviderSelect from "@/components/provider/PurgeProviderSelect";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type AccessModel } from "@/domain/access";
-import { getPurgeProvider, normalizePurgeProviderType, resolvePurgeProvider } from "@/domain/purgeProvider";
+import { getPurgeProvider, normalizePurgeProviderType } from "@/domain/purgeProvider";
 import { type WorkflowNodeConfigForBizPurge, defaultNodeConfigForBizPurge } from "@/domain/workflow";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
@@ -67,7 +67,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
     }
 
     setProviderSchemaUnavailable(true);
-    void getProviderSchema(resolvePurgeProvider(fieldProvider), "purge").then((envelope: ProviderSchemaEnvelope | null) => {
+    void getProviderSchema(normalizePurgeProviderType(fieldProvider), "purge").then((envelope: ProviderSchemaEnvelope | null) => {
       if (!cancelled) {
         setProviderSchemaUnavailable(envelope == null);
       }

@@ -14,31 +14,11 @@ func TestCoreCheckersRegistered(t *testing.T) {
 		domain.AccessProviderTypeFTP,
 		domain.AccessProviderTypeS3,
 		domain.AccessProviderTypeWebhook,
-		domain.AccessProviderTypeCPanel,
-
-		domain.AccessProviderTypeBunny,
-
-		domain.AccessProviderTypeDigitalOcean,
-
-		domain.AccessProviderTypeGcore,
-
-		domain.AccessProviderTypeLinode,
-
-		domain.AccessProviderTypeNetlify,
-
-		domain.AccessProviderTypeRainYun,
 
 		domain.AccessProviderTypeAliyun,
 		domain.AccessProviderTypeTencentCloud,
-		domain.AccessProviderTypeHuaweiCloud,
 		domain.AccessProviderTypeAWS,
 		domain.AccessProviderTypeAzure,
-		domain.AccessProviderTypeGoogleCloud,
-		domain.AccessProviderTypeVolcEngine,
-		domain.AccessProviderTypeBytePlus,
-		domain.AccessProviderTypeBaiduCloud,
-
-		domain.AccessProviderTypeVercel,
 	}
 
 	for _, providerType := range providerTypes {

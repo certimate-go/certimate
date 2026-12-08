@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 
 import { listPluginCatalog } from "@/api/plugincatalog";
 import { clearProviderSchemaCache } from "@/api/providerschema";
@@ -46,3 +47,5 @@ export const usePluginCatalogStore = create<PluginCatalogState>((set) => {
     },
   };
 });
+
+export const useCatalogProviders = <T>(providers: ReadonlyMap<string, T>): T[] => usePluginCatalogStore(useShallow(() => Array.from(providers.values())));

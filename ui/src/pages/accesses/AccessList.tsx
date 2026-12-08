@@ -209,7 +209,7 @@ const AccessList = () => {
             case "hosting":
               return !e.reserve && provider?.usages?.includes(ACCESS_USAGES.HOSTING);
             case "dns-hosting":
-              return !e.reserve && (provider?.usages?.includes(ACCESS_USAGES.DNS) || provider?.usages?.includes(ACCESS_USAGES.HOSTING));
+              return !e.reserve;
             case "ca":
               return e.reserve === "ca" && provider?.usages?.includes(ACCESS_USAGES.CA);
             case "notification":

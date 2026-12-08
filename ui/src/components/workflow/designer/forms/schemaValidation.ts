@@ -14,6 +14,7 @@ import {
   isUrlWithHttpOrHttps,
   isUrlWithHttps,
 } from "@/utils/validator";
+import { validatePEMPrivateKey } from "@/utils/x509";
 
 const isEmpty = (v: unknown) => v == null || v === "";
 
@@ -56,6 +57,8 @@ const runValidator = (name: string, params: Record<string, unknown> | undefined,
       return isUrlWithHttps(s);
     case "json_object":
       return isJsonObject(s);
+    case "pem_private_key":
+      return validatePEMPrivateKey(s);
     case "cron":
       return isCron(s);
     case "regex": {
@@ -100,7 +103,8 @@ const fieldBaseType = (col: SchemaColumn, required: boolean): z.ZodType => {
 const applyRules = (schema: z.ZodType, rules: SchemaValidationRule[], allowEmpty: boolean): z.ZodType => {
   for (const rule of rules) {
     const ok = (v: unknown) => (allowEmpty && isEmpty(v)) || runValidator(rule.validator, rule.params, v);
-    schema = schema.refine(ok, { message: i18n.t(`common.errmsg.${rule.validator}_invalid`) });
+    const messageKey = rule.validator === "json_object" ? "json_invalid" : `${rule.validator}_invalid`;
+    schema = schema.refine(ok, { message: i18n.t(`common.errmsg.${messageKey}`) });
   }
   return schema;
 };

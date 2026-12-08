@@ -3,6 +3,7 @@ package certmgmt
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/certimate-go/certimate/internal/certmgmt/purgers"
@@ -33,8 +34,12 @@ func (c *Client) PurgeCertificate(ctx context.Context, request *PurgeCertificate
 		return nil, fmt.Errorf("the expiry must not be negative, got %s", request.Expiry)
 	}
 
-	provider := domain.ResolvePurgeProviderAlias(request.Provider)
+	provider := request.Provider
 	providerFactory, err := purgers.Registries.Get(provider)
+	if err != nil && !strings.HasSuffix(string(provider), "-purger") {
+		provider += "-purger"
+		providerFactory, err = purgers.Registries.Get(provider)
+	}
 	if err != nil {
 		return nil, err
 	}

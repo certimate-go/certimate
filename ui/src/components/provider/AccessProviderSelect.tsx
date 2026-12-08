@@ -3,7 +3,7 @@ import { Avatar, Select, Tag, Typography, theme } from "antd";
 
 import Show from "@/components/Show";
 import { ACCESS_USAGES, type AccessProvider, type AccessUsageType, accessProvidersMap, getAccessProvider } from "@/domain/provider";
-import { usePluginCatalogStore } from "@/stores/pluginCatalog";
+import { useCatalogProviders } from "@/stores/pluginCatalog";
 import { matchSearchOption } from "@/utils/search";
 
 import { type SharedSelectProps } from "./_shared";
@@ -23,9 +23,9 @@ const AccessProviderSelect = ({ showOptionTags, onFilter, ...props }: AccessProv
   const showOptionTagForNotification = typeof showOptionTags === "object" ? !!showOptionTags?.[ACCESS_USAGES.NOTIFICATION] : !!showOptionTags;
   const showOptionTagForBuiltin = typeof showOptionTags === "object" ? !!showOptionTags?.["builtin"] : !!showOptionTags;
 
-  usePluginCatalogStore((state) => state.version);
+  const providers = useCatalogProviders(accessProvidersMap);
 
-  const options = Array.from(accessProvidersMap.values())
+  const options = providers
     .filter((provider) => {
       if (onFilter) {
         return onFilter(provider.type, provider);
@@ -42,7 +42,7 @@ const AccessProviderSelect = ({ showOptionTags, onFilter, ...props }: AccessProv
     }));
 
   const renderOption = (key: string) => {
-    const provider = getAccessProvider(key);
+    const provider = providers.find((provider) => provider.type === key) ?? getAccessProvider(key);
     return (
       <div className="flex max-w-full items-center justify-between gap-4 overflow-hidden">
         <div className="flex items-center gap-2 truncate overflow-hidden">
@@ -50,9 +50,7 @@ const AccessProviderSelect = ({ showOptionTags, onFilter, ...props }: AccessProv
           <Typography.Text className="flex-1 truncate overflow-hidden" type={provider?.builtin ? "secondary" : void 0} ellipsis>
             {t(provider?.name ?? key)}
           </Typography.Text>
-          {provider?.source === "plugin" && !accessProvidersMap.has(key) && (
-            <Typography.Text type="secondary">{t("plugin.market.status.not_installed")}</Typography.Text>
-          )}
+          {!provider && <Typography.Text type="secondary">{t("plugin.market.status.not_installed")}</Typography.Text>}
         </div>
         <div className="flex origin-right scale-80 items-center justify-center gap-1 whitespace-nowrap">
           <Show when={showOptionTagForBuiltin && provider?.builtin}>

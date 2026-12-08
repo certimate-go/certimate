@@ -19,51 +19,28 @@ const (
 
 	AccessProviderTypeAliyun = AccessProviderType("aliyun")
 
-	AccessProviderTypeAWS        = AccessProviderType("aws")
-	AccessProviderTypeAzure      = AccessProviderType("azure")
-	AccessProviderTypeBaiduCloud = AccessProviderType("baiducloud")
+	AccessProviderTypeAWS   = AccessProviderType("aws")
+	AccessProviderTypeAzure = AccessProviderType("azure")
 
-	AccessProviderTypeBunny      = AccessProviderType("bunny")
-	AccessProviderTypeBytePlus   = AccessProviderType("byteplus")
 	AccessProviderTypeCloudflare = AccessProviderType("cloudflare")
 
-	AccessProviderTypeCMCCCloud = AccessProviderType("cmcccloud")
-
-	AccessProviderTypeCPanel    = AccessProviderType("cpanel")
-	AccessProviderTypeCTCCCloud = AccessProviderType("ctcccloud")
 	AccessProviderTypeCUCCCloud = AccessProviderType("cucccloud") // 联通云（预留）
 
-	AccessProviderTypeDigiCert     = AccessProviderType("digicert")
-	AccessProviderTypeDigitalOcean = AccessProviderType("digitalocean")
+	AccessProviderTypeDigiCert = AccessProviderType("digicert")
 
 	AccessProviderTypeEmail  = AccessProviderType("email")
 	AccessProviderTypeFastly = AccessProviderType("fastly") // Fastly（预留）
 	AccessProviderTypeFTP    = AccessProviderType("ftp")
 
-	AccessProviderTypeGcore           = AccessProviderType("gcore")
 	AccessProviderTypeGlobalSignAtlas = AccessProviderType("globalsignatlas")
 
-	AccessProviderTypeGoogleCloud         = AccessProviderType("googlecloud")
 	AccessProviderTypeGoogleTrustServices = AccessProviderType("googletrustservices")
 
-	AccessProviderTypeHuaweiCloud = AccessProviderType("huaweicloud")
-
-	AccessProviderTypeJDCloud            = AccessProviderType("jdcloud")
 	AccessProviderTypeLetsEncrypt        = AccessProviderType("letsencrypt")
 	AccessProviderTypeLetsEncryptStaging = AccessProviderType("letsencryptstaging")
-	AccessProviderTypeLinode             = AccessProviderType("linode")
-	AccessProviderTypeLiteSSL            = AccessProviderType("litessl")
-	AccessProviderTypeLocal              = AccessProviderType("local")
 
-	AccessProviderTypeNetlify = AccessProviderType("netlify")
-
-	AccessProviderTypeOracleCloud = AccessProviderType("oraclecloud")
-
-	AccessProviderTypePowerDNS  = AccessProviderType("powerdns")
-	AccessProviderTypeQingCloud = AccessProviderType("qingcloud")
-	AccessProviderTypeRainYun   = AccessProviderType("rainyun")
-
-	AccessProviderTypeRFC2136 = AccessProviderType("rfc2136")
+	AccessProviderTypeLiteSSL = AccessProviderType("litessl")
+	AccessProviderTypeLocal   = AccessProviderType("local")
 
 	AccessProviderTypeS3      = AccessProviderType("s3")
 	AccessProviderTypeSectigo = AccessProviderType("sectigo")
@@ -73,14 +50,9 @@ const (
 
 	AccessProviderTypeTencentCloud = AccessProviderType("tencentcloud")
 
-	AccessProviderTypeUCloud     = AccessProviderType("ucloud")
-	AccessProviderTypeVercel     = AccessProviderType("vercel")
-	AccessProviderTypeVolcEngine = AccessProviderType("volcengine")
-
 	AccessProviderTypeWebhook = AccessProviderType("webhook")
 
-	AccessProviderTypeYandexCloud = AccessProviderType("yandexcloud")
-	AccessProviderTypeZeroSSL     = AccessProviderType("zerossl")
+	AccessProviderTypeZeroSSL = AccessProviderType("zerossl")
 )
 
 type CAProviderType string
@@ -234,32 +206,6 @@ type PurgeProviderType string
 func (t PurgeProviderType) String() string {
 	return string(t)
 }
-
-/*
-清除证书主机提供商常量值。
-短横线前的部分始终等于授权提供商类型。
-
-注意：如果追加新的常量值，请保持以 ASCII 排序。
-NOTICE: If you add new constant, please keep ASCII order.
-*/
-const (
-	PurgeProviderTypeAliyunCAS            = PurgeProviderType(AccessProviderTypeAliyun + "-cas")
-	PurgeProviderTypeAliyunCLB            = PurgeProviderType(AccessProviderTypeAliyun + "-clb")
-	PurgeProviderTypeAliyunESA            = PurgeProviderType(AccessProviderTypeAliyun + "-esa")
-	PurgeProviderTypeAWSACM               = PurgeProviderType(AccessProviderTypeAWS + "-acm")
-	PurgeProviderTypeAWSIAM               = PurgeProviderType(AccessProviderTypeAWS + "-iam")
-	PurgeProviderTypeAzureKeyVault        = PurgeProviderType(AccessProviderTypeAzure + "-keyvault")
-	PurgeProviderTypeBaiduCloudCert       = PurgeProviderType(AccessProviderTypeBaiduCloud + "-cert")
-	PurgeProviderTypeHuaweiCloudELB       = PurgeProviderType(AccessProviderTypeHuaweiCloud + "-elb")
-	PurgeProviderTypeHuaweiCloudSCM       = PurgeProviderType(AccessProviderTypeHuaweiCloud + "-scm")
-	PurgeProviderTypeHuaweiCloudWAF       = PurgeProviderType(AccessProviderTypeHuaweiCloud + "-waf")
-	PurgeProviderTypeJDCloudSSL           = PurgeProviderType(AccessProviderTypeJDCloud + "-ssl")
-	PurgeProviderTypeTencentCloudGAAP     = PurgeProviderType(AccessProviderTypeTencentCloud + "-gaap")
-	PurgeProviderTypeTencentCloudSSL      = PurgeProviderType(AccessProviderTypeTencentCloud + "-ssl")
-	PurgeProviderTypeTencentCloudTSE      = PurgeProviderType(AccessProviderTypeTencentCloud + "-tse")
-	PurgeProviderTypeUCloudUSSL           = PurgeProviderType(AccessProviderTypeUCloud + "-ussl")
-	PurgeProviderTypeVolcEngineCertCenter = PurgeProviderType(AccessProviderTypeVolcEngine + "-certcenter")
-)
 
 type NotificationProviderType string
 

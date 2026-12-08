@@ -2,13 +2,16 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { type PluginCatalogEntry } from "@/api/plugincatalog";
 import { applyPluginCatalog } from "@/domain/pluginCatalog";
-import { PURGE_PROVIDERS, purgeProvidersMap } from "@/domain/provider";
-import { getPurgeProvider, listPurgeProviders, normalizePurgeProviderType, purgeProviderAliases, resolvePurgeProvider } from "@/domain/purgeProvider";
+import { deploymentProvidersMap, purgeProvidersMap } from "@/domain/provider";
+import { getPurgeProvider, listPurgeProviders, normalizePurgeProviderType } from "@/domain/purgeProvider";
+
+const legacyProvider = "baiducloud-cert";
+const canonicalProvider = `${legacyProvider}-purger`;
 
 const pluginEntry = (overrides: Partial<PluginCatalogEntry> = {}): PluginCatalogEntry => ({
   source: "plugin-dir",
   capability: "purge",
-  providerType: PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger",
+  providerType: canonicalProvider,
   accessProviderType: "baiducloud",
   ownsAccess: false,
   category: "",
@@ -17,37 +20,14 @@ const pluginEntry = (overrides: Partial<PluginCatalogEntry> = {}): PluginCatalog
   ...overrides,
 });
 
-const resetMap = () => {
-  for (const [key, val] of purgeProvidersMap) {
-    if (val.source === "plugin") purgeProvidersMap.delete(key);
-  }
-};
-
-afterEach(() => {
-  resetMap();
-  applyPluginCatalog([]);
-});
-
-describe("purgeProviderAliases", () => {
-  it("maps all legacy purge ids to purger plugin ids", () => {
-    expect(purgeProviderAliases.size).toBe(16);
-    for (const id of Object.values(PURGE_PROVIDERS)) {
-      expect(purgeProviderAliases.get(id)).toBe(`${id}-purger`);
-    }
-  });
-
-  it("resolves unknown provider ids unchanged", () => {
-    expect(resolvePurgeProvider("webhook")).toBe("webhook");
-    expect(resolvePurgeProvider("baiducloud-cert-purger")).toBe("baiducloud-cert-purger");
-  });
-});
+afterEach(() => applyPluginCatalog([]));
 
 describe("normalizePurgeProviderType", () => {
   it("rewrites legacy id only when the plugin entry exists", () => {
-    expect(normalizePurgeProviderType(PURGE_PROVIDERS.BAIDUCLOUD_CERT)).toBe(PURGE_PROVIDERS.BAIDUCLOUD_CERT);
+    expect(normalizePurgeProviderType(legacyProvider)).toBe(legacyProvider);
 
     applyPluginCatalog([pluginEntry()]);
-    expect(normalizePurgeProviderType(PURGE_PROVIDERS.BAIDUCLOUD_CERT)).toBe(PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger");
+    expect(normalizePurgeProviderType(legacyProvider)).toBe(canonicalProvider);
   });
 });
 
@@ -55,65 +35,44 @@ describe("getPurgeProvider", () => {
   it("resolves legacy id to installed plugin entry", () => {
     applyPluginCatalog([pluginEntry()]);
 
-    const provider = getPurgeProvider(PURGE_PROVIDERS.BAIDUCLOUD_CERT);
-    expect(provider?.type).toBe(PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger");
+    const provider = getPurgeProvider(legacyProvider);
+    expect(provider?.type).toBe(canonicalProvider);
     expect(provider?.source).toBe("plugin");
     expect(provider?.provider).toBe("baiducloud");
   });
 
-  it("falls back to the static entry while the plugin is not installed", () => {
-    const provider = getPurgeProvider(PURGE_PROVIDERS.ALIYUN_CAS);
-    expect(provider?.type).toBe(PURGE_PROVIDERS.ALIYUN_CAS);
-  });
-
-  it("returns undefined for a migrated legacy id without the plugin installed", () => {
-    expect(getPurgeProvider(PURGE_PROVIDERS.BAIDUCLOUD_CERT)).toBeUndefined();
-  });
-
-  it("returns undefined for missing plugin and unknown ids", () => {
-    resetMap();
-    purgeProvidersMap.delete(PURGE_PROVIDERS.AWS_ACM);
-    try {
-      expect(getPurgeProvider(PURGE_PROVIDERS.AWS_ACM)).toBeUndefined();
-    } finally {
-      purgeProvidersMap.set(PURGE_PROVIDERS.AWS_ACM, {
-        type: PURGE_PROVIDERS.AWS_ACM,
-        name: "provider.aws_acm",
-        icon: "",
-        provider: "aws",
-        builtin: false,
-      });
-    }
+  it("returns undefined when the plugin is absent or the id is unknown", () => {
+    expect(getPurgeProvider(legacyProvider)).toBeUndefined();
+    expect(getPurgeProvider(canonicalProvider)).toBeUndefined();
     expect(getPurgeProvider("never-heard-of")).toBeUndefined();
     expect(getPurgeProvider(void 0)).toBeUndefined();
   });
 });
 
 describe("applyPluginCatalog with purge entries", () => {
-  it("adds purge plugins without touching other capability maps", () => {
+  it("adds purge plugins", () => {
     applyPluginCatalog([pluginEntry()]);
 
-    expect(purgeProvidersMap.get(PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger")?.source).toBe("plugin");
+    expect(purgeProvidersMap.get(canonicalProvider)?.source).toBe("plugin");
   });
 
   it("removes plugin purge entries on refresh", () => {
     applyPluginCatalog([pluginEntry()]);
     applyPluginCatalog([]);
 
-    expect(purgeProvidersMap.has(PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger")).toBe(false);
-    expect(purgeProvidersMap.has(PURGE_PROVIDERS.ALIYUN_CAS)).toBe(true);
+    expect(purgeProvidersMap.has(canonicalProvider)).toBe(false);
+    expect(getPurgeProvider(legacyProvider)).toBeUndefined();
   });
 
-  it("does not register purge plugins as deployment providers", async () => {
-    const { deploymentProvidersMap } = await import("@/domain/provider");
+  it("does not register purge plugins as deployment providers", () => {
     applyPluginCatalog([pluginEntry()]);
 
-    expect(deploymentProvidersMap.has(PURGE_PROVIDERS.BAIDUCLOUD_CERT + "-purger")).toBe(false);
+    expect(deploymentProvidersMap.has(canonicalProvider)).toBe(false);
   });
 });
 
 describe("listPurgeProviders", () => {
-  const providerType = `${PURGE_PROVIDERS.ALIYUN_CAS}-purger`;
+  const providerType = "aliyun-cas-purger";
 
   it("lists only loaded purge plugins", () => {
     expect(listPurgeProviders()).toEqual([]);

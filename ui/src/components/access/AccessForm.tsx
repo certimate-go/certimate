@@ -5,8 +5,9 @@ import { z } from "zod";
 
 import AccessProviderSelect from "@/components/provider/AccessProviderSelect";
 import { type AccessModel } from "@/domain/access";
-import { ACCESS_PROVIDERS, ACCESS_USAGES, accessProvidersMap, getAccessProvider } from "@/domain/provider";
+import { ACCESS_PROVIDERS, ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
 import { useAntdForm } from "@/hooks";
+import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 
 import { FormNestedFieldsContextProvider } from "./forms/_context";
 import { useProviderFilterByUsage } from "./forms/_hooks";
@@ -45,17 +46,13 @@ const AccessForm = ({ className, style, disabled, initialValues, mode, usage, on
   });
 
   const fieldProvider = Form.useWatch<string>("provider", { form: formInst, preserve: true });
-  const provider = fieldProvider ? accessProvidersMap.get(fieldProvider) : undefined;
+  const availableProvider = usePluginCatalogStore(() => (fieldProvider ? getAccessProvider(fieldProvider) : undefined));
+  const provider = availableProvider?.type === fieldProvider ? availableProvider : undefined;
   const needsSchema = provider?.source === "plugin";
-  const pluginMissing = fieldProvider && !provider && getAccessProvider(fieldProvider)?.source === "plugin";
-  const savedConfig = initialValues?.config;
-  const useSavedDNSFields =
-    mode === "modify" &&
-    ((fieldProvider === ACCESS_PROVIDERS.RFC2136 && typeof savedConfig?.host === "string" && savedConfig.host !== "") ||
-      (fieldProvider === ACCESS_PROVIDERS.POWERDNS && !savedConfig?.zone));
+  const savedAlias = mode === "modify" && fieldProvider === initialValues?.provider && availableProvider != null;
+  const pluginMissing = fieldProvider && !provider && !savedAlias;
 
-  const { fields, schemaStatus } = AccessConfigFieldsProvider.useComponent(fieldProvider, {
-    preferStaticFields: useSavedDNSFields,
+  const { fields, schemaStatus } = AccessConfigFieldsProvider.useComponent(provider?.type, {
     initProps: (provider) => {
       let props: object = { disabled: disabled };
 
@@ -99,7 +96,7 @@ const AccessForm = ({ className, style, disabled, initialValues, mode, usage, on
           formRule,
           {
             validator: async () => {
-              if (pluginMissing || (usage === "notification" && fieldProvider && !provider)) {
+              if (pluginMissing) {
                 throw new Error(t("plugin.market.status.not_installed"));
               }
               if (needsSchema && schemaStatus !== "ready") {

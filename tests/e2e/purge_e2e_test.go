@@ -23,8 +23,9 @@ import (
 
 const (
 	purgePluginProvider = "baiducloud-cert-purger"
-	purgeLegacyProvider = string(domain.PurgeProviderTypeBaiduCloudCert)
-	purgeAccessType     = string(domain.AccessProviderTypeBaiduCloud)
+	purgeLegacyProvider = "baiducloud-cert"
+	purgeAccessType     = "baiducloud"
+	purgeAccessOwner    = "baiducloud-dns"
 )
 
 type purgeVendorCall struct {
@@ -95,6 +96,7 @@ func setupPurgeE2E(t *testing.T, fixture map[string]any) (*pluginhost.Catalog, p
 	if _, ok := fixture["capability"]; !ok {
 		fixture["capability"] = plugin.CapabilityPurge
 	}
+	setupE2EPlugin(t, root, purgeAccessOwner, purgeAccessType, map[string]any{"capability": plugin.CapabilityDns})
 	setupE2EPlugin(t, root, purgePluginProvider, purgeAccessType, fixture)
 	cfg := plugin.PluginConfig{PluginDir: root, CoreVersion: "0.4.28"}
 	catalog, errs := pluginhost.ScanAndRegister(context.Background(), cfg, slog.Default())
@@ -122,11 +124,13 @@ func TestPurgeE2E_LegacyAndCanonicalIDsReachPlugin(t *testing.T) {
 
 	catalog, _ := setupPurgeE2E(t, map[string]any{"schemaRevision": "v1"})
 	entries := catalog.Entries()
-	if len(entries) != 1 || entries[0].Capability != plugin.CapabilityPurge {
-		t.Fatalf("purge plugin catalog entry wrong: %+v", entries)
+	if len(entries) != 2 {
+		t.Fatalf("expected authorization owner and purge plugin: %+v", entries)
 	}
-	if entries[0].AccessProviderType != purgeAccessType || entries[0].OwnsAccess {
-		t.Fatalf("purge plugin must reuse the %q built-in access without owning it: %+v", purgeAccessType, entries[0])
+	for _, entry := range entries {
+		if entry.AccessProviderType != purgeAccessType || entry.OwnsAccess != (entry.ProviderType == purgeAccessOwner) {
+			t.Fatalf("unexpected access ownership: %+v", entry)
+		}
 	}
 
 	if _, err := purgers.Registries.Get(domain.PurgeProviderType(purgePluginProvider)); err != nil {
@@ -163,8 +167,8 @@ func TestPurgeE2E_LegacyAndCanonicalIDsReachPlugin(t *testing.T) {
 		t.Fatal("purge plugin must not register as deployer")
 	}
 
-	if env, ok := providerschema.Envelopes.GetEnvelope(purgeAccessType, providerschema.CategoryAccess); ok && env != nil {
-		t.Fatalf("purge plugin must not ship a second access schema for built-in %q", purgeAccessType)
+	if env, ok := providerschema.Envelopes.GetEnvelope(purgeAccessType, providerschema.CategoryAccess); !ok || env == nil {
+		t.Fatalf("access schema from owner %q is missing", purgeAccessOwner)
 	}
 	if env, err := (providerschema.NewProviderSchemaService(repository.NewProviderSchemaRepository())).GetByProviderType(context.Background(), purgePluginProvider, providerschema.CategoryPurge); err != nil || env == nil {
 		t.Fatalf("purge schema envelope missing: %+v %v", env, err)
@@ -218,11 +222,8 @@ func TestPurgeE2E_DeployerWithSameNameUnaffected(t *testing.T) {
 	if _, err := deployers.Registries.Get(domain.DeploymentProviderType(purgeLegacyProvider)); err == nil {
 		t.Fatalf("%q must not silently become a deployer through the purge alias", purgeLegacyProvider)
 	}
-	factory, err := purgers.Registries.Get(domain.ResolvePurgeProviderAlias(domain.PurgeProviderType(purgeLegacyProvider)))
-	if err != nil {
+	srv := newPurgeVendorServer(t, &purgeVendorService{})
+	if _, err := purgeViaClient(t, purgeLegacyProvider, srv.URL, 0); err != nil {
 		t.Fatalf("legacy purge id must resolve to the plugin: %v", err)
-	}
-	if factory == nil {
-		t.Fatal("nil purge factory")
 	}
 }

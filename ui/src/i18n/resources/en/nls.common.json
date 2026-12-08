@@ -79,6 +79,9 @@
     "port_invalid": "Invalid port",
     "ip_invalid": "Invalid IP address",
     "json_invalid": "Invalid JSON string",
+    "pem_private_key_invalid": "Invalid PEM private key",
+    "regex_invalid": "Invalid format",
+    "url_invalid": "Invalid HTTP or HTTPS URL",
     "form_invalid": "Invalid form content",
     "hostname_or_url_invalid": "Invalid host: not a domain name or IP address",
     "multiple_values_invalid": "Enter nonempty values separated by the delimiter."

@@ -21,101 +21,27 @@ export const ACCESS_PROVIDERS = Object.freeze(
     NOTICE: If you add new constant, please keep ASCII order.
    */
   {
-    ["35CN"]: "35cn",
-    ["51DNSCOM"]: "51dnscom",
     ACMECA: "acmeca",
-    ACMEDNS: "acmedns",
-    ACMEHTTPREQ: "acmehttpreq",
     ACTALISSSL: "actalisssl",
-    AKAMAI: "akamai",
     ALIYUN: "aliyun",
-    ARVANCLOUD: "arvancloud",
     AWS: "aws",
     AZURE: "azure",
-    BAIDUCLOUD: "baiducloud",
-    BEGET: "beget",
-    BOOKMYNAME: "bookmyname",
-    BUNNY: "bunny",
-    BYTEPLUS: "byteplus",
     CLOUDFLARE: "cloudflare",
-    CLOUDNS: "cloudns",
-    CMCCCLOUD: "cmcccloud",
-    CONOHAVPS: "conohavps",
-    CONSTELLIX: "constellix",
-    CPANEL: "cpanel",
-    CTCCCLOUD: "ctcccloud",
-    DESEC: "desec",
     DIGICERT: "digicert",
-    DIGITALOCEAN: "digitalocean",
-    DINGTALKBOT: "dingtalkbot",
-    DISCORDBOT: "discordbot",
-    DNSEXIT: "dnsexit",
-    DNSLA: "dnsla",
-    DNSMADEEASY: "dnsmadeeasy",
-    DUCKDNS: "duckdns",
-    DYNADOT: "dynadot",
-    DYNU: "dynu",
-    DYNV6: "dynv6",
     EMAIL: "email",
     FTP: "ftp",
-    GANDINET: "gandinet",
-    GCORE: "gcore",
     GLOBALSIGNATLAS: "globalsignatlas",
-    GNAME: "gname",
-    GODADDY: "godaddy",
-    GOOGLECLOUD: "googlecloud",
     GOOGLETRUSTSERVICES: "googletrustservices",
-    HETZNER: "hetzner",
-    HOSTINGDE: "hostingde",
-    HOSTINGER: "hostinger",
-    HUAWEICLOUD: "huaweicloud",
-    INFOMANIAK: "infomaniak",
-    IONOS: "ionos",
-    JDCLOUD: "jdcloud",
-    LARKBOT: "larkbot",
     LETSENCRYPT: "letsencrypt",
     LETSENCRYPTSTAGING: "letsencryptstaging",
-    LINODE: "linode",
     LITESSL: "litessl",
-    LUADNS: "luadns",
     LOCAL: "local",
-    MATRIX: "matrix",
-    MATTERMOST: "mattermost",
-    NAMECHEAP: "namecheap",
-    NAMEDOTCOM: "namedotcom",
-    NAMESILO: "namesilo",
-    NETCUP: "netcup",
-    NETLIFY: "netlify",
-    NS1: "ns1",
-    ORACLECLOUD: "oraclecloud",
-    OVHCLOUD: "ovhcloud",
-    PORKBUN: "porkbun",
-    POWERDNS: "powerdns",
-    QINGCLOUD: "qingcloud",
-    RAINYUN: "rainyun",
-    REGRU: "regru",
-    RFC2136: "rfc2136",
-    RUCENTER: "rucenter",
     S3: "s3",
     SECTIGO: "sectigo",
-    SIMPLYCOM: "simplycom",
-    SLACKBOT: "slackbot",
-    SPACESHIP: "spaceship",
     SSH: "ssh",
     SSLCOM: "sslcom",
-    TECHNITIUMDNS: "technitiumdns",
-    TELEGRAMBOT: "telegrambot",
     TENCENTCLOUD: "tencentcloud",
-    TODAYNIC: "todaynic",
-    UCLOUD: "ucloud",
-    VERCEL: "vercel",
-    VOLCENGINE: "volcengine",
-    VULTR: "vultr",
     WEBHOOK: "webhook",
-    WECOMBOT: "wecombot",
-    WESTCN: "westcn",
-    XINNET: "xinnet",
-    YANDEXCLOUD: "yandexcloud",
     ZEROSSL: "zerossl",
   } as const
 );
@@ -131,11 +57,11 @@ export const ACCESS_USAGES = Object.freeze({
 
 export type AccessUsageType = (typeof ACCESS_USAGES)[keyof typeof ACCESS_USAGES];
 
-export interface AccessProvider extends BaseProvider<AccessProviderType> {
+export interface AccessProvider extends BaseProvider<string> {
   usages: AccessUsageType[];
 }
 
-export const accessProvidersMap: Map<AccessProvider["type"] | string, AccessProvider> = new Map(
+export const accessProvidersMap: Map<string, AccessProvider> = new Map(
   /*
     注意：此处的顺序决定显示在前端的顺序。
     NOTICE: The following order determines the order displayed at the frontend.
@@ -150,29 +76,9 @@ export const accessProvidersMap: Map<AccessProvider["type"] | string, AccessProv
 
       [ACCESS_PROVIDERS.ALIYUN, "provider.aliyun", "/imgs/providers/aliyun.svg", [ACCESS_USAGES.DNS, ACCESS_USAGES.HOSTING]],
       [ACCESS_PROVIDERS.TENCENTCLOUD, "provider.tencentcloud", "/imgs/providers/tencentcloud.svg", [ACCESS_USAGES.DNS, ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.HUAWEICLOUD, "provider.huaweicloud", "/imgs/providers/huaweicloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.VOLCENGINE, "provider.volcengine", "/imgs/providers/volcengine.svg", [ACCESS_USAGES.HOSTING]],
       [ACCESS_PROVIDERS.AWS, "provider.aws", "/imgs/providers/aws.svg", [ACCESS_USAGES.DNS, ACCESS_USAGES.HOSTING]],
       [ACCESS_PROVIDERS.AZURE, "provider.azure", "/imgs/providers/azure.svg", [ACCESS_USAGES.DNS, ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.GOOGLECLOUD, "provider.googlecloud", "/imgs/providers/google.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.ORACLECLOUD, "provider.oraclecloud", "/imgs/providers/oraclecloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.BUNNY, "provider.bunny", "/imgs/providers/bunny.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.BYTEPLUS, "provider.byteplus", "/imgs/providers/byteplus.svg", [ACCESS_USAGES.HOSTING]],
       [ACCESS_PROVIDERS.CLOUDFLARE, "provider.cloudflare", "/imgs/providers/cloudflare.svg", [ACCESS_USAGES.DNS, ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.DIGITALOCEAN, "provider.digitalocean", "/imgs/providers/digitalocean.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.GCORE, "provider.gcore", "/imgs/providers/gcore.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.LINODE, "provider.linode", "/imgs/providers/linode.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.YANDEXCLOUD, "provider.yandexcloud", "/imgs/providers/yandexcloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.BAIDUCLOUD, "provider.baiducloud", "/imgs/providers/baiducloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.CMCCCLOUD, "provider.cmcccloud", "/imgs/providers/cmcccloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.CTCCCLOUD, "provider.ctcccloud", "/imgs/providers/ctcccloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.JDCLOUD, "provider.jdcloud", "/imgs/providers/jdcloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.QINGCLOUD, "provider.qingcloud", "/imgs/providers/qingcloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.UCLOUD, "provider.ucloud", "/imgs/providers/ucloud.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.RAINYUN, "provider.rainyun", "/imgs/providers/rainyun.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.NETLIFY, "provider.netlify", "/imgs/providers/netlify.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.VERCEL, "provider.vercel", "/imgs/providers/vercel.svg", [ACCESS_USAGES.HOSTING]],
-      [ACCESS_PROVIDERS.CPANEL, "provider.cpanel", "/imgs/providers/cpanel.svg", [ACCESS_USAGES.HOSTING]],
 
       [ACCESS_PROVIDERS.LETSENCRYPT, "provider.letsencrypt", "/imgs/providers/letsencrypt.svg", [ACCESS_USAGES.CA], "builtin"],
       [ACCESS_PROVIDERS.LETSENCRYPTSTAGING, "provider.letsencryptstaging", "/imgs/providers/letsencrypt.svg", [ACCESS_USAGES.CA], "builtin"],
@@ -199,86 +105,13 @@ export const accessProvidersMap: Map<AccessProvider["type"] | string, AccessProv
     },
   ])
 );
-const migratedNotificationAccessProviders = new Map<string, AccessProvider>(
-  (
-    [
-      [ACCESS_PROVIDERS.DINGTALKBOT, "provider.dingtalkbot", "/imgs/providers/dingtalk.svg", [ACCESS_USAGES.NOTIFICATION]],
-      [ACCESS_PROVIDERS.LARKBOT, "provider.larkbot", "/imgs/providers/lark.svg", [ACCESS_USAGES.NOTIFICATION]],
-      [ACCESS_PROVIDERS.WECOMBOT, "provider.wecombot", "/imgs/providers/wecom.svg", [ACCESS_USAGES.NOTIFICATION]],
-      [ACCESS_PROVIDERS.DISCORDBOT, "provider.discordbot", "/imgs/providers/discord.svg", [ACCESS_USAGES.NOTIFICATION]],
-      [ACCESS_PROVIDERS.SLACKBOT, "provider.slackbot", "/imgs/providers/slack.svg", [ACCESS_USAGES.NOTIFICATION]],
-      [ACCESS_PROVIDERS.TELEGRAMBOT, "provider.telegrambot", "/imgs/providers/telegram.svg", [ACCESS_USAGES.NOTIFICATION]],
-      [ACCESS_PROVIDERS.MATRIX, "provider.matrix", "/imgs/providers/matrix.svg", [ACCESS_USAGES.NOTIFICATION]],
-      [ACCESS_PROVIDERS.MATTERMOST, "provider.mattermost", "/imgs/providers/mattermost.svg", [ACCESS_USAGES.NOTIFICATION]],
-    ] satisfies Array<[AccessProviderType, string, string, AccessUsageType[]]>
-  ).map(([type, name, icon, usages]) => [type, { type, name, icon: withBasePath(icon), usages, builtin: false, source: "plugin" }])
-);
+export const getAccessProvider = (type: string): AccessProvider | undefined => {
+  const provider = accessProvidersMap.get(type);
+  if (provider) return provider;
 
-const migratedDNSAccessProviders = new Map<string, AccessProvider>(
-  (
-    [
-      [ACCESS_PROVIDERS.AKAMAI, "provider.akamai", "/imgs/providers/akamai.svg"],
-      [ACCESS_PROVIDERS.ARVANCLOUD, "provider.arvancloud", "/imgs/providers/arvancloud.svg"],
-      [ACCESS_PROVIDERS.BEGET, "provider.beget", "/imgs/providers/beget.svg"],
-      [ACCESS_PROVIDERS.BOOKMYNAME, "provider.bookmyname", "/imgs/providers/bookmyname.png"],
-      [ACCESS_PROVIDERS.CLOUDNS, "provider.cloudns", "/imgs/providers/cloudns.png"],
-      [ACCESS_PROVIDERS.CONOHAVPS, "provider.conohavps", "/imgs/providers/conohavps.svg"],
-      [ACCESS_PROVIDERS.CONSTELLIX, "provider.constellix", "/imgs/providers/constellix.png"],
-      [ACCESS_PROVIDERS.DESEC, "provider.desec", "/imgs/providers/desec.svg"],
-      [ACCESS_PROVIDERS.DNSEXIT, "provider.dnsexit", "/imgs/providers/dnsexit.png"],
-      [ACCESS_PROVIDERS.DNSMADEEASY, "provider.dnsmadeeasy", "/imgs/providers/dnsmadeeasy.png"],
-      [ACCESS_PROVIDERS.DUCKDNS, "provider.duckdns", "/imgs/providers/duckdns.png"],
-      [ACCESS_PROVIDERS.DYNADOT, "provider.dynadot", "/imgs/providers/dynadot.svg"],
-      [ACCESS_PROVIDERS.DYNU, "provider.dynu", "/imgs/providers/dynu.png"],
-      [ACCESS_PROVIDERS.DYNV6, "provider.dynv6", "/imgs/providers/dynv6.svg"],
-      [ACCESS_PROVIDERS.GANDINET, "provider.gandinet", "/imgs/providers/gandinet.svg"],
-      [ACCESS_PROVIDERS.GNAME, "provider.gname", "/imgs/providers/gname.png"],
-      [ACCESS_PROVIDERS.GODADDY, "provider.godaddy", "/imgs/providers/godaddy.svg"],
-      [ACCESS_PROVIDERS.HETZNER, "provider.hetzner", "/imgs/providers/hetzner.svg"],
-      [ACCESS_PROVIDERS.HOSTINGDE, "provider.hostingde", "/imgs/providers/hostingde.svg"],
-      [ACCESS_PROVIDERS.HOSTINGER, "provider.hostinger", "/imgs/providers/hostinger.svg"],
-      [ACCESS_PROVIDERS.INFOMANIAK, "provider.infomaniak", "/imgs/providers/infomaniak.svg"],
-      [ACCESS_PROVIDERS.IONOS, "provider.ionos", "/imgs/providers/ionos.svg"],
-      [ACCESS_PROVIDERS.LUADNS, "provider.luadns", "/imgs/providers/luadns.png"],
-      [ACCESS_PROVIDERS.NAMECHEAP, "provider.namecheap", "/imgs/providers/namecheap.svg"],
-      [ACCESS_PROVIDERS.NAMEDOTCOM, "provider.namedotcom", "/imgs/providers/namedotcom.svg"],
-      [ACCESS_PROVIDERS.NAMESILO, "provider.namesilo", "/imgs/providers/namesilo.svg"],
-      [ACCESS_PROVIDERS.NETCUP, "provider.netcup", "/imgs/providers/netcup.svg"],
-      [ACCESS_PROVIDERS.NS1, "provider.ns1", "/imgs/providers/ns1.svg"],
-      [ACCESS_PROVIDERS.OVHCLOUD, "provider.ovhcloud", "/imgs/providers/ovhcloud.svg"],
-      [ACCESS_PROVIDERS.PORKBUN, "provider.porkbun", "/imgs/providers/porkbun.svg"],
-      [ACCESS_PROVIDERS.REGRU, "provider.regru", "/imgs/providers/regru.svg"],
-      [ACCESS_PROVIDERS.RUCENTER, "provider.rucenter", "/imgs/providers/rucenter.svg"],
-      [ACCESS_PROVIDERS.SIMPLYCOM, "provider.simplycom", "/imgs/providers/simplycom.png"],
-      [ACCESS_PROVIDERS.SPACESHIP, "provider.spaceship", "/imgs/providers/spaceship.png"],
-      [ACCESS_PROVIDERS.VULTR, "provider.vultr", "/imgs/providers/vultr.svg"],
-      [ACCESS_PROVIDERS["35CN"], "provider.35cn", "/imgs/providers/35cn.png"],
-      [ACCESS_PROVIDERS["51DNSCOM"], "provider.51dnscom", "/imgs/providers/51dnscom.png"],
-      [ACCESS_PROVIDERS.DNSLA, "provider.dnsla", "/imgs/providers/dnsla.svg"],
-      [ACCESS_PROVIDERS.TODAYNIC, "provider.todaynic", "/imgs/providers/todaynic.png"],
-      [ACCESS_PROVIDERS.WESTCN, "provider.westcn", "/imgs/providers/westcn.svg"],
-      [ACCESS_PROVIDERS.XINNET, "provider.xinnet", "/imgs/providers/xinnet.png"],
-      [ACCESS_PROVIDERS.TECHNITIUMDNS, "provider.technitiumdns", "/imgs/providers/technitiumdns.svg"],
-      [ACCESS_PROVIDERS.ACMEDNS, "provider.acmedns", "/imgs/providers/acmedns.png"],
-      [ACCESS_PROVIDERS.ACMEHTTPREQ, "provider.acmehttpreq", "/imgs/providers/acmehttpreq.svg"],
-      [ACCESS_PROVIDERS.POWERDNS, "provider.powerdns", "/imgs/providers/powerdns.svg"],
-      [ACCESS_PROVIDERS.RFC2136, "provider.rfc2136", "/imgs/providers/rfc.svg"],
-    ] satisfies Array<[AccessProviderType, string, string]>
-  ).map(([type, name, icon]) => [
-    type,
-    {
-      type,
-      name,
-      icon: withBasePath(icon),
-      usages: [ACCESS_USAGES.DNS],
-      builtin: false,
-      source: type === ACCESS_PROVIDERS.POWERDNS || type === ACCESS_PROVIDERS.RFC2136 ? undefined : "plugin",
-    },
-  ])
-);
-
-export const getAccessProvider = (type: string): AccessProvider | undefined =>
-  accessProvidersMap.get(type) ?? migratedDNSAccessProviders.get(type) ?? migratedNotificationAccessProviders.get(type);
+  const dnsProvider = getACMEDns01Provider(type);
+  if (dnsProvider?.aliases?.includes(type)) return accessProvidersMap.get(dnsProvider.provider);
+};
 
 // #endregion
 
@@ -351,120 +184,51 @@ export const ACME_DNS01_PROVIDERS = Object.freeze(
     NOTICE: If you add new constant, please keep ASCII order.
    */
   {
-    ["35CN"]: `${ACCESS_PROVIDERS["35CN"]}`,
-    ["51DNSCOM"]: `${ACCESS_PROVIDERS["51DNSCOM"]}`,
-    ACMEDNS: `${ACCESS_PROVIDERS.ACMEDNS}`,
-    ACMEHTTPREQ: `${ACCESS_PROVIDERS.ACMEHTTPREQ}`,
-    AKAMAI: `${ACCESS_PROVIDERS.AKAMAI}`, // 兼容旧值，等同于 `AKAMAI_EDGEDNS`
-    AKAMAI_EDGEDNS: `${ACCESS_PROVIDERS.AKAMAI}-edgedns`,
     ALIYUN: `${ACCESS_PROVIDERS.ALIYUN}`, // 兼容旧值，等同于 `ALIYUN_DNS`
     ALIYUN_DNS: `${ACCESS_PROVIDERS.ALIYUN}-dns`,
     ALIYUN_ESA: `${ACCESS_PROVIDERS.ALIYUN}-esa`,
-    ARVANCLOUD: `${ACCESS_PROVIDERS.ARVANCLOUD}`,
     AWS: `${ACCESS_PROVIDERS.AWS}`, // 兼容旧值，等同于 `AWS_ROUTE53`
     AWS_LIGHTSAIL: `${ACCESS_PROVIDERS.AWS}-lightsail`,
     AWS_ROUTE53: `${ACCESS_PROVIDERS.AWS}-route53`,
     AZURE: `${ACCESS_PROVIDERS.AZURE}`, // 兼容旧值，等同于 `AZURE_DNS`
     AZURE_DNS: `${ACCESS_PROVIDERS.AZURE}-dns`,
-    BAIDUCLOUD: `${ACCESS_PROVIDERS.BAIDUCLOUD}`, // 兼容旧值，等同于 `BAIDUCLOUD_DNS`
-    BAIDUCLOUD_DNS: `${ACCESS_PROVIDERS.BAIDUCLOUD}-dns`,
-    BEGET: `${ACCESS_PROVIDERS.BEGET}`,
-    BOOKMYNAME: `${ACCESS_PROVIDERS.BOOKMYNAME}`,
-    BUNNY: `${ACCESS_PROVIDERS.BUNNY}`,
-    BYTEPLUS: `${ACCESS_PROVIDERS.BYTEPLUS}`, // 兼容旧值，等同于 `BYTEPLUS_DNS`
-    BYTEPLUS_DNS: `${ACCESS_PROVIDERS.BYTEPLUS}-dns`,
     CLOUDFLARE: `${ACCESS_PROVIDERS.CLOUDFLARE}`,
-    CLOUDNS: `${ACCESS_PROVIDERS.CLOUDNS}`,
-    CONOHAVPS: `${ACCESS_PROVIDERS.CONOHAVPS}`,
-    CONSTELLIX: `${ACCESS_PROVIDERS.CONSTELLIX}`,
-    CPANEL: `${ACCESS_PROVIDERS.CPANEL}`,
-    CTCCCLOUD: `${ACCESS_PROVIDERS.CTCCCLOUD}`, // 兼容旧值，等同于 `CTCCCLOUD_SMARTDNS`
-    CTCCCLOUD_SMARTDNS: `${ACCESS_PROVIDERS.CTCCCLOUD}-smartdns`,
-    DESEC: `${ACCESS_PROVIDERS.DESEC}`,
-    DIGITALOCEAN: `${ACCESS_PROVIDERS.DIGITALOCEAN}`,
-    DNSEXIT: `${ACCESS_PROVIDERS.DNSEXIT}`,
-    DNSLA: `${ACCESS_PROVIDERS.DNSLA}`,
-    DNSMADEEASY: `${ACCESS_PROVIDERS.DNSMADEEASY}`,
-    DUCKDNS: `${ACCESS_PROVIDERS.DUCKDNS}`,
-    DYNADOT: `${ACCESS_PROVIDERS.DYNADOT}`,
-    DYNU: `${ACCESS_PROVIDERS.DYNU}`,
-    DYNV6: `${ACCESS_PROVIDERS.DYNV6}`,
-    GANDINET: `${ACCESS_PROVIDERS.GANDINET}`,
-    GCORE: `${ACCESS_PROVIDERS.GCORE}`,
-    GNAME: `${ACCESS_PROVIDERS.GNAME}`,
-    GODADDY: `${ACCESS_PROVIDERS.GODADDY}`,
-    HETZNER: `${ACCESS_PROVIDERS.HETZNER}`,
-    HOSTINGDE: `${ACCESS_PROVIDERS.HOSTINGDE}`,
-    HOSTINGER: `${ACCESS_PROVIDERS.HOSTINGER}`,
-    HUAWEICLOUD: `${ACCESS_PROVIDERS.HUAWEICLOUD}`, // 兼容旧值，等同于 `HUAWEICLOUD_DNS`
-    HUAWEICLOUD_DNS: `${ACCESS_PROVIDERS.HUAWEICLOUD}-dns`,
-    INFOMANIAK: `${ACCESS_PROVIDERS.INFOMANIAK}`,
-    IONOS: `${ACCESS_PROVIDERS.IONOS}`,
-    JDCLOUD: `${ACCESS_PROVIDERS.JDCLOUD}`, // 兼容旧值，等同于 `JDCLOUD_DNS`
-    JDCLOUD_DNS: `${ACCESS_PROVIDERS.JDCLOUD}-dns`,
-    LINODE: `${ACCESS_PROVIDERS.LINODE}`,
-    LUADNS: `${ACCESS_PROVIDERS.LUADNS}`,
-    NAMECHEAP: `${ACCESS_PROVIDERS.NAMECHEAP}`,
-    NAMEDOTCOM: `${ACCESS_PROVIDERS.NAMEDOTCOM}`,
-    NAMESILO: `${ACCESS_PROVIDERS.NAMESILO}`,
-    NETCUP: `${ACCESS_PROVIDERS.NETCUP}`,
-    NETLIFY: `${ACCESS_PROVIDERS.NETLIFY}`,
-    NS1: `${ACCESS_PROVIDERS.NS1}`,
-    ORACLECLOUD: `${ACCESS_PROVIDERS.ORACLECLOUD}`, // 兼容旧值，等同于 `ORACLECLOUD_DNS`
-    ORACLECLOUD_DNS: `${ACCESS_PROVIDERS.ORACLECLOUD}-dns`,
-    OVHCLOUD: `${ACCESS_PROVIDERS.OVHCLOUD}`,
-    PORKBUN: `${ACCESS_PROVIDERS.PORKBUN}`,
-    QINGCLOUD: `${ACCESS_PROVIDERS.QINGCLOUD}`, // 兼容旧值，等同于 `QINGCLOUD_DNS`
-    QINGCLOUD_DNS: `${ACCESS_PROVIDERS.QINGCLOUD}-dns`,
-    RAINYUN: `${ACCESS_PROVIDERS.RAINYUN}`,
-    REGRU: `${ACCESS_PROVIDERS.REGRU}`,
-    RUCENTER: `${ACCESS_PROVIDERS.RUCENTER}`,
-    SIMPLYCOM: `${ACCESS_PROVIDERS.SIMPLYCOM}`,
-    SPACESHIP: `${ACCESS_PROVIDERS.SPACESHIP}`,
-    UCLOUD: `${ACCESS_PROVIDERS.UCLOUD}`, // 兼容旧值，等同于 `UCLOUD_UDNR`
-    UCLOUD_UDNR: `${ACCESS_PROVIDERS.UCLOUD}-udnr`,
-    TECHNITIUMDNS: `${ACCESS_PROVIDERS.TECHNITIUMDNS}`,
     TENCENTCLOUD: `${ACCESS_PROVIDERS.TENCENTCLOUD}`, // 兼容旧值，等同于 `TENCENTCLOUD_DNS`
     TENCENTCLOUD_DNS: `${ACCESS_PROVIDERS.TENCENTCLOUD}-dns`,
     TENCENTCLOUD_EO: `${ACCESS_PROVIDERS.TENCENTCLOUD}-eo`,
-    TODAYNIC: `${ACCESS_PROVIDERS.TODAYNIC}`,
-    VERCEL: `${ACCESS_PROVIDERS.VERCEL}`,
-    VULTR: `${ACCESS_PROVIDERS.VULTR}`,
-    WESTCN: `${ACCESS_PROVIDERS.WESTCN}`,
-    XINNET: `${ACCESS_PROVIDERS.XINNET}`,
-    YANDEXCLOUD: `${ACCESS_PROVIDERS.YANDEXCLOUD}`, // 兼容旧值，等同于 `YANDEXCLOUD_DNS`
-    YANDEXCLOUD_DNS: `${ACCESS_PROVIDERS.YANDEXCLOUD}-dns`,
   } as const
 );
 
 export type ACMEDns01ProviderType = (typeof ACME_DNS01_PROVIDERS)[keyof typeof ACME_DNS01_PROVIDERS];
 
-export interface ACMEDns01Provider extends BaseProviderWithAccess<ACMEDns01ProviderType> {
+export interface ACMEDns01Provider extends BaseProvider<string> {
+  provider: string;
   aliases?: string[];
 }
 
-export const acmeDns01ProvidersMap: Map<ACMEDns01Provider["type"] | string, ACMEDns01Provider> = new Map(
+export const acmeDns01ProvidersMap: Map<string, ACMEDns01Provider> = new Map(
   /*
     注意：此处的顺序决定显示在前端的顺序。
     NOTICE: The following order determines the order displayed at the frontend.
    */
   (
     [
-      [ACME_DNS01_PROVIDERS.ALIYUN_DNS, "provider.aliyun_dns"],
+      [ACME_DNS01_PROVIDERS.ALIYUN_DNS, "provider.aliyun_dns", [ACME_DNS01_PROVIDERS.ALIYUN]],
       [ACME_DNS01_PROVIDERS.ALIYUN_ESA, "provider.aliyun_esa"],
-      [ACME_DNS01_PROVIDERS.TENCENTCLOUD_DNS, "provider.tencentcloud_dns"],
+      [ACME_DNS01_PROVIDERS.TENCENTCLOUD_DNS, "provider.tencentcloud_dns", [ACME_DNS01_PROVIDERS.TENCENTCLOUD]],
       [ACME_DNS01_PROVIDERS.TENCENTCLOUD_EO, "provider.tencentcloud_eo"],
 
-      [ACME_DNS01_PROVIDERS.AWS_ROUTE53, "provider.aws_route53"],
+      [ACME_DNS01_PROVIDERS.AWS_ROUTE53, "provider.aws_route53", [ACME_DNS01_PROVIDERS.AWS]],
       [ACME_DNS01_PROVIDERS.AWS_LIGHTSAIL, "provider.aws_lightsail"],
-      [ACME_DNS01_PROVIDERS.AZURE_DNS, "provider.azure_dns"],
+      [ACME_DNS01_PROVIDERS.AZURE_DNS, "provider.azure_dns", [ACME_DNS01_PROVIDERS.AZURE]],
 
       [ACME_DNS01_PROVIDERS.CLOUDFLARE, "provider.cloudflare"],
-    ] satisfies Array<[ACMEDns01ProviderType, string]>
-  ).map(([type, name]) => [
+    ] satisfies Array<[ACMEDns01ProviderType, string, string[]?]>
+  ).map(([type, name, aliases]) => [
     type,
     {
       type: type,
+      aliases: aliases,
       name: name,
       icon: accessProvidersMap.get(type.split("-")[0])!.icon,
       provider: type.split("-")[0] as AccessProviderType,
@@ -472,89 +236,12 @@ export const acmeDns01ProvidersMap: Map<ACMEDns01Provider["type"] | string, ACME
     },
   ])
 );
-const migratedDns01Providers = new Map<string, ACMEDns01Provider>(
-  (
-    [
-      [ACME_DNS01_PROVIDERS.HUAWEICLOUD_DNS, "provider.huaweicloud_dns"],
-      [ACME_DNS01_PROVIDERS.ORACLECLOUD_DNS, "provider.oraclecloud_dns"],
-      [ACME_DNS01_PROVIDERS.AKAMAI_EDGEDNS, "provider.akamai_edgedns"],
-      [ACME_DNS01_PROVIDERS.ARVANCLOUD, "provider.arvancloud"],
-      [ACME_DNS01_PROVIDERS.BEGET, "provider.beget"],
-      [ACME_DNS01_PROVIDERS.BOOKMYNAME, "provider.bookmyname"],
-      [ACME_DNS01_PROVIDERS.BUNNY, "provider.bunny"],
-      [ACME_DNS01_PROVIDERS.CLOUDNS, "provider.cloudns"],
-      [ACME_DNS01_PROVIDERS.CONOHAVPS, "provider.conohavps"],
-      [ACME_DNS01_PROVIDERS.CONSTELLIX, "provider.constellix"],
-      [ACME_DNS01_PROVIDERS.DESEC, "provider.desec"],
-      [ACME_DNS01_PROVIDERS.DIGITALOCEAN, "provider.digitalocean"],
-      [ACME_DNS01_PROVIDERS.DNSEXIT, "provider.dnsexit"],
-      [ACME_DNS01_PROVIDERS.DNSMADEEASY, "provider.dnsmadeeasy"],
-      [ACME_DNS01_PROVIDERS.DUCKDNS, "provider.duckdns"],
-      [ACME_DNS01_PROVIDERS.DYNADOT, "provider.dynadot"],
-      [ACME_DNS01_PROVIDERS.DYNU, "provider.dynu"],
-      [ACME_DNS01_PROVIDERS.DYNV6, "provider.dynv6"],
-      [ACME_DNS01_PROVIDERS.GANDINET, "provider.gandinet"],
-      [ACME_DNS01_PROVIDERS.GCORE, "provider.gcore"],
-      [ACME_DNS01_PROVIDERS.GNAME, "provider.gname"],
-      [ACME_DNS01_PROVIDERS.GODADDY, "provider.godaddy"],
-      [ACME_DNS01_PROVIDERS.HETZNER, "provider.hetzner"],
-      [ACME_DNS01_PROVIDERS.HOSTINGDE, "provider.hostingde"],
-      [ACME_DNS01_PROVIDERS.HOSTINGER, "provider.hostinger"],
-      [ACME_DNS01_PROVIDERS.INFOMANIAK, "provider.infomaniak"],
-      [ACME_DNS01_PROVIDERS.IONOS, "provider.ionos"],
-      [ACME_DNS01_PROVIDERS.LINODE, "provider.linode"],
-      [ACME_DNS01_PROVIDERS.LUADNS, "provider.luadns"],
-      [ACME_DNS01_PROVIDERS.NAMECHEAP, "provider.namecheap"],
-      [ACME_DNS01_PROVIDERS.NAMEDOTCOM, "provider.namedotcom"],
-      [ACME_DNS01_PROVIDERS.NAMESILO, "provider.namesilo"],
-      [ACME_DNS01_PROVIDERS.NETCUP, "provider.netcup"],
-      [ACME_DNS01_PROVIDERS.NETLIFY, "provider.netlify"],
-      [ACME_DNS01_PROVIDERS.NS1, "provider.ns1"],
-      [ACME_DNS01_PROVIDERS.OVHCLOUD, "provider.ovhcloud"],
-      [ACME_DNS01_PROVIDERS.PORKBUN, "provider.porkbun"],
-      [ACME_DNS01_PROVIDERS.REGRU, "provider.regru"],
-      [ACME_DNS01_PROVIDERS.RUCENTER, "provider.rucenter"],
-      [ACME_DNS01_PROVIDERS.SIMPLYCOM, "provider.simplycom"],
-      [ACME_DNS01_PROVIDERS.SPACESHIP, "provider.spaceship"],
-      [ACME_DNS01_PROVIDERS.VERCEL, "provider.vercel"],
-      [ACME_DNS01_PROVIDERS.VULTR, "provider.vultr"],
-      [ACME_DNS01_PROVIDERS.YANDEXCLOUD_DNS, "provider.yandexcloud_dns"],
-      [ACME_DNS01_PROVIDERS.BAIDUCLOUD_DNS, "provider.baiducloud_dns"],
-      [ACME_DNS01_PROVIDERS.CTCCCLOUD_SMARTDNS, "provider.ctcccloud_smartdns"],
-      [ACME_DNS01_PROVIDERS.JDCLOUD_DNS, "provider.jdcloud_dns"],
-      [ACME_DNS01_PROVIDERS.RAINYUN, "provider.rainyun"],
-      [ACME_DNS01_PROVIDERS.QINGCLOUD_DNS, "provider.qingcloud_dns"],
-      [ACME_DNS01_PROVIDERS.UCLOUD_UDNR, "provider.ucloud_udnr"],
-      [ACME_DNS01_PROVIDERS["35CN"], "provider.35cn"],
-      [ACME_DNS01_PROVIDERS["51DNSCOM"], "provider.51dnscom"],
-      [ACME_DNS01_PROVIDERS.DNSLA, "provider.dnsla"],
-      [ACME_DNS01_PROVIDERS.TODAYNIC, "provider.todaynic"],
-      [ACME_DNS01_PROVIDERS.WESTCN, "provider.westcn"],
-      [ACME_DNS01_PROVIDERS.XINNET, "provider.xinnet"],
-      [ACME_DNS01_PROVIDERS.CPANEL, "provider.cpanel"],
-      [ACME_DNS01_PROVIDERS.TECHNITIUMDNS, "provider.technitiumdns"],
-      [ACME_DNS01_PROVIDERS.ACMEDNS, "provider.acmedns"],
-      [ACME_DNS01_PROVIDERS.ACMEHTTPREQ, "provider.acmehttpreq"],
-      [ACME_DNS01_PROVIDERS.BYTEPLUS_DNS, "provider.byteplus_dns"],
-    ] satisfies Array<[ACMEDns01ProviderType, string]>
-  ).map(([type, name]) => {
-    const access = getAccessProvider(type.split("-")[0]);
-    return [type, { type, name, icon: access!.icon, provider: access!.type, builtin: false }];
-  })
-);
-
-export const getACMEDns01Provider = (type: string): ACMEDns01Provider | undefined => {
-  return (
-    acmeDns01ProvidersMap.get(type) ??
-    Array.from(acmeDns01ProvidersMap.values()).find((provider) => provider.aliases?.includes(type)) ??
-    migratedDns01Providers.get(type) ??
-    Array.from(migratedDns01Providers.values()).find((provider) => provider.provider === type)
-  );
-};
+export const getACMEDns01Provider = (type: string): ACMEDns01Provider | undefined =>
+  acmeDns01ProvidersMap.get(type) ?? Array.from(acmeDns01ProvidersMap.values()).find((provider) => provider.aliases?.includes(type));
 
 export const matchesACMEDns01Access = (type: string, accessType: string): boolean => {
   const provider = getACMEDns01Provider(type);
-  return provider != null && acmeDns01ProvidersMap.has(provider.type) && provider.provider === accessType;
+  return provider != null && (provider.provider === accessType || getAccessProvider(accessType)?.type === provider.provider);
 };
 
 // #endregion
@@ -756,69 +443,11 @@ export const deploymentProvidersMap: Map<DeploymentProvider["type"] | string, De
 // #endregion
 
 // #region PurgeProvider
-export const PURGE_PROVIDERS = Object.freeze(
-  /*
-    注意：如果追加新的常量值，请保持以 ASCII 排序。
-    NOTICE: If you add new constant, please keep ASCII order.
-   */
-  {
-    ALIYUN_CAS: `${ACCESS_PROVIDERS.ALIYUN}-cas`,
-    ALIYUN_CLB: `${ACCESS_PROVIDERS.ALIYUN}-clb`,
-    ALIYUN_ESA: `${ACCESS_PROVIDERS.ALIYUN}-esa`,
-    AWS_ACM: `${ACCESS_PROVIDERS.AWS}-acm`,
-    AWS_IAM: `${ACCESS_PROVIDERS.AWS}-iam`,
-    AZURE_KEYVAULT: `${ACCESS_PROVIDERS.AZURE}-keyvault`,
-    BAIDUCLOUD_CERT: `${ACCESS_PROVIDERS.BAIDUCLOUD}-cert`,
-    HUAWEICLOUD_ELB: `${ACCESS_PROVIDERS.HUAWEICLOUD}-elb`,
-    HUAWEICLOUD_SCM: `${ACCESS_PROVIDERS.HUAWEICLOUD}-scm`,
-    HUAWEICLOUD_WAF: `${ACCESS_PROVIDERS.HUAWEICLOUD}-waf`,
-    JDCLOUD_SSL: `${ACCESS_PROVIDERS.JDCLOUD}-ssl`,
-    TENCENTCLOUD_GAAP: `${ACCESS_PROVIDERS.TENCENTCLOUD}-gaap`,
-    TENCENTCLOUD_SSL: `${ACCESS_PROVIDERS.TENCENTCLOUD}-ssl`,
-    TENCENTCLOUD_TSE: `${ACCESS_PROVIDERS.TENCENTCLOUD}-tse`,
-    UCLOUD_USSL: `${ACCESS_PROVIDERS.UCLOUD}-ussl`,
-    VOLCENGINE_CERTCENTER: `${ACCESS_PROVIDERS.VOLCENGINE}-certcenter`,
-  } as const
-);
+export interface PurgeProvider extends BaseProvider<string> {
+  provider: string;
+}
 
-export type PurgeProviderType = (typeof PURGE_PROVIDERS)[keyof typeof PURGE_PROVIDERS];
-
-export interface PurgeProvider extends BaseProviderWithAccess<PurgeProviderType> {}
-
-export const purgeProvidersMap: Map<PurgeProvider["type"] | string, PurgeProvider> = new Map(
-  /*
-    注意：此处的顺序决定显示在前端的顺序。
-    NOTICE: The following order determines the order displayed at the frontend.
-   */
-  (
-    [
-      [PURGE_PROVIDERS.ALIYUN_CAS, "provider.aliyun_cas"],
-      [PURGE_PROVIDERS.ALIYUN_ESA, "provider.aliyun_esa"],
-      [PURGE_PROVIDERS.ALIYUN_CLB, "provider.aliyun_clb"],
-      [PURGE_PROVIDERS.TENCENTCLOUD_SSL, "provider.tencentcloud_ssl"],
-      [PURGE_PROVIDERS.TENCENTCLOUD_GAAP, "provider.tencentcloud_gaap"],
-      [PURGE_PROVIDERS.TENCENTCLOUD_TSE, "provider.tencentcloud_tse"],
-      [PURGE_PROVIDERS.HUAWEICLOUD_SCM, "provider.huaweicloud_scm"],
-      [PURGE_PROVIDERS.HUAWEICLOUD_ELB, "provider.huaweicloud_elb"],
-      [PURGE_PROVIDERS.HUAWEICLOUD_WAF, "provider.huaweicloud_waf"],
-      [PURGE_PROVIDERS.VOLCENGINE_CERTCENTER, "provider.volcengine_certcenter"],
-      [PURGE_PROVIDERS.AWS_ACM, "provider.aws_acm"],
-      [PURGE_PROVIDERS.AWS_IAM, "provider.aws_iam"],
-      [PURGE_PROVIDERS.AZURE_KEYVAULT, "provider.azure_keyvault"],
-      [PURGE_PROVIDERS.JDCLOUD_SSL, "provider.jdcloud_ssl"],
-      [PURGE_PROVIDERS.UCLOUD_USSL, "provider.ucloud_ussl"],
-    ] satisfies Array<[PurgeProviderType, string, "builtin"] | [PurgeProviderType, string]>
-  ).map(([type, name]) => [
-    type,
-    {
-      type: type,
-      name: name,
-      icon: accessProvidersMap.get(type.split("-")[0])!.icon,
-      provider: type.split("-")[0] as AccessProviderType,
-      builtin: false,
-    },
-  ])
-);
+export const purgeProvidersMap = new Map<string, PurgeProvider>();
 // #endregion
 
 // #region NotificationProvider
@@ -844,11 +473,4 @@ export const notificationProvidersMap = new Map<string, NotificationProvider>(
   ])
 );
 
-export const getNotificationProvider = (type: string): NotificationProvider | undefined => {
-  const provider = notificationProvidersMap.get(type);
-  if (provider) return provider;
-
-  const migrated = migratedNotificationAccessProviders.get(type);
-  if (migrated) return { ...migrated, provider: type };
-};
 // #endregion

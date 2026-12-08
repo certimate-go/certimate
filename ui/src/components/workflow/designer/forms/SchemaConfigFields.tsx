@@ -4,6 +4,7 @@ import { Form, Input, InputNumber, Radio, Select, Switch } from "antd";
 
 import type { ProviderSchemaEnvelope, SchemaColumn } from "@/api/providerschema";
 import CodeTextInput from "@/components/CodeTextInput";
+import FileTextInput from "@/components/FileTextInput";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Tips from "@/components/Tips";
 
@@ -88,6 +89,8 @@ const renderControl = (col: SchemaColumn, t: (key: string) => string): ReactNode
       return <Radio.Group options={optionList(col, t)} />;
     case "secret":
       return <Input.Password placeholder={placeholder} autoComplete="new-password" />;
+    case "fileText":
+      return <FileTextInput placeholder={placeholder} autoSize={{ minRows: 3, maxRows: 10 }} />;
     case "code":
       return (
         <CodeTextInput language={col.language ?? "json"} lineWrapping={false} height="auto" minHeight="64px" maxHeight="256px" placeholder={placeholder} />
@@ -107,7 +110,15 @@ const renderControl = (col: SchemaColumn, t: (key: string) => string): ReactNode
     case "text":
     case "autocomplete":
     default:
-      return <Input type={col.inputType} allowClear={col.allowClear} placeholder={placeholder} {...unitFieldProps("text", col.unitKey, t)} />;
+      return (
+        <Input
+          type={col.inputType}
+          allowClear={col.allowClear}
+          autoComplete={col.autoComplete}
+          placeholder={placeholder}
+          {...unitFieldProps("text", col.unitKey, t)}
+        />
+      );
   }
 };
 
