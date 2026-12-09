@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Avatar, Select, Typography, theme } from "antd";
+import { Avatar, Select, theme } from "antd";
 
 import { type ACMEDns01Provider, acmeDns01ProvidersMap } from "@/domain/provider";
 import { useCatalogProviders } from "@/stores/pluginCatalog";
+import { mergeCls } from "@/utils/css";
 import { matchSearchOption } from "@/utils/search";
 
 import { type SharedSelectProps, useSelectDataSource } from "./_shared";
@@ -50,10 +51,10 @@ const ACMEDns01ProviderSelect = ({ showAvailability, onFilter, ...props }: ACMED
   const renderOption = (key: string) => {
     const provider = providers.find((provider) => provider.type === key) ?? providers.find((provider) => provider.aliases?.includes(key));
     return (
-      <div className="flex items-center gap-2 truncate overflow-hidden">
+      <div className="flex items-center gap-2 overflow-hidden">
         <Avatar shape="square" src={provider?.icon} size="small" />
-        <Typography.Text ellipsis>{t(provider?.name ?? key)}</Typography.Text>
-        {!provider && <Typography.Text type="secondary">{t("plugin.market.status.not_installed")}</Typography.Text>}
+        <span className={mergeCls("flex-1 truncated", { ["text-foreground-muted"]: provider?.builtin })}>{t(provider?.name ?? key)}</span>
+        {!provider && <span className="text-foreground-muted">{t("plugin.market.status.not_installed")}</span>}
       </div>
     );
   };

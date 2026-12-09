@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useControllableValue } from "ahooks";
-import { Alert, App, Button, Divider, Drawer, Form, type FormInstance, Input, Spin, Tag, Typography } from "antd";
+import { Alert, App, Button, Divider, Drawer, Form, type FormInstance, Input, Spin, Tag } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
@@ -253,9 +253,7 @@ const WorkflowTemplateApplyDrawer = ({ afterClose, template, onInstantiated, ...
       destroyOnHidden
       footer={
         <div className="flex items-center justify-between gap-4">
-          <Typography.Text type="secondary" className="text-xs">
-            {t("workflow.template.apply.text.footer_notice")}
-          </Typography.Text>
+          <div className="text-xs text-foreground-muted">{t("workflow.template.apply.text.footer_notice")}</div>
           <div className="flex gap-2">
             <Button onClick={handleCancelClick}>{t("common.button.cancel")}</Button>
             <Button
@@ -373,11 +371,7 @@ const TemplateParamGroup = ({ formRule, getAccessOptionFilter, param, paramErr, 
 
             <ProviderConfigFields parentNamePath={deployConfigFieldName(param.id)} provider={provider ?? ""} />
 
-            {paramErr && !isAccessRelatedParamError(paramErr) && (
-              <Typography.Text type="danger" className="text-xs">
-                {localizeParamError(paramErr, t)}
-              </Typography.Text>
-            )}
+            {paramErr && !isAccessRelatedParamError(paramErr) && <div className="text-xs text-foreground-muted">{localizeParamError(paramErr, t)}</div>}
           </>
         }
       >

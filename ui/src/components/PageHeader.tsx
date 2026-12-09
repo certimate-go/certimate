@@ -21,7 +21,7 @@ const PageHeader = ({ className, style, title, description, extra, action, wrap 
       <div className={mergeCls("flex gap-2 sm:gap-4", wrap ? "w-full sm:w-auto sm:flex-1" : "flex-1")}>
         <div className={mergeCls("min-h-10 flex-1", wrap ? "w-full sm:w-auto" : "")}>
           {title && <h1 className="text-2xl/10 font-medium text-foreground/80">{title}</h1>}
-          {description && <p className="mt-1 mb-0 text-sm text-foreground/70">{description}</p>}
+          {description && <p className="mt-1 mb-0 text-sm text-foreground-muted/80">{description}</p>}
         </div>
         {extra && <div className="flex gap-2 sm:justify-end sm:gap-4">{extra}</div>}
       </div>

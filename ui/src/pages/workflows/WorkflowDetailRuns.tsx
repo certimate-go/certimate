@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBox, IconBrowserShare, IconCertificate, IconDots, IconHistory, IconPlayerPause, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Skeleton, Table, type TableProps, theme } from "antd";
+import { App, Button, Dropdown, Table, type TableProps, theme } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -310,11 +310,11 @@ const WorkflowDetailRuns = () => {
 
   const handleRecordDeleteClick = (workflowRun: WorkflowRunModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("workflow_run.actions.delete.modal.title", { name: `#${workflowRun.id}` })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.delete.modal.content") }} />,
+      title: <div className="text-error">{t("workflow_run.actions.delete.modal.title", { name: `#${workflowRun.id}` })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -341,11 +341,11 @@ const WorkflowDetailRuns = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("workflow_run.actions.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <div className="text-error">{t("workflow_run.actions.batch_delete.modal.title")}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -380,9 +380,7 @@ const WorkflowDetailRuns = () => {
             dataSource={tableData}
             loading={loading}
             locale={{
-              emptyText: loading ? (
-                <Skeleton />
-              ) : (
+              emptyText: (
                 <Empty
                   className="py-24"
                   title={loadError ? t("common.text.nodata_failed") : t("workflow_run.text.nodata")}

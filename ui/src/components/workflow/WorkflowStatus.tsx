@@ -10,7 +10,7 @@ import {
   IconClockFilled,
   IconLoader3,
 } from "@tabler/icons-react";
-import { Typography, theme } from "antd";
+import { theme } from "antd";
 
 import { WORKFLOW_RUN_STATUSES, type WorkflorRunStatusType } from "@/domain/workflowRun";
 import { mergeCls } from "@/utils/css";
@@ -130,18 +130,18 @@ const WorkflowStatus = ({ className, style, children, showIcon = true, type, val
     case WORKFLOW_RUN_STATUSES.FAILED:
     case WORKFLOW_RUN_STATUSES.CANCELED:
       return (
-        <Typography.Text className={className} style={style}>
+        <div className={className} style={style}>
           <div className="flex items-center gap-2">
             {renderIcon()}
             {children != null ? children : <span style={{ color: color }}>{t(`workflow_run.props.status.${value.toLowerCase()}`)}</span>}
           </div>
-        </Typography.Text>
+        </div>
       );
     default:
       return (
-        <Typography.Text className={className} style={style}>
+        <div className={className} style={style}>
           <div className="flex items-center gap-2">{children != null ? children : <></>}</div>
-        </Typography.Text>
+        </div>
       );
   }
 };

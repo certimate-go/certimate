@@ -64,7 +64,16 @@ const CopyableText = ({ className, style, showCopy = true, size, suffix, suffixP
       suffix={
         <span className={`flex items-center ${suffixPlacement === "end" ? "flex-row-reverse" : ""}`}>
           {suffix}
-          {showCopy ? <CopyButton value={value} {...copyButtonProps} /> : null}
+          {showCopy ? (
+            <CopyButton
+              classNames={{
+                content: "text-foreground-muted group-hover/copybutton:text-foreground",
+                icon: "text-foreground-muted group-hover/copybutton:text-foreground",
+              }}
+              value={value}
+              {...copyButtonProps}
+            />
+          ) : null}
         </span>
       }
       value={value}
@@ -157,7 +166,16 @@ const CopyableTextArea = ({
       />
       <span ref={suffixElRef} className={mergeCls("absolute flex items-center", suffixPlacement === "end" ? "flex-row-reverse" : "")} style={suffixElStyle}>
         {suffix}
-        {showCopy ? <CopyButton value={value} {...copyButtonProps} /> : null}
+        {showCopy ? (
+          <CopyButton
+            classNames={{
+              content: "text-foreground-muted group-hover/copybutton:text-foreground",
+              icon: "text-foreground-muted group-hover/copybutton:text-foreground",
+            }}
+            value={value}
+            {...copyButtonProps}
+          />
+        ) : null}
       </span>
     </div>
   );

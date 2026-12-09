@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { IconBrowserShare, IconCirclePlus, IconDots, IconEraser, IconMail, IconPlus, IconReload, IconRobot, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Input, Pagination, Select, Skeleton } from "antd";
+import { App, Button, Dropdown, Flex, Input, Pagination, Select } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -135,6 +135,8 @@ const ACMEAccounts = () => {
   };
 
   const handlePaginationChange = (nextPage: number, nextPageSize: number) => {
+    if (loading) return;
+
     setPage(nextPage);
     setPageSize(nextPageSize);
   };
@@ -155,11 +157,11 @@ const ACMEAccounts = () => {
 
   const handleRecordDeleteClick = async (account: ACMEAccountModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("acme.accounts.actions.delete.modal.title", { name: account.email })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("acme.accounts.actions.delete.modal.content") }} />,
+      title: <div className="text-error">{t("acme.accounts.actions.delete.modal.title", { name: account.email })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -168,6 +170,8 @@ const ACMEAccounts = () => {
         try {
           const resp = await removeACMEAccount(account);
           if (resp) {
+            setListData((prev) => prev.filter((record) => account.id !== record.id));
+            setListTotal((prev) => prev - 1);
             setListSelectedRowKeys((prev) => prev.filter((key) => key !== account.id));
             refreshData();
           }
@@ -180,27 +184,27 @@ const ACMEAccounts = () => {
   };
 
   const handleBatchDeleteClick = () => {
-    const records = listData.filter((item) => listSelectedRowKeys.includes(item.id));
-    if (records.length === 0) {
+    const selectedAccounts = listData.filter((item) => listSelectedRowKeys.includes(item.id));
+    if (selectedAccounts.length === 0) {
       return;
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("acme.accounts.actions.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("acme.accounts.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <div className="text-error">{t("acme.accounts.actions.batch_delete.modal.title")}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.actions.batch_delete.modal.content", { count: selectedAccounts.length }) }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          const resp = await removeACMEAccount(records);
+          const resp = await removeACMEAccount(selectedAccounts);
           if (resp) {
-            setListData((prev) => prev.filter((precord) => !records.some((record) => record.id === precord.id)));
-            setListTotal((prev) => prev - records.length);
+            setListData((prev) => prev.filter((record) => !selectedAccounts.some((account) => account.id === record.id)));
+            setListTotal((prev) => prev - selectedAccounts.length);
             setListSelectedRowKeys([]);
             refreshData();
           }
@@ -232,7 +236,7 @@ const ACMEAccounts = () => {
           <div className="flex-1">
             <Input.Search
               classNames={{
-                input: "!text-sm !placeholder:text-sm",
+                input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
               placeholder={t("acme.accounts.actions.search.input.placeholder")}
@@ -246,7 +250,7 @@ const ACMEAccounts = () => {
             <Select
               className="w-[160px] md:w-[200px]"
               classNames={{
-                input: "!text-sm !placeholder:text-sm",
+                input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
               defaultValue={filters["ca"] as string}
@@ -268,42 +272,32 @@ const ACMEAccounts = () => {
         <div className="relative mt-4">
           <DataList<ACMEAccountView>
             styles={{ header: { paddingTop: "0.75rem", paddingBottom: "0.75rem" } }}
-            rowKey="id"
             items={listData}
             empty={
-              <Show
-                when={!loading}
-                fallback={
-                  <div className="px-4 py-8">
-                    <Skeleton active />
-                  </div>
-                }
-              >
-                <Empty
-                  className="py-24"
-                  title={loadError ? t("common.text.nodata_failed") : t("acme.accounts.text.nodata")}
-                  description={loadError ? unwrapErrMsg(loadError) : t("acme.accounts.text.nodata_description")}
-                  icon={<IconRobot size={24} />}
-                  extra={
-                    loadError ? (
-                      <Button className="text-foreground/70" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
-                        {t("common.button.reload")}
-                      </Button>
-                    ) : (
-                      <div className="flex justify-center gap-2">
-                        {Object.keys(filters).some((key) => !!filters[key]) && (
-                          <Button className="text-foreground/70" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
-                            {t("common.button.reset_filters")}
-                          </Button>
-                        )}
-                        <Button ghost icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
-                          {t("acme.accounts.actions.create.button")}
+              <Empty
+                className="py-24"
+                title={loadError ? t("common.text.nodata_failed") : t("acme.accounts.text.nodata")}
+                description={loadError ? unwrapErrMsg(loadError) : t("acme.accounts.text.nodata_description")}
+                icon={<IconRobot size={24} />}
+                extra={
+                  loadError ? (
+                    <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                      {t("common.button.reload")}
+                    </Button>
+                  ) : (
+                    <Flex align="center" justify="center" gap="small">
+                      {Object.keys(filters).some((key) => !!filters[key]) && (
+                        <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
+                          {t("common.button.reset_filters")}
                         </Button>
-                      </div>
-                    )
-                  }
-                />
-              </Show>
+                      )}
+                      <Button ghost icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
+                        {t("acme.accounts.actions.create.button")}
+                      </Button>
+                    </Flex>
+                  )
+                }
+              />
             }
             header={{
               extra: (
@@ -315,7 +309,6 @@ const ACMEAccounts = () => {
                   </Show.Case>
                   <Show.Default>
                     <SortButton
-                      className="text-foreground/70"
                       options={[
                         { value: "created", label: t("acme.accounts.props.created_at") },
                         { value: "updated", label: t("acme.accounts.props.updated_at") },
@@ -340,6 +333,7 @@ const ACMEAccounts = () => {
                 onDeleteActionClick={() => handleRecordDeleteClick(item)}
               />
             )}
+            rowKey="id"
             rowSelection={listRowSelection}
             showHeader
           />
@@ -348,8 +342,8 @@ const ACMEAccounts = () => {
             className="mt-4 justify-end"
             current={page}
             pageSize={pageSize}
-            total={listTotal}
             showSizeChanger
+            total={listTotal}
             onChange={handlePaginationChange}
             onShowSizeChange={handlePaginationChange}
           />
@@ -403,7 +397,7 @@ const ACMEAccountListItem = ({
         </div>
         <div className="flex w-full items-center gap-2">
           <div className="size-4"></div>
-          <div className="text-xs text-foreground/70">
+          <div className="text-xs text-foreground-muted">
             {t("acme.accounts.props.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
           </div>
         </div>

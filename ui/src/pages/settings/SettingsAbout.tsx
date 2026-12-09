@@ -42,7 +42,7 @@ const SettingsAbout = () => {
           <h2 className="text-center text-2xl font-semibold">Certimate</h2>
           <div className="mt-6 mb-4">
             <div className="flex items-center justify-center gap-2">
-              <p className="text-sm font-normal whitespace-normal text-foreground/70">Version: {APP_VERSION}</p>
+              <p className="text-sm font-normal whitespace-normal text-foreground-muted">Version: {APP_VERSION}</p>
               <Badge className="cursor-pointer" count={hasUpdate ? t("settings.about.version.new") : void 0} onClick={handleDownloadClick} />
             </div>
           </div>
@@ -72,7 +72,7 @@ const SettingsAbout = () => {
             <div className="mt-4 mb-0 flex flex-1 items-center overflow-hidden">
               <div className="flex-1">
                 <h2 className="truncate text-base font-semibold">{t("settings.about.feedback.title")}</h2>
-                <p className="text-sm font-normal whitespace-normal text-foreground/70">{t("settings.about.feedback.subtitle")}</p>
+                <p className="text-sm font-normal whitespace-normal text-foreground-muted">{t("settings.about.feedback.subtitle")}</p>
               </div>
               <Button className="relative -top-2.5" onClick={handleFeedbackClick}>
                 {t("settings.about.feedback.button")}

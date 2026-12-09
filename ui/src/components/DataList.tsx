@@ -96,7 +96,6 @@ const DataList = <T,>({
       paddingBlock: mergedPaddings.block,
       paddingInline: mergedPaddings.inline,
       background: themeToken.colorBgElevated,
-      color: themeToken.colorTextBase,
     }),
     [mergedPaddings, themeToken]
   );
@@ -167,13 +166,8 @@ const DataList = <T,>({
         className={mergeCls("relative overflow-hidden select-text", className, classNames?.root)}
         style={{ ...style, ...styles?.root }}
         styles={{
-          header: {
-            padding: 0,
-            minHeight: "auto",
-          },
-          body: {
-            padding: 0,
-          },
+          header: { padding: 0, minHeight: "auto" },
+          body: { padding: 0 },
         }}
         title={
           showHeader && (

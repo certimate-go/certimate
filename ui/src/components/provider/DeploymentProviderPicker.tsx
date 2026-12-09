@@ -1,6 +1,6 @@
 ﻿import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, Card, Divider, Empty, Flex, Input, type InputRef, Tabs, Tag, Tooltip, Typography } from "antd";
+import { Avatar, Card, Divider, Empty, Input, type InputRef, Tabs, Tag, Tooltip } from "antd";
 
 import Show from "@/components/Show";
 import { DEPLOYMENT_CATEGORIES, type DeploymentProvider, deploymentProvidersMap } from "@/domain/provider";
@@ -64,7 +64,7 @@ const DeploymentProviderPicker = forwardRef<DeploymentProviderPickerInstance, De
                 <div className="flex-1 overflow-hidden">
                   <div className="line-clamp-2 max-w-full">
                     <Tooltip title={t(provider.name)} mouseEnterDelay={1}>
-                      <Typography.Text>{t(provider.name) || "\u00A0"}</Typography.Text>
+                      <span>{t(provider.name) || "\u00A0"}</span>
                     </Tooltip>
                   </div>
                 </div>
@@ -98,7 +98,7 @@ const DeploymentProviderPicker = forwardRef<DeploymentProviderPickerInstance, De
           </div>
         </Show>
 
-        <Flex>
+        <div className="flex">
           <Tabs
             defaultActiveKey={DEPLOYMENT_CATEGORIES.ALL}
             items={[
@@ -139,9 +139,7 @@ const DeploymentProviderPicker = forwardRef<DeploymentProviderPickerInstance, De
 
               <Show when={showAvailability && dataSource.unavailable.length > 0}>
                 <Divider size="small">
-                  <Typography.Text className="text-xs font-normal" type="secondary">
-                    {t("provider.text.unavailable_divider")}
-                  </Typography.Text>
+                  <span className="text-xs font-normal text-foreground-muted">{t("provider.text.unavailable_divider")}</span>
                 </Divider>
 
                 <div
@@ -157,7 +155,7 @@ const DeploymentProviderPicker = forwardRef<DeploymentProviderPickerInstance, De
               </Show>
             </Show>
           </div>
-        </Flex>
+        </div>
       </div>
     );
   }

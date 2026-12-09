@@ -32,7 +32,6 @@ const WorkflowRunDetailDrawer = ({ afterClose, data, loading, trigger, ...props 
 
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
-        closable={{ placement: "end" }}
         destroyOnHidden
         open={open}
         loading={loading}

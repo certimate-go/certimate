@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { IconDots, IconEdit, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useControllableValue, useMount } from "ahooks";
-import { App, Button, Card, Dropdown, Form, Input, Typography } from "antd";
+import { App, Button, Card, Dropdown, Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { nanoid } from "nanoid/non-secure";
 import { ClientResponseError } from "pocketbase";
@@ -63,11 +63,11 @@ const PresetListScriptTemplates = () => {
 
   const handleRecordDeleteClick = (template: PresetTemplate, index: number) => {
     modal.confirm({
-      title: <span className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
+      title: <div className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -115,15 +115,10 @@ const PresetListScriptTemplates = () => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <div className="h-40">
-          <Card
-            className="size-full text-gray-500 transition-all select-none hover:text-stone-800 dark:hover:text-stone-200"
-            classNames={{ body: "!h-full" }}
-            hoverable
-            onClick={handleRecordCreateClick}
-          >
+          <Card className="group/card size-full transition-all select-none" classNames={{ body: "h-full!" }} hoverable onClick={handleRecordCreateClick}>
             <div className="flex size-full flex-col items-center justify-center gap-4 py-4">
               <IconPlus size={36} stroke="1" />
-              <div>{t("preset.actions.create.button")}</div>
+              <div className="text-foreground-muted group-hover/card:text-foreground">{t("preset.actions.create.button")}</div>
             </div>
           </Card>
         </div>
@@ -185,14 +180,12 @@ const PresetListScriptTemplates = () => {
                 </Dropdown>
               }
               hoverable
-              title={<Typography.Text ellipsis>{template.name}</Typography.Text>}
+              title={<div className="truncate">{template.name}</div>}
               onClick={() => {
                 handleRecordDetailClick(template, index);
               }}
             >
-              <Typography.Paragraph className="whitespace-pre-line" ellipsis={{ rows: 3 }} type="secondary">
-                {template.command}
-              </Typography.Paragraph>
+              <div className="line-clamp-3 text-foreground-muted">{template.command}</div>
             </Card>
           </div>
         ))}

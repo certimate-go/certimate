@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { EditorState, FlowLayoutDefault } from "@flowgram.ai/fixed-layout-editor";
 import { IconBrowserShare, IconBug, IconCheck, IconDots, IconDownload, IconSettings2, IconTransferOut } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { Alert, App, Button, Card, Divider, Dropdown, Empty, Skeleton, Table, type TableProps, Tooltip, Typography, theme } from "antd";
+import { Alert, App, Button, Card, Dropdown, Empty, Skeleton, Table, type TableProps, Tooltip, theme } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -17,6 +17,7 @@ import { useBrowserTheme } from "@/hooks";
 import { listByWorkflowRunId as listCertificatesByWorkflowRunId } from "@/repository/certificate";
 import { listByWorkflowRunId as listLogsByWorkflowRunId } from "@/repository/workflowLog";
 import { subscribe as subscribeWorkflowRun } from "@/repository/workflowRun";
+import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
 import WorkflowDesigner from "./designer/Designer";
@@ -92,19 +93,19 @@ const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProp
         />
       )}
 
-      <div className="mt-8">
-        <Typography.Title level={5}>{t("workflow_run.process")}</Typography.Title>
+      <div className="mt-6">
+        <h3 className="text-base">{t("workflow_run.process")}</h3>
         <WorkflowRunProcess runData={mergedData} />
       </div>
 
-      <div className="mt-8">
-        <Typography.Title level={5}>{t("workflow_run.logs")}</Typography.Title>
+      <div className="mt-6">
+        <h3 className="text-base">{t("workflow_run.logs")}</h3>
         <WorkflowRunLogs runData={mergedData} />
       </div>
 
       <Show when={mergedData.outputs && mergedData.outputs.length > 0}>
-        <div className="mt-8">
-          <Typography.Title level={5}>{t("workflow_run.artifacts")}</Typography.Title>
+        <div className="mt-6">
+          <h3 className="text-base">{t("workflow_run.artifacts")}</h3>
           <WorkflowRunArtifacts runData={mergedData} />
         </div>
       </Show>
@@ -240,49 +241,54 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
   };
 
   return (
-    <Card className="bg-stone-950 text-stone-200">
-      <div className="flex items-center gap-2">
-        <div className="grow overflow-hidden">
-          <WorkflowStatus value={runStatus} />
+    <Card
+      className="bg-stone-950 text-stone-200"
+      styles={{
+        header: { padding: "1rem 1.25rem" },
+        body: { padding: "1.25rem 1rem 0.75rem 1rem" },
+      }}
+      title={
+        <div className="flex items-center gap-2">
+          <div className="grow overflow-hidden">
+            <WorkflowStatus value={runStatus} />
+          </div>
+          <div>
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: "show-timestamp",
+                    label: t("workflow_run.logs.menu.show_timestamps"),
+                    icon: <IconCheck className={showTimestamp ? "visible" : "invisible"} size="1.25em" />,
+                    onClick: () => setShowTimestamp(!showTimestamp),
+                  },
+                  {
+                    key: "show-whitespace",
+                    label: t("workflow_run.logs.menu.show_whitespaces"),
+                    icon: <IconCheck className={showWhitespace ? "visible" : "invisible"} size="1.25em" />,
+                    onClick: () => setShowWhitespace(!showWhitespace),
+                  },
+                  {
+                    type: "divider",
+                  },
+                  {
+                    key: "download-logs",
+                    label: t("workflow_run.logs.menu.download_logs"),
+                    icon: <IconDownload size="1.25em" />,
+                    onClick: handleDownloadClick,
+                  },
+                ],
+              }}
+              trigger={["click"]}
+            >
+              <Button color="primary" icon={<IconSettings2 size="1.25em" />} ghost={browserTheme === "light"} />
+            </Dropdown>
+          </div>
         </div>
-        <div>
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: "show-timestamp",
-                  label: t("workflow_run.logs.menu.show_timestamps"),
-                  icon: <IconCheck className={showTimestamp ? "visible" : "invisible"} size="1.25em" />,
-                  onClick: () => setShowTimestamp(!showTimestamp),
-                },
-                {
-                  key: "show-whitespace",
-                  label: t("workflow_run.logs.menu.show_whitespaces"),
-                  icon: <IconCheck className={showWhitespace ? "visible" : "invisible"} size="1.25em" />,
-                  onClick: () => setShowWhitespace(!showWhitespace),
-                },
-                {
-                  type: "divider",
-                },
-                {
-                  key: "download-logs",
-                  label: t("workflow_run.logs.menu.download_logs"),
-                  icon: <IconDownload size="1.25em" />,
-                  onClick: handleDownloadClick,
-                },
-              ],
-            }}
-            trigger={["click"]}
-          >
-            <Button color="primary" icon={<IconSettings2 size="1.25em" />} ghost={browserTheme === "light"} />
-          </Dropdown>
-        </div>
-      </div>
-
-      <Divider className="my-4 bg-stone-800" />
-
+      }
+    >
       <div className="min-h-8">
-        <Show when={!loading || listData.length > 0} fallback={<Skeleton />}>
+        <Show when={!loading || listData.length > 0} fallback={<Skeleton active />}>
           <LogsViewer
             ref={logsViewerRef}
             items={listData.map((group) => {
@@ -346,10 +352,8 @@ const WorkflowRunArtifacts = ({ runData }: { runData: WorkflowRunModel }) => {
       title: t("workflow_run.artifacts.props.name"),
       render: (_, record) => {
         return (
-          <div className="max-w-full truncate">
-            <Typography.Text delete={!!record.deleted} ellipsis>
-              {record.subjectAltNames}
-            </Typography.Text>
+          <div className="max-w-full">
+            <div className={mergeCls("truncate", { "line-through": !!record.deleted })}>{record.subjectAltNames}</div>
           </div>
         );
       },

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useMount, useRequest } from "ahooks";
-import { App, Avatar, Button, Dropdown, Input, Skeleton, Table, type TableProps, Tabs, Typography, theme } from "antd";
+import { App, Avatar, Button, Dropdown, Input, Table, type TableProps, Tabs, theme } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
@@ -74,11 +74,9 @@ const AccessList = () => {
         return (
           <div className="flex max-w-full items-center gap-4 overflow-hidden">
             <Avatar shape="square" size={28} src={provider?.icon} />
-            <div className="flex max-w-full flex-col gap-1 truncate">
-              <Typography.Text ellipsis>{record.name || "\u00A0"}</Typography.Text>
-              <Typography.Text ellipsis type="secondary">
-                {t(provider?.name ?? record.provider)}
-              </Typography.Text>
+            <div className="flex max-w-full flex-col gap-1">
+              <div className="truncate">{record.name || "\u00A0"}</div>
+              <div className="truncate text-foreground-muted">{t(provider?.name ?? record.provider)}</div>
             </div>
           </div>
         );
@@ -298,11 +296,11 @@ const AccessList = () => {
 
   const handleRecordDeleteClick = async (access: AccessModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("access.actions.delete.modal.title", { name: access.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("access.actions.delete.modal.content") }} />,
+      title: <div className="text-error">{t("access.actions.delete.modal.title", { name: access.name })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("access.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -327,11 +325,11 @@ const AccessList = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("access.actions.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("access.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <div className="text-error">{t("access.actions.batch_delete.modal.title")}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("access.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -372,7 +370,7 @@ const AccessList = () => {
           <div className="flex-1">
             <Input.Search
               classNames={{
-                input: "!text-sm !placeholder:text-sm",
+                input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
               defaultValue={filters["keyword"] as string}
@@ -413,9 +411,7 @@ const AccessList = () => {
             dataSource={tableData}
             loading={loading}
             locale={{
-              emptyText: loading ? (
-                <Skeleton />
-              ) : (
+              emptyText: (
                 <Empty
                   className="py-24"
                   title={loadError ? t("common.text.nodata_failed") : t("access.text.nodata")}

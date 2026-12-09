@@ -1,6 +1,6 @@
 import { startTransition, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconChevronDown, IconX } from "@tabler/icons-react";
+import { IconChevronDown } from "@tabler/icons-react";
 import { useControllableValue, useGetState } from "ahooks";
 import { App, Button, Drawer, Dropdown, Flex, Form, Space } from "antd";
 
@@ -183,11 +183,10 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus
-        closeIcon={false}
         destroyOnHidden
         footer={
-          fieldProvider ? (
-            <Flex className="px-2">
+          !!fieldProvider && (
+            <Flex align="center" justify="end" gap="small">
               {usage === "notification" ? (
                 <Button
                   className="max-sm:invisible"
@@ -202,7 +201,7 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
                   {t("access.actions.test_conn.button")}
                 </Button>
               ) : null}
-              <Flex className="ml-auto" gap="small">
+              <Flex className="flex-1" align="center" justify="end" gap="small">
                 <Button disabled={isTesting} onClick={handleCancelClick}>
                   {t("common.button.cancel")}
                 </Button>
@@ -230,28 +229,15 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
                 </Space.Compact>
               </Flex>
             </Flex>
-          ) : (
-            false
           )
         }
         loading={loading}
-        maskClosable={!formPending}
         open={open}
         size="large"
         title={
-          <Flex align="center" justify="space-between" gap="small">
-            <div className="flex-1 truncate">
-              {mode === "modify" && !!data?.id ? t("access.actions.modify.modal.title") + ` #${data.id}` : t(`access.actions.${mode}.modal.title`)}
-            </div>
-            <Button
-              className="ant-drawer-close"
-              style={{ marginInline: 0 }}
-              icon={<IconX size="1.25em" />}
-              size="small"
-              type="text"
-              onClick={handleCancelClick}
-            />
-          </Flex>
+          <div className="flex-1 truncate">
+            {mode === "modify" && !!data?.id ? t("access.actions.modify.modal.title") + ` #${data.id}` : t(`access.actions.${mode}.modal.title`)}
+          </div>
         }
         onClose={handleCancelClick}
       >

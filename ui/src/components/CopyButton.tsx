@@ -17,7 +17,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, "children" | "default
  * @param {CopyButtonProps} props
  * @returns
  */
-const CopyButton = ({ className, style, showText = true, value, onCopied, ...props }: CopyButtonProps) => {
+const CopyButton = ({ className, style, classNames = {}, styles = {}, showText = true, value, onCopied, ...props }: CopyButtonProps) => {
   const { t } = useTranslation();
 
   const { message } = App.useApp();
@@ -50,10 +50,12 @@ const CopyButton = ({ className, style, showText = true, value, onCopied, ...pro
         aria-label={t("common.components.copybutton.button")}
         className={mergeCls("group/copybutton", className)}
         classNames={{
-          content: "transition-transform group-active/copybutton:scale-95",
-          icon: "transition-transform group-active/copybutton:scale-95",
+          ...classNames,
+          content: mergeCls("transition-transform group-active/copybutton:scale-95", "content" in classNames ? classNames.content : ""),
+          icon: mergeCls("transition-transform group-active/copybutton:scale-95", "icon" in classNames ? classNames.icon : ""),
         }}
         style={style}
+        styles={styles}
         {...props}
         icon={copied ? <IconCheck color="var(--color-success)" size="1.25em" /> : <IconCopy size="1.25em" />}
         iconPlacement="start"

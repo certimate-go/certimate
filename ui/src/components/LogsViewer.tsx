@@ -60,7 +60,7 @@ const LogsViewerLine = memo(
     return (
       <>
         <div className={mergeCls("flex gap-2 px-3 py-0.5 font-mono text-xs/relaxed", lv?.cn)} onClick={toggleOpen}>
-          {showTime && <span className="truncate whitespace-nowrap text-stone-200/80">{`[${datetime}]`}</span>}
+          {showTime && <span className="truncate text-stone-200/80">{`[${datetime}]`}</span>}
           {expandable ? (
             <details
               className={mergeCls("flex-1", showLineBreaks ? "whitespace-normal" : "whitespace-pre-wrap")}
@@ -78,7 +78,7 @@ const LogsViewerLine = memo(
         {open &&
           Object.entries(line.data ?? {}).map(([key, value]) => (
             <div key={key} className={mergeCls("relative flex gap-2 px-2 py-0.5 font-mono text-xs/relaxed border-warning/20 border-s-2 ms-3", lv?.cn, lv?.cn2)}>
-              {showTime && <span className="invisible truncate whitespace-nowrap">{`[${datetime}]`}</span>}
+              {showTime && <span className="invisible truncate">{`[${datetime}]`}</span>}
               <span className={mergeCls("flex-1 break-all", showLineBreaks ? "whitespace-normal" : "whitespace-pre-wrap")}>
                 {`${key}: ${JSON.stringify(value)}`}
               </span>

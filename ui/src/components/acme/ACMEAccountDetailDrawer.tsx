@@ -41,7 +41,6 @@ const ACMEAccountDetailDrawer = ({ afterClose, afterDataUpdated, data, loading, 
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus
-        closable={{ placement: "end" }}
         destroyOnHidden
         open={open}
         loading={loading}
@@ -205,6 +204,11 @@ const ACMEAccountDetailDrawerContent = ({
             showCopy={privkeyVisible}
             suffix={
               <Button
+                className="group/secretbutton"
+                classNames={{
+                  content: "text-foreground-muted group-hover/secretbutton:text-foreground",
+                  icon: "text-foreground-muted group-hover/secretbutton:text-foreground",
+                }}
                 icon={privkeyVisible ? <IconEyeOff size="1.25em" /> : <IconEye size="1.25em" />}
                 loading={privkeyLoading}
                 size="small"
@@ -221,6 +225,10 @@ const ACMEAccountDetailDrawerContent = ({
 
       <PageSection.Card
         className="mt-6"
+        styles={{
+          header: { padding: "0.5rem 1rem" },
+          body: { padding: "1rem" },
+        }}
         status="error"
         title={
           <div className="flex items-center gap-2">

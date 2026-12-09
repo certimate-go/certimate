@@ -294,7 +294,7 @@ const WorkflowRunHistoryTable = ({ className, style }: { className?: string; sty
       render: (_, record) => {
         const workflow = record.expand?.workflowRef;
         return (
-          <div className="max-w-full truncate">
+          <div className="max-w-full">
             <Typography.Link
               ellipsis
               onClick={() => {

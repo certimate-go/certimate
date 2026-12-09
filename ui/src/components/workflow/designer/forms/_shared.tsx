@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { type FlowNodeEntity, useClientContext, useRefresh } from "@flowgram.ai/fixed-layout-editor";
 import { IconChevronDown, IconPlug, IconPlugOff, IconX } from "@tabler/icons-react";
 import { useControllableValue } from "ahooks";
-import { Anchor, type AnchorProps, App, Button, Drawer, Dropdown, Flex, type FormInstance, Space, Tooltip, Typography } from "antd";
+import { Anchor, type AnchorProps, App, Button, Drawer, Dropdown, Flex, type FormInstance, Space, Tooltip } from "antd";
 import { isEqual } from "radash";
 
 import Show from "@/components/Show";
@@ -75,7 +75,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
   const renderNodeIcon = () =>
     NodeIcon == null ? null : (
       <div
-        className="flex size-6 items-center justify-center rounded-xl bg-white text-primary shadow-md dark:bg-stone-200"
+        className="flex size-6 items-center justify-center rounded-xl bg-white text-primary shadow-md dark:bg-stone-50"
         style={{
           color: nodeRegistry?.meta?.iconColor,
           backgroundColor: nodeRegistry?.meta?.iconBgColor,
@@ -181,8 +181,8 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
       closeIcon={false}
       destroyOnHidden
       footer={
-        footer ? (
-          <Flex className="px-2" justify="end" gap="small">
+        !!footer && (
+          <Flex justify="end" gap="small">
             <Button onClick={handleCancelClick}>{t("common.button.cancel")}</Button>
             <Space.Compact>
               <Button loading={formPending} type="primary" onClick={handleOkClick}>
@@ -205,18 +205,18 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
               </Dropdown>
             </Space.Compact>
           </Flex>
-        ) : (
-          <></>
         )
       }
       forceRender={false}
       loading={loading}
-      maskClosable={!formPending}
+      mask={{
+        closable: !formPending,
+      }}
       open={open}
       size="large"
       title={
         <>
-          <Flex align="center" justify="space-between" gap="small">
+          <div className="flex items-center justify-between gap-2">
             <div>{renderNodeIcon()}</div>
             <div className="flex-1 truncate">{node?.toJSON()?.data?.name}</div>
             <Show when={!!node && !nodeRegistry?.meta?.isStart && !nodeRegistry?.meta?.isNodeEnd}>
@@ -235,13 +235,11 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
               </Tooltip>
             </Show>
             <Button className="ant-drawer-close" style={{ marginInline: 0 }} icon={<IconX size="1.25em" />} size="small" type="text" onClick={handleClose} />
-          </Flex>
+          </div>
 
-          <div className="mt-3 truncate text-sm font-normal">
-            <Typography.Text className="text-xs" type="secondary">
-              <span>{t("workflow.detail.design.drawer.node_id.label")}</span>
-              <span>{node?.id}</span>
-            </Typography.Text>
+          <div className="mt-3 truncate text-xs font-normal text-foreground-muted">
+            <span>{t("workflow.detail.design.drawer.node_id.label")}</span>
+            <span>{node?.id}</span>
           </div>
 
           <Show when={!!anchor}>

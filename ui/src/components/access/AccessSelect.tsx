@@ -1,5 +1,5 @@
 import { useMount } from "ahooks";
-import { Avatar, Select, type SelectProps, Typography, theme } from "antd";
+import { Avatar, Select, type SelectProps, theme } from "antd";
 
 import { type AccessModel } from "@/domain/access";
 import { getAccessProvider } from "@/domain/provider";
@@ -35,18 +35,18 @@ const AccessSelect = ({ onFilter, ...props }: AccessTypeSelectProps) => {
     const access = accesses.find((e) => e.id === key);
     if (!access) {
       return (
-        <div className="flex items-center gap-2 truncate overflow-hidden">
+        <div className="flex items-center gap-2 overflow-hidden">
           <Avatar shape="square" size="small" />
-          <Typography.Text ellipsis>{key}</Typography.Text>
+          <span className="truncate">{key}</span>
         </div>
       );
     }
 
     const provider = getAccessProvider(access.provider);
     return (
-      <div className="flex items-center gap-2 truncate overflow-hidden">
+      <div className="flex items-center gap-2 overflow-hidden">
         <Avatar shape="square" src={provider?.icon} size="small" />
-        <Typography.Text ellipsis>{access.name}</Typography.Text>
+        <span className="truncate">{access.name}</span>
       </div>
     );
   };

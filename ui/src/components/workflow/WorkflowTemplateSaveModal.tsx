@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useControllableValue, useMount } from "ahooks";
-import { Alert, App, Button, Checkbox, Divider, Form, type FormInstance, Input, Modal, Select, Typography } from "antd";
+import { Alert, App, Button, Checkbox, Divider, Form, type FormInstance, Input, Modal, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
@@ -60,9 +60,7 @@ const WorkflowTemplateSaveModal = ({ afterClose, getGraph, initialTemplateId, mo
       destroyOnHidden
       footer={
         <div className="flex items-center justify-between gap-4">
-          <Typography.Text type="secondary" className="text-xs">
-            {t("workflow.template.save.text.footer_notice")}
-          </Typography.Text>
+          <div className="text-xs text-foreground-muted">{t("workflow.template.save.text.footer_notice")}</div>
           <div className="flex gap-2">
             <Button onClick={() => setOpen(false)}>{t("common.button.cancel")}</Button>
             <Button type="primary" onClick={() => formInst.submit()}>
@@ -345,9 +343,7 @@ const SaveModalContent = ({ formInst, getGraph, initialTemplateId, mode, onOpenC
             </Form.Item>
 
             <Divider className="mt-2 mb-1" size="small" titlePlacement="left">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow.template.save.section.apply_nodes")}
-              </Typography.Text>
+              <div className="text-xs font-normal text-foreground-muted">{t("workflow.template.save.section.apply_nodes")}</div>
             </Divider>
             {applyNodes.map((node) => (
               <ApplyNodeRow
@@ -357,11 +353,7 @@ const SaveModalContent = ({ formInst, getGraph, initialTemplateId, mode, onOpenC
                 onToggle={(checked) => toggleApplyNode(node.id, checked)}
               />
             ))}
-            {applyNodes.length === 0 && (
-              <Typography.Text type="secondary" className="text-xs">
-                {t("workflow.template.save.text.no_apply_nodes")}
-              </Typography.Text>
-            )}
+            {applyNodes.length === 0 && <div className="text-xs text-foreground-muted">{t("workflow.template.save.text.no_apply_nodes")}</div>}
 
             {bound.applyNodeIds.length > 0 && (
               <>
@@ -375,9 +367,7 @@ const SaveModalContent = ({ formInst, getGraph, initialTemplateId, mode, onOpenC
             )}
 
             <Divider className="mt-3 mb-1" size="small" titlePlacement="left">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow.template.save.section.deploy_nodes")}
-              </Typography.Text>
+              <div className="text-xs font-normal text-foreground-muted">{t("workflow.template.save.section.deploy_nodes")}</div>
             </Divider>
             {deployNodes.map((node) => (
               <DeployNodeRow
@@ -389,11 +379,7 @@ const SaveModalContent = ({ formInst, getGraph, initialTemplateId, mode, onOpenC
                 onToggle={(checked) => toggleDeployNode(node.id, node.data?.name ?? "", checked)}
               />
             ))}
-            {deployNodes.length === 0 && (
-              <Typography.Text type="secondary" className="text-xs">
-                {t("workflow.template.save.text.no_deploy_nodes")}
-              </Typography.Text>
-            )}
+            {deployNodes.length === 0 && <div className="text-xs text-foreground-muted">{t("workflow.template.save.text.no_deploy_nodes")}</div>}
           </div>
 
           <div className="rounded-xl border border-gray-200 p-3 dark:border-gray-700">
@@ -444,9 +430,7 @@ const ApplyNodeRow = ({ checked, node, onToggle }: NodeRowProps) => {
       <Checkbox checked={checked} onChange={(e) => onToggle(e.target.checked)}>
         <span className="text-sm">{node.data?.name || node.id}</span>
       </Checkbox>
-      <Typography.Text type="secondary" className="text-xs">
-        {t("workflow.template.save.text.expose_domains")}
-      </Typography.Text>
+      <div className="text-xs text-foreground-muted">{t("workflow.template.save.text.expose_domains")}</div>
     </div>
   );
 };

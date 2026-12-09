@@ -42,7 +42,7 @@ const Settings = () => {
           <Tabs
             className="-mt-2"
             classNames={{
-              header: "!px-[2px] !mb-0",
+              header: "px-[2px]! mb-0!",
             }}
             activeKey={menuKey}
             items={menus.map(([key, label, icon]) => ({

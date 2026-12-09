@@ -1,6 +1,6 @@
 ﻿import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, Card, Divider, Empty, Input, type InputRef, Tooltip, Typography } from "antd";
+import { Avatar, Card, Divider, Empty, Input, type InputRef, Tooltip } from "antd";
 
 import Show from "@/components/Show";
 import { type NotificationProvider, notificationProvidersMap } from "@/domain/provider";
@@ -53,7 +53,7 @@ const NotificationProviderPicker = forwardRef<NotificationProviderPickerInstance
                 <div className="flex-1 overflow-hidden">
                   <div className="line-clamp-2 max-w-full">
                     <Tooltip title={t(provider.name)} mouseEnterDelay={1}>
-                      <Typography.Text>{t(provider.name) || "\u00A0"}</Typography.Text>
+                      <span>{t(provider.name) || "\u00A0"}</span>
                     </Tooltip>
                   </div>
                 </div>
@@ -96,9 +96,7 @@ const NotificationProviderPicker = forwardRef<NotificationProviderPickerInstance
 
           <Show when={showAvailability && dataSource.unavailable.length > 0}>
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("provider.text.unavailable_divider")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("provider.text.unavailable_divider")}</span>
             </Divider>
 
             <div

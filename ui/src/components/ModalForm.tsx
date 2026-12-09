@@ -47,11 +47,11 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
   className,
   style,
   children,
-  cancelButtonProps,
+  cancelButtonProps = {},
   cancelText,
   form,
-  modalProps,
-  okButtonProps,
+  modalProps = {},
+  okButtonProps = {},
   okText,
   title,
   trigger,
@@ -87,6 +87,15 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
 
   const mergedModalProps: ModalProps = {
     ...modalProps,
+    mask:
+      modalProps.mask === false
+        ? false
+        : modalProps.mask === true || modalProps.mask == null
+          ? { closable: !formPending }
+          : {
+              ...modalProps.mask,
+              closable: modalProps.mask.closable ?? !formPending,
+            },
     afterClose: () => {
       if (!mergedFormProps.preserve) {
         formInst.resetFields();

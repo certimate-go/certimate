@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { IconDots, IconEdit, IconPlayerPlay, IconSearch, IconTrash } from "@tabler/icons-react";
 import { useMount } from "ahooks";
-import { App, Button, Card, Dropdown, Empty, Input, Modal, Spin, Tag, Typography } from "antd";
+import { App, Button, Card, Dropdown, Empty, Input, Modal, Spin, Tag } from "antd";
 import { ClientResponseError } from "pocketbase";
 
 import { getWorkflowTemplate, listWorkflowTemplates, removeWorkflowTemplate } from "@/api/workflowtemplates";
@@ -62,11 +62,11 @@ const PresetListWorkflowTemplates = () => {
 
   const handleDeleteClick = (template: WorkflowTemplateModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
+      title: <div className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -134,9 +134,7 @@ const PresetListWorkflowTemplates = () => {
                 <div className="flex items-start justify-between gap-2 overflow-hidden">
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium transition-colors group-hover/card:text-primary">{template.name}</div>
-                    <Typography.Paragraph className="my-1 min-h-8" type="secondary" ellipsis={{ rows: 2 }}>
-                      {template.description || " "}
-                    </Typography.Paragraph>
+                    <p className="my-1 min-h-8 text-foreground-muted">{template.description}</p>
                     <div className="flex items-center gap-1.5 text-xs text-gray-500">
                       {domainsCount > 0 && (
                         <Tag className="ms-0" color="default">
@@ -180,7 +178,7 @@ const PresetListWorkflowTemplates = () => {
                           {
                             key: "delete",
                             label: <span className="text-error">{t("preset.workflow.menu.delete")}</span>,
-                            icon: <IconTrash className="text-error" size="1.25em" />,
+                            icon: <IconTrash color="var(--color-error)" size="1.25em" />,
                             danger: true,
                             onClick: () => handleDeleteClick(template),
                           },
@@ -234,7 +232,7 @@ const WorkflowTemplatePreviewModal = ({ template, onOpenChange }: { template?: W
           <Tag className="ms-0" color="default">
             {node.type}
           </Tag>
-          <Typography.Text className="text-xs">{node.data?.name}</Typography.Text>
+          <div className="text-xs">{node.data?.name}</div>
         </div>
         {(node.blocks?.length ?? 0) > 0 && renderNodes(node.blocks!, depth + 1)}
       </div>
@@ -257,25 +255,19 @@ const WorkflowTemplatePreviewModal = ({ template, onOpenChange }: { template?: W
     >
       {template && (
         <div className="pt-2">
-          <Typography.Title className="mt-0!" level={5}>
-            {t("preset.workflow.preview.params")}
-          </Typography.Title>
-          {params.length === 0 && <Typography.Text type="secondary">{t("preset.workflow.preview.no_params")}</Typography.Text>}
+          <div className="font-semibold">{t("preset.workflow.preview.params")}</div>
+          {params.length === 0 && <div className="text-foreground-muted">{t("preset.workflow.preview.no_params")}</div>}
           {params.map((param) => (
-            <div key={param.id} className="mb-1 flex items-baseline gap-2">
+            <div key={param.id} className="mb-1 flex gap-2">
               <Tag color="default">
                 {param.kind === WORKFLOW_TEMPLATE_PARAM_KINDS.DOMAINS ? t("workflow.template.apply.tag.domains") : t("workflow.template.apply.tag.deployment")}
               </Tag>
               <span className="text-sm">{param.title}</span>
-              {param.description && (
-                <Typography.Text className="text-xs" type="secondary">
-                  {param.description}
-                </Typography.Text>
-              )}
+              {param.description && <span className="text-xs text-foreground-muted">{param.description}</span>}
             </div>
           ))}
 
-          <Typography.Title level={5}>{t("preset.workflow.preview.graph")}</Typography.Title>
+          <div className="font-semibold">{t("preset.workflow.preview.graph")}</div>
           <div className="rounded-xl border border-gray-200 p-2 dark:border-gray-700">{renderNodes(template.graph?.nodes)}</div>
         </div>
       )}

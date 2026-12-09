@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate /*, useSearchParams*/ } from "react-router-dom";
 import { IconArrowRight, IconSquarePlus2, IconUpload } from "@tabler/icons-react";
 // import { useMount } from "ahooks";
-import { App, Button, Card, Spin /*, Tag*/, Typography } from "antd";
+import { App, Button, Card, Spin /*, Tag*/ } from "antd";
 // import { ClientResponseError } from "pocketbase";
 
 // import { getWorkflowTemplate, listWorkflowTemplates } from "@/api/workflowtemplates";
@@ -372,38 +372,30 @@ const WorkflowNew = () => {
         {/*
           // TODO: 暂时隐藏工作流模板入口
         <div className="mt-8">
-          <h3 className="text-base">{t("workflow.new.custom_templates.title")}</h3>
-          <Typography.Text type="secondary">
-            <div className="mb-4">{t("workflow.new.custom_templates.subtitle")}</div>
-          </Typography.Text>
-
-          <div>
-            <Show
-              when={(customTemplates?.length ?? 0) > 0}
-              fallback={
-                <Card className="size-full" styles={{ body: { padding: "1rem" } }} variant="borderless">
-                  <Typography.Text type="secondary">
-                    {t("workflow.new.custom_templates.empty")}
-                    <Button className="ms-2 p-0" size="small" type="link" onClick={() => navigate("/presets?usage=workflow")}>
-                      {t("workflow.new.custom_templates.manage")}
-                    </Button>
-                  </Typography.Text>
-                </Card>
-              }
-            >
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                {customTemplates?.map((tpl) => renderCustomTemplateCard(tpl))}
-              </div>
-            </Show>
-          </div>
+          <h2 className="text-base">{t("workflow.new.custom_templates.title")}</h2>
+          <p className="text-sm text-foreground-muted">{t("workflow.new.custom_templates.subtitle")}</p>
+          <Show
+            when={(customTemplates?.length ?? 0) > 0}
+            fallback={
+              <Card className="size-full" styles={{ body: { padding: "1rem" } }} variant="borderless">
+                <div className="text-foreground-muted">
+                  {t("workflow.new.custom_templates.empty")}
+                  <Button className="ms-2 p-0" size="small" type="link" onClick={() => navigate("/presets?usage=workflow")}>
+                    {t("workflow.new.custom_templates.manage")}
+                  </Button>
+                </div>
+              </Card>
+            }
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              {customTemplates?.map((tpl) => renderCustomTemplateCard(tpl))}
+            </div>
+          </Show>
         </div> */}
 
         <div className="mt-6">
-          <h3 className="text-base">{t("workflow.new.templates.title")}</h3>
-          <Typography.Text type="secondary">
-            <div className="mb-4">{t("workflow.new.templates.subtitle")}</div>
-          </Typography.Text>
-
+          <h2 className="text-base">{t("workflow.new.templates.title")}</h2>
+          <p className="text-sm text-foreground-muted">{t("workflow.new.templates.subtitle")}</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {templates.map((template) => renderTemplateCard(template))}
           </div>

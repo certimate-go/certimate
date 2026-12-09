@@ -97,7 +97,7 @@ const SortButton = ({ className, style, children, options = [], showDirection = 
             key: "asc",
             label: (
               <div className="flex items-center gap-2">
-                <IconSortAscending className="text-foreground/70" size="1.25em" />
+                <IconSortAscending size="1.25em" />
                 <span>{t("common.components.sortbutton.direction.asc") || "Ascending"}</span>
               </div>
             ),
@@ -108,7 +108,7 @@ const SortButton = ({ className, style, children, options = [], showDirection = 
             key: "desc",
             label: (
               <div className="flex items-center gap-2">
-                <IconSortDescending className="text-foreground/70" size="1.25em" />
+                <IconSortDescending size="1.25em" />
                 <span>{t("common.components.sortbutton.direction.desc") || "Descending"}</span>
               </div>
             ),

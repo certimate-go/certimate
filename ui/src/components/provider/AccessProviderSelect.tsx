@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { Avatar, Select, Tag, Typography, theme } from "antd";
+import { Avatar, Select, Tag, theme } from "antd";
 
 import Show from "@/components/Show";
 import { ACCESS_USAGES, type AccessProvider, type AccessUsageType, accessProvidersMap, getAccessProvider } from "@/domain/provider";
 import { useCatalogProviders } from "@/stores/pluginCatalog";
+import { mergeCls } from "@/utils/css";
 import { matchSearchOption } from "@/utils/search";
 
 import { type SharedSelectProps } from "./_shared";
@@ -45,12 +46,10 @@ const AccessProviderSelect = ({ showOptionTags, onFilter, ...props }: AccessProv
     const provider = providers.find((provider) => provider.type === key) ?? getAccessProvider(key);
     return (
       <div className="flex max-w-full items-center justify-between gap-4 overflow-hidden">
-        <div className="flex items-center gap-2 truncate overflow-hidden">
+        <div className="flex items-center gap-2 overflow-hidden">
           <Avatar shape="square" src={provider?.icon} size="small" />
-          <Typography.Text className="flex-1 truncate overflow-hidden" type={provider?.builtin ? "secondary" : void 0} ellipsis>
-            {t(provider?.name ?? key)}
-          </Typography.Text>
-          {!provider && <Typography.Text type="secondary">{t("plugin.market.status.not_installed")}</Typography.Text>}
+          <span className={mergeCls("flex-1 truncated", { ["text-foreground-muted"]: provider?.builtin })}>{t(provider?.name ?? key)}</span>
+          {!provider && <span className="text-foreground-muted">{t("plugin.market.status.not_installed")}</span>}
         </div>
         <div className="flex origin-right scale-80 items-center justify-center gap-1 whitespace-nowrap">
           <Show when={showOptionTagForBuiltin && provider?.builtin}>

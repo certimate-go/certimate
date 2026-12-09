@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconHierarchy3, IconPlayerPlay, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useControllableValue, useMount, useRequest } from "ahooks";
-import { App, Button, Dropdown, Form, Input, Segmented, Skeleton, Switch, Table, type TableProps, Typography, theme } from "antd";
+import { App, Button, Dropdown, Form, Input, Segmented, Skeleton, Switch, Table, type TableProps, theme } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
@@ -68,13 +68,9 @@ const WorkflowList = () => {
       sorter: true,
       sortOrder: sorter.columnKey === "name" ? sorter.order : void 0,
       render: (_, record) => (
-        <div className="flex max-w-full flex-col gap-1 truncate">
-          <Typography.Text ellipsis>{record.name || "\u00A0"}</Typography.Text>
-          {record.description && (
-            <Typography.Text ellipsis type="secondary">
-              {record.description}
-            </Typography.Text>
-          )}
+        <div className="flex max-w-full flex-col gap-1">
+          <div className="truncate">{record.name || "\u00A0"}</div>
+          {record.description && <div className="truncate text-foreground-muted">{record.description}</div>}
         </div>
       ),
     },
@@ -87,7 +83,7 @@ const WorkflowList = () => {
           return <Skeleton.Input active size="small" />;
         }
         if (record.hasContent && certificateExpirationsError) {
-          return <Typography.Text type="warning">{t("workflow.props.certificate_expiry.load_error")}</Typography.Text>;
+          return <div className="text-warning">{t("workflow.props.certificate_expiry.load_error")}</div>;
         }
         return (
           <WorkflowCertificateExpirations
@@ -106,12 +102,12 @@ const WorkflowList = () => {
         if (!trigger) {
           return "-";
         } else if (trigger === WORKFLOW_TRIGGERS.MANUAL) {
-          return <Typography.Text>{t("workflow.props.trigger.manual")}</Typography.Text>;
+          return <div>{t("workflow.props.trigger.manual")}</div>;
         } else if (trigger === WORKFLOW_TRIGGERS.SCHEDULED) {
           return (
             <div className="flex max-w-full flex-col gap-1">
-              <Typography.Text>{t("workflow.props.trigger.scheduled")}</Typography.Text>
-              <Typography.Text type="secondary">{record.triggerCron || "\u00A0"}</Typography.Text>
+              <div>{t("workflow.props.trigger.scheduled")}</div>
+              <div className="truncate text-foreground-muted">{record.triggerCron || "\u00A0"}</div>
             </div>
           );
         }
@@ -418,11 +414,11 @@ const WorkflowList = () => {
 
   const handleRecordDeleteClick = (workflow: WorkflowModel) => {
     modal.confirm({
-      title: <span className="text-error">{t("workflow.actions.delete.modal.title", { name: workflow.name })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow.actions.delete.modal.content") }} />,
+      title: <div className="text-error">{t("workflow.actions.delete.modal.title", { name: workflow.name })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -449,11 +445,11 @@ const WorkflowList = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("workflow.actions.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("workflow.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <div className="text-error">{t("workflow.actions.batch_delete.modal.title")}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -529,7 +525,7 @@ const WorkflowList = () => {
           <div className="w-full sm:w-auto sm:flex-1">
             <Input.Search
               classNames={{
-                input: "!text-sm !placeholder:text-sm",
+                input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
               defaultValue={filters["keyword"] as string}
@@ -546,9 +542,7 @@ const WorkflowList = () => {
             dataSource={tableData}
             loading={loading}
             locale={{
-              emptyText: loading ? (
-                <Skeleton />
-              ) : (
+              emptyText: (
                 <Empty
                   className="py-24"
                   title={loadError ? t("common.text.nodata_failed") : t("workflow.text.nodata")}

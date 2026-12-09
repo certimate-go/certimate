@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { getI18n, useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
 import { IconPlus } from "@tabler/icons-react";
-import { type AnchorProps, Button, Divider, Form, type FormInstance, Select, Switch, Typography, theme } from "antd";
+import { type AnchorProps, Button, Divider, Form, type FormInstance, Select, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
@@ -33,8 +33,6 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
   }
 
   const { i18n, t } = useTranslation();
-
-  const { token: themeToken } = theme.useToken();
 
   const { accesses } = useAccessesStore(useZustandShallowSelector("accesses"));
   const accessOptionFilter = (_: string, option: AccessModel) => {
@@ -145,11 +143,9 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
               <Select
                 optionRender={({ label, value }) => {
                   return (
-                    <div className="flex items-center justify-between gap-4 overflow-hidden">
+                    <div className="flex items-center justify-between gap-2 overflow-hidden">
                       <div className="flex-1 truncate">{label}</div>
-                      <div className="origin-right scale-90 font-mono text-xs" style={{ color: themeToken.colorTextSecondary }}>
-                        (NodeID: {value})
-                      </div>
+                      <div className="origin-right scale-90 font-mono text-xs text-foreground-muted">{`(NodeID: ${value})`}</div>
                     </div>
                   );
                 }}
@@ -161,9 +157,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
 
           <div id="deployment" data-anchor="deployment">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.deploy.form_anchor.deployment.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.deploy.form_anchor.deployment.title")}</span>
             </Divider>
 
             <Form.Item name="provider" label={t("workflow_node.deploy.form.provider.label")} rules={[formRule]}>
@@ -214,9 +208,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
 
           <div id="strategy" data-anchor="strategy">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.deploy.form_anchor.strategy.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.deploy.form_anchor.strategy.title")}</span>
             </Divider>
 
             <Form.Item label={t("workflow_node.deploy.form.skip_on_last_succeeded.label")}>

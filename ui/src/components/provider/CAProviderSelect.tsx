@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useControllableValue, useMount } from "ahooks";
-import { Avatar, Select, Typography, theme } from "antd";
+import { Avatar, Select, theme } from "antd";
 
 import { type CAProvider, caProvidersMap } from "@/domain/provider";
 import { useZustandShallowSelector } from "@/hooks";
@@ -75,24 +75,18 @@ const CAProviderSelect = ({ showAvailability, showDefault, onFilter, ...props }:
   const renderOption = (key: string) => {
     if (key === "") {
       return (
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex-1 truncate">
-            <Typography.Text ellipsis>{showAvailability ? t("provider.text.default_ca_in_group") : t("provider.text.default_ca")}</Typography.Text>
-          </div>
-          {defaultCAProvider && (
-            <Typography.Text className="text-xs" type="secondary" ellipsis>
-              {t(defaultCAProvider.name)}
-            </Typography.Text>
-          )}
+        <div className="flex items-center justify-between gap-2 overflow-hidden">
+          <span className="flex-1 truncate">{showAvailability ? t("provider.text.default_ca_in_group") : t("provider.text.default_ca")}</span>
+          {defaultCAProvider && <span className="truncate text-xs text-foreground-muted">{t(defaultCAProvider.name)}</span>}
         </div>
       );
     }
 
     const provider = caProvidersMap.get(key);
     return (
-      <div className="flex items-center gap-2 truncate overflow-hidden">
+      <div className="flex items-center gap-2 overflow-hidden">
         <Avatar shape="square" src={provider?.icon} size="small" />
-        <Typography.Text ellipsis>{t(provider?.name ?? "")}</Typography.Text>
+        <span className="flex-1 truncate">{t(provider?.name ?? key)}</span>
       </div>
     );
   };

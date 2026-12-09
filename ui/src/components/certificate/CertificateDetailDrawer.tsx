@@ -33,7 +33,6 @@ const CertificateDetailDrawer = ({ afterClose, data, certificateId = data?.id, l
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus
-        closable={{ placement: "end" }}
         destroyOnHidden
         open={open}
         loading={loading}

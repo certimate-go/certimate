@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router-dom";
 import { IconReload, IconServerOff } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { Button, Card, Spin, Typography, theme } from "antd";
+import { Button, Card, Spin, theme } from "antd";
 
 import { getStatus as getInstallerStatus } from "@/api/installer";
 import { AuthBackdrop, AuthFooter } from "@/pages/AuthLayout";
@@ -67,18 +67,12 @@ const InstallerGuard = ({ children }: InstallerGuardProps) => {
             <div className="px-4 py-8">
               <div className="mb-8 text-center" role="alert">
                 <div className="mb-6 flex justify-center">
-                  <div className="flex size-16 items-center justify-center rounded-full" style={{ backgroundColor: themeToken.colorErrorBg }}>
-                    <IconServerOff size={28} stroke="1.5" style={{ color: themeToken.colorError }} />
+                  <div className="flex size-16 items-center justify-center rounded-full text-error" style={{ backgroundColor: themeToken.colorErrorBg }}>
+                    <IconServerOff size={28} stroke="1.5" />
                   </div>
                 </div>
-                <Typography.Title className="mb-2" level={4}>
-                  {t("installer.guard.title")}
-                </Typography.Title>
-                {error != null && (
-                  <div className="mt-2 text-xs">
-                    <Typography.Text type="secondary">{unwrapErrMsg(error)}</Typography.Text>
-                  </div>
-                )}
+                <div className="mb-2 text-xl">{t("installer.guard.title")}</div>
+                {error != null && <p className="text-foreground-muted">{unwrapErrMsg(error)}</p>}
               </div>
               <Button block icon={<IconReload size="1.25em" />} loading={loading} size="large" type="primary" onClick={handleClickReload}>
                 {t("common.button.reload")}

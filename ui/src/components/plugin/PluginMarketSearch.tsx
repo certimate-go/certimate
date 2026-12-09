@@ -109,7 +109,7 @@ const PluginMarketSearch = ({ draft, filters: { status, capability, source, loca
     >
       <Input.Search
         allowClear
-        classNames={{ input: "!text-sm !placeholder:text-sm" }}
+        classNames={{ input: "text-sm! placeholder:text-sm!" }}
         aria-label={t("plugin.market.action.search_placeholder")}
         placeholder={t("plugin.market.action.search_placeholder")}
         size="large"

@@ -101,7 +101,7 @@ const AccessNew = () => {
         <Show when={!fieldProvider}>
           <Alert
             type="info"
-            message={t("plugin.market.nudge")}
+            title={t("plugin.market.nudge")}
             action={
               <Button size="small" onClick={() => navigate("/plugins")}>
                 {t("plugin.market.browse")}

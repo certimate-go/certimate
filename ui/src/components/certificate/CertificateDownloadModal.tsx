@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { useControllableValue } from "ahooks";
-import { App, Button, Divider, Form, Input, Modal, Select, Table, type TableProps } from "antd";
+import { App, Button, Divider, Form, Input, Modal, Select, Space, Table, type TableProps } from "antd";
 
 import { download as downloadCertificate } from "@/api/certificates";
 import { CERTIFICATE_FORMATS, type CertificateFormatType, type CertificateModel } from "@/domain/certificate";
@@ -66,11 +66,10 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
       align: "end",
       width: 32,
       render: (_, record) => (
-        <div className="flex items-center justify-end">
+        <Space align="center" separator={<Divider orientation="vertical" />} size={4}>
           <Button color="primary" size="small" variant="link" onClick={() => handleDownloadClick(record.format)}>
             {t("common.button.download")}
           </Button>
-          <Divider orientation="vertical" />
           <Button
             color="primary"
             disabled={!record.advanced}
@@ -85,7 +84,7 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
           >
             {t("certificate.actions.download.modal.actions.advanced.button")}
           </Button>
-        </div>
+        </Space>
       ),
     },
   ];
@@ -181,7 +180,7 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
         afterClose={afterClose}
         closable
         destroyOnHidden
-        footer={null}
+        footer={false}
         open={open}
         title={t("certificate.actions.download.modal.title")}
         width="768px"

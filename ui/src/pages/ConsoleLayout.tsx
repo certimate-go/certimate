@@ -309,6 +309,7 @@ const SiderMenuDrawer = ({ trigger }: { trigger: React.ReactNode }) => {
       {triggerEl}
 
       <Drawer
+        autoFocus
         closable={false}
         destroyOnHidden
         open={siderOpen}

@@ -153,7 +153,7 @@
     "crons": {
       "title": "CRON jobs",
       "props": {
-        "next_trigger_time": "Expected next execution time: "
+        "next_trigger_time.value": "Expected next triggered at {{datetime}}"
       }
     },
     "workflow_dispatcher": {

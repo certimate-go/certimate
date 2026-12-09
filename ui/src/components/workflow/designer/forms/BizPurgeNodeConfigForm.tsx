@@ -2,7 +2,7 @@
 import { getI18n, useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
 import { IconPlus } from "@tabler/icons-react";
-import { type AnchorProps, Button, Divider, Form, type FormInstance, InputNumber, Typography } from "antd";
+import { type AnchorProps, Button, Divider, Form, type FormInstance, InputNumber } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
@@ -157,9 +157,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
 
           <div id="purging" data-anchor="purging">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.purge.form_anchor.purging.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.purge.form_anchor.purging.title")}</span>
             </Divider>
 
             <Form.Item
@@ -214,9 +212,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
 
           <div id="strategy" data-anchor="strategy">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.purge.form_anchor.strategy.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.purge.form_anchor.strategy.title")}</span>
             </Divider>
 
             <Form.Item label={t("workflow_node.purge.form.expired_days.label")}>

@@ -19,7 +19,7 @@ import { matchSearchOption } from "@/utils/search";
 export interface ACMEAccountNewDrawerProps {
   afterClose?: () => void;
   afterDataCreated?: (data: ACMEAccountModel) => void;
-  data?: Nullish<ACMEAccountModel>;
+  data?: Nullish<MaybeModelRecord<ACMEAccountModel>>;
   loading?: boolean;
   open?: boolean;
   trigger?: React.ReactNode;
@@ -108,12 +108,10 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus
-        closable={{ placement: "end" }}
         destroyOnHidden
-
         footer={
           !loading && (
-            <Flex className="mx-2" align="center" justify="end" gap="small">
+            <Flex align="center" justify="end" gap="small">
               <Button disabled={formPending} onClick={handleCancelClick}>
                 {t("common.button.cancel")}
               </Button>

@@ -40,7 +40,7 @@ const WorkflowGraphExportModal = ({ afterClose, data, loading, trigger, ...props
         afterClose={afterClose}
         closable
         destroyOnHidden
-        footer={null}
+        footer={false}
         loading={loading}
         open={open}
         title={t("workflow.detail.design.actions.export.modal.title")}

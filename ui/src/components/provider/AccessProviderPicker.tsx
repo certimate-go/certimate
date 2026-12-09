@@ -1,6 +1,6 @@
 ﻿import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, Card, Empty, Input, type InputRef, Tag, Typography } from "antd";
+import { Avatar, Card, Empty, Input, type InputRef, Tag } from "antd";
 
 import Show from "@/components/Show";
 import { ACCESS_USAGES, type AccessProvider, type AccessUsageType, accessProvidersMap } from "@/domain/provider";
@@ -59,7 +59,7 @@ const AccessProviderPicker = forwardRef<AccessProviderPickerInstance, AccessProv
             <div className="flex size-full flex-col">
               <div className="flex flex-1 justify-between gap-3">
                 <div className="flex-1">
-                  <Typography.Text type={provider.builtin ? "secondary" : void 0}>{t(provider.name) || "\u00A0"}</Typography.Text>
+                  <span className={mergeCls({ ["text-foreground-muted"]: provider.builtin })}>{t(provider.name) || "\u00A0"}</span>
                 </div>
                 <div className="transition-all group-hover/provider:scale-110">
                   <Avatar className="bg-stone-50" icon={<img src={provider.icon} />} shape="square" size={28} />

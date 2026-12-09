@@ -20,9 +20,45 @@ import { useBrowserTheme } from "@/hooks";
 import { useAntdLocale, useDayjsLocale, useZodLocale } from "@/i18n";
 import { router } from "@/routers";
 
-const antdThemesMap: Record<string, ThemeConfig> = {
+type ThemeType = "light" | "dark";
+type ThemeConfigs = ThemeConfig;
+type ThemeColors = {
+  background: string;
+  foreground: string;
+  foregroundMuted: string;
+  primary: string;
+  info: string;
+  success: string;
+  warning: string;
+  error: string;
+};
+
+const antdThemesMap: Record<ThemeType, ThemeConfigs> = {
   ["light"]: { algorithm: theme.defaultAlgorithm },
   ["dark"]: { algorithm: theme.darkAlgorithm },
+};
+
+const antdColorsMap: Record<ThemeType, ThemeColors> = {
+  ["light"]: {
+    background: "#f9f9f9",
+    foreground: "#000000eb",
+    foregroundMuted: "#00000085",
+    primary: "#ea580c",
+    info: "#2563eb",
+    success: "#059669",
+    warning: "#d97706",
+    error: "#dc2626",
+  },
+  ["dark"]: {
+    background: "#0d0d0d",
+    foreground: "#fffffff2",
+    foregroundMuted: "#ffffff85",
+    primary: "#f97316",
+    info: "#60a5fa",
+    success: "#34d399",
+    warning: "#fbbf24",
+    error: "#f04848",
+  },
 };
 
 const RootApp = () => {
@@ -48,15 +84,18 @@ const RootApp = () => {
         ...antdTheme,
         token: {
           /* @see global.css, YOU MUST MODIFY BOTH DEFINITIONS AT THE SAME TIME! */
-          colorBgBase: browserTheme === "dark" ? "#0d0d0d" : "#f9f9f9",
-          colorTextBase: browserTheme === "dark" ? "#fffffff2" : "#000000eb",
-          colorPrimary: browserTheme === "dark" ? "#f97316" : "#ea580c",
-          colorLink: browserTheme === "dark" ? "#f97316" : "#ea580c",
-          colorInfo: browserTheme === "dark" ? "#60a5fa" : "#2563eb",
-          colorSuccess: browserTheme === "dark" ? "#34d399" : "#059669",
-          colorWarning: browserTheme === "dark" ? "#fbbf24" : "#d97706",
-          colorError: browserTheme === "dark" ? "#f04848" : "#dc2626",
+          colorBgBase: antdColorsMap[browserTheme].background,
+          colorTextBase: antdColorsMap[browserTheme].foreground,
+          colorTextSecondary: antdColorsMap[browserTheme].foregroundMuted,
+          colorTextDescription: antdColorsMap[browserTheme].foregroundMuted,
+          colorPrimary: antdColorsMap[browserTheme].primary,
+          colorLink: antdColorsMap[browserTheme].primary,
+          colorInfo: antdColorsMap[browserTheme].info,
+          colorSuccess: antdColorsMap[browserTheme].success,
+          colorWarning: antdColorsMap[browserTheme].warning,
+          colorError: antdColorsMap[browserTheme].error,
           borderRadius: 12,
+          fontSize: 14,
 
           /* @see https://tailwindcss.com/docs/responsive-design#overview */
           screenXS: 30 * 16,
@@ -111,7 +150,16 @@ const RootApp = () => {
         },
       }}
       drawer={{
+        styles: {
+          footer: {
+            paddingLeft: "1.5rem",
+            paddingRight: "1.5rem",
+          },
+        },
         closeIcon: <IconX size="1.25em" />,
+        closable: {
+          placement: "end",
+        },
       }}
       empty={{
         image: Empty.PRESENTED_IMAGE_SIMPLE,

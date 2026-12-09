@@ -1,7 +1,6 @@
 import { getI18n } from "react-i18next";
 import { FeedbackLevel, Field, FlowNodeBaseType, FlowNodeSplitType } from "@flowgram.ai/fixed-layout-editor";
 import { IconFilter, IconFilterFilled, IconSitemap } from "@tabler/icons-react";
-import { Typography } from "antd";
 
 import { type Expr, ExprType, defaultNodeConfigForBranchBlock, newNode } from "@/domain/workflow";
 
@@ -132,16 +131,16 @@ export const BranchBlockNodeRegistry: NodeRegistry = {
                 </div>
               </div>
               <div className="mt-1">
-                <div className="truncate">
+                <div className="truncate text-xs text-foreground-muted">
                   <Field<Expr> name="config.expression">
                     {({ field: { value } }) => (
-                      <Typography.Text className="text-xs" type="secondary">
+                      <>
                         {value == null
                           ? t("workflow_node.branch_block.state.no")
                           : value.type === ExprType.Logical && value.operator === "and"
                             ? t("workflow_node.branch_block.state.and")
                             : t("workflow_node.branch_block.state.or")}
-                      </Typography.Text>
+                      </>
                     )}
                   </Field>
                 </div>

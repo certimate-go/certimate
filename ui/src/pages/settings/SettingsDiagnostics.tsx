@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconReload } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { Button, Card, Divider, Empty, List, Pagination, Statistic, Tag, Tooltip, Typography } from "antd";
+import { Button, Card, Divider, Empty, Pagination, Spin, Statistic, Tag, Tooltip } from "antd";
 import dayjs from "dayjs";
 
 import { getStats as getWorkflowStats } from "@/api/workflows";
+import DataList from "@/components/DataList";
 import LogsViewer from "@/components/LogsViewer";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
@@ -60,6 +61,8 @@ const SettingsDiagnosticsLogs = () => {
   );
 
   const handleReloadClick = () => {
+    if (loading) return;
+
     setPage(1);
     refreshData();
   };
@@ -78,10 +81,8 @@ const SettingsDiagnosticsLogs = () => {
           <div className="relative">
             <Show>
               <Show.Case when={loading}>
-                <div className="absolute top-4 right-8">
-                  <Button className="pointer-none" loading>
-                    Loading ...
-                  </Button>
+                <div className="px-4 py-2">
+                  <Spin size="small" spinning />
                 </div>
               </Show.Case>
 
@@ -177,10 +178,15 @@ const SettingsDiagnosticsCrons = () => {
   );
 
   const handleReloadClick = () => {
+    if (loading) return;
+
+    setPage(1);
     refreshData();
   };
 
   const handlePaginationChange = (page: number, pageSize: number) => {
+    if (loading) return;
+
     setPage(page);
     setPageSize(pageSize);
   };
@@ -193,66 +199,35 @@ const SettingsDiagnosticsCrons = () => {
       >
         <div className="space-y-4">
           <div>
-            <List<CronJob>
-              bordered
-              dataSource={listData}
+            <DataList<CronJob>
+              empty={
+                <Empty description={loadError ? unwrapErrMsg(loadError) : t("common.text.nodata")}>
+                  {loadError && (
+                    <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
+                      {t("common.button.reload")}
+                    </Button>
+                  )}
+                </Empty>
+              }
+              items={listData}
               loading={loading}
-              locale={{
-                emptyText: (
-                  <Empty description={loadError ? unwrapErrMsg(loadError) : t("common.text.nodata")}>
-                    {loadError && (
-                      <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
-                        {t("common.button.reload")}
-                      </Button>
-                    )}
-                  </Empty>
-                ),
-              }}
-              rowKey={(record) => record.id}
-              renderItem={(record) => (
-                <List.Item>
-                  <Tooltip
-                    title={
-                      <>
-                        {t("settings.diagnostics.crons.props.next_trigger_time")}
-                        <br />
-                        {record.nextTriggerTime}
-                      </>
-                    }
-                    mouseEnterDelay={1}
-                    placement="topRight"
-                  >
-                    <div className="flex w-full items-center justify-between gap-4 overflow-hidden xl:hidden">
-                      <div className="flex-1 truncate">
-                        <Typography.Text>{record.id}</Typography.Text>
-                      </div>
-                      <div className="text-right">
-                        <Typography.Text type="secondary">{record.cron}</Typography.Text>
-                      </div>
-                    </div>
-                  </Tooltip>
-
-                  <div className="hidden w-full items-center justify-between gap-4 overflow-hidden xl:flex">
-                    <div className="flex-1 truncate">
-                      <Typography.Text>{record.id}</Typography.Text>
-                    </div>
-                    <div className="flex items-center justify-end">
-                      <Typography.Text type="secondary">{record.cron}</Typography.Text>
-                      <Divider orientation="vertical" />
-                      <Typography.Text type="secondary">
-                        {t("settings.diagnostics.crons.props.next_trigger_time")}
-                        {record.nextTriggerTime}
-                      </Typography.Text>
-                    </div>
+              rowKey="id"
+              renderItem={(item) => (
+                <div className="flex w-full flex-wrap justify-between gap-x-4 gap-y-1 overflow-hidden 2xl:flex-nowrap 2xl:items-center 2xl:gap-x-1">
+                  <div className="flex-1 truncate">{item.id}</div>
+                  <div className="text-foreground-muted">{item.cron}</div>
+                  <div className="hidden 2xl:inline-block">
+                    <Divider orientation="vertical" />
                   </div>
-                </List.Item>
+                  <div className="w-full truncate text-right text-foreground-muted 2xl:w-auto 2xl:text-left">
+                    {t("settings.diagnostics.crons.props.next_trigger_time.value", { datetime: item.nextTriggerTime })}
+                  </div>
+                </div>
               )}
             />
           </div>
           <Show when={page > 1 || listTotal > pageSize}>
-            <div className="flex justify-end">
-              <Pagination current={page} pageSize={pageSize} total={listTotal} onChange={handlePaginationChange} />
-            </div>
+            <Pagination className="justify-end" current={page} pageSize={pageSize} total={listTotal} onChange={handlePaginationChange} />
           </Show>
         </div>
       </PageSection.Card>

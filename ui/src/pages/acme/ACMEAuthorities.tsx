@@ -67,7 +67,7 @@ const ACMEAuthorities = () => {
                   description={unwrapErrMsg(null)}
                   icon={<IconRobot size={24} />}
                   extra={
-                    <Button className="text-foreground/70" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                    <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
                       {t("common.button.reload")}
                     </Button>
                   }
@@ -104,9 +104,7 @@ const InternalSettings = () => {
               <Collapse
                 key={provider.type}
                 styles={{
-                  root: {
-                    backgroundColor: themeToken.colorBgContainer,
-                  },
+                  root: { backgroundColor: themeToken.colorBgContainer },
                 }}
                 activeKey={activeKey ? [activeKey] : []}
                 items={[

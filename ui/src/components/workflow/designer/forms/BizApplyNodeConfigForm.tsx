@@ -20,7 +20,6 @@ import {
   Select,
   Space,
   Switch,
-  Typography,
 } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
@@ -391,9 +390,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
           <div id="challenge" data-anchor="challenge">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.apply.form_anchor.challenge.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.apply.form_anchor.challenge.title")}</span>
             </Divider>
 
             <Form.Item
@@ -502,9 +499,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
           <div id="certificate" data-anchor="certificate">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.apply.form_anchor.certificate.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.apply.form_anchor.certificate.title")}</span>
             </Divider>
 
             <Form.Item name="keySource" label={t("workflow_node.apply.form.key_source.label")} rules={[formRule]}>
@@ -690,9 +685,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
           <div id="advanced" data-anchor="advanced">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.apply.form_anchor.advanced.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.apply.form_anchor.advanced.title")}</span>
             </Divider>
 
             <Form.Item
@@ -811,9 +804,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
           <div id="strategy" data-anchor="strategy">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.apply.form_anchor.strategy.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.apply.form_anchor.strategy.title")}</span>
             </Divider>
 
             <Form.Item
@@ -891,19 +882,11 @@ const InternalIdentifierPicker = ({ disabled, onSelect }: { disabled?: boolean; 
             >
               <div className="flex items-center gap-2">
                 <div className="w-24 text-center">
-                  <Avatar
-                    style={{
-                      background: "var(--color-primary)",
-                    }}
-                    icon={option.icon}
-                    size={36}
-                  />
+                  <Avatar className="bg-primary" icon={option.icon} size={36} />
                   <div className="mt-2 truncate text-sm font-medium">{option.label}</div>
                 </div>
-                <div className="flex-1 text-sm">
-                  <Typography.Paragraph>
-                    <blockquote dangerouslySetInnerHTML={{ __html: option.description }}></blockquote>
-                  </Typography.Paragraph>
+                <div className="flex-1 text-sm text-foreground-muted">
+                  <blockquote dangerouslySetInnerHTML={{ __html: option.description }}></blockquote>
                 </div>
               </div>
               {value === option.value && <div className="absolute top-0 left-0 size-full bg-primary opacity-20"></div>}
@@ -938,7 +921,7 @@ const InternalEmailInput = ({ disabled, ...props }: { disabled?: boolean; value?
 
   const renderOptionLabel = (email: string, removable: boolean = false) => (
     <div className="flex items-center gap-2 overflow-hidden">
-      <span className="flex-1 truncate overflow-hidden">{email}</span>
+      <span className="flex-1 truncate">{email}</span>
       {removable && (
         <Button
           color="default"

@@ -177,11 +177,9 @@ const BranchBlockNodeConfigExprInputBox = forwardRef<BranchBlockNodeConfigExprIn
             ...form?.values,
           },
           label: (
-            <div className="flex items-center justify-between gap-4 overflow-hidden">
+            <div className="flex items-center justify-between gap-2 overflow-hidden">
               <div className="flex-1 truncate">{form?.getValueIn("name")}</div>
-              <div className="origin-right scale-90 font-mono text-xs" style={{ color: themeToken.colorTextSecondary }}>
-                (NodeID: {node.id})
-              </div>
+              <div className="origin-right scale-90 font-mono text-xs text-foreground-muted">{`(NodeID: ${node.id})`}</div>
             </div>
           ),
           options: Array<{ label: string; value: string }>(),

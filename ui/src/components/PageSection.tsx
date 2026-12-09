@@ -64,8 +64,8 @@ export const PageSectionCard = ({
   title,
 }: PageSectionCardProps) => {
   const STATUSES = {
-    error: { root: "border-error", header: "!border-b-error/50", title: "text-error" },
-    warning: { root: "border-warning", header: "!border-b-warning/50", title: "text-warning" },
+    error: { root: "border-error", header: "border-b-error/50!", title: "text-error" },
+    warning: { root: "border-warning", header: "border-b-warning/50!", title: "text-warning" },
   };
 
   return (
@@ -92,7 +92,7 @@ export const PageSectionCard = ({
           (title || description) && (
             <div className={mergeCls("mb-0 overflow-hidden", description ? "mt-4" : "mt-2")}>
               {title && <h3 className={mergeCls("truncate text-base font-semibold", STATUSES[status!]?.title)}>{title}</h3>}
-              {description && <p className="mt-1 mb-4 text-sm font-normal whitespace-normal text-foreground/70">{description}</p>}
+              {description && <p className="mt-1 mb-4 text-sm font-normal whitespace-normal text-foreground-muted">{description}</p>}
             </div>
           )
         }

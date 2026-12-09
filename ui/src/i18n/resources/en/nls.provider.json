@@ -2,8 +2,8 @@
   "$ns": "provider",
   "text": {
     "nodata": "No providers available",
-    "default_ca": "(Default) Follow global settings",
-    "default_ca_in_group": "Follow global settings",
+    "default_ca": "(Default) Follow system-wide settings",
+    "default_ca_in_group": "Follow system-wide settings",
     "default_group": "Default",
     "available_group": "Available (with added credentials)",
     "unavailable_group": "Unavailable (without added credentials)",

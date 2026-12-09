@@ -2,7 +2,7 @@
 import { getI18n, useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
 import { IconChevronDown, IconPlus } from "@tabler/icons-react";
-import { type AnchorProps, Button, Divider, Form, type FormInstance, Input, Switch, Typography } from "antd";
+import { type AnchorProps, Button, Divider, Form, type FormInstance, Input, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
@@ -145,9 +145,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
 
           <div id="channel" data-anchor="channel">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.notify.form_anchor.channel.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.notify.form_anchor.channel.title")}</span>
             </Divider>
 
             <Form.Item name="provider" label={t("workflow_node.notify.form.provider.label")} rules={[formRule]}>
@@ -199,9 +197,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
 
           <div id="strategy" data-anchor="strategy">
             <Divider size="small">
-              <Typography.Text className="text-xs font-normal" type="secondary">
-                {t("workflow_node.notify.form_anchor.strategy.title")}
-              </Typography.Text>
+              <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.notify.form_anchor.strategy.title")}</span>
             </Divider>
 
             <Form.Item label={t("workflow_node.notify.form.skip_on_all_prev_skipped.label")}>

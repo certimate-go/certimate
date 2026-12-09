@@ -17,7 +17,7 @@ const WorkflowCertificateExpirations = ({ workflowId, certificates, warningDays 
   const [firstCertificate] = certificates;
 
   if (!firstCertificate) {
-    return <Typography.Text type="secondary">—</Typography.Text>;
+    return <div className="text-foreground-muted">—</div>;
   }
 
   const now = dayjs();
@@ -38,7 +38,7 @@ const WorkflowCertificateExpirations = ({ workflowId, certificates, warningDays 
     <div className="flex flex-col items-start gap-0.5">
       <Link
         aria-label={`${t("workflow.props.certificate_expiry.view_certificates", { count: certificates.length })} (${expiryDate})`}
-        className="inline-flex items-center gap-1 whitespace-nowrap text-foreground/85 tabular-nums transition-colors hover:text-primary focus-visible:text-primary"
+        className="inline-flex items-center gap-1 whitespace-nowrap text-foreground/80 tabular-nums transition-colors hover:text-primary focus-visible:text-primary"
         to={`/certificates?${new URLSearchParams({ workflow: workflowId })}`}
         onClick={(event) => event.stopPropagation()}
       >
@@ -50,7 +50,7 @@ const WorkflowCertificateExpirations = ({ workflowId, certificates, warningDays 
           {status}
         </Typography.Text>
         {certificates.length > 1 && (
-          <span className="whitespace-nowrap text-foreground/60">
+          <span className="whitespace-nowrap text-foreground/80">
             <span aria-hidden="true" className="me-1.5">
               ·
             </span>

@@ -55,7 +55,7 @@ const WorkflowGraphImportModal = ({ afterClose, trigger, onCancel, onOk, ...prop
         closable
         destroyOnHidden
         footer={
-          <Flex className="px-2" justify="end" gap="small">
+          <Flex align="center" justify="end" gap="small">
             <Button onClick={handleCancelClick}>{t("common.button.cancel")}</Button>
             <Button type="primary" onClick={handleOkClick}>
               {t("workflow.detail.design.actions.import.modal.ok_button")}

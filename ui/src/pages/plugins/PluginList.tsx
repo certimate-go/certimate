@@ -355,11 +355,11 @@ const PluginList = () => {
     const pt = entry.provider_type;
     const name = entry.display_name || (entry.display_name_key ? t(entry.display_name_key, pt) : pt);
     modal.confirm({
-      title: <span className="text-error">{t("plugin.market.action.delete_modal_title")}</span>,
-      content: t("plugin.market.action.delete_modal_content", { name }),
+      title: <div className="text-error">{t("plugin.market.action.delete_modal_title")}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("plugin.market.action.delete_modal_content", { name }) }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),

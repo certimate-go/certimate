@@ -13,6 +13,7 @@
 @theme {
   --color-background: var(---twColorBackground);
   --color-foreground: var(---twColorForeground);
+  --color-foreground-muted: var(---twColorForegroundMuted);
   --color-primary: var(---twColorPrimary);
   --color-info: var(---twColorInfo);
   --color-success: var(---twColorSuccess);
@@ -24,6 +25,7 @@
   :root {
     ---twColorBackground: #f9f9f9;
     ---twColorForeground: #000000eb;
+    ---twColorForegroundMuted: #00000085;
     ---twColorPrimary: #f97316;
     ---twColorInfo: #2563eb;
     ---twColorSuccess: #059669;
@@ -34,6 +36,7 @@
   .dark {
     ---twColorBackground: #0d0d0d;
     ---twColorForeground: #fffffff2;
+    ---twColorForegroundMuted: #ffffff80;
     ---twColorPrimary: #ea580c;
     ---twColorInfo: #60a5fa;
     ---twColorSuccess: #34d399;

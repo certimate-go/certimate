@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { IconArrowRight, IconKey, IconLock, IconMail } from "@tabler/icons-react";
-import { App, Button, Card, Form, Input, Space, Typography } from "antd";
+import { App, Button, Card, Form, Input, Space } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
@@ -75,12 +75,8 @@ const Setup = () => {
             </div>
 
             <div className="mb-10 text-center">
-              <Typography.Title className="mb-2" level={4}>
-                {t("installer.page.heading")}
-              </Typography.Title>
-              <Typography.Text className="text-sm" type="secondary">
-                {t("installer.page.subheading")}
-              </Typography.Text>
+              <div className="mb-2 text-xl">{t("installer.page.heading")}</div>
+              <p className="text-foreground-muted">{t("installer.page.subheading")}</p>
             </div>
 
             <Form {...formProps} form={formInst} disabled={formPending} layout="vertical" validateTrigger="onBlur">

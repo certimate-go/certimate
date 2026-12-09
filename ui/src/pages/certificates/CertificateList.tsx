@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { IconBrowserShare, IconCertificate, IconChevronRight, IconDots, IconExternalLink, IconReload, IconShieldCancel, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Input, Segmented, Select, Skeleton, Table, type TableProps, Tag, Tooltip, Typography, theme } from "antd";
+import { App, Button, Dropdown, Input, Segmented, Select, Table, type TableProps, Tag, Tooltip, Typography, theme } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -22,6 +22,7 @@ import {
   list as listCertificates,
   remove as removeCertificate,
 } from "@/repository/certificate";
+import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
 const CertificateList = () => {
@@ -56,10 +57,8 @@ const CertificateList = () => {
       width: 200,
       render: (_, record) => {
         return (
-          <div className="flex max-w-full flex-col truncate">
-            <Typography.Text delete={record.isRevoked} ellipsis>
-              {record.subjectName || "—"}
-            </Typography.Text>
+          <div className="flex max-w-full flex-col gap-1">
+            <div className={mergeCls("truncate", { ["line-through"]: record.isRevoked })}>{record.subjectName}</div>
           </div>
         );
       },
@@ -69,23 +68,10 @@ const CertificateList = () => {
       title: t("certificate.props.subject_alt_names"),
       width: 300,
       render: (_, record) => {
-        const names = record.subjectAltNames ? record.subjectAltNames.split(";") : [];
-        const visibleNames = names.slice(0, 3);
-        const hiddenCount = names.length - visibleNames.length;
+        const sans = record.subjectAltNames ? record.subjectAltNames.split(";") : [];
         return (
-          <div className="flex max-w-full items-baseline gap-1 truncate">
-            {names.length > 0 ? (
-              <Typography.Text className="min-w-0 flex-1" delete={record.isRevoked} ellipsis>
-                {visibleNames.join("; ")}
-              </Typography.Text>
-            ) : (
-              <Typography.Text className="min-w-0 flex-1">—</Typography.Text>
-            )}
-            {hiddenCount > 0 && (
-              <Typography.Text className="shrink-0" type="secondary">
-                +{hiddenCount}
-              </Typography.Text>
-            )}
+          <div className="flex max-w-full gap-1">
+            <div className={mergeCls("truncate", { ["line-through"]: record.isRevoked })}>{sans.join(";")}</div>
           </div>
         );
       },
@@ -128,19 +114,19 @@ const CertificateList = () => {
                 </time>
               </Tooltip>
             ) : (
-              <Typography.Text type="secondary">—</Typography.Text>
+              <div className="text-foreground-muted">—</div>
             )}
             <div className="flex items-center gap-x-1.5 text-xs/4 whitespace-nowrap">
               <Typography.Text className="text-xs!" type={statusType}>
                 {status}
               </Typography.Text>
               {(record.replacementId || isExpiringSoon) && (
-                <span className="inline-flex items-center gap-1.5 text-foreground/60">
+                <span className="inline-flex items-center gap-1.5 text-foreground/80">
                   <span aria-hidden="true">·</span>
                   {record.replacementId ? (
                     <Button
                       aria-label={t("certificate.props.renewal.view_replacement")}
-                      className="h-auto! gap-0.5! p-0! text-xs! text-foreground/65! hover:text-primary!"
+                      className="h-auto! gap-0.5! p-0! text-xs! text-foreground/80! hover:text-primary!"
                       color="default"
                       icon={<IconChevronRight aria-hidden="true" size="0.9em" />}
                       iconPlacement="end"
@@ -167,12 +153,12 @@ const CertificateList = () => {
       key: "brand",
       title: t("certificate.props.brand"),
       render: (_, record) => (
-        <div className="flex max-w-full flex-col gap-1 truncate">
-          <Typography.Text ellipsis>{record.issuerOrg || "\u00A0"}</Typography.Text>
-          <Typography.Text className="space-x-2" ellipsis>
+        <div className="flex max-w-full flex-col gap-1">
+          <div className="truncate">{record.issuerOrg || "\u00A0"}</div>
+          <div className="space-x-2 truncate text-foreground-muted">
             <span>{record.keyAlgorithm || "\u00A0"}</span>
             <span>{record.validationPolicy}</span>
-          </Typography.Text>
+          </div>
         </div>
       ),
     },
@@ -182,14 +168,14 @@ const CertificateList = () => {
       render: (_, record) => {
         const workflowId = record.workflowRef;
         return (
-          <div className="flex max-w-full flex-col gap-1 truncate">
-            <Typography.Text ellipsis>{t(`certificate.props.source.${record.source}`)}</Typography.Text>
+          <div className="flex max-w-full flex-col gap-1">
+            <div className="truncate">{t(`certificate.props.source.${record.source}`)}</div>
             {workflowId ? (
-              <Typography.Text ellipsis type="secondary">
+              <div className="truncate text-foreground-muted">
                 <Link className="text-inherit!" to={`/workflows/${workflowId}`} onClick={(e) => e.stopPropagation()}>
                   {record.workflowName || <span className="font-mono">{`#${workflowId}`}</span>}
                 </Link>
-              </Typography.Text>
+              </div>
             ) : null}
           </div>
         );
@@ -409,11 +395,11 @@ const CertificateList = () => {
 
   const handleRecordRevokeClick = (certificate: CertificateListItem) => {
     modal.confirm({
-      title: <span className="text-error">{t("certificate.actions.revoke.modal.title", { name: certificate.subjectAltNames })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.actions.revoke.modal.content") }} />,
+      title: <div className="text-error">{t("certificate.actions.revoke.modal.title", { name: certificate.subjectAltNames })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("certificate.actions.revoke.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconShieldCancel className="text-error" size="1em" />
+          <IconShieldCancel color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -436,11 +422,11 @@ const CertificateList = () => {
 
   const handleRecordDeleteClick = (certificate: CertificateListItem) => {
     modal.confirm({
-      title: <span className="text-error">{t("certificate.actions.delete.modal.title", { name: certificate.subjectAltNames })}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.actions.delete.modal.content") }} />,
+      title: <div className="text-error">{t("certificate.actions.delete.modal.title", { name: certificate.subjectAltNames })}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("certificate.actions.delete.modal.content") }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -469,11 +455,11 @@ const CertificateList = () => {
     }
 
     modal.confirm({
-      title: <span className="text-error">{t("certificate.actions.batch_delete.modal.title")}</span>,
-      content: <span dangerouslySetInnerHTML={{ __html: t("certificate.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <div className="text-error">{t("certificate.actions.batch_delete.modal.title")}</div>,
+      content: <div dangerouslySetInnerHTML={{ __html: t("certificate.actions.batch_delete.modal.content", { count: records.length }) }} />,
       icon: (
         <span className="anticon" role="img">
-          <IconTrash className="text-error" size="1em" />
+          <IconTrash color="var(--color-error)" size="1em" />
         </span>
       ),
       okText: t("common.button.confirm"),
@@ -528,7 +514,7 @@ const CertificateList = () => {
           <div className="min-w-48 flex-1">
             <Input.Search
               classNames={{
-                input: "!text-sm !placeholder:text-sm",
+                input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
               defaultValue={filters.keyword}
@@ -553,9 +539,7 @@ const CertificateList = () => {
             dataSource={tableData}
             loading={loading}
             locale={{
-              emptyText: loading ? (
-                <Skeleton />
-              ) : (
+              emptyText: (
                 <Empty
                   className="py-24"
                   title={loadError ? t("common.text.nodata_failed") : t(isFiltered ? "certificate.text.no_matches" : "certificate.text.nodata")}
