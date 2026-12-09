@@ -102,6 +102,26 @@ it("refreshes the listing from the toolbar", async () => {
   await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ refresh: true })));
 });
 
+it("restores pagination from the URL and resets the page on search", async () => {
+  vi.mocked(MarketAPI.fetchMarketListing).mockImplementation(async ({ page }) => ({ ...listing, page, totalItems: 120 }));
+  const { router } = renderPluginList("/plugins?status=not_installed&page=2&perPage=15");
+  await screen.findByText(custom.repository);
+  expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, perPage: 15 }));
+
+  const pageThree = () => within(screen.getByTitle("3")).getByRole("button");
+  fireEvent.click(pageThree());
+  await waitFor(() => expect(router.state.location.search).toBe("?status=not_installed&page=3&perPage=15"));
+  await waitFor(() => expect(pageThree()).toHaveAttribute("aria-current", "page"));
+
+  fireEvent.change(searchInput(), { target: { value: "sample" } });
+  fireEvent.click(screen.getByRole("button", { name: "search" }));
+  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, perPage: 15, keyword: "sample" })));
+  expect(router.state.location.search).toBe("?status=not_installed&perPage=15&keyword=sample");
+
+  await act(() => router.navigate(-1));
+  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3, perPage: 15, keyword: "" })));
+});
+
 it.each([
   { action: "plugin.market.sources.manage", verify: (dialog: HTMLElement) => within(dialog).findByLabelText("plugin.market.sources.repository") },
   { action: "plugin.market.mirror.title", verify: (dialog: HTMLElement) => within(dialog).findByText("https://cdn.jsdelivr.net") },

@@ -36,7 +36,9 @@ const pluginTarget = (entry: MarketEntry): PluginTarget => ({ providerType: entr
 const cardKey = ({ source, providerType }: PluginTarget) => `${source}/${providerType}`;
 
 type MarketSearch = { kind: "keyword"; keyword: string } | { kind: "plugin"; target: PluginTarget };
-type MarketSearchParams = Partial<Record<"status" | "capability" | "source" | "keyword" | "providerType" | "providerSource", string | null>>;
+type MarketSearchParams = Partial<
+  Record<"page" | "perPage" | "status" | "capability" | "source" | "keyword" | "providerType" | "providerSource", string | null>
+>;
 
 const PluginList = () => {
   const { t, i18n } = useTranslation();
@@ -65,14 +67,19 @@ const PluginList = () => {
   const providerType = providerSource !== null && /^[a-z0-9][a-z0-9_.-]*$/.test(providerTypeParam) ? providerTypeParam : undefined;
   const keyword = providerType ? "" : (searchParams.get("keyword")?.trim() ?? "");
   const committedSearch = providerType ?? keyword;
-  const [view, setView] = useState({ searchParams, page: 1, searchDraft: committedSearch });
-  if (view.searchParams !== searchParams) {
-    setView({ searchParams, page: 1, searchDraft: committedSearch });
+  const pageParam = Number(searchParams.get("page"));
+  const perPageParam = Number(searchParams.get("perPage"));
+  const page = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+  const perPage = Number.isSafeInteger(perPageParam) && perPageParam > 0 ? Math.min(perPageParam, 60) : 30;
+
+  const searchKey = JSON.stringify([statusFilter, capabilityFilter, sourceFilter, providerType, providerSource, keyword]);
+  const [search, setSearch] = useState({ key: searchKey, draft: committedSearch });
+  if (search.key !== searchKey) {
+    setSearch({ key: searchKey, draft: committedSearch });
   }
-  const { page, searchDraft } = view;
+  const searchDraft = search.draft;
 
   const [listing, setListing] = useState<MarketPage>();
-  const [perPage, setPerPage] = useState(30);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,21 +104,19 @@ const PluginList = () => {
         if (value == null) next.delete(key);
         else next.set(key, value);
       }
-      if (next.toString() === searchParams.toString()) return false;
-      setSearchParams(next, { replace });
-      return true;
+      if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace });
     },
     [searchParams, setSearchParams]
   );
 
   const applySearch = (search: MarketSearch, filters: MarketSearchParams = {}) => {
-    const navigated = updateSearchParams({
+    updateSearchParams({
       ...filters,
+      page: null,
       keyword: search.kind === "keyword" ? search.keyword || null : null,
       providerType: search.kind === "plugin" ? search.target.providerType : null,
       providerSource: search.kind === "plugin" ? search.target.source : null,
     });
-    if (!navigated && page !== 1) setView((current) => ({ ...current, page: 1 }));
   };
 
   const loadListing = useCallback(
@@ -133,7 +138,7 @@ const PluginList = () => {
         });
         if (request === listingRequestRef.current.generation) {
           if (sourceFilter && !data.sources.some(({ id }) => id === sourceFilter)) {
-            updateSearchParams({ source: null }, true);
+            updateSearchParams({ source: null, page: null }, true);
           }
           setListing(data);
         }
@@ -422,7 +427,7 @@ const PluginList = () => {
           <PluginMarketSearch
             draft={searchDraft}
             filters={{ status: statusFilter, capability: capabilityFilter, source: sourceFilter, locale: i18n.language }}
-            onDraftChange={(value) => setView((current) => ({ ...current, searchDraft: value }))}
+            onDraftChange={(value) => setSearch((current) => ({ ...current, draft: value }))}
             onSearch={(value) => applySearch({ kind: "keyword", keyword: value })}
             onSelect={(target) => applySearch({ kind: "plugin", target })}
           />
@@ -517,7 +522,7 @@ const PluginList = () => {
                       activeJobs: current.activeJobs.filter((job) => job.source.id !== removed),
                     }
                 );
-                setView((current) => ({ ...current, page: 1 }));
+                updateSearchParams({ page: null }, true);
               }
               setRevision((previous) => previous + 1);
             }}
@@ -624,8 +629,7 @@ const PluginList = () => {
             showSizeChanger
             disabled={loading}
             onChange={(nextPage, nextSize) => {
-              setView((current) => ({ ...current, page: nextSize === perPage ? nextPage : 1 }));
-              setPerPage(nextSize);
+              updateSearchParams({ page: String(nextSize === perPage ? nextPage : 1), perPage: String(nextSize) });
             }}
           />
         )}
