@@ -74,22 +74,22 @@ const AccessProviderPicker = forwardRef<AccessProviderPickerInstance, AccessProv
                   </Show>
                   <Show when={showOptionTagForDNS && provider.usages.includes(ACCESS_USAGES.DNS)}>
                     <Tag className="mt-4 -mb-2" color="#d93f0b">
-                      {t("access.props.provider.usage.dns")}
+                      {t("access.props.provider.kind.dns")}
                     </Tag>
                   </Show>
                   <Show when={showOptionTagForHosting && provider.usages.includes(ACCESS_USAGES.HOSTING)}>
                     <Tag className="mt-4 -mb-2" color="#0052cc">
-                      {t("access.props.provider.usage.hosting")}
+                      {t("access.props.provider.kind.hosting")}
                     </Tag>
                   </Show>
                   <Show when={showOptionTagForCA && provider.usages.includes(ACCESS_USAGES.CA)}>
                     <Tag className="mt-4 -mb-2" color="#0e8a16">
-                      {t("access.props.provider.usage.ca")}
+                      {t("access.props.provider.kind.ca")}
                     </Tag>
                   </Show>
                   <Show when={showOptionTagForNotification && provider.usages.includes(ACCESS_USAGES.NOTIFICATION)}>
                     <Tag className="mt-4 -mb-2" color="#1d76db">
-                      {t("access.props.provider.usage.notification")}
+                      {t("access.props.provider.kind.notification")}
                     </Tag>
                   </Show>
                 </div>

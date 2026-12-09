@@ -5,7 +5,7 @@ import { useControllableValue, useGetState } from "ahooks";
 import { App, Button, Checkbox, Divider, Drawer, Flex, Form, Input } from "antd";
 
 import { exportKey as exportACMEAccountKey, rotateKey as rotateACMEAccountKey } from "@/api/acmeaccounts";
-import CopyableText from "@/components/CopyableText";
+import CopyableInput from "@/components/CopyableInput";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
@@ -187,19 +187,19 @@ const ACMEAccountDetailDrawerContent = ({
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.acme_dir_url")}>
-          <CopyableText value={data.acmeDirUrl} variant="filled" />
+          <CopyableInput value={data.acmeDirUrl} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.acme_acct_url")}>
-          <CopyableText value={data.acmeAcctUrl} variant="filled" />
+          <CopyableInput value={data.acmeAcctUrl} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.email")}>
-          <CopyableText value={data.email} variant="filled" />
+          <CopyableInput value={data.email} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("acme.accounts.props.private_key")}>
-          <CopyableText.Area
+          <CopyableInput.TextArea
             autoSize={{ minRows: 3, maxRows: 10 }}
             showCopy={privkeyVisible}
             suffix={

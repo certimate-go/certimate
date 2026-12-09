@@ -42,6 +42,16 @@ const ACMEAccounts = () => {
   const [keyword, setKeyword] = useState<string>(() => filters["keyword"] as string);
   const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
+  const [listData, setListData] = useState<ACMEAccountModel[]>([]);
+  const [listTotal, setListTotal] = useState<number>(0);
+  const [listSelectedRowKeys, setListSelectedRowKeys] = useState<string[]>([]);
+  const listRowSelection: DataListRowSelection = {
+    selectedRowKeys: listSelectedRowKeys,
+    onChange: (selectedRowKeys) => {
+      setListSelectedRowKeys(selectedRowKeys as string[]);
+    },
+  };
+
   const {
     loading,
     error: loadError,
@@ -60,21 +70,20 @@ const ACMEAccounts = () => {
       refreshDeps: [filters, sorters, page, pageSize],
       onBefore: () => {
         setSearchParams((prev) => {
-          if (filters["keyword"]) {
-            prev.set("keyword", filters["keyword"] as string);
-          } else {
-            prev.delete("keyword");
-          }
+          const filterKeyword = filters["keyword"] as string;
+          if (filterKeyword) prev.set("keyword", filterKeyword);
+          else prev.delete("keyword");
 
-          if (filters["ca"]) {
-            prev.set("ca", filters["ca"] as string);
-          } else {
-            prev.delete("ca");
-          }
+          const filterCA = filters["ca"] as string;
+          if (filterCA) prev.set("ca", filterCA);
+          else prev.delete("ca");
+
+          const sorter = encodeSorter(sorters.field, sorters.direction);
+          if (sorter) prev.set("sortBy", sorter);
+          else prev.delete("sortBy");
 
           prev.set("page", page.toString());
           prev.set("perPage", pageSize.toString());
-          prev.set("sortBy", encodeSorter(sorters.field, sorters.direction) || "");
 
           return prev;
         });
@@ -96,16 +105,6 @@ const ACMEAccounts = () => {
       },
     }
   );
-
-  const [listData, setListData] = useState<ACMEAccountModel[]>([]);
-  const [listTotal, setListTotal] = useState<number>(0);
-  const [listSelectedRowKeys, setListSelectedRowKeys] = useState<string[]>([]);
-  const listRowSelection: DataListRowSelection = {
-    selectedRowKeys: listSelectedRowKeys,
-    onChange: (selectedRowKeys) => {
-      setListSelectedRowKeys(selectedRowKeys as string[]);
-    },
-  };
 
   const handleSearch = (value?: string) => {
     setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
@@ -170,7 +169,7 @@ const ACMEAccounts = () => {
         try {
           const resp = await removeACMEAccount(account);
           if (resp) {
-            setListData((prev) => prev.filter((record) => account.id !== record.id));
+            setListData((prev) => prev.filter((item) => item.id !== account.id));
             setListTotal((prev) => prev - 1);
             setListSelectedRowKeys((prev) => prev.filter((key) => key !== account.id));
             refreshData();
@@ -203,7 +202,7 @@ const ACMEAccounts = () => {
         try {
           const resp = await removeACMEAccount(selectedAccounts);
           if (resp) {
-            setListData((prev) => prev.filter((record) => !selectedAccounts.some((account) => account.id === record.id)));
+            setListData((prev) => prev.filter((item) => !listSelectedRowKeys.includes(item.id)));
             setListTotal((prev) => prev - selectedAccounts.length);
             setListSelectedRowKeys([]);
             refreshData();
@@ -232,8 +231,8 @@ const ACMEAccounts = () => {
       </div>
 
       <div className="container">
-        <div className="flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex-1">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex-1 md:max-w-160">
             <Input.Search
               classNames={{
                 input: "text-sm! placeholder:text-sm!",
@@ -327,10 +326,9 @@ const ACMEAccounts = () => {
               <ACMEAccountListItem
                 item={item}
                 index={index}
-                showAction={listSelectedRowKeys.length === 0}
                 onClick={() => handleRecordDetailClick(item)}
-                onViewActionClick={() => handleRecordDetailClick(item)}
-                onDeleteActionClick={() => handleRecordDeleteClick(item)}
+                onActionViewClick={() => handleRecordDetailClick(item)}
+                onActionDeleteClick={() => handleRecordDeleteClick(item)}
               />
             )}
             rowKey="id"
@@ -369,76 +367,74 @@ const ACMEAccounts = () => {
 
 const ACMEAccountListItem = ({
   item,
-  showAction,
   onClick,
-  onViewActionClick,
-  onDeleteActionClick,
+  onActionViewClick,
+  onActionDeleteClick,
 }: {
   item: ACMEAccountModel;
   index: number;
-  showAction: boolean;
-  onClick?: () => void;
-  onViewActionClick: () => void;
-  onDeleteActionClick: () => void;
+  onClick?: React.MouseEventHandler;
+  onActionViewClick: React.MouseEventHandler;
+  onActionDeleteClick: React.MouseEventHandler;
 }) => {
   const { t } = useTranslation();
 
   const provider = caProvidersMap.get(item.ca);
   return (
     <div className="flex gap-2 overflow-hidden sm:gap-4">
-      <div className="flex flex-1 cursor-pointer flex-wrap items-center gap-2 overflow-hidden sm:gap-x-4" onClick={onClick}>
-        <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
-          <img className="size-4" src={provider?.icon} />
-          <div className="flex-1 truncate">{provider ? t(provider.name) : item.ca}</div>
-        </div>
-        <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
-          <IconMail className="size-4" stroke="1.25" />
-          <div className="flex-1 truncate">{item.email}</div>
-        </div>
-        <div className="flex w-full items-center gap-2">
-          <div className="size-4"></div>
-          <div className="text-xs text-foreground-muted">
-            {t("acme.accounts.props.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+      <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-x-4 sm:gap-y-1">
+          <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
+            <img className="size-4" src={provider?.icon} />
+            <div className="flex-1 truncate">{provider ? t(provider.name) : item.ca}</div>
+          </div>
+          <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
+            <IconMail className="size-4" stroke="1.25" />
+            <div className="flex-1 truncate">{item.email}</div>
+          </div>
+          <div className="flex w-full items-center gap-2">
+            <div className="size-4"></div>
+            <div className="text-xs text-foreground-muted">
+              {t("acme.accounts.props.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+            </div>
           </div>
         </div>
       </div>
       <div>
-        {showAction && (
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: "view",
-                  label: t("acme.accounts.actions.view.menu"),
-                  icon: (
-                    <span className="anticon scale-125">
-                      <IconBrowserShare size="1em" />
-                    </span>
-                  ),
-                  onClick: onViewActionClick,
-                },
-                {
-                  type: "divider",
-                },
-                {
-                  key: "delete",
-                  label: t("acme.accounts.actions.delete.menu"),
-                  danger: true,
-                  icon: (
-                    <span className="anticon scale-125">
-                      <IconTrash size="1em" />
-                    </span>
-                  ),
-                  onClick: onDeleteActionClick,
-                },
-              ],
-            }}
-            mouseEnterDelay={0.5}
-            trigger={["click", "hover"]}
-          >
-            <Button icon={<IconDots size="1.25em" />} type="text" />
-          </Dropdown>
-        )}
+        <Dropdown
+          menu={{
+            items: [
+              {
+                key: "view",
+                label: t("acme.accounts.actions.view.menu"),
+                icon: (
+                  <span className="anticon scale-125">
+                    <IconBrowserShare size="1em" />
+                  </span>
+                ),
+                onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
+              },
+              {
+                type: "divider",
+              },
+              {
+                key: "delete",
+                label: t("acme.accounts.actions.delete.menu"),
+                danger: true,
+                icon: (
+                  <span className="anticon scale-125">
+                    <IconTrash size="1em" />
+                  </span>
+                ),
+                onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
+              },
+            ],
+          }}
+          mouseEnterDelay={0.5}
+          trigger={["click", "hover"]}
+        >
+          <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
+        </Dropdown>
       </div>
     </div>
   );

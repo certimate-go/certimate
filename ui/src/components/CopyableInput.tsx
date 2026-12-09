@@ -7,10 +7,10 @@ import { mergeCls } from "@/utils/css";
 
 import CopyButton, { type CopyButtonProps } from "./CopyButton";
 
-export interface CopyableTextProps {
+export interface CopyableInputProps {
   className?: string;
   style?: React.CSSProperties;
-  showCopy?: boolean | CopyableTextShowCopyConfig;
+  showCopy?: boolean | CopyableInputShowCopyConfig;
   size?: Exclude<ButtonProps["size"], "middle">;
   suffix?: React.ReactNode;
   suffixPlacement?: "start" | "end";
@@ -18,13 +18,13 @@ export interface CopyableTextProps {
   variant?: InputProps["variant"];
 }
 
-export type CopyableTextShowCopyConfig = {
+export type CopyableInputShowCopyConfig = {
   disabled?: boolean;
   showText?: boolean;
   onCopied?: CopyButtonProps["onCopied"];
 };
 
-const useCopyButtonProps = ({ showCopyConfig, size }: { showCopyConfig: CopyableTextShowCopyConfig; size: ButtonProps["size"] }) => {
+const useCopyButtonProps = ({ showCopyConfig, size }: { showCopyConfig: CopyableInputShowCopyConfig; size: ButtonProps["size"] }) => {
   return useMemo(() => {
     let temp: Omit<CopyButtonProps, "value"> = { type: "text", showText: false };
 
@@ -46,11 +46,11 @@ const useCopyButtonProps = ({ showCopyConfig, size }: { showCopyConfig: Copyable
 };
 
 /**
- * 复制到剪贴板文本框组件。
- * @param {CopyableTextProps} props
+ * 可复制到剪贴板的文本框组件。该文本框是只读的。
+ * @param {CopyableInputProps} props
  * @returns
  */
-const CopyableText = ({ className, style, showCopy = true, size, suffix, suffixPlacement = "start", value, variant }: CopyableTextProps) => {
+const CopyableInput = ({ className, style, showCopy = true, size, suffix, suffixPlacement = "start", value, variant }: CopyableInputProps) => {
   const copyConfigObj = useMemo(() => (typeof showCopy === "boolean" ? {} : showCopy || {}), [showCopy]);
   const copyButtonProps = useCopyButtonProps({ showCopyConfig: copyConfigObj, size });
 
@@ -82,16 +82,16 @@ const CopyableText = ({ className, style, showCopy = true, size, suffix, suffixP
   );
 };
 
-export interface CopyableTextAreaProps extends CopyableTextProps {
+export interface CopyableInputTextAreaProps extends CopyableInputProps {
   autoSize?: TextAreaProps["autoSize"];
 }
 
 /**
- * 复制到剪贴板多行文本框组件。
- * @param {CopyableTextAreaProps} props
+ * 可复制到剪贴板的多行文本框组件。该文本框是只读的。
+ * @param {CopyableInputTextAreaProps} props
  * @returns
  */
-const CopyableTextArea = ({
+const CopyableInputTextArea = ({
   className,
   style,
   autoSize = { minRows: 5, maxRows: 5 },
@@ -101,7 +101,7 @@ const CopyableTextArea = ({
   suffixPlacement,
   value,
   ...props
-}: CopyableTextAreaProps) => {
+}: CopyableInputTextAreaProps) => {
   const { token: themeToken } = theme.useToken();
 
   const [inputRef, setInputRef] = useState<TextAreaRef | null>(null);
@@ -181,6 +181,6 @@ const CopyableTextArea = ({
   );
 };
 
-export default Object.assign(CopyableText, {
-  Area: CopyableTextArea,
+export default Object.assign(CopyableInput, {
+  TextArea: CopyableInputTextArea,
 });

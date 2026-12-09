@@ -7,7 +7,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import { type ProviderSchemaEnvelope, getProviderSchema } from "@/api/providerschema";
-import AccessEditDrawer from "@/components/access/AccessEditDrawer";
+import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
 import PurgeProviderPicker from "@/components/provider/PurgeProviderPicker";
 import PurgeProviderSelect from "@/components/provider/PurgeProviderSelect";
@@ -178,9 +178,13 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
 
             <Form.Item className="relative" hidden={!showProviderAccess} label={t("workflow_node.purge.form.provider_access.label")}>
               <div className="absolute -top-1.5 right-0 -translate-y-full">
-                <AccessEditDrawer
+                <AccessNewDrawer
+                  afterDataCreated={(data) => {
+                    if (!accessOptionFilter(data.provider, data)) return;
+                    if (getPurgeProvider(fieldProvider)?.provider !== data.provider) return;
+                    formInst.setFieldValue("providerAccessId", data.id);
+                  }}
                   data={{ provider: getPurgeProvider(fieldProvider)?.provider }}
-                  mode="create"
                   trigger={
                     <Button size="small" type="link">
                       {t("workflow_node.purge.form.provider_access.button")}
@@ -188,11 +192,6 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
                     </Button>
                   }
                   usage="hosting"
-                  afterSubmit={(record) => {
-                    if (!accessOptionFilter(record.provider, record)) return;
-                    if (getPurgeProvider(fieldProvider)?.provider !== record.provider) return;
-                    formInst.setFieldValue("providerAccessId", record.id);
-                  }}
                 />
               </div>
               <Form.Item name="providerAccessId" dependencies={["provider"]} rules={[formRule]} noStyle>

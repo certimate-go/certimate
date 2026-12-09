@@ -13,14 +13,14 @@
 
   "actions": {
     "search.input": {
-      "placeholder": "Search by credential name ..."
+      "placeholder": "Search by credential ID or name ..."
     },
     "create.button": "Create credential",
     "create.modal": {
       "title": "Create credential"
     },
-    "modify.menu": "Edit",
-    "modify.modal": {
+    "edit.menu": "Edit",
+    "edit.modal": {
       "title": "Edit credential"
     },
     "duplicate.menu": "Duplicate",
@@ -30,11 +30,11 @@
     "delete.menu": "Delete",
     "delete.modal": {
       "title": "Delete \"{{name}}\"",
-      "content": "<p>Are you sure want to delete this credential?</p><p>Attention, this action cannot be undone.</p>"
+      "content": "<p>Are you sure want to delete this credential?</p><p>This may cause the related workflow nodes to fail.</p><p>Attention, this action cannot be undone.</p>"
     },
     "batch_delete.modal": {
       "title": "Batch delete credentials",
-      "content": "<p>Are you sure want to delete these {{count}} selected credentials?</p><p>Attention, this action cannot be undone.</p>"
+      "content": "<p>Are you sure want to delete these {{count}} selected credentials?</p><p>This may cause the related workflow nodes to fail.</p><p>Attention, this action cannot be undone.</p>"
     },
     "test_notify.button": "Test notify",
     "test_conn.button": "Test connection"
@@ -89,7 +89,7 @@
   "props": {
     "name": "Name",
     "provider": {
-      "usage": {
+      "kind": {
         "dns": "DNS",
         "hosting": "Hosting",
         "ca": "CA",
@@ -103,7 +103,8 @@
       "notification": "Notification channel"
     },
     "created_at": "Created at",
-    "updated_at": "Updated at"
+    "updated_at": "Updated at",
+    "updated_at.value": "Last updated at {{datetime}}"
   },
 
   "new": {

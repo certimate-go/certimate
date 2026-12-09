@@ -37,7 +37,7 @@
     },
     "actions": {
       "search.input": {
-        "placeholder": "Search by ID, email or account URL ..."
+        "placeholder": "Search by account ID, email or URI ..."
       },
       "search.filter.ca.placeholder": "All certificate authorities",
       "create.button": "Import account",

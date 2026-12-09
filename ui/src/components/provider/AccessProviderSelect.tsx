@@ -56,16 +56,16 @@ const AccessProviderSelect = ({ showOptionTags, onFilter, ...props }: AccessProv
             <Tag color="default">{t("access.props.provider.builtin")}</Tag>
           </Show>
           <Show when={showOptionTagForDNS && provider?.usages.includes(ACCESS_USAGES.DNS)}>
-            <Tag color="#d93f0b">{t("access.props.provider.usage.dns")}</Tag>
+            <Tag color="#d93f0b">{t("access.props.provider.kind.dns")}</Tag>
           </Show>
           <Show when={showOptionTagForHosting && provider?.usages.includes(ACCESS_USAGES.HOSTING)}>
-            <Tag color="#0052cc">{t("access.props.provider.usage.hosting")}</Tag>
+            <Tag color="#0052cc">{t("access.props.provider.kind.hosting")}</Tag>
           </Show>
           <Show when={showOptionTagForCA && provider?.usages.includes(ACCESS_USAGES.CA)}>
-            <Tag color="#0e8a16">{t("access.props.provider.usage.ca")}</Tag>
+            <Tag color="#0e8a16">{t("access.props.provider.kind.ca")}</Tag>
           </Show>
           <Show when={showOptionTagForNotification && provider?.usages.includes(ACCESS_USAGES.NOTIFICATION)}>
-            <Tag color="#1d76db">{t("access.props.provider.usage.notification")}</Tag>
+            <Tag color="#1d76db">{t("access.props.provider.kind.notification")}</Tag>
           </Show>
         </div>
       </div>

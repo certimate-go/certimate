@@ -24,7 +24,7 @@ import {
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import AccessEditDrawer from "@/components/access/AccessEditDrawer";
+import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
 import FileTextArea from "@/components/FileTextArea";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
@@ -457,8 +457,11 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               }
             >
               <div className="absolute -top-1.5 right-0 -translate-y-full">
-                <AccessEditDrawer
-                  mode="create"
+                <AccessNewDrawer
+                  afterDataCreated={(data) => {
+                    if (!accessOptionFilter(data.provider, data)) return;
+                    formInst.setFieldValue("providerAccessId", data.id);
+                  }}
                   trigger={
                     <Button size="small" type="link">
                       {t("workflow_node.apply.form.provider_access.button")}
@@ -466,10 +469,6 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                     </Button>
                   }
                   usage={fieldChallengeType === CHALLENGE_TYPE_DNS01 ? "dns" : fieldChallengeType === CHALLENGE_TYPE_HTTP01 ? "hosting" : "dns-hosting"}
-                  afterSubmit={(record) => {
-                    if (!accessOptionFilter(record.provider, record)) return;
-                    formInst.setFieldValue("providerAccessId", record.id);
-                  }}
                 />
               </div>
               <Form.Item name="providerAccessId" dependencies={["challengeType", "provider"]} rules={[formRule]} noStyle>
@@ -575,9 +574,13 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               }
             >
               <div className="absolute -top-1.5 right-0 -translate-y-full">
-                <AccessEditDrawer
+                <AccessNewDrawer
+                  afterDataCreated={(data) => {
+                    if (accessOptionFilterForCA(data.provider, data)) return;
+                    if (caProvidersMap.get(fieldProvider!)?.provider !== data.provider) return;
+                    formInst.setFieldValue("caProviderAccessId", data.id);
+                  }}
                   data={{ provider: caProvidersMap.get(fieldCAProvider!)?.provider }}
-                  mode="create"
                   trigger={
                     <Button size="small" type="link">
                       {t("workflow_node.apply.form.ca_provider_access.button")}
@@ -585,11 +588,6 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                     </Button>
                   }
                   usage="ca"
-                  afterSubmit={(record) => {
-                    if (accessOptionFilterForCA(record.provider, record)) return;
-                    if (caProvidersMap.get(fieldProvider!)?.provider !== record.provider) return;
-                    formInst.setFieldValue("caProviderAccessId", record.id);
-                  }}
                 />
               </div>
               <Form.Item name="caProviderAccessId" dependencies={["caProvider"]} noStyle rules={[formRule]}>

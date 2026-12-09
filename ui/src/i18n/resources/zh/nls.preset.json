@@ -15,8 +15,8 @@
     "create.modal": {
       "title": "新建模板"
     },
-    "modify.menu": "编辑模板",
-    "modify.modal": {
+    "edit.menu": "编辑模板",
+    "edit.modal": {
       "title": "编辑模板"
     },
     "delete.menu": "删除模板",

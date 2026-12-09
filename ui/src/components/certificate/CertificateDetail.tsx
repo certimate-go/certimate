@@ -3,7 +3,7 @@ import { IconDownload } from "@tabler/icons-react";
 import { Button, Form, Input, Tag } from "antd";
 import dayjs from "dayjs";
 
-import CopyableText from "@/components/CopyableText";
+import CopyableInput from "@/components/CopyableInput";
 import { type CertificateModel } from "@/domain/certificate";
 
 import CertificateDownloadModal from "./CertificateDownloadModal";
@@ -62,11 +62,11 @@ const CertificateDetail = ({ data, ...props }: CertificateDetailProps) => {
         </Form.Item>
 
         <Form.Item label={t("certificate.props.certificate")}>
-          <CopyableText.Area autoSize={{ minRows: 3, maxRows: 10 }} value={data.certificate} variant="filled" />
+          <CopyableInput.TextArea autoSize={{ minRows: 3, maxRows: 10 }} value={data.certificate} variant="filled" />
         </Form.Item>
 
         <Form.Item label={t("certificate.props.private_key")}>
-          <CopyableText.Area autoSize={{ minRows: 3, maxRows: 10 }} value={data.privateKey} variant="filled" />
+          <CopyableInput.TextArea autoSize={{ minRows: 3, maxRows: 10 }} value={data.privateKey} variant="filled" />
         </Form.Item>
       </Form>
 

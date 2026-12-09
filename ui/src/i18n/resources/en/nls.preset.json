@@ -15,8 +15,8 @@
     "create.modal": {
       "title": "Create preset"
     },
-    "modify.menu": "Edit",
-    "modify.modal": {
+    "edit.menu": "Edit",
+    "edit.modal": {
       "title": "Edit preset"
     },
     "delete.menu": "Delete",

@@ -5,38 +5,37 @@ import { useControllableValue, useGetState } from "ahooks";
 import { App, Button, Drawer, Dropdown, Flex, Form, Space } from "antd";
 
 import { testPushNotification } from "@/api/notifications";
-import AccessProviderPicker from "@/components/provider/AccessProviderPicker";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
-import { ACCESS_USAGES, accessProvidersMap } from "@/domain/provider";
 import { useTriggerElement, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
 import { applyTrimmedFormValues } from "@/utils/form";
 
-import AccessForm, { type AccessFormModes, type AccessFormProps, type AccessFormUsages } from "./AccessForm";
+import AccessForm, { type AccessFormProps, type AccessFormUsages } from "./AccessForm";
 import AccessTestResultPanel from "./AccessTestResultPanel";
 import useAccessConnectionTest from "./useAccessConnectionTest";
 
 export interface AccessEditDrawerProps {
   afterClose?: () => void;
-  afterSubmit?: (record: AccessModel) => void;
+  afterDataUpdated?: (data: AccessModel) => void;
   data?: AccessFormProps["initialValues"];
   loading?: boolean;
-  mode: AccessFormModes;
   open?: boolean;
   trigger?: React.ReactNode;
-  usage?: AccessFormUsages;
+  usage: AccessFormUsages;
   onOpenChange?: (open: boolean) => void;
 }
 
-const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ...props }: AccessEditDrawerProps) => {
+const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...props }: AccessEditDrawerProps) => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
 
-  const { createAccess, updateAccess } = useAccessesStore(useZustandShallowSelector(["createAccess", "updateAccess"]));
+  const { updateAccess } = useAccessesStore(useZustandShallowSelector(["updateAccess"]));
+
+  usePluginCatalogStore((state) => state.version);
 
   const [open, setOpen] = useControllableValue<boolean>(props, {
     valuePropName: "open",
@@ -45,8 +44,6 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
   });
 
   const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
-
-  const providerFilter = AccessForm.useProviderFilterByUsage(usage);
 
   const [formInst] = Form.useForm();
   const [formPending, setFormPending] = useState(false);
@@ -68,32 +65,12 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
     }
 
     try {
-      switch (mode) {
-        case "create":
-          {
-            if (data?.id) {
-              throw "Invalid props: `data`";
-            }
-
-            formValues = await createAccess(formValues);
-          }
-          break;
-
-        case "modify":
-          {
-            if (!data?.id) {
-              throw "Invalid props: `data`";
-            }
-
-            formValues = await updateAccess({ ...data, ...formValues });
-          }
-          break;
-
-        default:
-          throw "Invalid props: `mode`";
+      if (!data?.id) {
+        throw "Invalid props: `data`";
       }
 
-      afterSubmit?.(formValues);
+      const res = await updateAccess({ ...data, ...formValues });
+      afterDataUpdated?.(res);
     } catch (err) {
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
 
@@ -105,16 +82,11 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
 
   const fieldProvider = Form.useWatch<string>("provider", { form: formInst, preserve: true });
 
-  usePluginCatalogStore((state) => state.version);
-
-  const providerUnavailable = usage === "notification" && !!fieldProvider && !accessProvidersMap.has(fieldProvider);
-
-  const [isTesting, setIsTesting] = useState(false);
-
+  const [isTesting, setIsTesting] = useState(false); // TODO: 合并通知渠道测试与普通授权测试
   const connTest = useAccessConnectionTest({
     enabled: usage !== "notification",
     formInst,
-    mode,
+    mode: "update",
     provider: fieldProvider,
     recordId: data?.id,
   });
@@ -125,11 +97,6 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
     setIsTesting(false);
     connTest.reset();
     props.afterClose?.();
-  };
-
-  const handleProviderPick = (value: string) => {
-    formInst.setFieldValue("provider", value);
-    connTest.notifyConnectionConfigChanged();
   };
 
   const handleFormChange: AccessFormProps["onFormValuesChange"] = (changedValues) => {
@@ -185,47 +152,45 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
         autoFocus
         destroyOnHidden
         footer={
+          !loading &&
           !!fieldProvider && (
-            <Flex align="center" justify="end" gap="small">
-              {usage === "notification" ? (
-                <Button
-                  className="max-sm:invisible"
-                  disabled={mode !== "modify" || formChanged || providerUnavailable || loading}
-                  loading={isTesting}
-                  onClick={handleTestPushClick}
-                >
-                  {t("access.actions.test_notify.button")}
-                </Button>
-              ) : connTest.supported ? (
-                <Button className="max-sm:invisible" disabled={loading} loading={connTest.testing} onClick={connTest.run}>
-                  {t("access.actions.test_conn.button")}
-                </Button>
-              ) : null}
+            <Flex align="center" justify="space-between" gap="small">
+              <Show>
+                <Show.Case when={usage === "notification"}>
+                  <Button className="max-sm:invisible" disabled={formChanged} loading={isTesting} onClick={handleTestPushClick}>
+                    {t("access.actions.test_notify.button")}
+                  </Button>
+                </Show.Case>
+                <Show.Case when={connTest.supported}>
+                  <Button className="max-sm:invisible" disabled={formChanged} loading={connTest.testing} onClick={connTest.run}>
+                    {t("access.actions.test_conn.button")}
+                  </Button>
+                </Show.Case>
+              </Show>
+
               <Flex className="flex-1" align="center" justify="end" gap="small">
                 <Button disabled={isTesting} onClick={handleCancelClick}>
                   {t("common.button.cancel")}
                 </Button>
                 <Space.Compact>
-                  <Button disabled={isTesting || providerUnavailable || loading} loading={formPending} type="primary" onClick={handleOkClick}>
-                    {mode === "modify" ? t("common.button.save") : t("common.button.submit")}
+                  <Button disabled={isTesting} loading={formPending} type="primary" onClick={handleOkClick}>
+                    {t("common.button.save")}
                   </Button>
-                  <Show when={mode === "modify"}>
-                    <Dropdown
-                      menu={{
-                        items: [
-                          {
-                            key: "save_and_continue",
-                            label: t("common.button.save_and_continue"),
-                            onClick: handleOkAndContinueClick,
-                          },
-                        ],
-                      }}
-                      placement="bottomRight"
-                      trigger={["click"]}
-                    >
-                      <Button disabled={formPending || isTesting || providerUnavailable || loading} icon={<IconChevronDown size="1.25em" />} type="primary" />
-                    </Dropdown>
-                  </Show>
+                  <Dropdown
+                    menu={{
+                      items: [
+                        {
+                          key: "save_and_continue",
+                          label: t("common.button.save_and_continue"),
+                          onClick: handleOkAndContinueClick,
+                        },
+                      ],
+                    }}
+                    placement="bottomRight"
+                    trigger={["click"]}
+                  >
+                    <Button disabled={formPending || isTesting || loading} icon={<IconChevronDown size="1.25em" />} type="primary" />
+                  </Dropdown>
                 </Space.Compact>
               </Flex>
             </Flex>
@@ -234,37 +199,10 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
         loading={loading}
         open={open}
         size="large"
-        title={
-          <div className="flex-1 truncate">
-            {mode === "modify" && !!data?.id ? t("access.actions.modify.modal.title") + ` #${data.id}` : t(`access.actions.${mode}.modal.title`)}
-          </div>
-        }
+        title={<div className="flex-1 truncate">{data?.id ? `${t("access.actions.edit.modal.title")} #${data.id}` : t("access.actions.edit.modal.title")}</div>}
         onClose={handleCancelClick}
       >
-        <Show when={!fieldProvider && !data?.provider}>
-          <AccessProviderPicker
-            gap="large"
-            placeholder={t("access.form.provider.search.placeholder")}
-            showOptionTags={
-              usage == null ||
-              (usage === "dns-hosting" ? { ["builtin"]: true, [ACCESS_USAGES.DNS]: true, [ACCESS_USAGES.HOSTING]: true } : { ["builtin"]: true })
-            }
-            showSearch
-            onFilter={providerFilter}
-            onSelect={handleProviderPick}
-          />
-        </Show>
-
-        <div style={{ display: fieldProvider || data?.provider ? "block" : "none" }}>
-          <AccessForm
-            form={formInst}
-            disabled={formPending || providerUnavailable}
-            initialValues={data}
-            mode={mode}
-            usage={usage}
-            onFormValuesChange={handleFormChange}
-          />
-        </div>
+        <AccessForm disabled={formPending} form={formInst} fresh={false} initialValues={data} usage={usage} onFormValuesChange={handleFormChange} />
 
         {connTest.result ? <AccessTestResultPanel className="mt-4" result={connTest.result} /> : null}
       </Drawer>
@@ -325,8 +263,6 @@ const useDrawer = () => {
   };
 };
 
-const _default = Object.assign(AccessEditDrawer, {
-  useDrawer,
-});
+AccessEditDrawer.useDrawer = useDrawer;
 
-export default _default;
+export default AccessEditDrawer;

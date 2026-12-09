@@ -178,8 +178,8 @@ const WorkflowList = () => {
           menu={{
             items: [
               {
-                key: "modify",
-                label: t("workflow.actions.modify.menu"),
+                key: "edit",
+                label: t("workflow.actions.edit.menu"),
                 icon: (
                   <span className="anticon scale-125">
                     <IconEdit size="1em" />

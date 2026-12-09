@@ -21,7 +21,7 @@
     "create.modal": {
       "title": "新建工作流"
     },
-    "modify.menu": "编辑工作流",
+    "edit.menu": "编辑工作流",
     "duplicate.menu": "复制工作流",
     "delete.menu": "删除工作流",
     "delete.modal": {

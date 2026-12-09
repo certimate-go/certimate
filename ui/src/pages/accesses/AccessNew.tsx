@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMount } from "ahooks";
 import { Alert, App, Button, Flex, Form } from "antd";
 
-import AccessForm, { type AccessFormProps, type AccessFormUsages } from "@/components/access/AccessForm";
+import AccessForm, { type AccessFormProps, type AccessFormUsages, useProviderFilterByUsage } from "@/components/access/AccessForm";
 import AccessTestResultPanel from "@/components/access/AccessTestResultPanel";
 import useAccessConnectionTest from "@/components/access/useAccessConnectionTest";
 import PageHeader from "@/components/PageHeader";
@@ -28,7 +28,7 @@ const AccessNew = () => {
   const { createAccess } = useAccessesStore(useZustandShallowSelector(["createAccess"]));
 
   const providerUsage = searchParams.get("usage") as AccessFormUsages;
-  const providerFilter = AccessForm.useProviderFilterByUsage(providerUsage);
+  const providerFilter = useProviderFilterByUsage(providerUsage);
 
   const providerPickerRef = useRef<AccessProviderPickerInstance>(null);
   useMount(() => {
@@ -126,7 +126,7 @@ const AccessNew = () => {
 
         <div style={{ display: fieldProvider ? "block" : "none" }}>
           <div className="md:max-w-160">
-            <AccessForm form={formInst} disabled={formPending} mode="create" usage={providerUsage} onFormValuesChange={handleFormChange} />
+            <AccessForm disabled={formPending} form={formInst} fresh={true} usage={providerUsage} onFormValuesChange={handleFormChange} />
           </div>
           <Flex gap="small">
             {connTest.supported ? (

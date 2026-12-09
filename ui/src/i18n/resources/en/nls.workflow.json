@@ -21,7 +21,7 @@
     "create.modal": {
       "title": "Create workflow"
     },
-    "modify.menu": "Edit",
+    "edit.menu": "Edit",
     "duplicate.menu": "Duplicate",
     "delete.menu": "Delete",
     "delete.modal": {

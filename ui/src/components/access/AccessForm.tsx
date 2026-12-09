@@ -13,7 +13,6 @@ import { FormNestedFieldsContextProvider } from "./forms/_context";
 import { useProviderFilterByUsage } from "./forms/_hooks";
 import AccessConfigFieldsProvider from "./forms/AccessConfigFieldsProvider";
 
-export type AccessFormModes = "create" | "modify";
 export type AccessFormUsages = "dns" | "hosting" | "dns-hosting" | "ca" | "notification";
 
 export interface AccessFormProps {
@@ -22,12 +21,12 @@ export interface AccessFormProps {
   disabled?: boolean;
   initialValues?: Nullish<MaybeModelRecord<AccessModel>>;
   form: FormInstance;
-  mode: AccessFormModes;
+  fresh: boolean;
   usage?: AccessFormUsages;
   onFormValuesChange?: (changedValues: Nullish<MaybeModelRecord<AccessModel>>, values: Nullish<MaybeModelRecord<AccessModel>>) => void;
 }
 
-const AccessForm = ({ className, style, disabled, initialValues, mode, usage, onFormValuesChange, ...props }: AccessFormProps) => {
+const AccessForm = ({ className, style, disabled, initialValues, fresh, usage, onFormValuesChange, ...props }: AccessFormProps) => {
   const { t } = useTranslation();
 
   const providerFilter = useProviderFilterByUsage(usage);
@@ -49,7 +48,7 @@ const AccessForm = ({ className, style, disabled, initialValues, mode, usage, on
   const availableProvider = usePluginCatalogStore(() => (fieldProvider ? getAccessProvider(fieldProvider) : undefined));
   const provider = availableProvider?.type === fieldProvider ? availableProvider : undefined;
   const needsSchema = provider?.source === "plugin";
-  const savedAlias = mode === "modify" && fieldProvider === initialValues?.provider && availableProvider != null;
+  const savedAlias = !fresh && fieldProvider === initialValues?.provider && availableProvider != null;
   const pluginMissing = fieldProvider && !provider && !savedAlias;
 
   const { fields, schemaStatus } = AccessConfigFieldsProvider.useComponent(provider?.type, {
@@ -107,7 +106,7 @@ const AccessForm = ({ className, style, disabled, initialValues, mode, usage, on
         ]}
       >
         <AccessProviderSelect
-          disabled={mode !== "create"}
+          disabled={!fresh}
           placeholder={t("access.form.provider.placeholder")}
           showOptionTags={
             usage == null || (usage === "dns-hosting" ? { ["builtin"]: true, [ACCESS_USAGES.DNS]: true, [ACCESS_USAGES.HOSTING]: true } : { ["builtin"]: true })
@@ -125,8 +124,6 @@ const AccessForm = ({ className, style, disabled, initialValues, mode, usage, on
   );
 };
 
-const _default = Object.assign(AccessForm, {
-  useProviderFilterByUsage,
-});
+export { useProviderFilterByUsage };
 
-export default _default;
+export default AccessForm;

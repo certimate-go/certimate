@@ -91,9 +91,7 @@ const ShowDefault = ({ children }: ShowDefaultProps) => {
   return children;
 };
 
-const _default = Object.assign(Show, {
+export default Object.assign(Show, {
   Case: ShowCase,
   Default: ShowDefault,
 });
-
-export default _default;

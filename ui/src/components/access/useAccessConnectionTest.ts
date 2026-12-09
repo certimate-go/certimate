@@ -7,12 +7,10 @@ import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
 import { applyTrimmedFormValues } from "@/utils/form";
 
-import { type AccessFormModes } from "./AccessForm";
-
 export interface UseAccessConnectionTestOptions {
   enabled?: boolean;
   formInst: FormInstance;
-  mode: AccessFormModes;
+  mode: "create" | "update";
   provider?: string;
   recordId?: string;
 }

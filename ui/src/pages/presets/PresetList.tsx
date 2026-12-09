@@ -1,7 +1,7 @@
 ﻿import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { Tabs } from "antd";
+import { Segmented } from "antd";
 
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
@@ -36,32 +36,23 @@ const PresetList = () => {
       </div>
 
       <div className="container">
-        <Tabs
-          className="-mt-2"
+        <Segmented
           classNames={{
-            header: "px-[2px]! mb-0!",
+            item: "sm:px-2",
+            label: "text-sm! leading-[36px]",
           }}
-          activeKey={tabKey}
-          items={[
-            {
-              key: "notification",
-              label: t("preset.props.usage.notification"),
-            },
-            {
-              key: "script",
-              label: t("preset.props.usage.script"),
-            },
+          options={[
+            { value: "notification", label: t("preset.props.usage.notification") },
+            { value: "script", label: t("preset.props.usage.script") },
             // TODO: 暂时隐藏工作流模板入口
-            // {
-            //   key: "workflow",
-            //   label: t("preset.props.usage.workflow"),
-            // },
+            // { value: "workflow", label: t("preset.props.usage.workflow") },
           ]}
           size="large"
-          onChange={(key) => handleTabChange(key)}
+          value={tabKey}
+          onChange={handleTabChange}
         />
 
-        <div className="relative">
+        <div className="relative mt-4">
           <Show>
             <Show.Case when={tabKey === "notification"}>
               <PresetListNotifyTemplates />

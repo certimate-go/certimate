@@ -70,6 +70,10 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
   } = useAntdForm<z.infer<typeof formSchema>>({
     initialValues: data,
     onSubmit: async (values) => {
+      if (data?.id) {
+        throw "Invalid props: `data`";
+      }
+
       try {
         const res = await createACMEAccount({
           privateKey: values.privateKey,
@@ -95,6 +99,8 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
   };
 
   const handleCancelClick = () => {
+    if (formPending) return;
+
     setOpen(false);
   };
 
@@ -126,7 +132,7 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
         placement="right"
         size="large"
         title={<div className="flex-1 truncate">{t("acme.accounts.actions.create.modal.title")}</div>}
-        onClose={() => setOpen(false)}
+        onClose={handleCancelClick}
       >
         <Form {...formProps} form={formInst} disabled={formPending} layout="vertical">
           <Form.Item>

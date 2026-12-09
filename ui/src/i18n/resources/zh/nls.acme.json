@@ -37,7 +37,7 @@
     },
     "actions": {
       "search.input": {
-        "placeholder": "按 ID、邮箱或 Account URL 搜索……"
+        "placeholder": "按账户 ID、邮箱或 URI 搜索……"
       },
       "search.filter.ca.placeholder": "全部证书颁发机构",
       "create.button": "导入账户",

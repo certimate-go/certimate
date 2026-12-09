@@ -138,7 +138,7 @@ const PresetListScriptTemplates = () => {
                     items: [
                       {
                         key: "edit",
-                        label: t("preset.actions.modify.menu"),
+                        label: t("preset.actions.edit.menu"),
                         icon: (
                           <span className="anticon scale-125">
                             <IconEdit size="1em" />
@@ -197,17 +197,17 @@ const PresetListScriptTemplates = () => {
         )}
       </div>
 
-      <InternalEditDrawer
+      <PresetListScriptTemplateDrawer
         data={{ name: "", command: "" }}
-        mode={"create"}
+        fresh={true}
         open={creationDrawerOpen}
         afterClose={() => setCreationDrawerOpen(false)}
         onOpenChange={(open) => setCreationDrawerOpen(open)}
         onSubmit={handleCreationDrawerSubmit}
       />
-      <InternalEditDrawer
+      <PresetListScriptTemplateDrawer
         data={detailDrawerRecord}
-        mode={"modify"}
+        fresh={false}
         open={detailDrawerOpen}
         afterClose={() => setDetailDrawerOpen(false)}
         onOpenChange={(open) => setDetailDrawerOpen(open)}
@@ -217,15 +217,15 @@ const PresetListScriptTemplates = () => {
   );
 };
 
-const InternalEditDrawer = ({
-  mode,
+const PresetListScriptTemplateDrawer = ({
   data,
+  fresh,
   onSubmit,
   ...props
 }: {
   afterClose?: () => void;
-  mode: "create" | "modify";
   data?: Nullish<PresetTemplate>;
+  fresh: boolean;
   open: boolean;
   onOpenChange?: (open: boolean) => void;
   onSubmit?: (record: PresetTemplate) => void;
@@ -254,7 +254,7 @@ const InternalEditDrawer = ({
       if (values.name) {
         const name = values.name.trim();
         const count = templates.filter((t) => t.name.trim() === name).length;
-        if (count > (mode === "create" ? 0 : 1)) {
+        if (count > (fresh ? 0 : 1)) {
           ctx.addIssue({
             code: "custom",
             message: t("preset.form.name.errmsg.duplicated"),
@@ -270,18 +270,7 @@ const InternalEditDrawer = ({
   });
 
   const handleFormFinish = async (values: z.infer<typeof formSchema>) => {
-    switch (mode) {
-      case "create":
-      case "modify":
-        {
-          await onSubmit?.(values);
-        }
-        break;
-
-      default:
-        throw "Invalid props: `mode`";
-    }
-
+    onSubmit?.(values);
     setOpen(false);
   };
 
@@ -298,10 +287,10 @@ const InternalEditDrawer = ({
       }}
       form={formInst}
       layout="vertical"
-      okText={mode === "create" ? t("common.button.submit") : mode === "modify" ? t("common.button.save") : void 0}
+      okText={fresh ? t("common.button.submit") : t("common.button.save")}
       open={open}
       preserve={false}
-      title={mode === "create" ? t("preset.actions.create.modal.title") : mode === "modify" ? t("preset.actions.modify.modal.title") : void 0}
+      title={fresh ? t("preset.actions.create.modal.title") : t("preset.actions.edit.modal.title")}
       validateTrigger="onSubmit"
       onFinish={handleFormFinish}
       onOpenChange={props.onOpenChange}

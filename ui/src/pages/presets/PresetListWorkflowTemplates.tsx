@@ -205,7 +205,7 @@ const PresetListWorkflowTemplates = () => {
         }}
       />
 
-      <WorkflowTemplatePreviewModal template={previewTemplate} onOpenChange={(open) => !open && setPreviewTemplate(undefined)} />
+      <PresetListWorkflowTemplatesPreviewModal template={previewTemplate} onOpenChange={(open) => !open && setPreviewTemplate(undefined)} />
 
       <WorkflowTemplateSaveModal
         initialTemplateId={editTemplateId}
@@ -220,7 +220,7 @@ const PresetListWorkflowTemplates = () => {
   );
 };
 
-const WorkflowTemplatePreviewModal = ({ template, onOpenChange }: { template?: WorkflowTemplateModel; onOpenChange: (open: boolean) => void }) => {
+const PresetListWorkflowTemplatesPreviewModal = ({ template, onOpenChange }: { template?: WorkflowTemplateModel; onOpenChange: (open: boolean) => void }) => {
   const { t } = useTranslation();
 
   const params = useMemo(() => (template ? sortWorkflowTemplateParams(template.params) : []), [template]);

@@ -13,14 +13,14 @@
 
   "actions": {
     "search.input": {
-      "placeholder": "按授权名称搜索……"
+      "placeholder": "按授权 ID 或名称搜索……"
     },
     "create.button": "新建授权",
     "create.modal": {
       "title": "新建授权"
     },
-    "modify.menu": "编辑授权",
-    "modify.modal": {
+    "edit.menu": "编辑授权",
+    "edit.modal": {
       "title": "编辑授权"
     },
     "duplicate.menu": "复制授权",
@@ -30,11 +30,11 @@
     "delete.menu": "删除授权",
     "delete.modal": {
       "title": "删除「{{name}}」",
-      "content": "<p>确定要删除该授权吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
+      "content": "<p>确定要删除该授权吗？</p><p>这可能导致已有的工作流相关节点失效。</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "batch_delete.modal": {
       "title": "批量删除授权",
-      "content": "<p>确定要删除被选中的 {{count}} 个授权吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
+      "content": "<p>确定要删除被选中的 {{count}} 个授权吗？</p><p>这可能导致已有的工作流相关节点失效。</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "test_notify.button": "测试通知",
     "test_conn.button": "测试连接"
@@ -103,7 +103,8 @@
       "notification": "通知渠道"
     },
     "created_at": "创建时间",
-    "updated_at": "更新时间"
+    "updated_at": "更新时间",
+    "updated_at.value": "最近更新于 {{datetime}}"
   },
 
   "new": {

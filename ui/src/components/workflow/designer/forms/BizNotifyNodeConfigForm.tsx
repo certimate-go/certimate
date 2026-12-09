@@ -6,7 +6,7 @@ import { type AnchorProps, Button, Divider, Form, type FormInstance, Input, Swit
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import AccessEditDrawer from "@/components/access/AccessEditDrawer";
+import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
 import PresetNotifyTemplatesPopselect from "@/components/preset/PresetNotifyTemplatesPopselect";
 import NotificationProviderPicker from "@/components/provider/NotificationProviderPicker";
@@ -163,9 +163,12 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
             <Form.Item label={t("workflow_node.notify.form.provider_access.label")}>
               <div className="absolute -top-1.5 right-0 -translate-y-full">
                 {fieldProvider && (
-                  <AccessEditDrawer
+                  <AccessNewDrawer
+                    afterDataCreated={(data) => {
+                      if (!accessOptionFilter(data.provider, data)) return;
+                      formInst.setFieldValue("providerAccessId", data.id);
+                    }}
                     data={{ provider: fieldProvider }}
-                    mode="create"
                     trigger={
                       <Button size="small" type="link">
                         {t("workflow_node.notify.form.provider_access.button")}
@@ -173,10 +176,6 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
                       </Button>
                     }
                     usage="notification"
-                    afterSubmit={(record) => {
-                      if (!accessOptionFilter(record.provider, record)) return;
-                      formInst.setFieldValue("providerAccessId", record.id);
-                    }}
                   />
                 )}
               </div>

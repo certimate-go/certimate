@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
+import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconEraser, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useMount, useRequest } from "ahooks";
-import { App, Avatar, Button, Dropdown, Input, Table, type TableProps, Tabs, theme } from "antd";
+import { App, Avatar, Button, Divider, Dropdown, Flex, Input, Pagination, Segmented, Space } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
 
 import AccessEditDrawer, { type AccessEditDrawerProps } from "@/components/access/AccessEditDrawer";
+import AccessNewDrawer from "@/components/access/AccessNewDrawer";
+import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
+import SortButton from "@/components/SortButton";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
@@ -19,16 +22,15 @@ import { get as getAccess } from "@/repository/access";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
+import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 
-type AccessUsages = AccessEditDrawerProps["usage"];
+type AccessUsages = NonNullable<AccessEditDrawerProps["usage"]>;
 
 const AccessList = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const { t } = useTranslation();
-
-  const { token: themeToken } = theme.useToken();
 
   const { modal, notification } = App.useApp();
 
@@ -52,132 +54,20 @@ const AccessList = () => {
       keyword: searchParams.get("keyword"),
     };
   });
+  const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
+    const sorter = decodeSorter(searchParams.get("sortBy"));
+    return { field: sorter.value || "created", direction: sorter.direction || "desc" };
+  });
+  const [keyword, setKeyword] = useState<string>(() => filters["keyword"] as string);
   const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
-  const [tableData, setTableData] = useState<AccessModel[]>([]);
-  const [tableTotal, setTableTotal] = useState<number>(0);
-  const [tableSelectedRowKeys, setTableSelectedRowKeys] = useState<string[]>([]);
-  const tableColumns: TableProps<AccessModel>["columns"] = [
-    {
-      key: "id",
-      title: "ID",
-      width: 160,
-      render: (_, record) => {
-        return <div className="font-mono">{record.id}</div>;
-      },
-    },
-    {
-      key: "name",
-      title: t("access.props.name"),
-      render: (_, record) => {
-        const provider = getAccessProvider(record.provider);
-        return (
-          <div className="flex max-w-full items-center gap-4 overflow-hidden">
-            <Avatar shape="square" size={28} src={provider?.icon} />
-            <div className="flex max-w-full flex-col gap-1">
-              <div className="truncate">{record.name || "\u00A0"}</div>
-              <div className="truncate text-foreground-muted">{t(provider?.name ?? record.provider)}</div>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      key: "createdAt",
-      title: t("access.props.created_at"),
-      ellipsis: true,
-      render: (_, record) => {
-        return dayjs(record.created!).format("YYYY-MM-DD HH:mm:ss");
-      },
-    },
-    {
-      key: "$action",
-      align: "end",
-      fixed: "right",
-      width: 64,
-      render: (_, record) => (
-        <Dropdown
-          menu={{
-            items: [
-              {
-                key: "edit",
-                label: t("access.actions.modify.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconEdit size="1em" />
-                  </span>
-                ),
-                onClick: () => {
-                  handleRecordDetailClick(record);
-                },
-              },
-              {
-                key: "duplicate",
-                label: t("access.actions.duplicate.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconBoxMultiple size="1em" />
-                  </span>
-                ),
-                onClick: () => {
-                  handleRecordDuplicateClick(record);
-                },
-              },
-              {
-                type: "divider",
-              },
-              {
-                key: "delete",
-                label: t("access.actions.delete.menu"),
-                danger: true,
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconTrash size="1em" />
-                  </span>
-                ),
-                onClick: () => {
-                  handleRecordDeleteClick(record);
-                },
-              },
-            ],
-          }}
-          trigger={["click"]}
-        >
-          <Button icon={<IconDots size="1.25em" />} type="text" />
-        </Dropdown>
-      ),
-      onCell: () => {
-        return {
-          onClick: (e) => {
-            e.stopPropagation();
-          },
-        };
-      },
-    },
-  ];
-  const tableRowSelection: TableProps<AccessModel>["rowSelection"] = {
-    fixed: true,
-    selectedRowKeys: tableSelectedRowKeys,
-    renderCell(checked, _, index, node) {
-      if (!checked) {
-        return (
-          <div className="group/selection">
-            <div className="group-hover/selection:hidden">{(page - 1) * pageSize + index + 1}</div>
-            <div className="hidden group-hover/selection:block">{node}</div>
-          </div>
-        );
-      }
-      return node;
-    },
-    onCell: () => {
-      return {
-        onClick: (e) => {
-          e.stopPropagation();
-        },
-      };
-    },
-    onChange: (keys) => {
-      setTableSelectedRowKeys(keys as string[]);
+  const [listData, setListData] = useState<AccessModel[]>([]);
+  const [listTotal, setListTotal] = useState<number>(0);
+  const [listSelectedRowKeys, setListSelectedRowKeys] = useState<string[]>([]);
+  const listRowSelection: DataListRowSelection = {
+    selectedRowKeys: listSelectedRowKeys,
+    onChange: (selectedRowKeys) => {
+      setListSelectedRowKeys(selectedRowKeys as string[]);
     },
   };
 
@@ -213,6 +103,15 @@ const AccessList = () => {
             case "notification":
               return e.reserve === "notif";
           }
+        })
+        .sort((a, b) => {
+          if (!sorters.field) return 0;
+
+          const aval = a[sorters.field as keyof AccessModel];
+          const bval = b[sorters.field as keyof AccessModel];
+          if (aval === bval) return 0;
+          if (sorters.direction === "asc") return aval > bval ? 1 : -1;
+          return aval < bval ? 1 : -1;
         });
       return Promise.resolve({
         items: items.slice(startIdx, endIdx),
@@ -220,16 +119,20 @@ const AccessList = () => {
       });
     },
     {
-      refreshDeps: [filters, page, pageSize, catalogVersion],
+      refreshDeps: [filters, sorters, page, pageSize, catalogVersion],
       onBefore: () => {
         setSearchParams((prev) => {
-          if (filters["keyword"]) {
-            prev.set("keyword", filters["keyword"] as string);
-          } else {
-            prev.delete("keyword");
-          }
+          const filterUsage = filters["usage"] as string;
+          if (filterUsage) prev.set("usage", filterUsage);
+          else prev.delete("usage");
 
-          prev.set("usage", filters["usage"] as string);
+          const filterKeyword = filters["keyword"] as string;
+          if (filterKeyword) prev.set("keyword", filterKeyword);
+          else prev.delete("keyword");
+
+          const sorter = encodeSorter(sorters.field, sorters.direction);
+          if (sorter) prev.set("sortBy", sorter);
+          else prev.delete("sortBy");
 
           prev.set("page", page.toString());
           prev.set("perPage", pageSize.toString());
@@ -238,20 +141,41 @@ const AccessList = () => {
         });
       },
       onSuccess: (res) => {
-        setTableData(res.items);
-        setTableTotal(res.totalItems);
-        setTableSelectedRowKeys([]);
+        setListData(res.items);
+        setListTotal(res.totalItems);
+        setListSelectedRowKeys([]);
+      },
+      onError: (err) => {
+        if (err instanceof ClientResponseError && err.isAbort) {
+          return;
+        }
+
+        console.error(err);
+        notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+
+        throw err;
       },
     }
   );
 
-  const handleTabChange = (key: string) => {
-    setFilters((prev) => ({ ...prev, usage: key }));
+  const handleSearch = (value: string) => {
+    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
     setPage(1);
   };
 
-  const handleSearch = (value: string) => {
-    setFilters((prev) => ({ ...prev, keyword: value }));
+  const handleFilterUsageChange = (value?: string) => {
+    setFilters((prev) => ({ ...prev, usage: value }));
+    setPage(1);
+  };
+
+  const handleFilterReset = () => {
+    setFilters((prev) => ({ usage: prev["usage"] }));
+    setKeyword("");
+    setPage(1);
+  };
+
+  const handleSorterChange = (value: string, direction: SortDirectionType) => {
+    setSorters({ field: value, direction });
     setPage(1);
   };
 
@@ -262,11 +186,13 @@ const AccessList = () => {
   };
 
   const handlePaginationChange = (page: number, pageSize: number) => {
+    if (loading) return;
+
     setPage(page);
     setPageSize(pageSize);
   };
 
-  const { drawerProps: creationDrawerProps, ...creationDrawer } = AccessEditDrawer.useDrawer();
+  const { drawerProps: creationDrawerProps, ...creationDrawer } = AccessNewDrawer.useDrawer();
   const { drawerProps: detailDrawerProps, ...detailDrawer } = AccessEditDrawer.useDrawer();
 
   const handleRecordCreateClick = () => {
@@ -279,11 +205,12 @@ const AccessList = () => {
         draft.id = (void 0)!;
         draft.created = (void 0)!;
         draft.updated = (void 0)!;
-        draft.name = `${data.name}-copy`;
+        draft.name = `${draft.name}-copy`;
         return draft;
       });
+    const drawer = creationDrawer.open({ data: copier(access), loading: true });
     getAccess(access.id).then((data) => {
-      creationDrawer.open({ data: copier(data) });
+      drawer.safeUpdate({ data: copier(data), loading: false });
     });
   };
 
@@ -308,8 +235,13 @@ const AccessList = () => {
       onOk: async () => {
         // TODO: 有关联数据的不允许被删除
         try {
-          await deleteAccess(access);
-          refreshData();
+          const resp = await deleteAccess(access);
+          if (resp) {
+            setListData((prev) => prev.filter((item) => item.id !== access.id));
+            setListTotal((prev) => prev - 1);
+            setListSelectedRowKeys((prev) => prev.filter((key) => key !== access.id));
+            refreshData();
+          }
         } catch (err) {
           console.error(err);
           notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
@@ -319,14 +251,14 @@ const AccessList = () => {
   };
 
   const handleBatchDeleteClick = () => {
-    const records = tableData.filter((item) => tableSelectedRowKeys.includes(item.id));
-    if (records.length === 0) {
+    const selectedAccesses = listData.filter((item) => listSelectedRowKeys.includes(item.id));
+    if (selectedAccesses.length === 0) {
       return;
     }
 
     modal.confirm({
       title: <div className="text-error">{t("access.actions.batch_delete.modal.title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("access.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      content: <div dangerouslySetInnerHTML={{ __html: t("access.actions.batch_delete.modal.content", { count: selectedAccesses.length }) }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -336,10 +268,11 @@ const AccessList = () => {
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          const resp = await deleteAccess(records);
+          const resp = await deleteAccess(selectedAccesses);
           if (resp) {
-            setTableData((prev) => prev.filter((item) => !records.some((record) => record.id === item.id)));
-            setTableTotal((prev) => prev - records.length);
+            setListData((prev) => prev.filter((item) => !listSelectedRowKeys.includes(item.id)));
+            setListTotal((prev) => prev - selectedAccesses.length);
+            setListSelectedRowKeys([]);
             refreshData();
           }
         } catch (err) {
@@ -366,110 +299,220 @@ const AccessList = () => {
       </div>
 
       <div className="container">
-        <div className="flex items-center justify-between gap-2 md:gap-4">
-          <div className="flex-1">
+        <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex-1 md:max-w-160">
             <Input.Search
               classNames={{
                 input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
-              defaultValue={filters["keyword"] as string}
               placeholder={t("access.actions.search.input.placeholder")}
               size="large"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
               onSearch={handleSearch}
             />
           </div>
         </div>
 
-        <Tabs
-          className="mt-2"
-          classNames={{
-            header: "px-[2px]",
-          }}
-          activeKey={filters["usage"] as string}
-          items={[
-            {
-              key: "dns-hosting",
-              label: t("access.props.usage.dns_hosting"),
-            },
-            {
-              key: "notification",
-              label: t("access.props.usage.notification"),
-            },
-            {
-              key: "ca",
-              label: t("access.props.usage.ca"),
-            },
-          ]}
-          size="large"
-          onChange={(key) => handleTabChange(key)}
-        />
-
-        <div className="relative">
-          <Table<AccessModel>
-            columns={tableColumns}
-            dataSource={tableData}
-            loading={loading}
-            locale={{
-              emptyText: (
-                <Empty
-                  className="py-24"
-                  title={loadError ? t("common.text.nodata_failed") : t("access.text.nodata")}
-                  description={loadError ? unwrapErrMsg(loadError) : t("access.text.nodata_description")}
-                  icon={<IconPlugConnected size={24} />}
-                  extra={
-                    loadError ? (
-                      <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
-                        {t("common.button.reload")}
-                      </Button>
-                    ) : (
-                      <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
-                        {t("access.actions.create.button")}
-                      </Button>
-                    )
-                  }
-                />
-              ),
+        <div className="mt-4">
+          <Segmented<AccessUsages>
+            classNames={{
+              item: "sm:px-2",
+              label: "text-sm! leading-[36px]",
             }}
-            pagination={{
-              current: page,
-              pageSize: pageSize,
-              total: tableTotal,
-              showSizeChanger: true,
-              onChange: handlePaginationChange,
-              onShowSizeChange: handlePaginationChange,
-            }}
-            rowClassName="cursor-pointer"
-            rowKey={(record) => record.id}
-            rowSelection={tableRowSelection}
-            scroll={{ x: "max(100%, 960px)" }}
-            onRow={(record) => ({
-              onClick: () => {
-                handleRecordDetailClick(record);
-              },
-            })}
+            options={[
+              { value: "dns-hosting", label: t("access.props.usage.dns_hosting") },
+              { value: "notification", label: t("access.props.usage.notification") },
+              { value: "ca", label: t("access.props.usage.ca") },
+            ]}
+            size="large"
+            value={filters["usage"] as AccessUsages}
+            onChange={handleFilterUsageChange}
           />
-
-          <Show when={tableSelectedRowKeys.length > 0}>
-            <div
-              className="absolute top-0 right-0 left-[32px] z-10 h-[54px]"
-              style={{
-                left: "32px", // Match the width of the table row selection checkbox
-                height: "54px", // Match the height of the table header
-                background: themeToken.Table?.headerBg ?? themeToken.colorBgElevated,
-              }}
-            >
-              <div className="flex size-full items-center justify-end gap-x-2 overflow-hidden px-4 py-2">
-                <Button danger ghost onClick={handleBatchDeleteClick}>
-                  {t("common.button.delete")}
-                </Button>
-              </div>
-            </div>
-          </Show>
         </div>
 
-        <AccessEditDrawer afterSubmit={() => refreshData()} mode="create" usage={filters["usage"] as AccessUsages} {...creationDrawerProps} />
-        <AccessEditDrawer afterSubmit={() => refreshData()} mode="modify" usage={filters["usage"] as AccessUsages} {...detailDrawerProps} />
+        <div className="relative mt-4">
+          <DataList<AccessModel>
+            styles={{ header: { paddingTop: "0.75rem", paddingBottom: "0.75rem" } }}
+            items={listData}
+            empty={
+              <Empty
+                className="py-24"
+                title={loadError ? t("common.text.nodata_failed") : t("access.text.nodata")}
+                description={loadError ? unwrapErrMsg(loadError) : t("access.text.nodata_description")}
+                icon={<IconPlugConnected size={24} />}
+                extra={
+                  loadError ? (
+                    <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                      {t("common.button.reload")}
+                    </Button>
+                  ) : (
+                    <Flex align="center" justify="center" gap="small">
+                      {Object.keys(filters).some((key) => !!filters[key]) && (
+                        <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
+                          {t("common.button.reset_filters")}
+                        </Button>
+                      )}
+                      <Button ghost icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
+                        {t("access.actions.create.button")}
+                      </Button>
+                    </Flex>
+                  )
+                }
+              />
+            }
+            header={{
+              extra: (
+                <Show>
+                  <Show.Case when={listSelectedRowKeys.length > 0}>
+                    <Button danger icon={<IconTrash size="1.25em" />} iconPlacement="start" type="text" onClick={handleBatchDeleteClick}>
+                      {t("common.button.delete")}
+                    </Button>
+                  </Show.Case>
+                  <Show.Default>
+                    <SortButton
+                      options={[
+                        { value: "name", label: t("access.props.name") },
+                        { value: "created", label: t("access.props.created_at") },
+                        { value: "updated", label: t("access.props.updated_at") },
+                      ]}
+                      type="text"
+                      value={sorters.field}
+                      direction={sorters.direction}
+                      onChange={handleSorterChange}
+                    />
+                  </Show.Default>
+                </Show>
+              ),
+            }}
+            loading={loading}
+            renderItem={(item, index) => (
+              <AccessListItem
+                item={item}
+                index={index}
+                onClick={() => handleRecordDetailClick(item)}
+                onActionEditClick={() => handleRecordDetailClick(item)}
+                onActionDuplicateClick={() => handleRecordDuplicateClick(item)}
+                onActionDeleteClick={() => handleRecordDeleteClick(item)}
+              />
+            )}
+            rowKey="id"
+            rowSelection={listRowSelection}
+            showHeader
+          />
+
+          <Pagination
+            className="mt-4 justify-end"
+            current={page}
+            pageSize={pageSize}
+            showSizeChanger
+            total={listTotal}
+            onChange={handlePaginationChange}
+            onShowSizeChange={handlePaginationChange}
+          />
+        </div>
+
+        <AccessNewDrawer
+          {...creationDrawerProps}
+          afterDataCreated={(data) => {
+            setListData((prev) => [data, ...prev]);
+            refreshData();
+          }}
+          usage={filters["usage"] as AccessUsages}
+        />
+        <AccessEditDrawer
+          afterDataUpdated={(data) => {
+            setListData((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
+          }}
+          usage={filters["usage"] as AccessUsages}
+          {...detailDrawerProps}
+        />
+      </div>
+    </div>
+  );
+};
+
+const AccessListItem = ({
+  item,
+  onClick,
+  onActionEditClick,
+  onActionDuplicateClick,
+  onActionDeleteClick,
+}: {
+  item: AccessModel;
+  index: number;
+  onClick?: React.MouseEventHandler;
+  onActionEditClick: React.MouseEventHandler;
+  onActionDuplicateClick: React.MouseEventHandler;
+  onActionDeleteClick: React.MouseEventHandler;
+}) => {
+  const { t } = useTranslation();
+
+  const provider = getAccessProvider(item.provider);
+  return (
+    <div className="flex gap-2 overflow-hidden sm:gap-4">
+      <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
+        <div className="flex items-center gap-4 overflow-hidden">
+          <Avatar shape="square" size={40} src={provider?.icon} />
+          <div className="flex flex-1 flex-col gap-1 overflow-hidden">
+            <div className="text-base">{item.name || "\u00A0"}</div>
+            <div className="overflow-hidden text-xs text-foreground-muted">
+              <Space align="center" separator={<Divider className="mt-1 hidden sm:block" orientation="vertical" />} size={4}>
+                <div className="truncate">{t(provider?.name ?? item.provider)}</div>
+                <div className="hidden truncate sm:block">
+                  {t("acme.accounts.props.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+                </div>
+              </Space>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <Dropdown
+          menu={{
+            items: [
+              {
+                key: "edit",
+                label: t("access.actions.edit.menu"),
+                icon: (
+                  <span className="anticon scale-125">
+                    <IconEdit size="1em" />
+                  </span>
+                ),
+                onClick: (e) => onActionEditClick(e.domEvent as React.MouseEvent),
+              },
+              {
+                key: "duplicate",
+                label: t("access.actions.duplicate.menu"),
+                icon: (
+                  <span className="anticon scale-125">
+                    <IconBoxMultiple size="1em" />
+                  </span>
+                ),
+                onClick: (e) => onActionDuplicateClick(e.domEvent as React.MouseEvent),
+              },
+              {
+                type: "divider",
+              },
+              {
+                key: "delete",
+                label: t("access.actions.delete.menu"),
+                danger: true,
+                icon: (
+                  <span className="anticon scale-125">
+                    <IconTrash size="1em" />
+                  </span>
+                ),
+                onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
+              },
+            ],
+          }}
+          mouseEnterDelay={0.5}
+          trigger={["click", "hover"]}
+        >
+          <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
+        </Dropdown>
       </div>
     </div>
   );
