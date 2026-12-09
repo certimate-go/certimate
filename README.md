@@ -33,6 +33,9 @@ English ｜ [简体中文](README_zh.md)
 
 ---
 
+> [!IMPORTANT]
+> We're recruiting **20 community testers for Certimate v0.5 Alpha** to try new features in a non-production environment. To apply, email [usual2970@gmail.com](mailto:usual2970@gmail.com) with your WeChat ID.
+
 ## 🚩 Introduction
 
 An open-source and free self-hosted SSL certificates ACME tool, automates the full-cycle of issuance, deployment, renewal, and monitoring visually.
