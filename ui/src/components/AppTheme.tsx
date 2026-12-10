@@ -4,6 +4,7 @@ import { Dropdown, type DropdownProps, Typography } from "antd";
 
 import Show from "@/components/Show";
 import { useBrowserTheme } from "@/hooks";
+import { type BrowserThemeModeType } from "@/hooks/useBrowserTheme";
 import { mergeCls } from "@/utils/css";
 
 export const useAppThemeMenuItems = () => {
@@ -13,10 +14,10 @@ export const useAppThemeMenuItems = () => {
 
   const items = (
     [
-      ["light", "common.theme.light", <IconSun size="1em" />],
-      ["dark", "common.theme.dark", <IconMoon size="1em" />],
-      ["system", "common.theme.system", <IconSunMoon size="1em" />],
-    ] satisfies Array<[string, string, React.ReactNode]>
+      ["light", "common.theme.light", <IconSun size="1.25em" />],
+      ["dark", "common.theme.dark", <IconMoon size="1.25em" />],
+      ["system", "common.theme.system", <IconSunMoon size="1.25em" />],
+    ] satisfies Array<[BrowserThemeModeType, string, React.ReactNode]>
   ).map(([key, label, icon]) => {
     return {
       key: key,

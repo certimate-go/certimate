@@ -1,20 +1,19 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlowLayoutDefault } from "@flowgram.ai/fixed-layout-editor";
-import { IconArrowBackUp /*, IconDeviceFloppy*/, IconDots /*, IconFileDatabase*/, IconTransferIn, IconTransferOut } from "@tabler/icons-react";
+import { /*IconDeviceFloppy,*/ IconDots /*, IconFileDatabase*/, IconRestore, IconSend2 } from "@tabler/icons-react";
 import { useDeepCompareEffect } from "ahooks";
 import { Alert, App, Button, Card, Dropdown, Result, Space, theme } from "antd";
 import { debounce } from "radash";
 
 import Show from "@/components/Show";
 import { WorkflowDesigner, type WorkflowDesignerInstance, WorkflowNodeDrawer, WorkflowToolbar } from "@/components/workflow/designer";
-import WorkflowGraphExportModal from "@/components/workflow/WorkflowGraphExportModal";
-import WorkflowGraphImportModal from "@/components/workflow/WorkflowGraphImportModal";
 // import WorkflowTemplateSaveModal from "@/components/workflow/WorkflowTemplateSaveModal";
 // import { type WorkflowGraph } from "@/domain/workflow";
 import { useAppSettings, useZustandShallowSelector } from "@/hooks";
-import { useWorkflowStore } from "@/stores/workflow";
 import { unwrapErrMsg } from "@/utils/error";
+
+import useWorkflowStore from "./useWorkflowStore";
 
 const WorkflowDetailDesign = () => {
   const { t } = useTranslation();
@@ -24,10 +23,7 @@ const WorkflowDetailDesign = () => {
 
   const { appSettings: globalAppSettings } = useAppSettings();
 
-  const { workflow, ...workflowStore } = useWorkflowStore(useZustandShallowSelector(["workflow", "orchestrate", "publish", "rollback"]));
-
-  const workflowRollbackDisabled = !workflow.hasDraft || !workflow.hasContent;
-  const workflowPublishDisabled = !workflow.hasDraft;
+  const { workflow, ...workflowState } = useWorkflowStore(useZustandShallowSelector(["workflow", "orchestrate", "publish", "rollback"]));
 
   const designerRef = useRef<WorkflowDesignerInstance>(null);
   const designerPending = useRef(false); // 保存中时阻止刷新画布
@@ -54,7 +50,7 @@ const WorkflowDetailDesign = () => {
     designerPending.current = true;
     try {
       const graph = designerRef.current!.document.toJSON();
-      await workflowStore.orchestrate(graph);
+      await workflowState.orchestrate(graph);
     } catch (err) {
       console.error(err);
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
@@ -66,10 +62,10 @@ const WorkflowDetailDesign = () => {
   const handleRollbackClick = () => {
     modal.confirm({
       title: t("workflow.detail.design.actions.rollback.modal.title"),
-      content: t("workflow.detail.design.actions.rollback.modal.content"),
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.actions.rollback.modal.content") }} />,
       onOk: async () => {
         try {
-          await workflowStore.rollback();
+          await workflowState.rollback();
 
           message.success(t("common.text.operation_succeeded"));
         } catch (err) {
@@ -88,10 +84,10 @@ const WorkflowDetailDesign = () => {
 
     modal.confirm({
       title: t("workflow.detail.design.actions.publish.modal.title"),
-      content: t("workflow.detail.design.actions.publish.modal.content"),
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.actions.publish.modal.content") }} />,
       onOk: async () => {
         try {
-          await workflowStore.publish();
+          await workflowState.publish();
 
           message.success(t("common.text.operation_succeeded"));
         } catch (err) {
@@ -100,31 +96,6 @@ const WorkflowDetailDesign = () => {
         }
       },
     });
-  };
-
-  const { modalProps: graphImportModalProps, ...graphImportModal } = WorkflowGraphImportModal.useModal();
-  const { modalProps: graphExportModalProps, ...graphExportModal } = WorkflowGraphExportModal.useModal();
-
-  const handleImportClick = async () => {
-    graphImportModal.open().then(async (graph) => {
-      const loadingKey = Math.random().toString(36).substring(0, 8);
-      message.loading({ key: loadingKey, content: t("common.text.saving"), duration: 0 });
-
-      try {
-        await workflowStore.orchestrate(graph);
-
-        message.destroy(loadingKey);
-        message.success(t("common.text.operation_succeeded"));
-      } catch (err) {
-        console.error(err);
-        message.destroy(loadingKey);
-        notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-      }
-    });
-  };
-
-  const handleExportClick = () => {
-    graphExportModal.open({ data: workflow.graphDraft! });
   };
 
   // const [templateSaveModalOpen, setTemplateSaveModalOpen] = useState(false);
@@ -170,14 +141,17 @@ const WorkflowDetailDesign = () => {
           onDocumentChange={handleDesignerDocumentChange}
           onNodeClick={(_, node) => designerNodeDrawer.open(node)}
         >
-          <div className="absolute top-8 z-10 w-full px-4">
+          <div className="absolute top-4 z-10 w-full px-4">
             <div className="container">
-              <div className="flex items-center justify-end gap-4">
-                <div className="flex flex-1 items-center justify-end gap-4 overflow-hidden">
+              <div className="flex items-center justify-end gap-2 overflow-hidden sm:gap-4">
+                <Show when={workflow.hasDraft!}>
                   <div className="flex-1 overflow-hidden">
-                    <Show when={workflow.hasDraft!}>
-                      <Alert showIcon title={<div className="truncate">{t("workflow.detail.design.unpublished_draft.alert")}</div>} type="warning" />
-                    </Show>
+                    <Alert
+                      className="py-1.25"
+                      showIcon
+                      title={<div className="truncate">{t("workflow.detail.design.unpublished_draft.alert")}</div>}
+                      type="warning"
+                    />
                   </div>
                   <Space.Compact
                     style={{
@@ -185,7 +159,7 @@ const WorkflowDetailDesign = () => {
                       borderRadius: themeToken.borderRadius,
                     }}
                   >
-                    <Button disabled={workflowPublishDisabled} ghost type="primary" onClick={handlePublishClick}>
+                    <Button icon={<IconSend2 size="1em" />} ghost type="primary" onClick={handlePublishClick}>
                       {t("workflow.detail.design.actions.publish.button")}
                     </Button>
                     <Dropdown
@@ -193,9 +167,8 @@ const WorkflowDetailDesign = () => {
                         items: [
                           {
                             key: "rollback",
-                            disabled: workflowRollbackDisabled,
                             label: t("workflow.detail.design.actions.rollback.button"),
-                            icon: <IconArrowBackUp size="1.25em" />,
+                            icon: <IconRestore size="1.25em" />,
                             onClick: handleRollbackClick,
                           },
                           // TODO: 暂时隐藏工作流模板入口
@@ -214,34 +187,19 @@ const WorkflowDetailDesign = () => {
                           //   icon: <IconFileDatabase size="1.25em" />,
                           //   onClick: handleUpdateTemplateClick,
                           // },
-                          {
-                            type: "divider",
-                          },
-                          {
-                            key: "import",
-                            label: t("workflow.detail.design.actions.import.button"),
-                            icon: <IconTransferIn size="1.25em" />,
-                            onClick: handleImportClick,
-                          },
-                          {
-                            key: "export",
-                            label: t("workflow.detail.design.actions.export.button"),
-                            icon: <IconTransferOut size="1.25em" />,
-                            onClick: handleExportClick,
-                          },
                         ],
                       }}
                       trigger={["click"]}
                     >
-                      <Button icon={<IconDots size="1.25em" />} />
+                      <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} />
                     </Dropdown>
                   </Space.Compact>
-                </div>
+                </Show>
               </div>
             </div>
           </div>
 
-          <div className="absolute bottom-8 z-10 w-full px-4">
+          <div className="absolute bottom-4 z-10 w-full px-4">
             <div className="container">
               <div className="flex justify-end">
                 <WorkflowToolbar
@@ -262,9 +220,6 @@ const WorkflowDetailDesign = () => {
 
           <WorkflowNodeDrawer {...designerNodeDrawerProps} />
         </WorkflowDesigner>
-
-        <WorkflowGraphImportModal {...graphImportModalProps} />
-        <WorkflowGraphExportModal {...graphExportModalProps} />
       </Card>
 
       {/* <WorkflowTemplateSaveModal

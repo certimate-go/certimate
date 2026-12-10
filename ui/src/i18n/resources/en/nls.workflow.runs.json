@@ -13,7 +13,7 @@
     "cancel.menu": "Cancel running",
     "cancel.modal": {
       "title": "Cancel workflow run",
-      "content": "Are you sure to cancel this run?"
+      "content": "<p>Are you sure to cancel this run?</p><p>If the workflow has already started, the executed node will not be rolled back.</p>"
     },
     "delete.menu": "Delete",
     "delete.modal": {

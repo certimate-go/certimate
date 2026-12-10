@@ -14,15 +14,18 @@ import {
   IconSearch,
   IconX,
 } from "@tabler/icons-react";
+import { useMount } from "ahooks";
 import { App, ConfigProvider, Empty, type ThemeConfig, theme } from "antd";
 
 import { useBrowserTheme } from "@/hooks";
+import { type BrowserResponsiveType, configBrowserResponsive } from "@/hooks/useBrowserResponsive";
+import { type BrowserThemeType } from "@/hooks/useBrowserTheme";
 import { useAntdLocale, useDayjsLocale, useZodLocale } from "@/i18n";
 import { router } from "@/routers";
 
-type ThemeType = "light" | "dark";
-type ThemeConfigs = ThemeConfig;
-type ThemeColors = {
+type AntdThemeType = BrowserThemeType;
+type AntdThemeConfigs = ThemeConfig;
+type AntdThemeColors = {
   background: string;
   foreground: string;
   foregroundMuted: string;
@@ -32,13 +35,14 @@ type ThemeColors = {
   warning: string;
   error: string;
 };
+type AntdResponsiveType = BrowserResponsiveType;
 
-const antdThemesMap: Record<ThemeType, ThemeConfigs> = {
+const antdThemesMap: Record<AntdThemeType, AntdThemeConfigs> = {
   ["light"]: { algorithm: theme.defaultAlgorithm },
   ["dark"]: { algorithm: theme.darkAlgorithm },
 };
 
-const antdColorsMap: Record<ThemeType, ThemeColors> = {
+const antdColorsMap: Record<AntdThemeType, AntdThemeColors> = {
   ["light"]: {
     background: "#f9f9f9",
     foreground: "#000000eb",
@@ -61,6 +65,16 @@ const antdColorsMap: Record<ThemeType, ThemeColors> = {
   },
 };
 
+const antdResponsiveMap: Record<AntdResponsiveType, number> = {
+  ["xs"]: 30 * 16, // 480
+  ["sm"]: 40 * 16, // 640
+  ["md"]: 48 * 16, // 768
+  ["lg"]: 64 * 16, // 1024
+  ["xl"]: 80 * 16, // 1280
+  ["2xl"]: 96 * 16, // 1536
+  ["3xl"]: 120 * 16, // 1920
+};
+
 const RootApp = () => {
   const { theme: browserTheme } = useBrowserTheme();
 
@@ -76,6 +90,18 @@ const RootApp = () => {
     root.classList.remove("light", "dark");
     root.classList.add(browserTheme);
   }, [browserTheme]);
+
+  useMount(() => {
+    configBrowserResponsive({
+      ["xs"]: antdResponsiveMap.xs,
+      ["sm"]: antdResponsiveMap.sm,
+      ["md"]: antdResponsiveMap.md,
+      ["lg"]: antdResponsiveMap.lg,
+      ["xl"]: antdResponsiveMap.xl,
+      ["2xl"]: antdResponsiveMap["2xl"],
+      ["3xl"]: antdResponsiveMap["3xl"],
+    });
+  });
 
   return (
     <ConfigProvider
@@ -98,23 +124,26 @@ const RootApp = () => {
           fontSize: 14,
 
           /* @see https://tailwindcss.com/docs/responsive-design#overview */
-          screenXS: 30 * 16,
-          screenXSMin: 30 * 16,
-          screenXSMax: 40 * 16 - 1,
-          screenSM: 40 * 16,
-          screenSMMin: 40 * 16,
-          screenSMMax: 48 * 16 - 1,
-          screenMD: 48 * 16,
-          screenMDMin: 48 * 16,
-          screenMDMax: 64 * 16 - 1,
-          screenLG: 64 * 16,
-          screenLGMin: 64 * 16,
-          screenLGMax: 80 * 16 - 1,
-          screenXL: 80 * 16,
-          screenXLMin: 80 * 16,
-          screenXLMax: 96 * 16 - 1,
-          screenXXL: 96 * 16,
-          screenXXLMin: 96 * 16,
+          screenXS: antdResponsiveMap.xs,
+          screenXSMin: antdResponsiveMap.xs,
+          screenXSMax: antdResponsiveMap.sm - 1,
+          screenSM: antdResponsiveMap.sm,
+          screenSMMin: antdResponsiveMap.sm,
+          screenSMMax: antdResponsiveMap.md - 1,
+          screenMD: antdResponsiveMap.md,
+          screenMDMin: antdResponsiveMap.md,
+          screenMDMax: antdResponsiveMap.lg - 1,
+          screenLG: antdResponsiveMap.lg,
+          screenLGMin: antdResponsiveMap.lg,
+          screenLGMax: antdResponsiveMap.xl - 1,
+          screenXL: antdResponsiveMap.xl,
+          screenXLMin: antdResponsiveMap.xl,
+          screenXLMax: antdResponsiveMap["2xl"] - 1,
+          screenXXL: antdResponsiveMap["2xl"],
+          screenXXLMin: antdResponsiveMap["2xl"],
+          screenXXLMax: antdResponsiveMap["3xl"] - 1,
+          screenXXXL: antdResponsiveMap["3xl"],
+          screenXXXLMin: antdResponsiveMap["3xl"],
           padding: 16,
           paddingXS: 8,
           paddingXXS: 6,

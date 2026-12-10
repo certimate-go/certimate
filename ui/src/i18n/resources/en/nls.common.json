@@ -40,8 +40,8 @@
 
   "components": {
     "copybutton": {
-      "button": "Copy",
-      "button.copied": "Copied"
+      "button": "$t(common.button.copy)",
+      "button.copied": "$t(common.text.copied)"
     },
     "datalist": {
       "header.selection": "{{selected}} of {{total}} selected"

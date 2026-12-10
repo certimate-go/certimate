@@ -13,7 +13,7 @@
     "cancel.menu": "取消运行",
     "cancel.modal": {
       "title": "取消运行",
-      "content": "确定要取消此运行吗？取消后仅会中止流程，但不会回滚已执行的节点。"
+      "content": "<p>确定要取消此运行吗？</p><p>取消后仅会中止流程，但不会回滚已执行过的节点。</p>"
     },
     "delete.menu": "删除运行",
     "delete.modal": {

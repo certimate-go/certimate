@@ -24,7 +24,7 @@ import AppTheme from "@/components/AppTheme";
 import AppVersion from "@/components/AppVersion";
 import Show from "@/components/Show";
 import { APP_DOCUMENT_URL, APP_REPO_URL } from "@/domain/app";
-import { useTriggerElement } from "@/hooks";
+import { useBrowserResponsive, useTriggerElement } from "@/hooks";
 import { getAuthStore } from "@/repository/admin";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { SUPPORTED_CHROMIUM_MIN_VERSION, isBrowserHappy } from "@/utils/browser";
@@ -38,7 +38,10 @@ const ConsoleLayout = () => {
 
   const { token: themeToken } = theme.useToken();
 
+  const responsive = useBrowserResponsive();
+
   const [siderCollapsed, setSiderCollapsed] = useState(false);
+  useEffect(() => setSiderCollapsed(!responsive.xl), [responsive.xl]);
 
   const handleLogoutClick = () => {
     auth.clear();

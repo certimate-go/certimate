@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type FlowNodeEntity, useClientContext, useRefresh } from "@flowgram.ai/fixed-layout-editor";
-import { IconChevronDown, IconPlug, IconPlugOff, IconX } from "@tabler/icons-react";
+import { IconChevronDown, IconEye, IconEyeOff, IconX } from "@tabler/icons-react";
 import { useControllableValue } from "ahooks";
 import { Anchor, type AnchorProps, App, Button, Drawer, Dropdown, Flex, type FormInstance, Space, Tooltip } from "antd";
 import { isEqual } from "radash";
@@ -157,7 +157,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
     if (changed) {
       modal.confirm({
         title: t("common.text.operation_confirm"),
-        content: t("workflow.detail.design.unsaved_changes.confirm"),
+        content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.unsaved_changes.confirm") }} />,
         onOk: () => resolve(void 0),
       });
     } else {
@@ -227,7 +227,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
                   className="ant-drawer-close"
                   style={{ marginInline: 0 }}
                   disabled={playground.config.readonlyOrDisabled}
-                  icon={isNodeDisabled ? <IconPlugOff size="1.25em" /> : <IconPlug size="1.25em" />}
+                  icon={isNodeDisabled ? <IconEyeOff size="1.25em" /> : <IconEye size="1.25em" />}
                   size="small"
                   type="text"
                   onClick={handleDisableNodeClick}

@@ -32,14 +32,7 @@
       "title": "Batch delete workflows",
       "content": "<p>Are you sure want to delete these {{count}} selected workflows?</p><p>Attention, this action cannot be undone.</p>"
     },
-    "enable.button": "Activate",
-    "disable.button": "Deactivate",
-    "execute.button": "Execute",
-    "execute.menu": "Execute",
-    "execute.modal": {
-      "title": "Execute workflow",
-      "content": "You have unpublished changes. Do you really want to execute this workflow based on the last published version?"
-    }
+    "execute.menu": "Execute"
   },
 
   "props": {
@@ -77,6 +70,19 @@
       "create": "Create from blank",
       "import": "Import from file"
     },
+    "form": {
+      "name": {
+        "label": "Workflow name",
+        "placeholder": "Please enter workflow name"
+      },
+      "description": {
+        "label": "Workflow description",
+        "placeholder": "Please enter workflow description"
+      },
+      "graph": {
+        "label": "Workflow graph (Read-only)"
+      }
+    },
     "templates": {
       "title": "Choose a Template",
       "subtitle": "Use these template workflows to quickly initialize your automated certificate management workflow.",
@@ -102,17 +108,85 @@
   },
 
   "detail": {
-    "baseinfo": {
-      "name": {
-        "label": "Workflow name",
-        "placeholder": "Please enter workflow name"
+    "actions": {
+      "edit_name.menu": "Edit name",
+      "edit_name.modal": {
+        "title": "Edit workflow name"
       },
-      "description": {
-        "label": "Workflow description",
-        "placeholder": "Please enter workflow description"
+      "edit_name.form": {
+        "name": {
+          "placeholder": "Please enter workflow name"
+        }
       },
-      "graph": {
-        "label": "Workflow graph (Read-only)"
+      "edit_description.menu": "Edit description",
+      "edit_description.modal": {
+        "title": "Edit workflow description"
+      },
+      "edit_description.form": {
+        "description": {
+          "placeholder": "Please enter workflow description"
+        }
+      },
+      "enable.menu": "Activate",
+      "disable.menu": "Deactivate",
+      "execute.menu": "Execute",
+      "execute.modal": {
+        "title": "Execute workflow",
+        "content": "<p>You have unpublished changes. Do you really want to execute this workflow based on the last published version?</p>"
+      },
+      "publish.menu": "Publish",
+      "publish.modal": {
+        "title": "$t(workflow.detail.design.actions.publish.modal.title)",
+        "content": "<p>Please go to the orchestration panel to publish.</p>"
+      },
+      "rollback.menu": "Restore",
+      "rollback.modal": {
+        "title": "$t(workflow.detail.design.actions.rollback.modal.title)",
+        "content": "$t(workflow.detail.design.actions.rollback.modal.content)"
+      },
+      "import.menu": "Import from file ...",
+      "import.modal": {
+        "title": "Import workflow",
+        "ok.button": "Import"
+      },
+      "export.menu": "Export to file ...",
+      "export.modal": {
+        "title": "Export workflow"
+      }
+    },
+    "import": {
+      "form": {
+        "format": {
+          "label": "Format"
+        },
+        "content": {
+          "label": "Graph",
+          "errmsg": {
+            "invalid": "Invalid graph content",
+            "first_node_start": "The first node must be a start node",
+            "last_node_end": "The last node must be an end node",
+            "duplicate_start": "The start node must be unique",
+            "invalid_id": "Invalid node ID: #{{nodeId}}",
+            "invalid_config": "Invalid node config: #{{nodeId}}",
+            "conflict_id": "Conflict node ID: #{{nodeId}}",
+            "abnormal_condition_branch": "Abnormal parallel/conditional branch: #{{nodeId}}",
+            "abnormal_try_catch_branch": "Abnormal execution result branch: #{{nodeId}}"
+          }
+        }
+      }
+    },
+    "export": {
+      "button": "Export",
+      "modal": {
+        "title": "Export workflow"
+      },
+      "form": {
+        "format": {
+          "label": "Format"
+        },
+        "content": {
+          "label": "Graph"
+        }
       }
     },
     "design": {
@@ -152,66 +226,18 @@
         }
       },
       "actions": {
-        "publish": {
-          "button": "Publish",
-          "modal": {
-            "title": "Publish changes",
-            "content": "Are you sure to publish your changes?"
-          }
+        "publish.button": "Publish",
+        "publish.modal": {
+          "title": "Publish changes",
+          "content": "<p>Are you sure to publish your changes?</p>"
         },
-        "rollback": {
-          "button": "Rollback",
-          "modal": {
-            "title": "Rollback changes",
-            "content": "Are you sure to rollback your changes to the last published version?"
-          }
+        "rollback.button": "Restore",
+        "rollback.modal": {
+          "title": "Restore changes",
+          "content": "<p>Are you sure to restore your changes to the last published version?</p>"
         },
-        "import": {
-          "button": "Import",
-          "modal": {
-            "title": "Import workflow",
-            "ok_button": "Import"
-          },
-          "form": {
-            "format": {
-              "label": "Format"
-            },
-            "content": {
-              "label": "Graph",
-              "errmsg": {
-                "invalid": "Invalid graph content",
-                "first_node_start": "The first node must be a start node",
-                "last_node_end": "The last node must be an end node",
-                "duplicate_start": "The start node must be unique",
-                "invalid_id": "Invalid node ID: #{{nodeId}}",
-                "invalid_config": "Invalid node config: #{{nodeId}}",
-                "conflict_id": "Conflict node ID: #{{nodeId}}",
-                "abnormal_condition_branch": "Abnormal parallel/conditional branch: #{{nodeId}}",
-                "abnormal_try_catch_branch": "Abnormal execution result branch: #{{nodeId}}"
-              }
-            }
-          }
-        },
-        "export": {
-          "button": "Export",
-          "modal": {
-            "title": "Export workflow"
-          },
-          "form": {
-            "format": {
-              "label": "Format"
-            },
-            "content": {
-              "label": "Graph"
-            }
-          }
-        },
-        "save_as_template": {
-          "button": "Save as template"
-        },
-        "update_template": {
-          "button": "Update existing template"
-        }
+        "save_as_template.button": "Save as template",
+        "update_template.button": "Update existing template"
       },
       "uncompleted_design": {
         "alert": "The orchestration is not ready. Please check if there are any nodes not configured."
@@ -220,7 +246,7 @@
         "alert": "The orchestration is not released yet."
       },
       "unsaved_changes": {
-        "confirm": "You have unsaved changes. Do you really want to close the panel and drop those changes?"
+        "confirm": "<p>You have unsaved changes. Do you really want to close the panel and drop those changes?</p>"
       }
     },
     "runs": {

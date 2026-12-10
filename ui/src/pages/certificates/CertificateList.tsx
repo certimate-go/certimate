@@ -201,11 +201,7 @@ const CertificateList = () => {
               {
                 key: "view",
                 label: t("certificate.actions.view.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconBrowserShare size="1em" />
-                  </span>
-                ),
+                icon: <IconBrowserShare size="1.25em" />,
                 onClick: () => {
                   handleRecordDetailClick(record.id);
                 },
@@ -215,11 +211,7 @@ const CertificateList = () => {
                 label: t("certificate.actions.revoke.menu"),
                 danger: true,
                 disabled: record.source !== CERTIFICATE_SOURCES.REQUEST || record.isRevoked,
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconShieldCancel size="1em" />
-                  </span>
-                ),
+                icon: <IconShieldCancel size="1.25em" />,
                 onClick: () => {
                   handleRecordRevokeClick(record);
                 },
@@ -231,11 +223,7 @@ const CertificateList = () => {
                 key: "delete",
                 label: t("certificate.actions.delete.menu"),
                 danger: true,
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconTrash size="1em" />
-                  </span>
-                ),
+                icon: <IconTrash size="1.25em" />,
                 onClick: () => {
                   handleRecordDeleteClick(record);
                 },

@@ -192,8 +192,8 @@ const AccessList = () => {
     setPageSize(pageSize);
   };
 
-  const { drawerProps: creationDrawerProps, ...creationDrawer } = AccessNewDrawer.useDrawer();
-  const { drawerProps: detailDrawerProps, ...detailDrawer } = AccessEditDrawer.useDrawer();
+  const { drawerProps: newDrawerProps, ...newDrawer } = AccessNewDrawer.useDrawer();
+  const { drawerProps: editDrawerProps, ...editDrawer } = AccessEditDrawer.useDrawer();
 
   const handleRecordCreateClick = () => {
     navigate(`/accesses/new?usage=${filters["usage"]}`);
@@ -208,14 +208,14 @@ const AccessList = () => {
         draft.name = `${draft.name}-copy`;
         return draft;
       });
-    const drawer = creationDrawer.open({ data: copier(access), loading: true });
+    const drawer = newDrawer.open({ data: copier(access), loading: true });
     getAccess(access.id).then((data) => {
       drawer.safeUpdate({ data: copier(data), loading: false });
     });
   };
 
   const handleRecordDetailClick = (access: AccessModel) => {
-    const drawer = detailDrawer.open({ data: access, loading: true });
+    const drawer = editDrawer.open({ data: access, loading: true });
     getAccess(access.id).then((data) => {
       drawer.safeUpdate({ data, loading: false });
     });
@@ -289,12 +289,20 @@ const AccessList = () => {
         <PageHeader
           title={t("access.page.heading")}
           description={t("access.page.subheading")}
-          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
-          action={
-            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
-              <span className="text-sm">{t("access.actions.create.button")}</span>
-            </Button>
-          }
+          extra={{
+            primary: (
+              <>
+                <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
+                  <span className="text-sm">{t("access.actions.create.button")}</span>
+                </Button>
+              </>
+            ),
+            secondary: (
+              <>
+                <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />
+              </>
+            ),
+          }}
         />
       </div>
 
@@ -317,8 +325,9 @@ const AccessList = () => {
 
         <div className="mt-4">
           <Segmented<AccessUsages>
+            className="w-full shadow-sm sm:w-auto"
             classNames={{
-              item: "sm:px-2",
+              item: "sm:px-2 w-full sm:w-auto",
               label: "text-sm! leading-[36px]",
             }}
             options={[
@@ -366,7 +375,7 @@ const AccessList = () => {
               extra: (
                 <Show>
                   <Show.Case when={listSelectedRowKeys.length > 0}>
-                    <Button danger icon={<IconTrash size="1.25em" />} iconPlacement="start" type="text" onClick={handleBatchDeleteClick}>
+                    <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="filled" onClick={handleBatchDeleteClick}>
                       {t("common.button.delete")}
                     </Button>
                   </Show.Case>
@@ -414,7 +423,7 @@ const AccessList = () => {
         </div>
 
         <AccessNewDrawer
-          {...creationDrawerProps}
+          {...newDrawerProps}
           afterDataCreated={(data) => {
             setListData((prev) => [data, ...prev]);
             refreshData();
@@ -426,7 +435,7 @@ const AccessList = () => {
             setListData((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
           }}
           usage={filters["usage"] as AccessUsages}
-          {...detailDrawerProps}
+          {...editDrawerProps}
         />
       </div>
     </div>
@@ -475,21 +484,13 @@ const AccessListItem = ({
               {
                 key: "edit",
                 label: t("access.actions.edit.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconEdit size="1em" />
-                  </span>
-                ),
+                icon: <IconEdit size="1.25em" />,
                 onClick: (e) => onActionEditClick(e.domEvent as React.MouseEvent),
               },
               {
                 key: "duplicate",
                 label: t("access.actions.duplicate.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconBoxMultiple size="1em" />
-                  </span>
-                ),
+                icon: <IconBoxMultiple size="1.25em" />,
                 onClick: (e) => onActionDuplicateClick(e.domEvent as React.MouseEvent),
               },
               {
@@ -499,11 +500,7 @@ const AccessListItem = ({
                 key: "delete",
                 label: t("access.actions.delete.menu"),
                 danger: true,
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconTrash size="1em" />
-                  </span>
-                ),
+                icon: <IconTrash size="1.25em" />,
                 onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
               },
             ],

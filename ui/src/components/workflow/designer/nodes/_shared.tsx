@@ -9,7 +9,7 @@ import {
   useWatchFormState,
   useWatchFormValueIn,
 } from "@flowgram.ai/fixed-layout-editor";
-import { IconBoxMultiple, IconDotsVertical, IconGripVertical, IconLabel, IconX } from "@tabler/icons-react";
+import { IconBoxMultiple, IconDotsVertical, IconGripVertical, IconWriting, IconX } from "@tabler/icons-react";
 import { Button, type ButtonProps, Card, Dropdown, Input, type InputRef, Popover, theme } from "antd";
 
 import { mergeCls } from "@/utils/css";
@@ -250,13 +250,13 @@ const InternalNodeMenuButton = ({
           {
             key: "rename",
             label: nodeRender.isBlockOrderIcon ? t("workflow.detail.design.editor.rename_branch") : t("workflow.detail.design.editor.rename_node"),
-            icon: <IconLabel size="1em" />,
+            icon: <IconWriting size="1.25em" />,
             onClick: handleClickRename,
           },
           {
             key: "duplicate",
             label: nodeRender.isBlockOrderIcon ? t("workflow.detail.design.editor.duplicate_branch") : t("workflow.detail.design.editor.duplicate_node"),
-            icon: <IconBoxMultiple size="1em" />,
+            icon: <IconBoxMultiple size="1.25em" />,
             disabled: menuDuplicateDisabled,
             onClick: handleClickDuplicate,
           },
@@ -266,7 +266,7 @@ const InternalNodeMenuButton = ({
           {
             key: "remove",
             label: nodeRender.isBlockOrderIcon ? t("workflow.detail.design.editor.remove_branch") : t("workflow.detail.design.editor.remove_node"),
-            icon: <IconX size="1em" />,
+            icon: <IconX size="1.25em" />,
             danger: true,
             disabled: menuRemoveDisabled,
             onClick: handleClickRemove,

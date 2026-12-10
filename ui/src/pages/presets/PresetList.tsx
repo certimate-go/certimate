@@ -17,12 +17,12 @@ const PresetList = () => {
 
   const { t } = useTranslation();
 
-  const [tabKey, setTabKey] = useState<PresetUsages>(() => {
+  const [tabValue, setTabValue] = useState<PresetUsages>(() => {
     return (searchParams.get("usage") || "notification") as PresetUsages;
   });
 
   const handleTabChange = (key: string) => {
-    setTabKey(key as PresetUsages);
+    setTabValue(key as PresetUsages);
     setSearchParams((prev) => {
       prev.set("usage", key);
       return prev;
@@ -37,8 +37,9 @@ const PresetList = () => {
 
       <div className="container">
         <Segmented
+          className="w-full shadow-sm sm:w-auto"
           classNames={{
-            item: "sm:px-2",
+            item: "sm:px-2 w-full sm:w-auto",
             label: "text-sm! leading-[36px]",
           }}
           options={[
@@ -48,19 +49,19 @@ const PresetList = () => {
             // { value: "workflow", label: t("preset.props.usage.workflow") },
           ]}
           size="large"
-          value={tabKey}
+          value={tabValue}
           onChange={handleTabChange}
         />
 
         <div className="relative mt-4">
           <Show>
-            <Show.Case when={tabKey === "notification"}>
+            <Show.Case when={tabValue === "notification"}>
               <PresetListNotifyTemplates />
             </Show.Case>
-            <Show.Case when={tabKey === "script"}>
+            <Show.Case when={tabValue === "script"}>
               <PresetListScriptTemplates />
             </Show.Case>
-            <Show.Case when={tabKey === "workflow"}>
+            <Show.Case when={tabValue === "workflow"}>
               <PresetListWorkflowTemplates />
             </Show.Case>
           </Show>

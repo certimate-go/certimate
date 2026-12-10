@@ -21,7 +21,7 @@
     "revoke.menu": "吊销证书",
     "revoke.modal": {
       "title": "吊销「{{name}}」",
-      "content": "确定要吊销该证书吗？<br>注意此操作不可撤销，请谨慎操作。"
+      "content": "<p>确定要吊销该证书吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "delete.menu": "删除证书",
     "delete.modal": {

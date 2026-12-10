@@ -24,18 +24,14 @@ const PresetScriptTemplatesPopselect = ({ className, options, onSelect, ...props
   });
 
   const menuItems = (() => {
-    type MenuItem = NonNullable<NonNullable<DropdownProps["menu"]>["items"]>[number];
+    type MenuItem = Exclude<NonNullable<NonNullable<DropdownProps["menu"]>["items"]>[number], null>;
     const temp: MenuItem[] = [];
 
     if (!options?.length && !templates?.length) {
       temp.push({
         key: "nodata",
         label: t("common.text.nodata"),
-        icon: (
-          <span className="anticon scale-125">
-            <IconMoodEmpty size="1em" />
-          </span>
-        ),
+        icon: <IconMoodEmpty size="1.25em" />,
         disabled: true,
       });
       return temp;

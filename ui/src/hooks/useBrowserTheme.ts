@@ -1,8 +1,12 @@
 ﻿import { useTheme } from "ahooks";
+import { type ThemeModeType, type ThemeType } from "ahooks/lib/useTheme";
+
+export type BrowserThemeType = ThemeType;
+export type BrowserThemeModeType = ThemeModeType;
 
 const LOCAL_STORAGE_KEY = "certimate-ui-theme";
 if (!localStorage.getItem(LOCAL_STORAGE_KEY)) {
-  localStorage.setItem(LOCAL_STORAGE_KEY, "dark");
+  localStorage.setItem(LOCAL_STORAGE_KEY, "system" satisfies BrowserThemeModeType);
 }
 
 export type UseBrowserThemeReturns = ReturnType<typeof useTheme>;

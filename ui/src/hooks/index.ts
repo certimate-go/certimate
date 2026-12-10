@@ -1,6 +1,7 @@
 ﻿import useAntdForm from "./useAntdForm";
 import useAntdFormName from "./useAntdFormName";
 import useAppSettings from "./useAppSettings";
+import useBrowserResponsive from "./useBrowserResponsive";
 import useBrowserTheme from "./useBrowserTheme";
 import usePaginationParams from "./usePaginationParams";
 import useTriggerElement from "./useTriggerElement";
@@ -11,6 +12,7 @@ export { useAntdForm };
 export { useAntdFormName };
 export { useAppSettings };
 export { useBrowserTheme };
+export { useBrowserResponsive };
 export { usePaginationParams };
 export { useTriggerElement };
 export { useVersionChecker };

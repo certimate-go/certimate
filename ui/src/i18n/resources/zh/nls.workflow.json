@@ -32,14 +32,7 @@
       "title": "批量删除工作流",
       "content": "<p>确定要删除被选中的 {{count}} 个工作流吗？</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
-    "enable.button": "启用",
-    "disable.button": "停用",
-    "execute.button": "运行",
-    "execute.menu": "运行工作流",
-    "execute.modal": {
-      "title": "运行工作流",
-      "content": "你有尚未发布的更改。确定要以最近一次发布的版本继续运行吗？"
-    }
+    "execute.menu": "运行工作流"
   },
 
   "props": {
@@ -76,6 +69,19 @@
       "create": "创建空白工作流",
       "import": "从文件导入……"
     },
+    "form": {
+      "name": {
+        "label": "工作流名称",
+        "placeholder": "请输入工作流名称"
+      },
+      "description": {
+        "label": "工作流描述",
+        "placeholder": "请输入工作流描述"
+      },
+      "graph": {
+        "label": "工作流图（只读）"
+      }
+    },
     "templates": {
       "title": "选择模板",
       "subtitle": "使用这些模板快速初始化你的自动化证书管理工作流。",
@@ -101,17 +107,81 @@
   },
 
   "detail": {
-    "baseinfo": {
-      "name": {
-        "label": "工作流名称",
-        "placeholder": "请输入工作流名称"
+    "actions": {
+      "edit_name.menu": "编辑名称",
+      "edit_name.modal": {
+        "title": "编辑工作流名称"
       },
-      "description": {
-        "label": "工作流描述",
-        "placeholder": "请输入工作流描述"
+      "edit_name.form": {
+        "name": {
+          "placeholder": "请输入工作流名称"
+        }
       },
-      "graph": {
-        "label": "工作流图（只读）"
+      "edit_description.menu": "编辑描述",
+      "edit_description.modal": {
+        "title": "编辑工作流描述"
+      },
+      "edit_description.form": {
+        "description": {
+          "placeholder": "请输入工作流描述"
+        }
+      },
+      "enable.menu": "启用",
+      "disable.menu": "停用",
+      "execute.menu": "运行",
+      "execute.modal": {
+        "title": "运行工作流",
+        "content": "<p>你有尚未发布的更改。确定要以最近一次发布的版本继续运行吗？</p>"
+      },
+      "publish.menu": "发布更改",
+      "publish.modal": {
+        "title": "$t(workflow.detail.design.actions.publish.modal.title)",
+        "content": "<p>请在流程编排面板发布。</p>"
+      },
+      "rollback.menu": "回退更改",
+      "rollback.modal": {
+        "title": "$t(workflow.detail.design.actions.rollback.modal.title)",
+        "content": "$t(workflow.detail.design.actions.rollback.modal.content)"
+      },
+      "import.menu": "导入工作流",
+      "import.modal": {
+        "title": "导入工作流",
+        "ok.button": "导入"
+      },
+      "export.menu": "导出工作流",
+      "export.modal": {
+        "title": "导出工作流"
+      }
+    },
+    "import": {
+      "form": {
+        "format": {
+          "label": "格式"
+        },
+        "content": {
+          "label": "内容",
+          "errmsg": {
+            "invalid": "无效编排",
+            "first_node_start": "第一个节点必须是开始节点",
+            "last_node_end": "最后一个节点必须是结束节点",
+            "duplicate_start": "有且只能有一个开始节点",
+            "invalid_id": "无效的节点 ID：#{{nodeId}}",
+            "invalid_config": "无效的节点配置：#{{nodeId}}",
+            "conflict_id": "重复的节点 ID：#{{nodeId}}",
+            "abnormal_condition_branch": "并行/条件分支结构异常：#{{nodeId}}",
+            "abnormal_try_catch_branch": "执行结果分支结构异常：#{{nodeId}}"
+          }
+        }
+      }
+    },
+    "export": {
+      "form": {
+        "format": {
+          "label": "格式"
+        },
+        "content": {
+          "label": "内容"
+        }
       }
     },
     "design": {
@@ -151,66 +221,18 @@
         }
       },
       "actions": {
-        "publish": {
-          "button": "发布更改",
-          "modal": {
-            "title": "发布更改",
-            "content": "确定要发布更改吗？"
-          }
+        "publish.button": "发布",
+        "publish.modal": {
+          "title": "发布更改",
+          "content": "<p>确定要发布更改吗？</p>"
         },
-        "rollback": {
-          "button": "回退更改",
-          "modal": {
-            "title": "回退更改",
-            "content": "确定要回退到最近一次发布的版本吗？"
-          }
+        "rollback.button": "回退",
+        "rollback.modal": {
+          "title": "回退更改",
+          "content": "<p>确定要回退到最近一次发布的版本吗？</p>"
         },
-        "import": {
-          "button": "导入",
-          "modal": {
-            "title": "导入工作流",
-            "ok_button": "导入"
-          },
-          "form": {
-            "format": {
-              "label": "格式"
-            },
-            "content": {
-              "label": "内容",
-              "errmsg": {
-                "invalid": "无效编排",
-                "first_node_start": "第一个节点必须是开始节点",
-                "last_node_end": "最后一个节点必须是结束节点",
-                "duplicate_start": "有且只能有一个开始节点",
-                "invalid_id": "无效的节点 ID：#{{nodeId}}",
-                "invalid_config": "无效的节点配置：#{{nodeId}}",
-                "conflict_id": "重复的节点 ID：#{{nodeId}}",
-                "abnormal_condition_branch": "并行/条件分支结构异常：#{{nodeId}}",
-                "abnormal_try_catch_branch": "执行结果分支结构异常：#{{nodeId}}"
-              }
-            }
-          }
-        },
-        "export": {
-          "button": "导出",
-          "modal": {
-            "title": "导出工作流"
-          },
-          "form": {
-            "format": {
-              "label": "格式"
-            },
-            "content": {
-              "label": "内容"
-            }
-          }
-        },
-        "save_as_template": {
-          "button": "保存为模板"
-        },
-        "update_template": {
-          "button": "更新已有模板"
-        }
+        "save_as_template.button": "保存为模板",
+        "update_template.button": "更新已有模板"
       },
       "uncompleted_design": {
         "alert": "流程编排未就绪，请检查是否有节点未完成配置。"
@@ -219,7 +241,7 @@
         "alert": "当前编排有尚未发布的更改。"
       },
       "unsaved_changes": {
-        "confirm": "你有尚未保存的更改。确定要关闭面板吗？"
+        "confirm": "<p>你有尚未保存的更改。确定要关闭面板吗？</p>"
       }
     },
     "runs": {

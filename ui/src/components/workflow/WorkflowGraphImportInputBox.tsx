@@ -70,7 +70,7 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
   const formSchema = z
     .object({
       format: z.enum(["json", "yaml"]),
-      content: z.string().refine((v) => !!v?.trim(), t("workflow.detail.design.actions.import.form.content.errmsg.invalid")),
+      content: z.string().refine((v) => !!v?.trim(), t("workflow.detail.import.form.content.errmsg.invalid")),
     })
     .superRefine((values, ctx) => {
       let graph: WorkflowGraph | undefined;
@@ -79,7 +79,7 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
       } catch {
         ctx.addIssue({
           code: "custom",
-          message: t("workflow.detail.design.actions.import.form.content.errmsg.invalid"),
+          message: t("workflow.detail.import.form.content.errmsg.invalid"),
           path: ["content"],
         });
         return;
@@ -89,11 +89,11 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
         const errmsgs: string[] = [];
 
         if (graph.nodes.at(0)?.type !== WORKFLOW_NODE_TYPES.START) {
-          errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.first_node_start"));
+          errmsgs.push(t("workflow.detail.import.form.content.errmsg.first_node_start"));
         }
 
         if (graph.nodes.at(-1)?.type !== WORKFLOW_NODE_TYPES.END) {
-          errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.last_node_end"));
+          errmsgs.push(t("workflow.detail.import.form.content.errmsg.last_node_end"));
         }
 
         let startNodeId: string | undefined;
@@ -102,19 +102,19 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
         const deepValidate = (node: WorkflowNode) => {
           // 验证字段：ID
           if (!/^(?![_-])[a-zA-Z0-9_-]{1,32}$/.test(node.id)) {
-            errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.invalid_id", { nodeId: node.id }));
+            errmsgs.push(t("workflow.detail.import.form.content.errmsg.invalid_id", { nodeId: node.id }));
           }
 
           // 验证字段：配置项
           if (node.data.config != null) {
             if (typeof node.data.config !== "object" || Array.isArray(node.data.config)) {
-              errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.invalid_config", { nodeId: node.id }));
+              errmsgs.push(t("workflow.detail.import.form.content.errmsg.invalid_config", { nodeId: node.id }));
             }
           }
 
           // 验证节点 ID 是否冲突
           if (nodeIds.has(node.id)) {
-            errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.conflict_id", { nodeId: node.id }));
+            errmsgs.push(t("workflow.detail.import.form.content.errmsg.conflict_id", { nodeId: node.id }));
           } else {
             nodeIds.add(node.id);
           }
@@ -124,7 +124,7 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
             if (startNodeId) {
               if (!startNodeDuplicated) {
                 startNodeDuplicated = true;
-                errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.duplicate_start"));
+                errmsgs.push(t("workflow.detail.import.form.content.errmsg.duplicate_start"));
               }
             } else {
               startNodeId = node.id;
@@ -137,14 +137,14 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
             const f1 = Array.isArray(blocks) && blocks.length > 0;
             const f2 = Array.from(blocks).every((block) => block.type === WORKFLOW_NODE_TYPES.BRANCHBLOCK);
             if (!f1 || !f2) {
-              errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.abnormal_condition_branch", { nodeId: node.id }));
+              errmsgs.push(t("workflow.detail.import.form.content.errmsg.abnormal_condition_branch", { nodeId: node.id }));
             }
           } else if (node.type === WORKFLOW_NODE_TYPES.BRANCHBLOCK) {
             const blocks = node.blocks ?? [];
             const f1 = Array.isArray(blocks);
             const f2 = Array.from(blocks).every((block) => block.type !== WORKFLOW_NODE_TYPES.BRANCHBLOCK);
             if (!f1 || !f2) {
-              errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.abnormal_condition_branch", { nodeId: node.id }));
+              errmsgs.push(t("workflow.detail.import.form.content.errmsg.abnormal_condition_branch", { nodeId: node.id }));
             }
           }
 
@@ -155,7 +155,7 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
             const f2 = Array.from(blocks).at(0)?.type === WORKFLOW_NODE_TYPES.TRYBLOCK;
             const f3 = Array.from(blocks).some((block) => block.type === WORKFLOW_NODE_TYPES.CATCHBLOCK);
             if (!f1 || !f2 || !f3) {
-              errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.abnormal_try_catch_branch", { nodeId: node.id }));
+              errmsgs.push(t("workflow.detail.import.form.content.errmsg.abnormal_try_catch_branch", { nodeId: node.id }));
             }
           } else if (node.type === WORKFLOW_NODE_TYPES.TRYBLOCK || node.type === WORKFLOW_NODE_TYPES.CATCHBLOCK) {
             const blocks = node.blocks ?? [];
@@ -163,7 +163,7 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
             const f2 = Array.from(blocks).every((block) => block.type !== WORKFLOW_NODE_TYPES.TRYBLOCK);
             const f3 = Array.from(blocks).every((block) => block.type !== WORKFLOW_NODE_TYPES.CATCHBLOCK);
             if (!f1 || !f2 || !f3) {
-              errmsgs.push(t("workflow.detail.design.actions.import.form.content.errmsg.abnormal_try_catch_branch", { nodeId: node.id }));
+              errmsgs.push(t("workflow.detail.import.form.content.errmsg.abnormal_try_catch_branch", { nodeId: node.id }));
             }
           }
 
@@ -230,14 +230,14 @@ const WorkflowGraphImportInputBox = forwardRef<WorkflowGraphImportInputBoxInstan
 
   return (
     <Form className={className} style={style} {...formProps} clearOnDestroy={true} form={formInst} layout="vertical" preserve={false} scrollToFirstError>
-      <Form.Item className="mb-4" name="format" label={t("workflow.detail.design.actions.import.form.format.label")} rules={[formRule]}>
+      <Form.Item className="mb-4" name="format" label={t("workflow.detail.import.form.format.label")} rules={[formRule]}>
         <Radio.Group block onChange={(e) => handleFormatChange(e.target.value)}>
           <Radio.Button value="yaml">YAML</Radio.Button>
           <Radio.Button value="json">JSON</Radio.Button>
         </Radio.Group>
       </Form.Item>
 
-      <Form.Item name="content" label={t("workflow.detail.design.actions.import.form.content.label")} rules={[formRule]}>
+      <Form.Item name="content" label={t("workflow.detail.import.form.content.label")} rules={[formRule]}>
         <CodeTextArea height="calc(min(60vh, 512px))" language={fieldFormat} lineWrapping={false} value={fieldContent} />
       </Form.Item>
     </Form>

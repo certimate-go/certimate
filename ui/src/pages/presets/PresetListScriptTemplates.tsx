@@ -1,7 +1,7 @@
 ﻿import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconDots, IconEdit, IconPlus, IconTrash } from "@tabler/icons-react";
-import { useControllableValue, useMount } from "ahooks";
+import { useMount } from "ahooks";
 import { App, Button, Card, Dropdown, Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { nanoid } from "nanoid/non-secure";
@@ -27,9 +27,9 @@ const PresetListScriptTemplates = () => {
 
   const { message, modal, notification } = App.useApp();
 
-  const { templates, loading, loadedAtOnce, fetchTemplates, setTemplates, addTemplate, removeTemplateByIndex } = useScriptTemplatesStore();
+  const { templates, loading, loadedAtOnce, ...templatesState } = useScriptTemplatesStore();
   useMount(() => {
-    fetchTemplates().catch((err) => {
+    templatesState.fetchTemplates().catch((err) => {
       if (err instanceof ClientResponseError && err.isAbort) {
         return;
       }
@@ -39,10 +39,10 @@ const PresetListScriptTemplates = () => {
     });
   });
 
-  const [creationDrawerOpen, setCreationDrawerOpen] = useState(false);
-  const [detailDrawerOpen, setDetailDrawerOpen] = useState(false);
-  const [detailDrawerRecord, setDetailDrawerRecord] = useState<PresetTemplate>();
-  const [detailDrawerIndex, setDetailDrawerIndex] = useState<number>();
+  const [newDrawerOpen, setNewDrawerOpen] = useState(false);
+  const [editDrawerOpen, setEditDrawerOpen] = useState(false);
+  const [editDrawerRecord, setEditDrawerRecord] = useState<PresetTemplate>();
+  const [editDrawerIndex, setEditDrawerIndex] = useState<number>();
 
   const handleRecordCreateClick = () => {
     if (!loadedAtOnce) return;
@@ -52,13 +52,13 @@ const PresetListScriptTemplates = () => {
       return;
     }
 
-    setCreationDrawerOpen(true);
+    setNewDrawerOpen(true);
   };
 
   const handleRecordDetailClick = (template: PresetTemplate, index: number) => {
-    setDetailDrawerIndex(index);
-    setDetailDrawerRecord({ ...template });
-    setDetailDrawerOpen(true);
+    setEditDrawerIndex(index);
+    setEditDrawerRecord({ ...template });
+    setEditDrawerOpen(true);
   };
 
   const handleRecordDeleteClick = (template: PresetTemplate, index: number) => {
@@ -74,7 +74,7 @@ const PresetListScriptTemplates = () => {
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          await removeTemplateByIndex(index);
+          await templatesState.removeTemplateByIndex(index);
         } catch (err) {
           console.error(err);
           notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
@@ -83,26 +83,26 @@ const PresetListScriptTemplates = () => {
     });
   };
 
-  const handleCreationDrawerSubmit = async (values: PresetTemplate) => {
+  const handleNewDrawerSubmit = async (values: PresetTemplate) => {
     try {
-      await addTemplate(values);
+      await templatesState.addTemplate(values);
 
-      setCreationDrawerOpen(false);
+      setNewDrawerOpen(false);
     } catch (err) {
       console.error(err);
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
     }
   };
 
-  const handleModificationDrawerSubmit = async (values: PresetTemplate) => {
+  const handleEditDrawerSubmit = async (values: PresetTemplate) => {
     try {
       const newTemplates = [...templates];
-      newTemplates[detailDrawerIndex!] = values;
-      await setTemplates(newTemplates);
+      newTemplates[editDrawerIndex!] = values;
+      await templatesState.setTemplates(newTemplates);
 
-      setDetailDrawerIndex(void 0);
-      setDetailDrawerRecord(void 0);
-      setDetailDrawerOpen(false);
+      setEditDrawerIndex(void 0);
+      setEditDrawerRecord(void 0);
+      setEditDrawerOpen(false);
     } catch (err) {
       console.error(err);
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
@@ -139,11 +139,7 @@ const PresetListScriptTemplates = () => {
                       {
                         key: "edit",
                         label: t("preset.actions.edit.menu"),
-                        icon: (
-                          <span className="anticon scale-125">
-                            <IconEdit size="1em" />
-                          </span>
-                        ),
+                        icon: <IconEdit size="1.25em" />,
                         onClick: (e) => {
                           e.domEvent.stopPropagation();
                           handleRecordDetailClick(template, index);
@@ -156,11 +152,7 @@ const PresetListScriptTemplates = () => {
                         key: "delete",
                         label: t("preset.actions.delete.menu"),
                         danger: true,
-                        icon: (
-                          <span className="anticon scale-125">
-                            <IconTrash size="1em" />
-                          </span>
-                        ),
+                        icon: <IconTrash size="1.25em" />,
                         onClick: (e) => {
                           e.domEvent.stopPropagation();
                           handleRecordDeleteClick(template, index);
@@ -200,18 +192,16 @@ const PresetListScriptTemplates = () => {
       <PresetListScriptTemplateDrawer
         data={{ name: "", command: "" }}
         fresh={true}
-        open={creationDrawerOpen}
-        afterClose={() => setCreationDrawerOpen(false)}
-        onOpenChange={(open) => setCreationDrawerOpen(open)}
-        onSubmit={handleCreationDrawerSubmit}
+        open={newDrawerOpen}
+        onOpenChange={(open) => setNewDrawerOpen(open)}
+        onSubmit={handleNewDrawerSubmit}
       />
       <PresetListScriptTemplateDrawer
-        data={detailDrawerRecord}
+        data={editDrawerRecord}
         fresh={false}
-        open={detailDrawerOpen}
-        afterClose={() => setDetailDrawerOpen(false)}
-        onOpenChange={(open) => setDetailDrawerOpen(open)}
-        onSubmit={handleModificationDrawerSubmit}
+        open={editDrawerOpen}
+        onOpenChange={(open) => setEditDrawerOpen(open)}
+        onSubmit={handleEditDrawerSubmit}
       />
     </>
   );
@@ -220,29 +210,22 @@ const PresetListScriptTemplates = () => {
 const PresetListScriptTemplateDrawer = ({
   data,
   fresh,
+  open,
+  onOpenChange,
   onSubmit,
-  ...props
 }: {
-  afterClose?: () => void;
   data?: Nullish<PresetTemplate>;
   fresh: boolean;
   open: boolean;
-  onOpenChange?: (open: boolean) => void;
-  onSubmit?: (record: PresetTemplate) => void;
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (values: PresetTemplate) => void;
 }) => {
   const { t } = useTranslation();
 
   const { templates } = useScriptTemplatesStore(useZustandShallowSelector(["templates"]));
 
-  const [open, setOpen] = useControllableValue<boolean>(props, {
-    valuePropName: "open",
-    defaultValuePropName: "defaultOpen",
-    trigger: "onOpenChange",
-  });
-
   const afterClose = () => {
     formInst.resetFields();
-    props.afterClose?.();
   };
 
   const formSchema = z
@@ -270,8 +253,8 @@ const PresetListScriptTemplateDrawer = ({
   });
 
   const handleFormFinish = async (values: z.infer<typeof formSchema>) => {
-    onSubmit?.(values);
-    setOpen(false);
+    await onSubmit?.(values);
+    onOpenChange?.(false);
   };
 
   return (
@@ -293,7 +276,7 @@ const PresetListScriptTemplateDrawer = ({
       title={fresh ? t("preset.actions.create.modal.title") : t("preset.actions.edit.modal.title")}
       validateTrigger="onSubmit"
       onFinish={handleFormFinish}
-      onOpenChange={props.onOpenChange}
+      onOpenChange={onOpenChange}
     >
       <Form.Item name="name" label={t("preset.form.name.label")} rules={[formRule]}>
         <Input maxLength={100} placeholder={t("preset.form.name.placeholder")} />

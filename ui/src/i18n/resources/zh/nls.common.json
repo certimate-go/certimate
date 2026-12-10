@@ -23,9 +23,9 @@
   },
 
   "text": {
-    "copied": "已复制到剪贴板",
+    "copied": "已复制",
     "happy_browser": "当前浏览器版本过低，Certimate WebUI 无法正常工作。推荐使用 Google Chrome v{{minver}} 或更高版本的现代浏览器。",
-    "loading": "正在加载 ...",
+    "loading": "正在加载……",
     "nodata": "暂无数据",
     "nodata_failed": "加载失败",
     "operation_confirm": "操作确认",
@@ -34,14 +34,14 @@
     "random_roll": "随机生成",
     "request_error": "请求错误",
     "saved": "已保存",
-    "saving": "保存中 ……",
-    "search": "搜索 ……"
+    "saving": "保存中……",
+    "search": "搜索……"
   },
 
   "components": {
     "copybutton": {
-      "button": "复制",
-      "button.copied": "已复制"
+      "button": "$t(common.button.copy)",
+      "button.copied": "$t(common.text.copied)"
     },
     "datalist": {
       "header.selection": "{{selected}} / {{total}} 已选择"

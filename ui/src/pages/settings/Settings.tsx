@@ -8,10 +8,9 @@ import PageHeader from "@/components/PageHeader";
 const Settings = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const subpath = location.pathname.split("/")[2];
 
   const { t } = useTranslation();
-
-  const subpath = location.pathname.split("/")[2];
 
   const menus = [
     ["account", "settings.security.tab", <IconShieldLock size="1em" stroke="1.5" />],

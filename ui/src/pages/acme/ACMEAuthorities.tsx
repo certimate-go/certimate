@@ -237,7 +237,7 @@ const InternalSharedForm = ({ children, provider }: { children?: React.ReactNode
       {children}
       <Form.Item noStyle>
         <Button type="primary" htmlType="submit" disabled={!formChanged} loading={formPending}>
-          {t("acme.ca.sslprovider.form.submit.button")}
+          {provider === settings.provider ? t("common.button.save") : t("acme.ca.sslprovider.form.submit.button")}
         </Button>
       </Form.Item>
     </Form>

@@ -2,35 +2,58 @@ import { produce } from "immer";
 import { isEqual } from "radash";
 import { create } from "zustand";
 
-import { WORKFLOW_NODE_TYPES, type WorkflowModel, type WorkflowNodeConfigForStart } from "@/domain/workflow";
+import { WORKFLOW_NODE_TYPES, type WorkflowGraph, type WorkflowModel, type WorkflowNodeConfigForStart } from "@/domain/workflow";
 import { get as getWorkflow, save as saveWorkflow, subscribe as subscribeWorkflow } from "@/repository/workflow";
 
-import { type WorkflowStore } from "./typings";
+export interface WorkflowState {
+  workflow: WorkflowModel;
+  loading: boolean;
+  loadedAtOnce: boolean;
+}
 
-export const useWorkflowStore = create<WorkflowStore>((set, get) => {
-  const ensureInitialized = () => {
-    if (!get().initialized) throw "Workflow not initialized yet";
+export interface WorkflowActions {
+  init(id: string): void;
+  destroy(): void;
+
+  setName: (name: Required<WorkflowModel>["name"]) => void;
+  setDescription: (description: Required<WorkflowModel>["description"]) => void;
+  setEnabled(enabled: Required<WorkflowModel>["enabled"]): void;
+
+  orchestrate(graph: WorkflowGraph): void;
+  publish(): void;
+  rollback(): void;
+}
+
+export interface WorkflowStore extends WorkflowState, WorkflowActions {}
+
+const useWorkflowStore = create<WorkflowStore>((set, get) => {
+  const ensureLoaded = () => {
+    if (!get().loadedAtOnce) throw "Workflow not loaded yet";
   };
 
   let unsubscriber: (() => void) | undefined;
 
   return {
     workflow: {} as WorkflowModel,
-    initialized: false,
+    loading: false,
+    loadedAtOnce: false,
 
     init: async (id: string) => {
-      const data = await getWorkflow(id);
-      set({
-        workflow: data,
-        initialized: true,
-      });
+      if (get().loading) return;
+      if (get().loadedAtOnce && get().workflow.id === id) return;
+
+      set({ workflow: { id: id } as WorkflowModel, loading: true });
+      try {
+        const data = await getWorkflow(id);
+        set({ workflow: data, loading: false, loadedAtOnce: true });
+      } catch {
+        set({ loading: false });
+      }
 
       unsubscriber ??= await subscribeWorkflow(id, (cb) => {
         if (cb.record.id !== get().workflow.id) return;
 
-        set({
-          workflow: cb.record,
-        });
+        set({ workflow: cb.record });
       });
     },
 
@@ -40,12 +63,13 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
 
       set({
         workflow: {} as WorkflowModel,
-        initialized: false,
+        loading: false,
+        loadedAtOnce: false,
       });
     },
 
     setName: async (name) => {
-      ensureInitialized();
+      ensureLoaded();
 
       const resp = await saveWorkflow({
         id: get().workflow.id!,
@@ -62,7 +86,7 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
     },
 
     setDescription: async (description) => {
-      ensureInitialized();
+      ensureLoaded();
 
       const resp = await saveWorkflow({
         id: get().workflow.id!,
@@ -79,7 +103,7 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
     },
 
     setEnabled: async (enabled) => {
-      ensureInitialized();
+      ensureLoaded();
 
       const resp = await saveWorkflow({
         id: get().workflow.id!,
@@ -96,7 +120,7 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
     },
 
     orchestrate: async (graph) => {
-      ensureInitialized();
+      ensureLoaded();
 
       const resp = await saveWorkflow({
         id: get().workflow.id!,
@@ -115,10 +139,10 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
     },
 
     publish: async () => {
-      ensureInitialized();
+      ensureLoaded();
 
       const graph = get().workflow.graphDraft!;
-      if (graph?.nodes?.[0]?.type !== WORKFLOW_NODE_TYPES.START) throw "Workflow nodes tree of draft in invalid";
+      if (graph?.nodes?.[0]?.type !== WORKFLOW_NODE_TYPES.START) throw "Workflow nodes tree of draft is malformed.";
       const startConfig = graph.nodes[0].data.config as WorkflowNodeConfigForStart;
       const resp = await saveWorkflow({
         id: get().workflow.id!,
@@ -143,10 +167,10 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
     },
 
     rollback: async () => {
-      ensureInitialized();
+      ensureLoaded();
 
       const graph = get().workflow.graphContent!;
-      if (graph?.nodes?.[0]?.type !== WORKFLOW_NODE_TYPES.START) throw "Workflow nodes tree of content in invalid";
+      if (graph?.nodes?.[0]?.type !== WORKFLOW_NODE_TYPES.START) throw "Workflow nodes of content is malformed.";
       const startConfig = graph.nodes[0].data.config as WorkflowNodeConfigForStart;
       const resp = await saveWorkflow({
         id: get().workflow.id!,
@@ -171,3 +195,5 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => {
     },
   };
 });
+
+export default useWorkflowStore;

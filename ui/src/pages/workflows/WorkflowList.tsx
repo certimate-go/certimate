@@ -180,11 +180,7 @@ const WorkflowList = () => {
               {
                 key: "edit",
                 label: t("workflow.actions.edit.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconEdit size="1em" />
-                  </span>
-                ),
+                icon: <IconEdit size="1.25em" />,
                 onClick: () => {
                   handleRecordDetailClick(record);
                 },
@@ -192,11 +188,7 @@ const WorkflowList = () => {
               {
                 key: "duplicate",
                 label: t("workflow.actions.duplicate.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconBoxMultiple size="1em" />
-                  </span>
-                ),
+                icon: <IconBoxMultiple size="1.25em" />,
                 onClick: () => {
                   handleRecordDuplicateClick(record);
                 },
@@ -204,11 +196,7 @@ const WorkflowList = () => {
               {
                 key: "execute",
                 label: t("workflow.actions.execute.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconPlayerPlay size="1em" />
-                  </span>
-                ),
+                icon: <IconPlayerPlay size="1.25em" />,
                 disabled: !record.hasContent,
                 onClick: () => {
                   handleRecordExecuteClick(record);
@@ -221,11 +209,7 @@ const WorkflowList = () => {
                 key: "delete",
                 label: t("workflow.actions.delete.menu"),
                 danger: true,
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconTrash size="1em" />
-                  </span>
-                ),
+                icon: <IconTrash size="1.25em" />,
                 onClick: () => {
                   handleRecordDeleteClick(record);
                 },
@@ -488,20 +472,26 @@ const WorkflowList = () => {
         <PageHeader
           title={t("workflow.page.heading")}
           description={t("workflow.page.subheading")}
-          extra={
-            <Button
-              aria-label={t("common.button.reload")}
-              icon={<IconReload size="1.25em" stroke="1.5" />}
-              loading={loading || certificateExpirationsLoading}
-              size="large"
-              onClick={handleReloadClick}
-            />
-          }
-          action={
-            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
-              <span className="text-sm">{t("workflow.actions.create.button")}</span>
-            </Button>
-          }
+          extra={{
+            primary: (
+              <>
+                <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
+                  <span className="text-sm">{t("workflow.actions.create.button")}</span>
+                </Button>
+              </>
+            ),
+            secondary: (
+              <>
+                <Button
+                  aria-label={t("common.button.reload")}
+                  icon={<IconReload size="1.25em" stroke="1.5" />}
+                  loading={loading || certificateExpirationsLoading}
+                  size="large"
+                  onClick={handleReloadClick}
+                />
+              </>
+            ),
+          }}
         />
       </div>
 
@@ -677,15 +667,15 @@ const InternalDuplicateDrawer = ({
       onFinish={handleFormFinish}
       onOpenChange={props.onOpenChange}
     >
-      <Form.Item name="name" label={t("workflow.detail.baseinfo.name.label")} rules={[formRule]}>
-        <Input maxLength={100} placeholder={t("workflow.detail.baseinfo.name.placeholder")} />
+      <Form.Item name="name" label={t("workflow.new.form.name.label")} rules={[formRule]}>
+        <Input maxLength={100} placeholder={t("workflow.new.form.name.placeholder")} />
       </Form.Item>
 
-      <Form.Item name="description" label={t("workflow.detail.baseinfo.description.label")} rules={[formRule]}>
-        <Input placeholder={t("workflow.detail.baseinfo.description.placeholder")} />
+      <Form.Item name="description" label={t("workflow.new.form.description.label")} rules={[formRule]}>
+        <Input placeholder={t("workflow.new.form.description.placeholder")} />
       </Form.Item>
 
-      <Form.Item label={t("workflow.detail.baseinfo.graph.label")}>
+      <Form.Item label={t("workflow.new.form.graph.label")}>
         <CodeTextArea
           height="calc(min(60vh, 512px))"
           language="yaml"

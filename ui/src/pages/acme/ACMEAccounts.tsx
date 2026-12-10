@@ -140,11 +140,11 @@ const ACMEAccounts = () => {
     setPageSize(nextPageSize);
   };
 
-  const { drawerProps: creationDrawerProps, ...creationDrawer } = ACMEAccountNewDrawer.useDrawer();
+  const { drawerProps: newDrawerProps, ...newDrawer } = ACMEAccountNewDrawer.useDrawer();
   const { drawerProps: detailDrawerProps, ...detailDrawer } = ACMEAccountDetailDrawer.useDrawer();
 
   const handleRecordCreateClick = () => {
-    creationDrawer.open({ data: { ca: filters["ca"] as string } });
+    newDrawer.open({ data: { ca: filters["ca"] as string } });
   };
 
   const handleRecordDetailClick = async (account: ACMEAccountModel) => {
@@ -221,12 +221,20 @@ const ACMEAccounts = () => {
         <PageHeader
           title={t("acme.accounts.heading")}
           description={t("acme.accounts.subheading")}
-          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
-          action={
-            <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
-              <span className="text-sm">{t("acme.accounts.actions.create.button")}</span>
-            </Button>
-          }
+          extra={{
+            primary: (
+              <>
+                <Button className="flex-1 sm:flex-none" icon={<IconPlus size="1.25em" />} size="large" type="primary" onClick={handleRecordCreateClick}>
+                  <span className="text-sm">{t("acme.accounts.actions.create.button")}</span>
+                </Button>
+              </>
+            ),
+            secondary: (
+              <>
+                <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />
+              </>
+            ),
+          }}
         />
       </div>
 
@@ -302,7 +310,7 @@ const ACMEAccounts = () => {
               extra: (
                 <Show>
                   <Show.Case when={listSelectedRowKeys.length > 0}>
-                    <Button danger icon={<IconTrash size="1.25em" />} iconPlacement="start" type="text" onClick={handleBatchDeleteClick}>
+                    <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="filled" onClick={handleBatchDeleteClick}>
                       {t("common.button.delete")}
                     </Button>
                   </Show.Case>
@@ -349,7 +357,7 @@ const ACMEAccounts = () => {
       </div>
 
       <ACMEAccountNewDrawer
-        {...creationDrawerProps}
+        {...newDrawerProps}
         afterDataCreated={(data) => {
           setListData((prev) => [data, ...prev]);
           refreshData();
@@ -407,11 +415,7 @@ const ACMEAccountListItem = ({
               {
                 key: "view",
                 label: t("acme.accounts.actions.view.menu"),
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconBrowserShare size="1em" />
-                  </span>
-                ),
+                icon: <IconBrowserShare size="1.25em" />,
                 onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
               },
               {
@@ -421,11 +425,7 @@ const ACMEAccountListItem = ({
                 key: "delete",
                 label: t("acme.accounts.actions.delete.menu"),
                 danger: true,
-                icon: (
-                  <span className="anticon scale-125">
-                    <IconTrash size="1em" />
-                  </span>
-                ),
+                icon: <IconTrash size="1.25em" />,
                 onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
               },
             ],

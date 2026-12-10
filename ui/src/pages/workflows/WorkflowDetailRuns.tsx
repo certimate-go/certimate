@@ -16,8 +16,9 @@ import { WORKFLOW_TRIGGERS } from "@/domain/workflow";
 import { WORKFLOW_RUN_STATUSES, type WorkflowRunModel } from "@/domain/workflowRun";
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
 import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkflowRun, subscribe as subscribeWorkflowRun } from "@/repository/workflowRun";
-import { useWorkflowStore } from "@/stores/workflow";
 import { unwrapErrMsg } from "@/utils/error";
+
+import useWorkflowStore from "./useWorkflowStore";
 
 const WorkflowDetailRuns = () => {
   const { t } = useTranslation();
@@ -132,11 +133,7 @@ const WorkflowDetailRuns = () => {
                 {
                   key: "view",
                   label: t("workflow_run.actions.view.menu"),
-                  icon: (
-                    <span className="anticon scale-125">
-                      <IconBrowserShare size="1em" />
-                    </span>
-                  ),
+                  icon: <IconBrowserShare size="1.25em" />,
                   onClick: () => {
                     handleRecordDetailClick(record);
                   },
@@ -144,11 +141,7 @@ const WorkflowDetailRuns = () => {
                 {
                   key: "cancel",
                   label: <span style={{ color: cancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>,
-                  icon: (
-                    <span className="anticon scale-125">
-                      <IconPlayerPause size="1em" color={cancelDisabled ? void 0 : "var(--color-warning)"} />
-                    </span>
-                  ),
+                  icon: <IconPlayerPause color={cancelDisabled ? void 0 : "var(--color-warning)"} size="1.25em" />,
                   disabled: cancelDisabled,
                   onClick: () => {
                     handleRecordCancelClick(record);
@@ -160,11 +153,7 @@ const WorkflowDetailRuns = () => {
                 {
                   key: "delete",
                   label: t("workflow_run.actions.delete.menu"),
-                  icon: (
-                    <span className="anticon scale-125">
-                      <IconTrash size="1em" />
-                    </span>
-                  ),
+                  icon: <IconTrash size="1.25em" />,
                   danger: true,
                   disabled: deleteDisabled,
                   onClick: () => {
@@ -293,7 +282,7 @@ const WorkflowDetailRuns = () => {
   const handleRecordCancelClick = (workflowRun: WorkflowRunModel) => {
     modal.confirm({
       title: t("workflow_run.actions.cancel.modal.title"),
-      content: t("workflow_run.actions.cancel.modal.content"),
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.cancel.modal.content") }} />,
       onOk: async () => {
         try {
           const resp = await cancelWorkflowRun(workflow.id, workflowRun.id);
@@ -370,64 +359,67 @@ const WorkflowDetailRuns = () => {
 
   return (
     <div className="container">
-      <div className="pt-9">
-        <Tips className="mb-4" message={<span dangerouslySetInnerHTML={{ __html: t("workflow_run.text.deletion_warning") }}></span>} />
-        <Tips className="mb-4" message={<span dangerouslySetInnerHTML={{ __html: t("workflow_run.text.cancellation_warning") }}></span>} />
-
-        <div className="relative">
-          <Table<WorkflowRunModel>
-            columns={tableColumns}
-            dataSource={tableData}
-            loading={loading}
-            locale={{
-              emptyText: (
-                <Empty
-                  className="py-24"
-                  title={loadError ? t("common.text.nodata_failed") : t("workflow_run.text.nodata")}
-                  description={loadError ? unwrapErrMsg(loadError) : t("workflow_run.text.nodata_description")}
-                  icon={<IconHistory size={24} />}
-                />
-              ),
-            }}
-            pagination={{
-              current: page,
-              pageSize: pageSize,
-              total: tableTotal,
-              showSizeChanger: true,
-              onChange: handlePaginationChange,
-              onShowSizeChange: handlePaginationChange,
-            }}
-            rowClassName="cursor-pointer"
-            rowKey={(record) => record.id}
-            rowSelection={tableRowSelection}
-            scroll={{ x: "max(100%, 960px)" }}
-            onRow={(record) => ({
-              onClick: () => {
-                handleRecordDetailClick(record);
-              },
-            })}
-          />
-
-          <Show when={tableSelectedRowKeys.length > 0}>
-            <div
-              className="absolute top-0 right-0 left-[32px] z-10 h-[54px]"
-              style={{
-                left: "32px", // Match the width of the table row selection checkbox
-                height: "54px", // Match the height of the table header
-                background: themeToken.Table?.headerBg ?? themeToken.colorBgElevated,
-              }}
-            >
-              <div className="flex size-full items-center justify-end gap-x-2 overflow-hidden px-4 py-2">
-                <Button danger ghost onClick={handleBatchDeleteClick}>
-                  {t("common.button.delete")}
-                </Button>
-              </div>
-            </div>
-          </Show>
-        </div>
-
-        <WorkflowRunDetailDrawer {...detailDrawerProps} />
+      <div>
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_run.text.deletion_warning") }}></span>} />
       </div>
+
+      <div className="mt-4">
+        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_run.text.cancellation_warning") }}></span>} />
+      </div>
+
+      <div className="relative mt-4">
+        <Table<WorkflowRunModel>
+          columns={tableColumns}
+          dataSource={tableData}
+          loading={loading}
+          locale={{
+            emptyText: (
+              <Empty
+                className="py-24"
+                title={loadError ? t("common.text.nodata_failed") : t("workflow_run.text.nodata")}
+                description={loadError ? unwrapErrMsg(loadError) : t("workflow_run.text.nodata_description")}
+                icon={<IconHistory size={24} />}
+              />
+            ),
+          }}
+          pagination={{
+            current: page,
+            pageSize: pageSize,
+            total: tableTotal,
+            showSizeChanger: true,
+            onChange: handlePaginationChange,
+            onShowSizeChange: handlePaginationChange,
+          }}
+          rowClassName="cursor-pointer"
+          rowKey={(record) => record.id}
+          rowSelection={tableRowSelection}
+          scroll={{ x: "max(100%, 960px)" }}
+          onRow={(record) => ({
+            onClick: () => {
+              handleRecordDetailClick(record);
+            },
+          })}
+        />
+
+        <Show when={tableSelectedRowKeys.length > 0}>
+          <div
+            className="absolute top-0 right-0 left-[32px] z-10 h-[54px]"
+            style={{
+              left: "32px", // Match the width of the table row selection checkbox
+              height: "54px", // Match the height of the table header
+              background: themeToken.Table?.headerBg ?? themeToken.colorBgElevated,
+            }}
+          >
+            <div className="flex size-full items-center justify-end gap-x-2 overflow-hidden px-4 py-2">
+              <Button danger ghost onClick={handleBatchDeleteClick}>
+                {t("common.button.delete")}
+              </Button>
+            </div>
+          </div>
+        </Show>
+      </div>
+
+      <WorkflowRunDetailDrawer {...detailDrawerProps} />
     </div>
   );
 };

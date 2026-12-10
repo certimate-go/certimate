@@ -246,7 +246,7 @@ const ACMEAccountDetailDrawerContent = ({
               {t("acme.accounts.rotation.confirm")}
             </Checkbox>
             <Flex className="mt-4" align="center" gap="small">
-              <Button disabled={!rotationChecked} loading={rotationPending} danger variant="filled" onClick={handleRotationConfirm}>
+              <Button danger disabled={!rotationChecked} loading={rotationPending} type="primary" onClick={handleRotationConfirm}>
                 {t("common.button.confirm")}
               </Button>
               <Button disabled={rotationPending} onClick={handleRotationCancel}>
@@ -255,7 +255,7 @@ const ACMEAccountDetailDrawerContent = ({
             </Flex>
           </>
         ) : (
-          <Button className="mt-2" danger onClick={handleRotationClick}>
+          <Button className="mt-2" danger type="primary" onClick={handleRotationClick}>
             {t("acme.accounts.rotation.button")}
           </Button>
         )}
