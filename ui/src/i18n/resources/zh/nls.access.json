@@ -1154,6 +1154,18 @@
       "placeholder": "请输入 OVHcloud Client Secret",
       "tooltip": "这是什么？请参阅 <a href=\"https://help.ovhcloud.com/csm/en-manage-service-account?id=kb_article_view&sysparm_article=KB0059343\" target=\"_blank\">https://help.ovhcloud.com/csm/en-manage-service-account?id=kb_article_view&sysparm_article=KB0059343</a>"
     },
+    "pingwaf_server_url": {
+      "label": "PingWAF 服务地址",
+      "placeholder": "请输入 PingWAF 服务地址"
+    },
+    "pingwaf_email": {
+      "label": "PingWAF 邮箱",
+      "placeholder": "请输入 PingWAF 控制台邮箱"
+    },
+    "pingwaf_password": {
+      "label": "PingWAF 密码",
+      "placeholder": "请输入 PingWAF 控制台密码"
+    },
     "porkbun_api_key": {
       "label": "Porkbun API Key",
       "placeholder": "请输入 Porkbun API Key",

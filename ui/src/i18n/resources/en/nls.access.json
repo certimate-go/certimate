@@ -1154,6 +1154,18 @@
       "placeholder": "Please enter OVHcloud client secret",
       "tooltip": "For more information, see <a href=\"https://help.ovhcloud.com/csm/en-manage-service-account?id=kb_article_view&sysparm_article=KB0059343\" target=\"_blank\">https://help.ovhcloud.com/csm/en-manage-service-account?id=kb_article_view&sysparm_article=KB0059343</a>"
     },
+    "pingwaf_server_url": {
+      "label": "PingWAF server URL",
+      "placeholder": "Please enter PingWAF server URL"
+    },
+    "pingwaf_email": {
+      "label": "PingWAF Email",
+      "placeholder": "Please enter PingWAF console email"
+    },
+    "pingwaf_password": {
+      "label": "PingWAF Password",
+      "placeholder": "Please enter PingWAF console password"
+    },
     "porkbun_api_key": {
       "label": "Porkbun API key",
       "placeholder": "Please enter Porkbun API key",

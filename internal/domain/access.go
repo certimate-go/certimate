@@ -499,6 +499,13 @@ type AccessConfigForOVHcloud struct {
 	ClientSecret      string `json:"clientSecret,omitempty"`
 }
 
+type AccessConfigForPingWAF struct {
+	ServerUrl                string `json:"serverUrl"`
+	Email                    string `json:"email"`
+	Password                 string `json:"password"`
+	AllowInsecureConnections bool   `json:"allowInsecureConnections,omitempty"`
+}
+
 type AccessConfigForPorkbun struct {
 	ApiKey       string `json:"apiKey"`
 	SecretApiKey string `json:"secretApiKey"`
