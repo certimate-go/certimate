@@ -2048,6 +2048,30 @@
         "placeholder": "请输入 OCI 资源区间 OCID",
         "tooltip": "这是什么？请参阅 <a href=\"https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/managingcompartments.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/managingcompartments.htm</a>"
       },
+      "pingwaf_auto_create": {
+        "label": "自动创建",
+        "tooltip": "未匹配到证书时自动创建一个新的"
+      },
+      "pingwaf_certificate_ids": {
+        "label": "指定证书 ID",
+        "placeholder": "请输入证书 ID（多个值请用半角分号隔开）",
+        "help": "提示：支持多个证书 ID，以半角分号隔开。",
+        "tooltip": "证书 ID 为 UUID 字符串",
+        "multiple_input_modal": {
+          "title": "证书 ID 列表",
+          "placeholder": "请输入证书 ID"
+        }
+      },
+      "pingwaf_deploy_target": {
+        "option": {
+          "auto_match": {
+            "label": "自动匹配并替换"
+          },
+          "certificate": {
+            "label": "替换指定证书"
+          }
+        }
+      },
       "proxmoxbs": {
         "guide": "需要 Proxmox Backup Server v2.1 或更高版本。"
       },

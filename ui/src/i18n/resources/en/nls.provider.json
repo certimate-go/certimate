@@ -215,6 +215,8 @@
   "oraclecloud_certificatesmgmt": "Oracle Cloud - Certificates Management",
   "oraclecloud_dns": "Oracle Cloud - DNS",
   "ovhcloud": "OVHcloud",
+  "pingwaf": "PingWAF",
+  "pingwaf_console": "PingWAF - Console itself",
   "porkbun": "Porkbun",
   "powerdns": "PowerDNS",
   "proxmoxve": "PVE (Proxmox Virtual Environment)",

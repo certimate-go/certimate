@@ -2049,6 +2049,30 @@
         "placeholder": "Please enter OCI compartment OCID",
         "tooltip": "For more information, see <a href=\"https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/managingcompartments.htm\" target=\"_blank\">https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/managingcompartments.htm</a>"
       },
+      "pingwaf_auto_create": {
+        "label": "Auto Create",
+        "tooltip": "Automatically create a new certificate"
+      },
+      "pingwaf_certificate_ids": {
+        "label": "Certificate IDs",
+        "placeholder": "Please enter PingWAF certificate ids (separated by semicolons)",
+        "help": "Notes: Multiple values should be separated by semicolons.",
+        "tooltip": "Certificate ID is UUID string",
+        "multiple_input_modal": {
+          "title": "Certificate ID list",
+          "placeholder": "Please enter PingWAF certificate id"
+        }
+      },
+      "pingwaf_deploy_target": {
+        "option": {
+          "auto_match": {
+            "label": "Automatic certificate matching"
+          },
+          "certificate": {
+            "label": "Replace the specified certificate"
+          }
+        }
+      },
       "proxmoxbs": {
         "guide": "Requires Proxmox Backup Server v2.1 or higher."
       },

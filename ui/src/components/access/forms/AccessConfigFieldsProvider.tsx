@@ -89,6 +89,7 @@ import AccessConfigFieldsProviderNginxProxyManager from "./AccessConfigFieldsPro
 import AccessConfigFieldsProviderNS1 from "./AccessConfigFieldsProviderNS1";
 import AccessConfigFieldsProviderOracleCloud from "./AccessConfigFieldsProviderOracleCloud";
 import AccessConfigFieldsProviderOVHcloud from "./AccessConfigFieldsProviderOVHcloud";
+import AccessConfigFieldsProviderPingWAF from "./AccessConfigFieldsProviderPingWAF";
 import AccessConfigFieldsProviderPorkbun from "./AccessConfigFieldsProviderPorkbun";
 import AccessConfigFieldsProviderPowerDNS from "./AccessConfigFieldsProviderPowerDNS";
 import AccessConfigFieldsProviderProxmoxBS from "./AccessConfigFieldsProviderProxmoxBS";
@@ -221,6 +222,7 @@ const providerComponentMap: Partial<Record<AccessProviderType, React.ComponentTy
   [ACCESS_PROVIDERS.NS1]: AccessConfigFieldsProviderNS1,
   [ACCESS_PROVIDERS.ORACLECLOUD]: AccessConfigFieldsProviderOracleCloud,
   [ACCESS_PROVIDERS.OVHCLOUD]: AccessConfigFieldsProviderOVHcloud,
+  [ACCESS_PROVIDERS.PINGWAF]: AccessConfigFieldsProviderPingWAF,
   [ACCESS_PROVIDERS.PORKBUN]: AccessConfigFieldsProviderPorkbun,
   [ACCESS_PROVIDERS.POWERDNS]: AccessConfigFieldsProviderPowerDNS,
   [ACCESS_PROVIDERS.PROXMOXBS]: AccessConfigFieldsProviderProxmoxBS,
