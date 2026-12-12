@@ -131,7 +131,14 @@
         "placeholder": "Please select challenge type",
         "errmsg": {
           "no_wildcard_in_http01": "Could not use HTTP-01 challenge to request wildcard domain certificates.",
-          "no_ip_in_dns01": "Could not use DNS-01 challenge to request IP address certificates."
+          "no_ip_in_dns01": "Could not use DNS-01 challenge to request IP address certificates.",
+          "ca_requires_none": "{{provider}} only supports the challenge type \"None (pre-validated)\"."
+        },
+        "option": {
+          "none": {
+            "label": "None (pre-validated)",
+            "help": "No challenge will be performed. Use it only with CAs that pre-validate your domains (e.g. ACME domain validations of AWS Certificate Manager). If the CA still requires validation for any domain, the request will fail."
+          }
         },
         "tooltip": "It determines how the CAs verifies your control over the domain names. <br><a href=\"https://letsencrypt.org/docs/challenge-types/\" target=\"_blank\">Click here to learn more</a>."
       },
@@ -179,7 +186,11 @@
       },
       "key_algorithm": {
         "label": "Key algorithm",
-        "placeholder": "Please select key algorithm"
+        "placeholder": "Please select key algorithm",
+        "help_awsacme": "AWS Certificate Manager (ACME) only supports RSA2048 and EC384: other RSA sizes such as RSA3072 and RSA4096 are not supported, and all ECDSA P-256 (EC256) requests, including renewals, are rejected from 2027-01-06. EC384 (ECDSA P-384) is recommended.",
+        "errmsg": {
+          "not_supported_by_ca": "{{provider}} does not support this key algorithm (Supported: {{supported}})."
+        }
       },
       "key_content": {
         "label": "Private key (PEM format)",
@@ -193,7 +204,10 @@
         "label": "Certificate authority (Optional)",
         "placeholder": "Please select a certificate authority",
         "tooltip": "Used to issue SSL certificates.",
-        "button": "Configure"
+        "button": "Configure",
+        "errmsg": {
+          "ip_not_supported": "{{provider}} does not support IP address certificates."
+        }
       },
       "ca_provider_access": {
         "label": "Certificate authority credential",
@@ -274,7 +288,10 @@
         "prefix": "Perform renewal if the last issued certificate expires in ≤",
         "suffix": ".",
         "unit": "days",
-        "help": "Notes: The actual renewal interval also depends on the CRON expression that triggers the workflow."
+        "help": "Notes: The actual renewal interval also depends on the CRON expression that triggers the workflow.",
+        "errmsg": {
+          "exceeds_lifetime": "Certificates issued by {{provider}} are valid for {{days}} days, this value would request a new certificate on every run."
+        }
       },
 
       "aliyun_esa_region": {

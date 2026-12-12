@@ -92,6 +92,11 @@ type AccessConfigForAWS struct {
 	SecretAccessKey string `json:"secretAccessKey"`
 }
 
+type AccessConfigForAWSACME struct {
+	AccessConfigForACMEExternalAccountBinding
+	Endpoint string `json:"endpoint"`
+}
+
 type AccessConfigForAxisNow struct {
 	ApiToken string `json:"apiToken"`
 }

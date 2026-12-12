@@ -18,6 +18,7 @@ type ACMEAccount struct {
 	ACMEDirectoryUrl string        `db:"acmeDirUrl"  json:"acmeDirUrl"`
 	ACMEAccountUrl   string        `db:"acmeAcctUrl" json:"acmeAcctUrl"`
 	ResourceObject   *acme.Account `db:"resourceObj" json:"resourceObj"`
+	EABKid           string        `db:"eabKid"      json:"eabKid,omitempty"` // 注册账户时实际使用的 ACME EAB KID（未使用 EAB 或早期版本注册的账户为空）
 }
 
 func (a *ACMEAccount) GetEmail() string {

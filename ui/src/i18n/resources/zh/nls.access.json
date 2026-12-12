@@ -257,6 +257,14 @@
       "placeholder": "请输入 AWS SecretAccessKey",
       "tooltip": "这是什么？请参阅 <a href=\"https://docs.aws.amazon.com/zh_cn/IAM/latest/UserGuide/id_credentials_access-keys.html\" target=\"_blank\">https://docs.aws.amazon.com/zh_cn/IAM/latest/UserGuide/id_credentials_access-keys.html</a>"
     },
+    "awsacme_endpoint": {
+      "label": "ACME 目录地址",
+      "placeholder": "请输入 ACME 目录地址",
+      "tooltip": "AWS 证书管理器中 ACME 端点的 Endpoint URL，形如 <i>https://acm-acme-enroll.us-east-1.api.aws/{uuid}/directory</i>。可在 ACM 控制台或通过 DescribeAcmeEndpoint 接口获取；注意 URL 中的 UUID 并非端点 ARN 中的 ID。"
+    },
+    "awsacme_eab": {
+      "guide": "请在 AWS 证书管理器中为 ACME 端点创建外部账户绑定（EAB），并填入其 Key ID 与 MAC Key。EAB 绑定的 IAM 角色需具有 <i>acm:RequestCertificate</i> 权限（若端点设置了证书标签还需 <i>acm:AddTagsToCertificate</i>，吊销证书还需 <i>acm:RevokeCertificate</i>）。<br>该证书颁发机构不会在申请时验证域名：每个域名都必须被状态为 <i>VALID</i> 的 ACME 域名验证覆盖，泛域名 <i>*.example.com</i> 需启用 <i>Wildcards</i> 范围。质询方式请选择“无需质询（已预验证）”，私钥算法需在该端点允许的证书密钥类型之内（仅支持 RSA 2048 与 ECDSA P-384，不支持 RSA 4096，ECDSA P-256 自 2027-01-06 起被拒绝），建议使用 ECDSA P-384。<br>ACME 账户会绑定注册时使用的 EAB；更换 EAB 后将自动注册新的 ACME 账户。<br><a href=\"https://docs.aws.amazon.com/zh_cn/acm/latest/userguide/acm-acme.html\" target=\"_blank\">https://docs.aws.amazon.com/zh_cn/acm/latest/userguide/acm-acme.html</a>"
+    },
     "axisnow_api_token": {
       "label": "AxisNow API 令牌",
       "placeholder": "请输入 AxisNow API 令牌",

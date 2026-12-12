@@ -425,6 +425,27 @@ func (ne *bizApplyNodeExecutor) execObtainCertificate(execCtx *NodeExecutionCont
 		legoCertifierCfg.Timeout = time.Duration(globalSettingsForPersistence.Timeout) * time.Second
 	}
 
+	// 复用私钥时，若上次证书的私钥算法不被当前 CA 提供商支持（如切换了 CA），则改为按节点配置的算法生成新私钥
+	if nodeCfg.KeySource == BizApplyKeySourceReuse && obtainReq.PrivateKeyPEM != "" && !certacme.IsKeyAlgorithmAllowedByCAProvider(acmeCfg.CAProvider, keyAlgorithm) {
+		ne.logger.Warn(fmt.Sprintf("the reused private key algorithm '%s' is not supported by the CA provider '%s', a new '%s' private key will be generated", keyAlgorithm, acmeCfg.CAProvider, nodeCfg.KeyAlgorithm))
+		keyAlgorithm = domain.CertificateKeyAlgorithmType(nodeCfg.KeyAlgorithm)
+		obtainReq.PrivateKeyType = keyAlgorithm.LegoKeyType()
+		obtainReq.PrivateKeyPEM = ""
+	}
+
+	// 根据 CA 提供商的限制校验并修正申请请求
+	if notices, err := certacme.ApplyCAProviderPolicy(acmeCfg.CAProvider, keyAlgorithm, obtainReq, legoCertifierCfg); err != nil {
+		ne.logger.Warn("could not obtain certificate due to the restrictions of the CA provider")
+		return nil, err
+	} else {
+		for _, notice := range notices {
+			ne.logger.Info(notice)
+		}
+	}
+	if lifetimeDays := certacme.GetCAProviderCertificateLifetimeDays(acmeCfg.CAProvider); lifetimeDays > 0 && nodeCfg.SkipBeforeExpiryDays >= lifetimeDays {
+		ne.logger.Warn(fmt.Sprintf("certificates issued by the CA provider '%s' are valid for %d days, the renewal window (%d days) will cause a new certificate to be requested on every run", acmeCfg.CAProvider, lifetimeDays, nodeCfg.SkipBeforeExpiryDays))
+	}
+
 	// 如果启用多进程模式，发送指令
 	if envMultiProc {
 		type InData struct {

@@ -31,6 +31,7 @@ export const ACCESS_PROVIDERS = Object.freeze(
     ARVANCLOUD: "arvancloud",
     ASIAISPCDN: "asiaispcdn",
     AWS: "aws",
+    AWSACME: "awsacme",
     AXISNOW: "axisnow",
     AZURE: "azure",
     BAIDUCLOUD: "baiducloud",
@@ -288,6 +289,7 @@ export const accessProvidersMap: Map<AccessProvider["type"] | string, AccessProv
       [ACCESS_PROVIDERS.LETSENCRYPT, "provider.letsencrypt", "/imgs/providers/letsencrypt.svg", [ACCESS_USAGES.CA], "builtin"],
       [ACCESS_PROVIDERS.LETSENCRYPTSTAGING, "provider.letsencryptstaging", "/imgs/providers/letsencrypt.svg", [ACCESS_USAGES.CA], "builtin"],
       [ACCESS_PROVIDERS.ACTALISSSL, "provider.actalisssl", "/imgs/providers/actalisssl.png", [ACCESS_USAGES.CA]],
+      [ACCESS_PROVIDERS.AWSACME, "provider.awsacme", "/imgs/providers/aws.svg", [ACCESS_USAGES.CA]],
       [ACCESS_PROVIDERS.DIGICERT, "provider.digicert", "/imgs/providers/digicert.svg", [ACCESS_USAGES.CA]],
       [ACCESS_PROVIDERS.GLOBALSIGNATLAS, "provider.globalsignatlas", "/imgs/providers/globalsignatlas.png", [ACCESS_USAGES.CA]],
       [ACCESS_PROVIDERS.GOOGLETRUSTSERVICES, "provider.googletrustservices", "/imgs/providers/google.svg", [ACCESS_USAGES.CA]],
@@ -329,6 +331,7 @@ export const CA_PROVIDERS = Object.freeze(
   {
     ACMECA: `${ACCESS_PROVIDERS.ACMECA}`,
     ACTALISSSL: `${ACCESS_PROVIDERS.ACTALISSSL}`,
+    AWSACME: `${ACCESS_PROVIDERS.AWSACME}`,
     DIGICERT: `${ACCESS_PROVIDERS.DIGICERT}`,
     GLOBALSIGNATLAS: `${ACCESS_PROVIDERS.GLOBALSIGNATLAS}`,
     GOOGLETRUSTSERVICES: `${ACCESS_PROVIDERS.GOOGLETRUSTSERVICES}`,
@@ -365,6 +368,7 @@ export const caProvidersMap: Map<CAProvider["type"] | string, CAProvider> = new 
       [CA_PROVIDERS.SSLCOM, "ssl.com"],
       [CA_PROVIDERS.ZEROSSL, "zerossl.com", undefined, "accessOptional"],
       [CA_PROVIDERS.LITESSL, "litessl.cn (freessl.cn)"],
+      [CA_PROVIDERS.AWSACME, "aws.amazon.com/certificate-manager"],
       [CA_PROVIDERS.ACMECA, "ACME v2 (RFC 8555)"],
     ] satisfies Array<[CAProviderType, string, ("builtin" | undefined)?, ("accessOptional" | undefined)?]>
   ).map(([type, description, builtin, accessOptional]) => [

@@ -26,6 +26,7 @@ const (
 	AccessProviderTypeArvanCloud          = AccessProviderType("arvancloud")
 	AccessProviderTypeAsiaISPCDN          = AccessProviderType("asiaispcdn")
 	AccessProviderTypeAWS                 = AccessProviderType("aws")
+	AccessProviderTypeAWSACME             = AccessProviderType("awsacme")
 	AccessProviderTypeAxisNow             = AccessProviderType("axisnow")
 	AccessProviderTypeAzure               = AccessProviderType("azure")
 	AccessProviderTypeBaiduCloud          = AccessProviderType("baiducloud")
@@ -162,6 +163,7 @@ NOTICE: If you add new constant, please keep ASCII order.
 const (
 	CAProviderTypeACMECA              = CAProviderType(AccessProviderTypeACMECA)
 	CAProviderTypeActalisSSL          = CAProviderType(AccessProviderTypeActalisSSL)
+	CAProviderTypeAWSACME             = CAProviderType(AccessProviderTypeAWSACME)
 	CAProviderTypeDigiCert            = CAProviderType(AccessProviderTypeDigiCert)
 	CAProviderTypeGlobalSignAtlas     = CAProviderType(AccessProviderTypeGlobalSignAtlas)
 	CAProviderTypeGoogleTrustServices = CAProviderType(AccessProviderTypeGoogleTrustServices)

@@ -45,7 +45,7 @@ const acmeHttp01ProviderComponentMap: Partial<Record<ACMEHttp01ProviderType, Rea
 };
 
 const useComponent = (
-  challenge: "dns-01" | "http-01",
+  challenge: "dns-01" | "http-01" | "none",
   provider: string,
   { initProps, deps = [] }: { initProps?: (provider: string) => any; deps?: unknown[] }
 ) => {
