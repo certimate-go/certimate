@@ -133,6 +133,12 @@
           "no_wildcard_in_http01": "Could not use HTTP-01 challenge to request wildcard domain certificates.",
           "no_ip_in_dns01": "Could not use DNS-01 challenge to request IP address certificates."
         },
+        "option": {
+          "none": {
+            "label": "None (pre-validated)",
+            "help": "No challenge will be performed. Use it only with CAs that pre-validate your domains (e.g. ACME domain validations of AWS Certificate Manager). If the CA still requires validation for any domain, the request will fail."
+          }
+        },
         "tooltip": "It determines how the CAs verifies your control over the domain names. <br><a href=\"https://letsencrypt.org/docs/challenge-types/\" target=\"_blank\">Click here to learn more</a>."
       },
       "provider": {

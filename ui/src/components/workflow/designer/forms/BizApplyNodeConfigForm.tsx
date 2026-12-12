@@ -54,6 +54,7 @@ const IDENTIFIER_IP = "ip" as const;
 
 const CHALLENGE_TYPE_DNS01 = "dns-01" as const;
 const CHALLENGE_TYPE_HTTP01 = "http-01" as const;
+const CHALLENGE_TYPE_NONE = "none" as const;
 
 const KEY_SOURCE_AUTO = "auto" as const;
 const KEY_SOURCE_REUSE = "reuse" as const;
@@ -74,8 +75,8 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
   const { accesses } = useAccessesStore(useZustandShallowSelector("accesses"));
   const accessOptionFilter = (_: string, option: AccessModel) => {
     if (option.reserve) return false;
-    if (fieldChallengeType === CHALLENGE_TYPE_DNS01) return acmeDns01ProvidersMap.get(fieldProvider)?.provider === option.provider;
-    if (fieldChallengeType === CHALLENGE_TYPE_HTTP01) return acmeHttp01ProvidersMap.get(fieldProvider)?.provider === option.provider;
+    if (fieldChallengeType === CHALLENGE_TYPE_DNS01) return acmeDns01ProvidersMap.get(fieldProvider!)?.provider === option.provider;
+    if (fieldChallengeType === CHALLENGE_TYPE_HTTP01) return acmeHttp01ProvidersMap.get(fieldProvider!)?.provider === option.provider;
     return false;
   };
   const accessOptionFilterForCA = (_: string, option: AccessModel) => {
@@ -104,7 +105,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
   const fieldCAProvider = Form.useWatch("caProvider", { form: formInst, preserve: true });
   const fieldCAProviderAccessId = Form.useWatch("caProviderAccessId", { form: formInst, preserve: true });
 
-  const renderNestedFieldProviderComponent = BizApplyNodeConfigFieldsProvider.useComponent(fieldChallengeType, fieldProvider, {});
+  const renderNestedFieldProviderComponent = BizApplyNodeConfigFieldsProvider.useComponent(fieldChallengeType, fieldProvider ?? "", {});
 
   const resetFieldIfInvalid = (field: keyof FormSchema) => {
     // 注意：zod v4 不支持在包含 refinements 的对象模式上调用 `.pick()`，因此这里直接校验字段自身的模式
@@ -268,6 +269,19 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
           resetFieldIfInvalid("dnsTTL");
         }
         break;
+
+      case CHALLENGE_TYPE_NONE:
+        {
+          formInst.setFieldValue("provider", void 0);
+          formInst.setFieldValue("providerAccessId", void 0);
+          formInst.setFieldValue("providerConfig", void 0);
+
+          resetFieldIfInvalid("dnsPropagationWait");
+          resetFieldIfInvalid("dnsPropagationTimeout");
+          resetFieldIfInvalid("dnsTTL");
+          resetFieldIfInvalid("httpDelayWait");
+        }
+        break;
     }
   };
 
@@ -389,6 +403,13 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               name="challengeType"
               dependencies={["identifier", "domains", "ipaddrs"]}
               label={t("workflow_node.apply.form.challenge_type.label")}
+              extra={
+                fieldChallengeType === CHALLENGE_TYPE_NONE ? (
+                  <span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.challenge_type.option.none.help") }}></span>
+                ) : (
+                  void 0
+                )
+              }
               rules={[formRule]}
               tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.challenge_type.tooltip") }}></span>}
             >
@@ -397,11 +418,13 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   DNS-01
                 </Radio.Button>
                 <Radio.Button value={CHALLENGE_TYPE_HTTP01}>HTTP-01</Radio.Button>
+                <Radio.Button value={CHALLENGE_TYPE_NONE}>{t("workflow_node.apply.form.challenge_type.option.none.label")}</Radio.Button>
               </Radio.Group>
             </Form.Item>
 
             <Form.Item
               name="provider"
+              hidden={fieldChallengeType === CHALLENGE_TYPE_NONE}
               dependencies={["challengeType"]}
               label={
                 fieldChallengeType === CHALLENGE_TYPE_DNS01
@@ -680,7 +703,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
             <Form.Item
               name="nameservers"
-              hidden={fieldIdentifier !== IDENTIFIER_DOMAIN}
+              hidden={fieldIdentifier !== IDENTIFIER_DOMAIN || fieldChallengeType === CHALLENGE_TYPE_NONE}
               label={t("workflow_node.apply.form.nameservers.label")}
               rules={[formRule]}
               tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.nameservers.tooltip") }}></span>}
@@ -1071,8 +1094,8 @@ const getSchema = ({ i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }) 
           return v.split(MULTIPLE_INPUT_SEPARATOR).every((e) => isIPv4(e) || isIPv6(e));
         }, t("common.errmsg.ip_invalid")),
       contactEmail: z.email(),
-      challengeType: z.enum([CHALLENGE_TYPE_DNS01, CHALLENGE_TYPE_HTTP01]),
-      provider: z.string().nonempty(),
+      challengeType: z.enum([CHALLENGE_TYPE_DNS01, CHALLENGE_TYPE_HTTP01, CHALLENGE_TYPE_NONE]),
+      provider: z.string().nullish(),
       providerAccessId: z.string().nullish(),
       providerConfig: z.any().nullish(),
       caProvider: z.string().nullish(),
@@ -1189,6 +1212,14 @@ const getSchema = ({ i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }) 
             }
             break;
         }
+      }
+
+      if (!values.provider && (values.challengeType === CHALLENGE_TYPE_DNS01 || values.challengeType === CHALLENGE_TYPE_HTTP01)) {
+        ctx.addIssue({
+          code: "custom",
+          message: t("workflow_node.apply.form.provider.placeholder"),
+          path: ["provider"],
+        });
       }
 
       if (values.provider) {

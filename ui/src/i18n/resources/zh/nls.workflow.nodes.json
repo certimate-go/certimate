@@ -133,6 +133,12 @@
           "no_wildcard_in_http01": "HTTP-01 质询无法用于申请泛域名证书。",
           "no_ip_in_dns01": "DNS-01 质询无法用于申请 IP 地址证书。"
         },
+        "option": {
+          "none": {
+            "label": "无需质询（已预验证）",
+            "help": "不执行任何质询。仅适用于预先验证域名的证书颁发机构（如 AWS Certificate Manager 的 ACME 域名验证）。若证书颁发机构对任一域名仍要求验证，申请将会失败。"
+          }
+        },
         "tooltip": "表示证书颁发机构如何验证你对域名的控制权。<br><a href=\"https://letsencrypt.org/zh-cn/docs/challenge-types/\" target=\"_blank\">点此了解更多</a>。"
       },
       "provider": {

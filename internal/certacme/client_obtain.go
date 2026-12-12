@@ -69,6 +69,14 @@ type ObtainCertificateResponse struct {
 	ARIReplaced          bool
 }
 
+const (
+	ChallengeTypeDNS01  = "dns-01"
+	ChallengeTypeHTTP01 = "http-01"
+	// ChallengeTypeNone 表示不执行任何质询，仅适用于由 CA 预先验证标识符的场景（如 AWS ACM ACME 的域名预验证）。
+	// lego 会跳过状态为 valid 的授权，因此无需注册任何 solver。
+	ChallengeTypeNone = "none"
+)
+
 func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCertificateRequest) (*ObtainCertificateResponse, error) {
 	if request == nil {
 		return nil, fmt.Errorf("the request is nil")
@@ -76,63 +84,8 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 
 	os.Setenv("LEGO_DISABLE_CNAME_SUPPORT", strconv.FormatBool(request.DisableFollowCNAME))
 
-	const CHALLENGE_TYPE_DNS01 = "dns-01"
-	const CHALLENGE_TYPE_HTTP01 = "http-01"
-	switch strings.ToLower(request.ChallengeType) {
-	case CHALLENGE_TYPE_DNS01:
-		{
-			providerFactory, err := certifiers.ACMEDns01Registries.Get(domain.ACMEDns01ProviderType(request.Provider))
-			if err != nil {
-				return nil, err
-			}
-
-			provider, err := providerFactory(&certifiers.ProviderFactoryOptions{
-				ProviderAccessConfig:   request.ProviderAccessConfig,
-				ProviderExtendedConfig: request.ProviderExtendedConfig,
-				DnsPropagationTimeout:  request.DnsPropagationTimeout,
-				DnsTTL:                 request.DnsTTL,
-			})
-			if err != nil {
-				return nil, fmt.Errorf("failed to initialize dns-01 provider '%s': %w", request.Provider, err)
-			}
-
-			opts := &dns01.Options{}
-			opts.RecursiveNameservers = request.Nameservers
-			dns01.SetDefaultClient(dns01.NewClient(opts))
-			c.client.Challenge.SetDNS01Provider(provider,
-				dns01.CondOptions(
-					request.DnsPropagationWait > 0,
-					dns01.PropagationWait(time.Duration(request.DnsPropagationWait)*time.Second, true),
-				),
-				dns01.CondOptions(
-					len(request.Nameservers) > 0 || request.DnsPropagationWait > 0,
-					dns01.DisableAuthoritativeNssPropagationRequirement(),
-				),
-			)
-		}
-
-	case CHALLENGE_TYPE_HTTP01:
-		{
-			providerFactory, err := certifiers.ACMEHttp01Registries.Get(domain.ACMEHttp01ProviderType(request.Provider))
-			if err != nil {
-				return nil, err
-			}
-
-			provider, err := providerFactory(&certifiers.ProviderFactoryOptions{
-				ProviderAccessConfig:   request.ProviderAccessConfig,
-				ProviderExtendedConfig: request.ProviderExtendedConfig,
-			})
-			if err != nil {
-				return nil, fmt.Errorf("failed to initialize http-01 provider '%s': %w", request.Provider, err)
-			}
-
-			c.client.Challenge.SetHTTP01Provider(provider,
-				http01.SetDelay(time.Duration(request.HttpDelayWait)*time.Second),
-			)
-		}
-
-	default:
-		return nil, fmt.Errorf("unsupported challenge type: '%s'", request.ChallengeType)
+	if err := c.setupChallengeSolver(request); err != nil {
+		return nil, err
 	}
 
 	var privkey crypto.Signer
@@ -161,7 +114,7 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 	if err != nil {
 		ariErr := &acme.AlreadyReplacedError{}
 		if !errors.As(err, &ariErr) {
-			return nil, err
+			return nil, explainObtainError(domain.CAProviderType(c.account.CA), request.ChallengeType, err)
 		}
 
 		log.Warn("the certificate has already been replaced, try to obtain again without ARI ...")
@@ -170,7 +123,7 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 		req.ReplacesCertID = ""
 		resp, err = c.client.Certificate.Obtain(ctx, req)
 		if err != nil {
-			return nil, err
+			return nil, explainObtainError(domain.CAProviderType(c.account.CA), request.ChallengeType, err)
 		}
 	}
 
@@ -193,4 +146,95 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 		ACMECertificateUrl:   resp.CertURL,
 		ARIReplaced:          req.ReplacesCertID != "",
 	}, nil
+}
+
+func (c *ACMEClient) setupChallengeSolver(request *ObtainCertificateRequest) error {
+	switch strings.ToLower(request.ChallengeType) {
+	case ChallengeTypeDNS01:
+		{
+			providerFactory, err := certifiers.ACMEDns01Registries.Get(domain.ACMEDns01ProviderType(request.Provider))
+			if err != nil {
+				return err
+			}
+
+			provider, err := providerFactory(&certifiers.ProviderFactoryOptions{
+				ProviderAccessConfig:   request.ProviderAccessConfig,
+				ProviderExtendedConfig: request.ProviderExtendedConfig,
+				DnsPropagationTimeout:  request.DnsPropagationTimeout,
+				DnsTTL:                 request.DnsTTL,
+			})
+			if err != nil {
+				return fmt.Errorf("failed to initialize dns-01 provider '%s': %w", request.Provider, err)
+			}
+
+			opts := &dns01.Options{}
+			opts.RecursiveNameservers = request.Nameservers
+			dns01.SetDefaultClient(dns01.NewClient(opts))
+			c.client.Challenge.SetDNS01Provider(provider,
+				dns01.CondOptions(
+					request.DnsPropagationWait > 0,
+					dns01.PropagationWait(time.Duration(request.DnsPropagationWait)*time.Second, true),
+				),
+				dns01.CondOptions(
+					len(request.Nameservers) > 0 || request.DnsPropagationWait > 0,
+					dns01.DisableAuthoritativeNssPropagationRequirement(),
+				),
+			)
+		}
+
+	case ChallengeTypeHTTP01:
+		{
+			providerFactory, err := certifiers.ACMEHttp01Registries.Get(domain.ACMEHttp01ProviderType(request.Provider))
+			if err != nil {
+				return err
+			}
+
+			provider, err := providerFactory(&certifiers.ProviderFactoryOptions{
+				ProviderAccessConfig:   request.ProviderAccessConfig,
+				ProviderExtendedConfig: request.ProviderExtendedConfig,
+			})
+			if err != nil {
+				return fmt.Errorf("failed to initialize http-01 provider '%s': %w", request.Provider, err)
+			}
+
+			c.client.Challenge.SetHTTP01Provider(provider,
+				http01.SetDelay(time.Duration(request.HttpDelayWait)*time.Second),
+			)
+		}
+
+	case ChallengeTypeNone:
+		{
+			// 由 CA 预先验证标识符，不注册任何 solver。
+			// lego 在求解前会跳过状态为 valid 的授权；若仍存在 pending 的授权，将以 "could not determine solvers" 失败。
+			c.client.Challenge.ResetSolvers()
+		}
+
+	default:
+		return fmt.Errorf("unsupported challenge type: '%s'", request.ChallengeType)
+	}
+
+	return nil
+}
+
+// lego 在找不到可用 solver 时返回的错误信息（非导出的哨兵错误，只能按字符串匹配）。
+const legoErrMsgNoSolvers = "could not determine solvers"
+
+// explainObtainError 为常见的签发失败原因附加可读的提示信息。
+// 注意：多进程模式下错误会以字符串形式跨进程传递，因此提示必须在这里附加。
+func explainObtainError(ca domain.CAProviderType, challengeType string, err error) error {
+	if err == nil {
+		return nil
+	}
+
+	hints := make([]string, 0)
+
+	if strings.Contains(err.Error(), legoErrMsgNoSolvers) && strings.EqualFold(challengeType, ChallengeTypeNone) {
+		hints = append(hints, "the CA still requires validation for the identifier(s) above, but the challenge type 'none' only works for identifiers pre-validated by the CA")
+	}
+
+	if len(hints) == 0 {
+		return err
+	}
+
+	return fmt.Errorf("%w (hint: %s)", err, strings.Join(hints, "; "))
 }
