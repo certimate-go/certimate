@@ -107,9 +107,10 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
   const renderNestedFieldProviderComponent = BizApplyNodeConfigFieldsProvider.useComponent(fieldChallengeType, fieldProvider, {});
 
   const resetFieldIfInvalid = (field: keyof FormSchema) => {
-    const fieldSchema = formSchema.pick({ [field]: true } as Record<keyof FormSchema, true>);
+    // 注意：zod v4 不支持在包含 refinements 的对象模式上调用 `.pick()`，因此这里直接校验字段自身的模式
+    const fieldSchema = formSchema.shape[field];
     const fieldValue = formInst.getFieldValue(field);
-    if (!fieldSchema.safeParse({ [field]: fieldValue }).success) {
+    if (!fieldSchema.safeParse(fieldValue).success) {
       formInst.setFieldValue(field, void 0);
     }
   };

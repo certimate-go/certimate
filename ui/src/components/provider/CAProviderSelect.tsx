@@ -125,7 +125,10 @@ const CAProviderSelect = ({ showAvailability, showDefault, onFilter, ...props }:
       }}
       value={value}
       onChange={handleChange}
-      onSelect={handleChange}
+      onSelect={(value, option) => {
+        handleChange(value);
+        props.onSelect?.(value, option);
+      }}
     />
   );
 };
