@@ -3,7 +3,10 @@ package email
 import (
 	"context"
 	"fmt"
+	"html"
 	"log/slog"
+	"regexp"
+	"strings"
 
 	"github.com/microcosm-cc/bluemonday"
 
@@ -89,8 +92,9 @@ func (n *Notifier) Notify(ctx context.Context, subject string, message string) (
 	case "", MESSAGE_FORMAT_PLAIN:
 		msg.SetBodyString(smtp.MIMETypeTextPlain, message)
 	case MESSAGE_FORMAT_HTML:
-		msg.SetBodyString(smtp.MIMETypeTextHTML, bluemonday.UGCPolicy().Sanitize(message))
-		msg.AddAlternativeString(smtp.MIMETypeTextPlain, bluemonday.StrictPolicy().Sanitize(message))
+		// Mail clients prefer the last alternative (RFC 2046, section 5.1.4), so the HTML part comes after the plain text.
+		msg.SetBodyString(smtp.MIMETypeTextPlain, htmlToPlainText(message))
+		msg.AddAlternativeString(smtp.MIMETypeTextHTML, bluemonday.UGCPolicy().Sanitize(message))
 	default:
 		return nil, fmt.Errorf("unsupported message format: '%s'", n.config.MessageFormat)
 	}
@@ -107,4 +111,14 @@ func (n *Notifier) Notify(ctx context.Context, subject string, message string) (
 	}
 
 	return &NotifyResult{}, nil
+}
+
+// Matches the HTML tags that end a line, with the line break that may follow them in the source.
+var htmlLineEndRegexp = regexp.MustCompile(`(?i)(?:<br\b[^>]*>|</(?:p|div|h[1-6]|li|tr)\s*>)[ \t]*\r?\n?`)
+
+func htmlToPlainText(s string) string {
+	s = htmlLineEndRegexp.ReplaceAllString(s, "\n")
+	// The sanitizer returns HTML, where special characters are escaped.
+	s = html.UnescapeString(bluemonday.StrictPolicy().Sanitize(s))
+	return strings.TrimSpace(s)
 }
