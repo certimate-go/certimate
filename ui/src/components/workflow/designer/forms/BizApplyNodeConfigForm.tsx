@@ -573,8 +573,8 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   }
                   usage="ca"
                   afterSubmit={(record) => {
-                    if (accessOptionFilterForCA(record.provider, record)) return;
-                    if (caProvidersMap.get(fieldProvider!)?.provider !== record.provider) return;
+                    if (!accessOptionFilterForCA(record.provider, record)) return;
+                    if (caProvidersMap.get(fieldCAProvider!)?.provider !== record.provider) return;
                     formInst.setFieldValue("caProviderAccessId", record.id);
                   }}
                 />
