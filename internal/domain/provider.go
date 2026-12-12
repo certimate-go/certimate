@@ -182,7 +182,7 @@ func (t ACMEChallengeProviderType) String() string {
 type ACMEDns01ProviderType ACMEChallengeProviderType
 
 func (t ACMEDns01ProviderType) String() string {
-	return t.String()
+	return string(t)
 }
 
 /*
@@ -289,7 +289,7 @@ const (
 type ACMEHttp01ProviderType ACMEChallengeProviderType
 
 func (t ACMEHttp01ProviderType) String() string {
-	return t.String()
+	return string(t)
 }
 
 /*
