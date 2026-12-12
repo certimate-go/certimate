@@ -5,7 +5,11 @@ import (
 	"crypto"
 	"errors"
 	"fmt"
+	"log/slog"
+	"math/rand/v2"
+	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -110,7 +114,7 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 		NotAfter:         request.ValidityNotAfter,
 		ReplacesCertID:   lo.If(request.ARIReplacesAccountUrl == c.account.ACMEAccountUrl, request.ARIReplacesCertId).Else(""),
 	}
-	resp, err := c.client.Certificate.Obtain(ctx, req)
+	resp, err := c.obtainWithRetry(ctx, req)
 	if err != nil {
 		ariErr := &acme.AlreadyReplacedError{}
 		if !errors.As(err, &ariErr) {
@@ -121,7 +125,7 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 
 		// reset ARI and retry if failure
 		req.ReplacesCertID = ""
-		resp, err = c.client.Certificate.Obtain(ctx, req)
+		resp, err = c.obtainWithRetry(ctx, req)
 		if err != nil {
 			return nil, explainObtainError(domain.CAProviderType(c.account.CA), request.ChallengeType, err)
 		}
@@ -216,6 +220,66 @@ func (c *ACMEClient) setupChallengeSolver(request *ObtainCertificateRequest) err
 	return nil
 }
 
+// 声明为变量以便测试时缩短等待时间。
+var (
+	rateLimitedMaxRetries = 3
+	rateLimitedMinWait    = 5 * time.Second
+	rateLimitedMaxWait    = 60 * time.Second
+)
+
+// obtainWithRetry 在 CA 返回限流错误时进行有限次数的重试。
+// 目前仅对 AWS ACM ACME 启用：其 FinalizeOrder 接口的速率配额很低（每账户每区域 0.2 rps），同时运行的工作流容易触发限流。
+func (c *ACMEClient) obtainWithRetry(ctx context.Context, req certificate.ObtainRequest) (*certificate.Resource, error) {
+	retryable := domain.CAProviderType(c.account.CA) == domain.CAProviderTypeAWSACME
+
+	for attempt := 0; ; attempt++ {
+		c.finalizeTracker.Reset()
+
+		resp, err := c.client.Certificate.Obtain(ctx, req)
+		if err == nil || !retryable || attempt >= rateLimitedMaxRetries {
+			return resp, err
+		}
+
+		// 重试会创建新订单并再次 finalize。
+		// 若本次尝试中 CA 已接受过 finalize 请求（之后在轮询订单或下载证书时才被限流），则不能重试，否则会重复签发证书。
+		if !c.finalizeTracker.Active() || c.finalizeTracker.FinalizeAccepted() {
+			return resp, err
+		}
+
+		wait, ok := getRateLimitedRetryWait(err, attempt)
+		if !ok {
+			return resp, err
+		}
+
+		log.Warn("the CA rate limit is exceeded, try to obtain again later ...", slog.Duration("wait", wait), slog.Int("attempt", attempt+1))
+
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(wait):
+		}
+	}
+}
+
+func getRateLimitedRetryWait(err error, attempt int) (time.Duration, bool) {
+	var wait time.Duration
+
+	rlErr := &acme.RateLimitedError{}
+	pdErr := &acme.ProblemDetails{}
+	if errors.As(err, &rlErr) {
+		wait = rlErr.RetryAfter
+	} else if errors.As(err, &pdErr) && (pdErr.HTTPStatus == http.StatusTooManyRequests || pdErr.Type == acme.RateLimitedErrorType) {
+		wait = 0
+	} else {
+		return 0, false
+	}
+
+	// 退避等待：至少 rateLimitedMinWait，随重试次数递增，并附加随机抖动以错开并发请求
+	backoff := rateLimitedMinWait * time.Duration(attempt+1)
+	wait = max(wait, backoff) + rand.N(rateLimitedMinWait)
+	return min(wait, rateLimitedMaxWait), true
+}
+
 // lego 在找不到可用 solver 时返回的错误信息（非导出的哨兵错误，只能按字符串匹配）。
 const legoErrMsgNoSolvers = "could not determine solvers"
 
@@ -229,12 +293,34 @@ func explainObtainError(ca domain.CAProviderType, challengeType string, err erro
 	hints := make([]string, 0)
 
 	if strings.Contains(err.Error(), legoErrMsgNoSolvers) && strings.EqualFold(challengeType, ChallengeTypeNone) {
-		hints = append(hints, "the CA still requires validation for the identifier(s) above, but the challenge type 'none' only works for identifiers pre-validated by the CA")
+		if ca == domain.CAProviderTypeAWSACME {
+			hints = append(hints, awsACMEHintDomainValidation)
+		} else {
+			hints = append(hints, "the CA still requires validation for the identifier(s) above, but the challenge type 'none' only works for identifiers pre-validated by the CA")
+		}
+	}
+
+	pdErr := &acme.ProblemDetails{}
+	if ca == domain.CAProviderTypeAWSACME && errors.As(err, &pdErr) {
+		switch pdErr.Type {
+		case acme.RejectedIdentifierErrorType, acme.UnauthorizedErrorType:
+			hints = append(hints, awsACMEHintDomainValidation, awsACMEHintIAM, awsACMEHintKeyAlgorithm)
+		case acme.DNSErrorType:
+			hints = append(hints, "the CNAME record of the ACME domain validation is missing or incorrect; AWS Certificate Manager rechecks it at issuance time, so keep it in your DNS")
+		case acme.BadCSRErrorType:
+			hints = append(hints, awsACMEHintKeyAlgorithm)
+		}
 	}
 
 	if len(hints) == 0 {
 		return err
 	}
 
-	return fmt.Errorf("%w (hint: %s)", err, strings.Join(hints, "; "))
+	return fmt.Errorf("%w (hint: %s)", err, strings.Join(slices.Compact(hints), "; "))
 }
+
+const (
+	awsACMEHintDomainValidation = "AWS Certificate Manager only issues certificates for names covered by an ACME domain validation in 'VALID' status whose scope allows them (ExactDomain for example.com, Subdomains for sub.example.com, Wildcards for *.example.com)"
+	awsACMEHintIAM              = "or the IAM role bound to the EAB lacks 'acm:RequestCertificate' (and 'acm:AddTagsToCertificate' if the endpoint sets certificate tags)"
+	awsACMEHintKeyAlgorithm     = "or the key algorithm is not one of the certificate key types allowed by the ACME endpoint (see 'AllowedKeyAlgorithms' of the endpoint in AWS Certificate Manager)"
+)

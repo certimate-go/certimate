@@ -71,6 +71,7 @@
   "aws_lightsail": "AWS - Lightsail",
   "aws_nlb": "AWS - NLB (Network Load Balancer)",
   "aws_route53": "AWS - Route53",
+  "awsacme": "AWS Certificate Manager (ACME)",
   "axisnow": "AxisNow",
   "azure": "Azure (Microsoft Azure)",
   "azure_dns": "Azure - DNS",

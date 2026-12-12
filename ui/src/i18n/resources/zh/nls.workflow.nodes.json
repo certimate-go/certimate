@@ -131,7 +131,8 @@
         "placeholder": "请选择质询方式",
         "errmsg": {
           "no_wildcard_in_http01": "HTTP-01 质询无法用于申请泛域名证书。",
-          "no_ip_in_dns01": "DNS-01 质询无法用于申请 IP 地址证书。"
+          "no_ip_in_dns01": "DNS-01 质询无法用于申请 IP 地址证书。",
+          "ca_requires_none": "{{provider}} 仅支持“无需质询（已预验证）”。"
         },
         "option": {
           "none": {
@@ -185,7 +186,11 @@
       },
       "key_algorithm": {
         "label": "私钥算法",
-        "placeholder": "请选择证书的私钥算法"
+        "placeholder": "请选择证书的私钥算法",
+        "help_awsacme": "AWS 证书管理器（ACME）仅支持 RSA2048 与 EC384：不支持 RSA3072、RSA4096 等其他长度，且自 2027-01-06 起拒绝所有 ECDSA P-256（EC256）请求（含续期）。建议使用 EC384（ECDSA P-384）。",
+        "errmsg": {
+          "not_supported_by_ca": "{{provider}} 不支持此私钥算法（可选：{{supported}}）。"
+        }
       },
       "key_content": {
         "label": "私钥文件（PEM 格式）",
@@ -198,7 +203,10 @@
       "ca_provider": {
         "label": "证书颁发机构（可选）",
         "placeholder": "请选择证书颁发机构",
-        "button": "设置"
+        "button": "设置",
+        "errmsg": {
+          "ip_not_supported": "{{provider}} 不支持申请 IP 地址证书。"
+        }
       },
       "ca_provider_access": {
         "label": "证书颁发机构授权",
@@ -279,7 +287,10 @@
         "prefix": "当上次申请的证书剩余时长大于",
         "suffix": "，再次运行工作流时跳过此节点。",
         "unit": "天",
-        "help": "提示：证书实际续期间隔还取决于触发运行的 CRON 表达式。"
+        "help": "提示：证书实际续期间隔还取决于触发运行的 CRON 表达式。",
+        "errmsg": {
+          "exceeds_lifetime": "{{provider}} 签发的证书有效期为 {{days}} 天，此值将导致每次运行都重新申请证书。"
+        }
       },
 
       "aliyun_esa_region": {

@@ -36,6 +36,32 @@ func (r *ACMEAccountRepository) GetByCAAndEmail(ctx context.Context, ca, caDirUr
 	return r.castRecordToModel(record)
 }
 
+// ListByCAAndEmail 返回指定 CA、目录地址与邮箱下的全部 ACME 账户，按创建时间倒序排列。
+func (r *ACMEAccountRepository) ListByCAAndEmail(ctx context.Context, ca, caDirUrl, email string) ([]*domain.ACMEAccount, error) {
+	records, err := app.GetApp().FindRecordsByFilter(
+		domain.CollectionNameACMEAccount,
+		"ca={:ca} && acmeDirUrl={:acmeDirUrl} && email={:email}",
+		"-created",
+		0, 0,
+		dbx.Params{"ca": ca, "acmeDirUrl": caDirUrl, "email": email},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	accounts := make([]*domain.ACMEAccount, 0, len(records))
+	for _, record := range records {
+		account, err := r.castRecordToModel(record)
+		if err != nil {
+			return nil, err
+		}
+
+		accounts = append(accounts, account)
+	}
+
+	return accounts, nil
+}
+
 func (r *ACMEAccountRepository) GetByCAAndAcctUrl(ctx context.Context, ca string, acctUrl string) (*domain.ACMEAccount, error) {
 	record, err := app.GetApp().FindFirstRecordByFilter(
 		domain.CollectionNameACMEAccount,
@@ -77,6 +103,7 @@ func (r *ACMEAccountRepository) Save(ctx context.Context, acmeAccount *domain.AC
 	record.Set("acmeDirUrl", acmeAccount.ACMEDirectoryUrl)
 	record.Set("acmeAcctUrl", acmeAccount.ACMEAccountUrl)
 	record.Set("resourceObj", acmeAccount.ResourceObject)
+	record.Set("eabKid", acmeAccount.EABKid)
 	if err := app.GetApp().Save(record); err != nil {
 		return acmeAccount, err
 	}
@@ -109,6 +136,7 @@ func (r *ACMEAccountRepository) castRecordToModel(record *core.Record) (*domain.
 		ACMEDirectoryUrl: record.GetString("acmeDirUrl"),
 		ACMEAccountUrl:   record.GetString("acmeAcctUrl"),
 		ResourceObject:   resourceObj,
+		EABKid:           record.GetString("eabKid"),
 	}
 	return acmeAccount, nil
 }

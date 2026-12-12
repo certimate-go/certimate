@@ -42,7 +42,19 @@ type stubPreValidatedACMEServer struct {
 
 	authzStatus string
 
+	// 首次 finalize 时返回限流错误（模拟 AWS FinalizeOrder 的低速率配额）
+	rateLimitFirstFinalize bool
+	// 每次 finalize 都返回限流错误
+	rateLimitAllFinalizes bool
+	// newOrder 时返回 unauthorized 错误（模拟域名未被 ACM 预先验证）
+	rejectNewOrder bool
+	// 下载证书时始终返回限流错误（模拟 finalize 已被接受之后才被限流）
+	rateLimitCertDownload bool
+	// 证书申请超时时间（零值时为 10s）
+	certifierTimeout time.Duration
+
 	mu          sync.Mutex
+	finalizes   int
 	identifiers []acme.Identifier
 	issued      bool
 	leafPEM     []byte
@@ -116,6 +128,11 @@ func (s *stubPreValidatedACMEServer) handle(w http.ResponseWriter, r *http.Reque
 
 	switch {
 	case r.URL.Path == "/order":
+		if s.rejectNewOrder {
+			s.writeProblem(w, http.StatusForbidden, acme.UnauthorizedErrorType, "identifier is not authorized")
+			return
+		}
+
 		req := acme.Order{}
 		if err := json.Unmarshal(payload, &req); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -143,6 +160,13 @@ func (s *stubPreValidatedACMEServer) handle(w http.ResponseWriter, r *http.Reque
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
+		s.finalizes++
+		if s.rateLimitAllFinalizes || (s.rateLimitFirstFinalize && s.finalizes == 1) {
+			w.Header().Set("Retry-After", "0")
+			s.writeProblem(w, http.StatusTooManyRequests, acme.RateLimitedErrorType, "rate exceeded")
+			return
+		}
+
 		if err := s.issue(req.CSR); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -155,6 +179,12 @@ func (s *stubPreValidatedACMEServer) handle(w http.ResponseWriter, r *http.Reque
 		s.writeJSON(w, http.StatusOK, s.order("valid"))
 
 	case r.URL.Path == "/cert/1":
+		if s.rateLimitCertDownload {
+			w.Header().Set("Retry-After", "0")
+			s.writeProblem(w, http.StatusTooManyRequests, acme.RateLimitedErrorType, "rate exceeded")
+			return
+		}
+
 		w.Header().Set("Content-Type", "application/pem-certificate-chain")
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(append(append([]byte{}, s.leafPEM...), s.caPEM...))
@@ -212,6 +242,18 @@ func (s *stubPreValidatedACMEServer) issue(csrB64 string) error {
 	return nil
 }
 
+func (s *stubPreValidatedACMEServer) finalizeCount() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.finalizes
+}
+
+func (s *stubPreValidatedACMEServer) writeProblem(w http.ResponseWriter, status int, problemType, detail string) {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]any{"type": problemType, "detail": detail, "status": status})
+}
+
 func (s *stubPreValidatedACMEServer) writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -234,7 +276,7 @@ func decodeJWSPayload(body io.Reader) ([]byte, error) {
 	return base64.RawURLEncoding.DecodeString(jws.Payload)
 }
 
-func newStubACMEClient(t *testing.T, s *stubPreValidatedACMEServer) *ACMEClient {
+func newStubACMEClient(t *testing.T, s *stubPreValidatedACMEServer, ca domain.CAProviderType) *ACMEClient {
 	t.Helper()
 
 	accountKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -243,7 +285,7 @@ func newStubACMEClient(t *testing.T, s *stubPreValidatedACMEServer) *ACMEClient 
 	require.NoError(t, err)
 
 	account := &ACMEAccount{
-		CA:               string(domain.CAProviderTypeACMECA),
+		CA:               ca.String(),
 		Email:            "test@example.com",
 		PrivateKey:       accountKeyPEM,
 		ACMEDirectoryUrl: s.url("/directory"),
@@ -254,6 +296,9 @@ func newStubACMEClient(t *testing.T, s *stubPreValidatedACMEServer) *ACMEClient 
 	client, err := NewACMEClientWithAccount(account, func(cfg *lego.Config) error {
 		cfg.HTTPClient = s.srv.Client()
 		cfg.Certificate.Timeout = 10 * time.Second
+		if s.certifierTimeout > 0 {
+			cfg.Certificate.Timeout = s.certifierTimeout
+		}
 		return nil
 	})
 	require.NoError(t, err)
@@ -263,7 +308,7 @@ func newStubACMEClient(t *testing.T, s *stubPreValidatedACMEServer) *ACMEClient 
 
 func TestObtainCertificate_ChallengeNone_PreValidated(t *testing.T) {
 	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
-	client := newStubACMEClient(t, s)
+	client := newStubACMEClient(t, s, domain.CAProviderTypeACMECA)
 
 	resp, err := client.ObtainCertificate(context.Background(), &ObtainCertificateRequest{
 		DomainOrIPs:    []string{"example.com", "*.example.com"},
@@ -281,7 +326,7 @@ func TestObtainCertificate_ChallengeNone_PreValidated(t *testing.T) {
 
 func TestObtainCertificate_ChallengeNone_PendingAuthorization(t *testing.T) {
 	s := newStubPreValidatedACMEServer(t, acme.StatusPending)
-	client := newStubACMEClient(t, s)
+	client := newStubACMEClient(t, s, domain.CAProviderTypeACMECA)
 
 	_, err := client.ObtainCertificate(context.Background(), &ObtainCertificateRequest{
 		DomainOrIPs:    []string{"sub.example.com"},
@@ -295,7 +340,7 @@ func TestObtainCertificate_ChallengeNone_PendingAuthorization(t *testing.T) {
 
 func TestSetupChallengeSolver(t *testing.T) {
 	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
-	client := newStubACMEClient(t, s)
+	client := newStubACMEClient(t, s, domain.CAProviderTypeACMECA)
 
 	testCases := []struct {
 		name        string
@@ -390,4 +435,242 @@ func TestExplainObtainError(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestObtainCertificate_AWSACME_RetryOnRateLimited(t *testing.T) {
+	origMinWait := rateLimitedMinWait
+	rateLimitedMinWait = 10 * time.Millisecond
+	t.Cleanup(func() { rateLimitedMinWait = origMinWait })
+
+	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
+	s.rateLimitFirstFinalize = true
+	client := newStubACMEClient(t, s, domain.CAProviderTypeAWSACME)
+
+	resp, err := client.ObtainCertificate(context.Background(), &ObtainCertificateRequest{
+		DomainOrIPs:    []string{"example.com"},
+		PrivateKeyType: certcrypto.EC384,
+		ChallengeType:  ChallengeTypeNone,
+	})
+	require.NoError(t, err)
+	assert.NotEmpty(t, resp.FullChainCertificate)
+	assert.Equal(t, 2, s.finalizeCount())
+}
+
+func TestObtainCertificate_NoRetryOnRateLimitedForOtherCAs(t *testing.T) {
+	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
+	s.rateLimitFirstFinalize = true
+	client := newStubACMEClient(t, s, domain.CAProviderTypeACMECA)
+
+	_, err := client.ObtainCertificate(context.Background(), &ObtainCertificateRequest{
+		DomainOrIPs:    []string{"example.com"},
+		PrivateKeyType: certcrypto.RSA2048,
+		ChallengeType:  ChallengeTypeNone,
+	})
+	require.Error(t, err)
+	assert.Equal(t, 1, s.finalizeCount())
+}
+
+func TestObtainCertificate_AWSACME_UnauthorizedHint(t *testing.T) {
+	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
+	s.rejectNewOrder = true
+	client := newStubACMEClient(t, s, domain.CAProviderTypeAWSACME)
+
+	_, err := client.ObtainCertificate(context.Background(), &ObtainCertificateRequest{
+		DomainOrIPs:    []string{"other.example.org"},
+		PrivateKeyType: certcrypto.RSA2048,
+		ChallengeType:  ChallengeTypeNone,
+	})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "ACME domain validation")
+	assert.Contains(t, err.Error(), "acm:RequestCertificate")
+}
+
+func TestGetRateLimitedRetryWait(t *testing.T) {
+	testCases := []struct {
+		name    string
+		err     error
+		attempt int
+		ok      bool
+		min     time.Duration
+		max     time.Duration
+	}{
+		{
+			name:    "rate limited with retry-after",
+			err:     &acme.RateLimitedError{ProblemDetails: &acme.ProblemDetails{Type: acme.RateLimitedErrorType}, RetryAfter: 20 * time.Second},
+			attempt: 0,
+			ok:      true,
+			min:     20 * time.Second,
+			max:     20*time.Second + rateLimitedMinWait,
+		},
+		{
+			name:    "rate limited with huge retry-after is capped",
+			err:     &acme.RateLimitedError{ProblemDetails: &acme.ProblemDetails{Type: acme.RateLimitedErrorType}, RetryAfter: time.Hour},
+			attempt: 0,
+			ok:      true,
+			min:     rateLimitedMaxWait,
+			max:     rateLimitedMaxWait,
+		},
+		{
+			name:    "rateLimited type with non-429 status",
+			err:     &acme.ProblemDetails{Type: acme.RateLimitedErrorType, HTTPStatus: http.StatusBadRequest},
+			attempt: 0,
+			ok:      true,
+			min:     rateLimitedMinWait,
+			max:     2 * rateLimitedMinWait,
+		},
+		{
+			name:    "plain http 429 uses backoff",
+			err:     fmt.Errorf("wrapped: %w", &acme.ProblemDetails{HTTPStatus: http.StatusTooManyRequests}),
+			attempt: 1,
+			ok:      true,
+			min:     2 * rateLimitedMinWait,
+			max:     3 * rateLimitedMinWait,
+		},
+		{
+			name: "other problem",
+			err:  &acme.ProblemDetails{Type: acme.UnauthorizedErrorType, HTTPStatus: http.StatusForbidden},
+			ok:   false,
+		},
+		{
+			name: "other error",
+			err:  fmt.Errorf("boom"),
+			ok:   false,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			wait, ok := getRateLimitedRetryWait(tc.err, tc.attempt)
+			assert.Equal(t, tc.ok, ok)
+			if tc.ok {
+				assert.GreaterOrEqual(t, wait, tc.min)
+				assert.LessOrEqual(t, wait, tc.max)
+			}
+		})
+	}
+}
+
+func TestExplainObtainError_AWSACME(t *testing.T) {
+	testCases := []struct {
+		name     string
+		err      error
+		contains []string
+	}{
+		{
+			name:     "no solvers",
+			err:      fmt.Errorf("resolver: [x.example.com: prober: %s]", legoErrMsgNoSolvers),
+			contains: []string{"ACME domain validation"},
+		},
+		{
+			name:     "unauthorized",
+			err:      &acme.ProblemDetails{Type: acme.UnauthorizedErrorType, HTTPStatus: http.StatusForbidden},
+			contains: []string{"ACME domain validation", "acm:RequestCertificate", "AllowedKeyAlgorithms"},
+		},
+		{
+			name:     "rejected identifier",
+			err:      fmt.Errorf("wrapped: %w", &acme.ProblemDetails{Type: acme.RejectedIdentifierErrorType}),
+			contains: []string{"ACME domain validation"},
+		},
+		{
+			name:     "dns",
+			err:      &acme.ProblemDetails{Type: acme.DNSErrorType},
+			contains: []string{"CNAME record"},
+		},
+		{
+			name:     "bad csr",
+			err:      &acme.ProblemDetails{Type: acme.BadCSRErrorType},
+			contains: []string{"AllowedKeyAlgorithms"},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := explainObtainError(domain.CAProviderTypeAWSACME, ChallengeTypeNone, tc.err)
+			assert.ErrorIs(t, err, tc.err)
+			for _, c := range tc.contains {
+				assert.Contains(t, err.Error(), c)
+			}
+		})
+	}
+
+	// 其他 CA 的同类错误不附加 AWS 相关提示
+	err := explainObtainError(domain.CAProviderTypeLetsEncrypt, ChallengeTypeDNS01, &acme.ProblemDetails{Type: acme.UnauthorizedErrorType})
+	assert.NotContains(t, err.Error(), "hint:")
+}
+
+func TestObtainCertificate_AWSACME_NoRetryAfterFinalizeAccepted(t *testing.T) {
+	origMinWait := rateLimitedMinWait
+	rateLimitedMinWait = 10 * time.Millisecond
+	t.Cleanup(func() { rateLimitedMinWait = origMinWait })
+
+	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
+	s.rateLimitCertDownload = true
+	s.certifierTimeout = time.Second
+	client := newStubACMEClient(t, s, domain.CAProviderTypeAWSACME)
+
+	_, err := client.ObtainCertificate(context.Background(), &ObtainCertificateRequest{
+		DomainOrIPs:    []string{"example.com"},
+		PrivateKeyType: certcrypto.RSA2048,
+		ChallengeType:  ChallengeTypeNone,
+	})
+	require.Error(t, err)
+
+	// 限流发生在 finalize 被接受之后，重试会导致重复签发，因此不应再次 finalize
+	assert.Equal(t, 1, s.finalizeCount())
+}
+
+func TestIsACMEFinalizeRequestBody(t *testing.T) {
+	jws := func(payload string) []byte {
+		b, _ := json.Marshal(map[string]string{
+			"protected": "e30",
+			"payload":   base64.RawURLEncoding.EncodeToString([]byte(payload)),
+			"signature": "sig",
+		})
+		return b
+	}
+
+	assert.True(t, isACMEFinalizeRequestBody(jws(`{"csr":"MIIB"}`)))
+	assert.False(t, isACMEFinalizeRequestBody(jws(`{"identifiers":[{"type":"dns","value":"example.com"}]}`)))
+	assert.False(t, isACMEFinalizeRequestBody(jws(``)))                                  // POST-as-GET
+	assert.False(t, isACMEFinalizeRequestBody([]byte(`{"payload":"!!!not-base64!!!"}`))) // invalid payload
+	assert.False(t, isACMEFinalizeRequestBody([]byte(`not json`)))
+}
+
+func TestObtainCertificate_AWSACME_RetryIsCapped(t *testing.T) {
+	origMinWait := rateLimitedMinWait
+	rateLimitedMinWait = time.Millisecond
+	t.Cleanup(func() { rateLimitedMinWait = origMinWait })
+
+	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
+	s.rateLimitAllFinalizes = true
+	client := newStubACMEClient(t, s, domain.CAProviderTypeAWSACME)
+
+	_, err := client.ObtainCertificate(context.Background(), &ObtainCertificateRequest{
+		DomainOrIPs:    []string{"example.com"},
+		PrivateKeyType: certcrypto.RSA2048,
+		ChallengeType:  ChallengeTypeNone,
+	})
+	require.Error(t, err)
+	assert.Equal(t, rateLimitedMaxRetries+1, s.finalizeCount())
+}
+
+func TestObtainCertificate_AWSACME_RetryStopsOnContextDone(t *testing.T) {
+	// 保持默认的最小等待时间（数秒），确保在等待期间上下文先结束
+	s := newStubPreValidatedACMEServer(t, acme.StatusValid)
+	s.rateLimitAllFinalizes = true
+	client := newStubACMEClient(t, s, domain.CAProviderTypeAWSACME)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+	defer cancel()
+
+	start := time.Now()
+	_, err := client.ObtainCertificate(ctx, &ObtainCertificateRequest{
+		DomainOrIPs:    []string{"example.com"},
+		PrivateKeyType: certcrypto.RSA2048,
+		ChallengeType:  ChallengeTypeNone,
+	})
+	require.Error(t, err)
+	assert.ErrorIs(t, err, context.DeadlineExceeded)
+	assert.Less(t, time.Since(start), 3*time.Second)
+	assert.Equal(t, 1, s.finalizeCount())
 }

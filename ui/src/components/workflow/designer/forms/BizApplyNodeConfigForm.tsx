@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { getI18n, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
@@ -56,6 +56,12 @@ const CHALLENGE_TYPE_DNS01 = "dns-01" as const;
 const CHALLENGE_TYPE_HTTP01 = "http-01" as const;
 const CHALLENGE_TYPE_NONE = "none" as const;
 
+const KEY_ALGORITHMS = ["RSA2048", "RSA3072", "RSA4096", "RSA8192", "EC256", "EC384"];
+
+// AWS ACM ACME：域名由 ACME 域名验证预先批准（无质询），仅支持 RSA 2048 与 ECDSA P-384 私钥（自 2027-01-06 起拒绝 P-256），证书有效期固定为 45 天
+const AWSACME_KEY_ALGORITHMS = ["EC384", "RSA2048"]; // 首项为推荐值（ECDSA P-384）
+const AWSACME_CERTIFICATE_LIFETIME_DAYS = 45;
+
 const KEY_SOURCE_AUTO = "auto" as const;
 const KEY_SOURCE_REUSE = "reuse" as const;
 const KEY_SOURCE_CUSTOM = "custom" as const;
@@ -90,6 +96,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
   const formSchema = getSchema({ i18n });
   type FormSchema = z.infer<typeof formSchema>;
+
+  // 切换到 AWS ACM ACME 时被覆盖的字段值，切换回其他 CA 时还原
+  const awsacmeOverriddenValuesRef = useRef<Pick<FormSchema, "keyAlgorithm" | "validityLifetime" | "acmeProfile"> | null>(null);
   const formRule = createSchemaFieldRule(formSchema);
   const { form: formInst, formProps } = useAntdForm<FormSchema>({
     form: props.form,
@@ -104,6 +113,8 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
   const fieldKeySource = Form.useWatch("keySource", { form: formInst, preserve: true });
   const fieldCAProvider = Form.useWatch("caProvider", { form: formInst, preserve: true });
   const fieldCAProviderAccessId = Form.useWatch("caProviderAccessId", { form: formInst, preserve: true });
+
+  const fieldCAProviderIsAWSACME = fieldCAProvider === CA_PROVIDERS.AWSACME;
 
   const renderNestedFieldProviderComponent = BizApplyNodeConfigFieldsProvider.useComponent(fieldChallengeType, fieldProvider ?? "", {});
 
@@ -276,6 +287,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
           formInst.setFieldValue("providerAccessId", void 0);
           formInst.setFieldValue("providerConfig", void 0);
 
+          resetFieldIfInvalid("nameservers");
           resetFieldIfInvalid("dnsPropagationWait");
           resetFieldIfInvalid("dnsPropagationTimeout");
           resetFieldIfInvalid("dnsTTL");
@@ -307,6 +319,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
   };
 
   const handleCAProviderSelect = (value?: string | undefined) => {
+    // 重新选择当前已选中的 CA 提供商时，不做任何联动
+    if ((value || void 0) === (fieldCAProvider || void 0)) return;
+
     // 切换 CA 提供商时联动授权信息
     if (value == null || value === "") {
       formInst.setFieldValue("caProvider", void 0);
@@ -316,6 +331,39 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
     } else {
       if (caProvidersMap.get(fieldCAProvider!)?.provider !== caProvidersMap.get(value!)?.provider) {
         formInst.setFieldValue("caProviderAccessId", void 0);
+      }
+    }
+
+    // 切换 CA 提供商时联动其限制
+    if (value === CA_PROVIDERS.AWSACME) {
+      awsacmeOverriddenValuesRef.current = {
+        keyAlgorithm: formInst.getFieldValue("keyAlgorithm"),
+        validityLifetime: formInst.getFieldValue("validityLifetime"),
+        acmeProfile: formInst.getFieldValue("acmeProfile"),
+      };
+
+      if (!AWSACME_KEY_ALGORITHMS.includes(formInst.getFieldValue("keyAlgorithm"))) {
+        formInst.setFieldValue("keyAlgorithm", AWSACME_KEY_ALGORITHMS[0]);
+      }
+      formInst.setFieldValue("validityLifetime", void 0);
+      formInst.setFieldValue("acmeProfile", void 0);
+      if (formInst.getFieldValue("challengeType") !== CHALLENGE_TYPE_NONE) {
+        formInst.setFieldValue("challengeType", CHALLENGE_TYPE_NONE);
+        handleChallengeTypeChange(CHALLENGE_TYPE_NONE);
+      }
+    } else if (fieldCAProviderIsAWSACME) {
+      if (formInst.getFieldValue("challengeType") === CHALLENGE_TYPE_NONE) {
+        const challengeType = formInst.getFieldValue("identifier") === IDENTIFIER_IP ? CHALLENGE_TYPE_HTTP01 : CHALLENGE_TYPE_DNS01;
+        formInst.setFieldValue("challengeType", challengeType);
+        handleChallengeTypeChange(challengeType);
+      }
+
+      const overriddenValues = awsacmeOverriddenValuesRef.current;
+      awsacmeOverriddenValuesRef.current = null;
+      if (overriddenValues) {
+        formInst.setFieldValue("keyAlgorithm", overriddenValues.keyAlgorithm);
+        formInst.setFieldValue("validityLifetime", overriddenValues.validityLifetime);
+        formInst.setFieldValue("acmeProfile", overriddenValues.acmeProfile);
       }
     }
   };
@@ -401,7 +449,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
             <Form.Item
               name="challengeType"
-              dependencies={["identifier", "domains", "ipaddrs"]}
+              dependencies={["identifier", "domains", "ipaddrs", "caProvider"]}
               label={t("workflow_node.apply.form.challenge_type.label")}
               extra={
                 fieldChallengeType === CHALLENGE_TYPE_NONE ? (
@@ -414,10 +462,12 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.challenge_type.tooltip") }}></span>}
             >
               <Radio.Group block onChange={(e) => handleChallengeTypeChange(e.target.value)}>
-                <Radio.Button disabled={fieldIdentifier === IDENTIFIER_IP} value={CHALLENGE_TYPE_DNS01}>
+                <Radio.Button disabled={fieldIdentifier === IDENTIFIER_IP || fieldCAProviderIsAWSACME} value={CHALLENGE_TYPE_DNS01}>
                   DNS-01
                 </Radio.Button>
-                <Radio.Button value={CHALLENGE_TYPE_HTTP01}>HTTP-01</Radio.Button>
+                <Radio.Button disabled={fieldCAProviderIsAWSACME} value={CHALLENGE_TYPE_HTTP01}>
+                  HTTP-01
+                </Radio.Button>
                 <Radio.Button value={CHALLENGE_TYPE_NONE}>{t("workflow_node.apply.form.challenge_type.option.none.label")}</Radio.Button>
               </Radio.Group>
             </Form.Item>
@@ -523,12 +573,18 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
             <Form.Item
               name="keyAlgorithm"
+              dependencies={["caProvider"]}
               label={t("workflow_node.apply.form.key_algorithm.label")}
               extra={
-                fieldKeySource === KEY_SOURCE_REUSE ? (
-                  <span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.key_source.option.reuse.help") }}></span>
-                ) : fieldKeySource === KEY_SOURCE_CUSTOM ? (
-                  <span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.key_source.option.custom.help") }}></span>
+                fieldCAProviderIsAWSACME || fieldKeySource === KEY_SOURCE_REUSE || fieldKeySource === KEY_SOURCE_CUSTOM ? (
+                  <>
+                    {fieldCAProviderIsAWSACME && <div dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.key_algorithm.help_awsacme") }}></div>}
+                    {fieldKeySource === KEY_SOURCE_REUSE ? (
+                      <div dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.key_source.option.reuse.help") }}></div>
+                    ) : fieldKeySource === KEY_SOURCE_CUSTOM ? (
+                      <div dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.key_source.option.custom.help") }}></div>
+                    ) : null}
+                  </>
                 ) : (
                   void 0
                 )
@@ -536,7 +592,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               rules={[formRule]}
             >
               <Select
-                options={["RSA2048", "RSA3072", "RSA4096", "RSA8192", "EC256", "EC384"].map((e) => ({
+                options={(fieldCAProviderIsAWSACME ? AWSACME_KEY_ALGORITHMS : KEY_ALGORITHMS).map((e) => ({
                   label: e,
                   value: e,
                 }))}
@@ -561,7 +617,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   </Link>
                 </Show>
               </div>
-              <Form.Item name="caProvider" noStyle rules={[formRule]}>
+              <Form.Item name="caProvider" dependencies={["identifier", "ipaddrs"]} noStyle rules={[formRule]}>
                 <CAProviderSelect
                   allowClear
                   placeholder={t("workflow_node.apply.form.ca_provider.placeholder")}
@@ -616,6 +672,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
             <Form.Item
               name="validityLifetime"
+              hidden={fieldCAProviderIsAWSACME}
               label={t("workflow_node.apply.form.validity_lifetime.label")}
               extra={t("workflow_node.apply.form.validity_lifetime.help")}
               rules={[formRule]}
@@ -658,6 +715,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
             <Form.Item
               name="acmeProfile"
+              hidden={fieldCAProviderIsAWSACME}
               label={t("workflow_node.apply.form.acme_profile.label")}
               extra={t("workflow_node.apply.form.acme_profile.help")}
               rules={[formRule]}
@@ -816,7 +874,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
             <Form.Item label={t("workflow_node.apply.form.skip_before_expiry_days.label")} extra={t("workflow_node.apply.form.skip_before_expiry_days.help")}>
               <span className="me-2 inline-block">{t("workflow_node.apply.form.skip_before_expiry_days.prefix")}</span>
               <span className="inline-block">
-                <Form.Item name="skipBeforeExpiryDays" noStyle rules={[formRule]}>
+                <Form.Item name="skipBeforeExpiryDays" dependencies={["caProvider"]} noStyle rules={[formRule]}>
                   <InputNumber
                     className="w-24"
                     min={1}
@@ -1260,6 +1318,48 @@ const getSchema = ({ i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }) 
             message: t("workflow_node.apply.form.ca_provider_access.placeholder"),
             path: ["caProviderAccessId"],
           });
+        }
+
+        if (values.caProvider === CA_PROVIDERS.AWSACME) {
+          const providerName = t(provider?.name ?? "");
+
+          if (values.challengeType !== CHALLENGE_TYPE_NONE) {
+            ctx.addIssue({
+              code: "custom",
+              message: t("workflow_node.apply.form.challenge_type.errmsg.ca_requires_none", { provider: providerName }),
+              path: ["challengeType"],
+            });
+          }
+
+          if (!AWSACME_KEY_ALGORITHMS.includes(values.keyAlgorithm)) {
+            ctx.addIssue({
+              code: "custom",
+              message: t("workflow_node.apply.form.key_algorithm.errmsg.not_supported_by_ca", {
+                provider: providerName,
+                supported: AWSACME_KEY_ALGORITHMS.join(", "),
+              }),
+              path: ["keyAlgorithm"],
+            });
+          }
+
+          if (values.identifier === IDENTIFIER_IP || !!values.ipaddrs) {
+            ctx.addIssue({
+              code: "custom",
+              message: t("workflow_node.apply.form.ca_provider.errmsg.ip_not_supported", { provider: providerName }),
+              path: ["caProvider"],
+            });
+          }
+
+          if (values.skipBeforeExpiryDays >= AWSACME_CERTIFICATE_LIFETIME_DAYS) {
+            ctx.addIssue({
+              code: "custom",
+              message: t("workflow_node.apply.form.skip_before_expiry_days.errmsg.exceeds_lifetime", {
+                provider: providerName,
+                days: AWSACME_CERTIFICATE_LIFETIME_DAYS,
+              }),
+              path: ["skipBeforeExpiryDays"],
+            });
+          }
         }
       }
     });

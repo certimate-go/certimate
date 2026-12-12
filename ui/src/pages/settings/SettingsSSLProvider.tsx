@@ -87,6 +87,8 @@ const SettingsSSLProviderCA = ({ className, style }: { className?: string; style
         return <InternalCASettingsFormProviderLetsEncryptStaging />;
       case CA_PROVIDERS.ACTALISSSL:
         return <InternalCASettingsFormProviderActalisSSL />;
+      case CA_PROVIDERS.AWSACME:
+        return <InternalCASettingsFormProviderAWSACME />;
       case CA_PROVIDERS.DIGICERT:
         return <InternalCASettingsFormProviderDigiCert />;
       case CA_PROVIDERS.GLOBALSIGNATLAS:
@@ -364,6 +366,30 @@ const InternalCASettingsFormProviderGlobalSignAtlas = () => {
   return (
     <InternalCASharedForm provider={CA_PROVIDERS.GLOBALSIGNATLAS}>
       <InternalCASharedFormEabFields provider={CA_PROVIDERS.GLOBALSIGNATLAS} />
+    </InternalCASharedForm>
+  );
+};
+
+const InternalCASettingsFormProviderAWSACME = () => {
+  const { t } = useTranslation();
+
+  const formSchema = z.object({
+    endpoint: z.url({ protocol: /^https$/ }),
+  });
+  const formRule = createSchemaFieldRule(formSchema);
+
+  return (
+    <InternalCASharedForm provider={CA_PROVIDERS.AWSACME}>
+      <Form.Item
+        name="endpoint"
+        label={t("access.form.awsacme_endpoint.label")}
+        rules={[formRule]}
+        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.awsacme_endpoint.tooltip") }}></span>}
+      >
+        <Input placeholder={t("access.form.awsacme_endpoint.placeholder")} />
+      </Form.Item>
+
+      <InternalCASharedFormEabFields provider={CA_PROVIDERS.AWSACME} />
     </InternalCASharedForm>
   );
 };

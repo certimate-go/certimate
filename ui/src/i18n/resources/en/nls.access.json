@@ -257,6 +257,14 @@
       "placeholder": "Please enter AWS SecretAccessKey",
       "tooltip": "For more information, see <a href=\"https://docs.aws.amazon.com/en_us/IAM/latest/UserGuide/id_credentials_access-keys.html\" target=\"_blank\">https://docs.aws.amazon.com/en_us/IAM/latest/UserGuide/id_credentials_access-keys.html</a>"
     },
+    "awsacme_endpoint": {
+      "label": "ACME directory URL",
+      "placeholder": "Please enter ACME directory URL",
+      "tooltip": "The endpoint URL of your ACME endpoint in AWS Certificate Manager, e.g. <i>https://acm-acme-enroll.us-east-1.api.aws/{uuid}/directory</i>. Copy it from the ACM console or the DescribeAcmeEndpoint API; the UUID in the URL is not the endpoint ID in the ARN."
+    },
+    "awsacme_eab": {
+      "guide": "Create an External Account Binding (EAB) for the ACME endpoint in AWS Certificate Manager and enter its key ID and MAC key. The IAM role bound to the EAB needs <i>acm:RequestCertificate</i> (plus <i>acm:AddTagsToCertificate</i> if the endpoint sets certificate tags, and <i>acm:RevokeCertificate</i> to revoke).<br>Domains are not validated per request: every domain must be covered by an ACME domain validation in <i>VALID</i> status, and <i>*.example.com</i> requires the <i>Wildcards</i> scope. Use the challenge type \"None (pre-validated)\", and a key algorithm that is one of the certificate key types allowed by the endpoint (only RSA 2048 and ECDSA P-384 are supported: RSA 4096 is not, and ECDSA P-256 is rejected from 2027-01-06); ECDSA P-384 is recommended.<br>The ACME account is bound to the EAB used to register it; after changing the EAB, a new ACME account will be registered automatically.<br><a href=\"https://docs.aws.amazon.com/acm/latest/userguide/acm-acme.html\" target=\"_blank\">https://docs.aws.amazon.com/acm/latest/userguide/acm-acme.html</a>"
+    },
     "axisnow_api_token": {
       "label": "AxisNow API token",
       "placeholder": "Please enter AxisNow API token",

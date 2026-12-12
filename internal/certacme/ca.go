@@ -2,6 +2,7 @@ package certacme
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/certimate-go/certimate/internal/domain"
@@ -59,6 +60,23 @@ func getCADirUrl(providerType domain.CAProviderType, providerAccessConfig map[st
 			return "", fmt.Errorf("the endpoint of custom ACME CA is empty")
 		}
 		return credentials.Endpoint, nil
+
+	case domain.CAProviderTypeAWSACME:
+		// AWS ACM 的 ACME 目录地址按端点区分（形如 https://acm-acme-enroll.{region}.api.aws/{uuid}/directory），
+		// 且其中的 UUID 并非端点 ARN 中的 ID，因此需由用户直接填写完整的目录地址。
+		credentials := &domain.AccessConfigForAWSACME{}
+		if err := xmaps.Populate(providerAccessConfig, credentials); err != nil {
+			return "", err
+		}
+
+		// 规范化目录地址，以保证 ACME 账户的缓存键（CA + 目录地址 + 邮箱）稳定
+		endpoint := strings.TrimSuffix(strings.TrimSpace(credentials.Endpoint), "/")
+		if endpoint == "" {
+			return "", fmt.Errorf("the endpoint of AWS ACM ACME is empty")
+		} else if u, err := url.Parse(endpoint); err != nil || u.Scheme != "https" || u.Host == "" {
+			return "", fmt.Errorf("the endpoint of AWS ACM ACME must be a valid https url")
+		}
+		return endpoint, nil
 
 	default:
 		endpoint := caDirUrls[providerType.String()]
