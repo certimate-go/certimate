@@ -122,7 +122,7 @@ export const defaultNodeConfigForBizApply = (): Partial<WorkflowNodeConfigForBiz
   return {
     challengeType: "dns-01" as const,
     keySource: "auto" as const,
-    keyAlgorithm: "RSA2048" as const,
+    keyAlgorithm: "EC384" as const,
     skipBeforeExpiryDays: 30,
   };
 };
