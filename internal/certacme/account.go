@@ -133,7 +133,7 @@ func registerACMEAccount(ctx context.Context, deps *acmeRegistrationDeps, config
 		return account, nil
 	}
 
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	key, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
 		return nil, err
 	}
