@@ -179,7 +179,8 @@
       },
       "key_algorithm": {
         "label": "Key algorithm",
-        "placeholder": "Please select key algorithm"
+        "placeholder": "Please select key algorithm",
+        "not_recommended": "{{algorithm}} (not recommended)"
       },
       "key_content": {
         "label": "Private key (PEM format)",
