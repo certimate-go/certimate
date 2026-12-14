@@ -29,7 +29,7 @@ import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDraw
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { APP_DOWNLOAD_URL } from "@/domain/app";
 import { type WorkflowRunModel } from "@/domain/workflowRun";
-import { useBrowserTheme, useVersionChecker } from "@/hooks";
+import { useAppVersionChecker, useBrowserTheme } from "@/hooks";
 import { get as getWorkflowRun, list as listWorkflowRuns } from "@/repository/workflowRun";
 import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
@@ -235,7 +235,7 @@ const Shortcuts = ({ className, style }: { className?: string; style?: React.CSS
 
   const { t } = useTranslation();
 
-  const { hasUpdate } = useVersionChecker();
+  const { hasUpdate } = useAppVersionChecker();
 
   return (
     <div className={className} style={style}>
@@ -313,7 +313,7 @@ const WorkflowRunHistoryTable = ({ className, style }: { className?: string; sty
       key: "status",
       title: t("workflow_run.props.status"),
       render: (_, record) => {
-        return <WorkflowStatus type="filled" value={record.status} />;
+        return <WorkflowStatus showIcon={{ type: "filled" }} value={record.status} />;
       },
     },
     {

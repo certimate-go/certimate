@@ -1,10 +1,10 @@
 ﻿import { IconBulb } from "@tabler/icons-react";
-import { Alert, Typography } from "antd";
+import { Alert } from "antd";
 
 export interface TipsProps {
   className?: string;
   style?: React.CSSProperties;
-  message: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 /**
@@ -12,7 +12,7 @@ export interface TipsProps {
  * @param {TipsProps} props
  * @returns
  */
-const Tips = ({ className, style, message }: TipsProps) => {
+const Tips = ({ className, style, children }: TipsProps) => {
   return (
     <Alert
       className={className}
@@ -21,11 +21,9 @@ const Tips = ({ className, style, message }: TipsProps) => {
       title={
         <div className="flex gap-2">
           <div className="mt-px">
-            <IconBulb color="var(--color-info)" size={18} />
+            <IconBulb color="var(--color-info)" size="1.25em" />
           </div>
-          <div style={{ flex: 1 }}>
-            <Typography.Text>{message}</Typography.Text>
-          </div>
+          <div className="flex-1">{children}</div>
         </div>
       }
       type="info"

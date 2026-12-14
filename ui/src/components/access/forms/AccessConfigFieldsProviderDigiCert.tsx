@@ -33,7 +33,9 @@ const AccessConfigFormFieldsProviderDigiCert = () => {
       </Form.Item>
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }} />
+        </Tips>
       </Form.Item>
     </>
   );

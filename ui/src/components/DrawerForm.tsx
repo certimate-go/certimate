@@ -58,8 +58,8 @@ const DrawerForm = <T extends NonNullable<unknown> = any>({
 
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending,
     submit: submitForm,
   } = useAntdForm({
     form,
@@ -81,13 +81,13 @@ const DrawerForm = <T extends NonNullable<unknown> = any>({
       drawerProps.mask === false
         ? false
         : drawerProps.mask === true || drawerProps.mask == null
-          ? { closable: !formPending }
+          ? { closable: !pending }
           : {
               ...drawerProps.mask,
-              closable: drawerProps.mask.closable ?? !formPending,
+              closable: drawerProps.mask.closable ?? !pending,
             },
     onClose: async (e) => {
-      if (formPending) return;
+      if (pending) return;
 
       // 关闭 Drawer 时 Promise.reject 阻止关闭
       await drawerProps?.onClose?.(e);
@@ -107,7 +107,7 @@ const DrawerForm = <T extends NonNullable<unknown> = any>({
   };
 
   const handleCancelClick = () => {
-    if (formPending) return;
+    if (pending) return;
 
     setOpen(false);
   };
@@ -123,7 +123,7 @@ const DrawerForm = <T extends NonNullable<unknown> = any>({
             <Button {...cancelButtonProps} onClick={handleCancelClick}>
               {cancelText ?? t("common.button.cancel")}
             </Button>
-            <Button {...okButtonProps} type="primary" loading={formPending} onClick={handleOkClick}>
+            <Button {...okButtonProps} type="primary" loading={pending} onClick={handleOkClick}>
               {okText ?? t("common.button.ok")}
             </Button>
           </Flex>

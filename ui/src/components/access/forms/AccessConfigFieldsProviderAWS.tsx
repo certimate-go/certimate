@@ -62,7 +62,9 @@ const AccessConfigFormFieldsProviderAWS = () => {
 
       <Show when={fieldAuthMethod === AUTH_METHOD_IMDS}>
         <Form.Item>
-          <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.aws_auth_method.option.imds.guide") }}></span>} />
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.aws_auth_method.option.imds.guide") }} />
+          </Tips>
         </Form.Item>
       </Show>
     </>

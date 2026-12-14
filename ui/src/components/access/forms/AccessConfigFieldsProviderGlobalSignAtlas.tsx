@@ -33,7 +33,9 @@ const AccessConfigFormFieldsProviderGobalSignAtlas = () => {
       </Form.Item>
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }} />
+        </Tips>
       </Form.Item>
     </>
   );

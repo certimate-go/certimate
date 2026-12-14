@@ -2,7 +2,7 @@
 import NodeDrawer from "./NodeDrawer";
 import Toolbar from "./Toolbar";
 
-export { type DesignerInstance as WorkflowDesignerInstance, type DesignerProps as WorkflowDesignerProps } from "./Designer";
+export { type DesignerRef as WorkflowDesignerInstance, type DesignerProps as WorkflowDesignerProps } from "./Designer";
 export const WorkflowDesigner = Designer;
 
 export { type NodeDrawerProps as WorkflowNodeDrawerProps } from "./NodeDrawer";

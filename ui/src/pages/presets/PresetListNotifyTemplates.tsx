@@ -111,7 +111,9 @@ const PresetListNotifyTemplates = () => {
 
   return (
     <>
-      <Tips className="my-4" message={<span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.notification.tips") }}></span>} />
+      <Tips className="my-4">
+        <span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.notification.tips") }}></span>
+      </Tips>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <div className="h-40">
@@ -301,7 +303,9 @@ const PresetListNotifyTemplateDrawer = ({
       <Divider />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.notify.form.template.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.notify.form.template.guide") }}></span>
+        </Tips>
       </Form.Item>
     </DrawerForm>
   );

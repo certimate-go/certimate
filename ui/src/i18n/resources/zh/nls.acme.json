@@ -40,6 +40,8 @@
         "placeholder": "按账户 ID、邮箱或 URI 搜索……"
       },
       "search.filter.ca.placeholder": "全部证书颁发机构",
+      "search.sorter.created_at.label": "$t(common.text.created_at)",
+      "search.sorter.updated_at.label": "$t(common.text.updated_at)",
       "create.button": "导入账户",
       "create.modal": {
         "title": "导入 ACME 账户"
@@ -63,28 +65,25 @@
       "email": "联系邮箱",
       "acme_dir_url": "ACME Directory URL",
       "acme_acct_url": "ACME Account URI",
-      "private_key": "账户私钥",
-      "created_at": "创建时间",
-      "updated_at": "更新时间",
-      "updated_at.value": "最近更新于 {{datetime}}"
+      "private_key": "账户私钥"
     },
     "form": {
       "guide": "仅支持导入已注册的 ACME 账户。",
       "ca": {
-        "label": "证书颁发机构",
+        "label": "$t(acme.accounts.props.ca)",
         "placeholder": "请选择证书颁发机构"
       },
       "acme_dir_url": {
-        "label": "ACME Directory URL",
+        "label": "$t(acme.accounts.props.acme_dir_url)",
         "placeholder": "请输入 ACME Directory URL"
       },
       "email": {
-        "label": "联系邮箱（可选）",
+        "label": "$t(acme.accounts.props.email)（可选）",
         "placeholder": "请输入联系邮箱",
         "help": "提示：仅当证书颁发机构未返回联系邮箱时需要填写。"
       },
       "private_key": {
-        "label": "账户私钥",
+        "label": "$t(acme.accounts.props.private_key)",
         "placeholder": "请输入账户私钥\r\n\r\n-----BEGIN (RSA|EC) PRIVATE KEY-----\r\n...\r\n-----END (RSA|EC) PRIVATE KEY-----"
       }
     },

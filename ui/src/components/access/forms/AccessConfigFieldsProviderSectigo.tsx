@@ -48,7 +48,9 @@ const AccessConfigFormFieldsProviderSectigo = () => {
       </Form.Item>
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }} />
+        </Tips>
       </Form.Item>
     </>
   );

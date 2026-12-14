@@ -151,7 +151,9 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
         <div style={{ display: fieldProvider ? "block" : "none" }}>
           <div id="parameters" data-anchor="parameters">
             <Form.Item>
-              <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.purge.form.guide") }}></span>} />
+              <Tips>
+                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.purge.form.guide") }} />
+              </Tips>
             </Form.Item>
           </div>
 

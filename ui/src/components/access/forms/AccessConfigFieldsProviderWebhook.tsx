@@ -287,10 +287,12 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
         tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_headers.tooltip") }}></span>}
       >
         <CodeTextArea
-          lineWrapping={false}
-          height="auto"
-          minHeight="64px"
-          maxHeight="256px"
+          style={{
+            height: "auto",
+            minHeight: "64px",
+            maxHeight: "256px",
+          }}
+          lineWrap={false}
           placeholder={t("access.form.webhook_headers.placeholder")}
           onBlur={handleWebhookHeadersBlur}
         />
@@ -319,11 +321,13 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
           </div>
           <Form.Item name={[parentNamePath, "data"]} initialValue={initialValues.data} noStyle rules={[formRule]}>
             <CodeTextArea
-              lineWrapping={false}
-              height="auto"
-              minHeight="64px"
-              maxHeight="256px"
+              style={{
+                height: "auto",
+                minHeight: "64px",
+                maxHeight: "256px",
+              }}
               language="json"
+              lineWrap={false}
               placeholder={t("access.form.webhook_data.placeholder")}
               onBlur={handleWebhookDataForDeploymentBlur}
             />
@@ -331,7 +335,9 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
         </Form.Item>
 
         <Form.Item>
-          <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_data.guide_for_deployment") }}></span>} />
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_data.guide_for_deployment") }}></span>
+          </Tips>
         </Form.Item>
       </Show>
 
@@ -369,11 +375,13 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
           </div>
           <Form.Item name={[parentNamePath, "data"]} initialValue={initialValues.data} noStyle rules={[formRule]}>
             <CodeTextArea
-              lineWrapping={false}
-              height="auto"
-              minHeight="64px"
-              maxHeight="256px"
+              style={{
+                height: "auto",
+                minHeight: "64px",
+                maxHeight: "256px",
+              }}
               language="json"
+              lineWrap={false}
               placeholder={t("access.form.webhook_data.placeholder")}
               onBlur={handleWebhookDataForNotificationBlur}
             />
@@ -381,7 +389,9 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
         </Form.Item>
 
         <Form.Item>
-          <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_data.guide_for_notification") }}></span>} />
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_data.guide_for_notification") }} />
+          </Tips>
         </Form.Item>
       </Show>
 

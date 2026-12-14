@@ -1,7 +1,7 @@
-import { startTransition, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconEye, IconEyeOff, IconRefresh } from "@tabler/icons-react";
-import { useControllableValue, useGetState } from "ahooks";
+import { useControllableValue } from "ahooks";
 import { App, Button, Checkbox, Divider, Drawer, Flex, Form, Input } from "antd";
 
 import { exportKey as exportACMEAccountKey, rotateKey as rotateACMEAccountKey } from "@/api/acmeaccounts";
@@ -10,7 +10,7 @@ import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { caProvidersMap } from "@/domain/provider";
-import { useTriggerElement } from "@/hooks";
+import { useAntdDrawerWithData, useTriggerElement } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
 
 export interface ACMEAccountDetailDrawerProps {
@@ -201,7 +201,9 @@ const ACMEAccountDetailDrawerContent = ({
         <Form.Item label={t("acme.accounts.props.private_key")}>
           <CopyableInput.TextArea
             autoSize={{ minRows: 3, maxRows: 10 }}
-            showCopy={privkeyVisible}
+            showCopy={{
+              disabled: !privkeyVisible,
+            }}
             suffix={
               <Button
                 className="group/secretbutton"
@@ -216,7 +218,6 @@ const ACMEAccountDetailDrawerContent = ({
                 onClick={privkeyVisible ? handlePrivkeyHide : handlePrivkeyShow}
               />
             }
-            suffixPlacement="end"
             value={privkeyVisible ? privkeyValue! : "•".repeat(10)}
             variant="filled"
           />
@@ -300,59 +301,25 @@ const ACMEAccountDetailDrawerContent = ({
   );
 };
 
-const useDrawer = () => {
-  type DataType = ACMEAccountDetailDrawerProps["data"];
-  const [data, setData, getData] = useGetState<DataType>();
-  const [loading, setLoading] = useState<boolean>();
-  const [open, setOpen] = useState(false);
-
-  const onOpenChange = (open: boolean) => {
-    setOpen(open);
-  };
+ACMEAccountDetailDrawer.useDrawer = () => {
+  type ACMEAccountDetailDrawerDataType = ACMEAccountDetailDrawerProps["data"];
+  const { drawerProps, open, close } = useAntdDrawerWithData<ACMEAccountDetailDrawerDataType, ACMEAccountDetailDrawerProps>({
+    shouldSafeUpdate: (newData, oldData) => {
+      if (newData!.id !== oldData?.id) {
+        console.warn(`[certimate] dirty data update (expected: ${oldData?.id}, actual: ${newData!.id})`);
+        return false;
+      }
+    },
+  });
 
   return {
     drawerProps: {
-      afterClose: () => {
-        startTransition(() => {
-          if (!open) {
-            setData(void 0);
-            setLoading(void 0);
-          }
-        });
-      },
-      data,
-      loading,
-      open,
-      onDataDeleted: () => setOpen(false),
-      onOpenChange,
+      ...drawerProps,
+      afterDataDeleted: close,
     },
-    open: ({ data, loading }: { data: NonNullable<DataType>; loading?: boolean }) => {
-      setData(data);
-      setLoading(loading);
-      setOpen(true);
-
-      return {
-        safeUpdate: ({ data, loading }: { data?: NonNullable<DataType>; loading?: boolean }) => {
-          if (data != null) {
-            if (data.id !== getData()?.id) {
-              console.warn(`[certimate] dirty data update (expected: ${getData()?.id}, actual: ${data.id})`);
-              return;
-            }
-            setData(data);
-          }
-
-          if (loading != null) {
-            setLoading(loading);
-          }
-        },
-      };
-    },
-    close: () => {
-      setOpen(false);
-    },
+    open,
+    close,
   };
 };
-
-ACMEAccountDetailDrawer.useDrawer = useDrawer;
 
 export default ACMEAccountDetailDrawer;

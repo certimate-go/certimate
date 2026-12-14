@@ -1,6 +1,5 @@
-import { startTransition, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useControllableValue, useGetState, useMount } from "ahooks";
+import { useControllableValue, useMount } from "ahooks";
 import { App, Button, Drawer, Flex, Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
@@ -11,7 +10,7 @@ import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
-import { useAntdForm, useTriggerElement, useZustandShallowSelector } from "@/hooks";
+import { useAntdDrawerWithData, useAntdForm, useTriggerElement, useZustandShallowSelector } from "@/hooks";
 import { useSSLProviderSettingsStore } from "@/stores/settings";
 import { unwrapErrMsg } from "@/utils/error";
 import { matchSearchOption } from "@/utils/search";
@@ -65,8 +64,8 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
   const formRule = createSchemaFieldRule(formSchema);
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending,
   } = useAntdForm<z.infer<typeof formSchema>>({
     initialValues: data,
     onSubmit: async (values) => {
@@ -99,7 +98,7 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
   };
 
   const handleCancelClick = () => {
-    if (formPending) return;
+    if (pending) return;
 
     setOpen(false);
   };
@@ -118,10 +117,10 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
         footer={
           !loading && (
             <Flex align="center" justify="end" gap="small">
-              <Button disabled={formPending} onClick={handleCancelClick}>
+              <Button disabled={pending} onClick={handleCancelClick}>
                 {t("common.button.cancel")}
               </Button>
-              <Button loading={formPending} type="primary" onClick={handleOkClick}>
+              <Button loading={pending} type="primary" onClick={handleOkClick}>
                 {t("common.button.submit")}
               </Button>
             </Flex>
@@ -134,9 +133,11 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
         title={<div className="flex-1 truncate">{t("acme.accounts.actions.create.modal.title")}</div>}
         onClose={handleCancelClick}
       >
-        <Form {...formProps} form={formInst} disabled={formPending} layout="vertical">
+        <Form {...formProps} form={formInst} disabled={pending} layout="vertical">
           <Form.Item>
-            <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.accounts.form.guide") }}></span>} />
+            <Tips>
+              <span dangerouslySetInnerHTML={{ __html: t("acme.accounts.form.guide") }}></span>
+            </Tips>
           </Form.Item>
 
           <Form.Item name="ca" label={t("acme.accounts.form.ca.label")} rules={[formRule]}>
@@ -173,59 +174,9 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
   );
 };
 
-const useDrawer = () => {
-  type DataType = ACMEAccountNewDrawerProps["data"];
-  const [data, setData, getData] = useGetState<DataType>();
-  const [loading, setLoading] = useState<boolean>();
-  const [open, setOpen] = useState(false);
-
-  const onOpenChange = (open: boolean) => {
-    setOpen(open);
-  };
-
-  return {
-    drawerProps: {
-      afterClose: () => {
-        startTransition(() => {
-          if (!open) {
-            setData(void 0);
-            setLoading(void 0);
-          }
-        });
-      },
-      data,
-      loading,
-      open,
-      onDataDeleted: () => setOpen(false),
-      onOpenChange,
-    },
-    open: ({ data, loading }: { data: DataType; loading?: boolean }) => {
-      setData(data);
-      setLoading(loading);
-      setOpen(true);
-
-      return {
-        safeUpdate: ({ data, loading }: { data?: DataType; loading?: boolean }) => {
-          if (data != null) {
-            if (data.id !== getData()?.id) {
-              console.warn(`[certimate] dirty data update (expected: ${getData()?.id}, actual: ${data.id})`);
-              return;
-            }
-            setData(data);
-          }
-
-          if (loading != null) {
-            setLoading(loading);
-          }
-        },
-      };
-    },
-    close: () => {
-      setOpen(false);
-    },
-  };
+ACMEAccountNewDrawer.useDrawer = () => {
+  type ACMEAccountNewDrawerDataType = ACMEAccountNewDrawerProps["data"];
+  return useAntdDrawerWithData<ACMEAccountNewDrawerDataType, ACMEAccountNewDrawerProps>();
 };
-
-ACMEAccountNewDrawer.useDrawer = useDrawer;
 
 export default ACMEAccountNewDrawer;

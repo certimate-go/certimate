@@ -13,11 +13,11 @@ export interface AccessProviderPickerProps extends SharedPickerProps<AccessProvi
   showOptionTags?: boolean | { [key in AccessUsageType | "builtin"]?: boolean };
 }
 
-export interface AccessProviderPickerInstance {
+export interface AccessProviderPickerRef {
   inputRef: InputRef | null;
 }
 
-const AccessProviderPicker = forwardRef<AccessProviderPickerInstance, AccessProviderPickerProps>(
+const AccessProviderPicker = forwardRef<AccessProviderPickerRef, AccessProviderPickerProps>(
   ({ className, style, gap = "medium", placeholder, showOptionTags, showSearch = false, onFilter, onSelect }, ref) => {
     const { t } = useTranslation();
 

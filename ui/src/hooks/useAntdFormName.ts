@@ -9,7 +9,7 @@ export interface UseAntdFormNameOptions<T extends NonNullable<unknown> = any> {
 
 /**
  * 生成并获取一个 antd 表单的唯一名称。
- * 通常为配合 Form 组件使用，避免页面上同时存在多个表单时若有同名的 FormItem 会产生冲突。
+ * 通常为配合 `antd.Form` 组件使用，避免页面上同时存在多个表单时若有同名的 `antd.FormItem` 会产生冲突。
  * @param {UseAntdFormNameOptions} options
  * @returns {string}
  */

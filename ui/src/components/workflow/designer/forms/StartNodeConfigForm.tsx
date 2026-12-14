@@ -162,7 +162,9 @@ const StartNodeConfigForm = ({ node, ...props }: StartNodeConfigFormProps) => {
 
           <Show when={fieldTrigger === WORKFLOW_TRIGGERS.SCHEDULED}>
             <Form.Item>
-              <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.start.form.trigger_cron.guide") }}></span>} />
+              <Tips>
+                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.start.form.trigger_cron.guide") }}></span>
+              </Tips>
             </Form.Item>
           </Show>
         </div>

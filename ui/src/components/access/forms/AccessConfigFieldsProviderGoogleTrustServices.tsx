@@ -33,7 +33,9 @@ const AccessConfigFormFieldsProviderGoogleTrustServices = () => {
       </Form.Item>
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }} />
+        </Tips>
       </Form.Item>
     </>
   );

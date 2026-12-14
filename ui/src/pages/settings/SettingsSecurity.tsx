@@ -33,8 +33,8 @@ const SettingsSecurityUsername = () => {
   const formRule = createSchemaFieldRule(formSchema);
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm<z.infer<typeof formSchema>>({
     initialValues: {
       username: getAuthStore().record?.email,
@@ -131,8 +131,8 @@ const SettingsSecurityPassword = () => {
   const formRule = createSchemaFieldRule(formSchema);
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm({
     initialValues: {
       oldPassword: "",

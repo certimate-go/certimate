@@ -357,15 +357,15 @@ const CertificateList = () => {
     });
   };
 
+  const handlePaginationChange = (page: number, pageSize: number) => {
+    setPage(page);
+    setPageSize(pageSize);
+  };
+
   const handleReloadClick = () => {
     if (loading) return;
 
     refreshData();
-  };
-
-  const handlePaginationChange = (page: number, pageSize: number) => {
-    setPage(page);
-    setPageSize(pageSize);
   };
 
   const { drawerProps: detailDrawerProps, ...detailDrawer } = CertificateDetailDrawer.useDrawer();

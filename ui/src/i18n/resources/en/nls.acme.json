@@ -40,6 +40,8 @@
         "placeholder": "Search by account ID, email or URI ..."
       },
       "search.filter.ca.placeholder": "All certificate authorities",
+      "search.sorter.created_at.label": "$t(common.text.created_at)",
+      "search.sorter.updated_at.label": "$t(common.text.updated_at)",
       "create.button": "Import account",
       "create.modal": {
         "title": "Import ACME account"
@@ -63,28 +65,25 @@
       "email": "Contact email",
       "acme_dir_url": "ACME directory URL",
       "acme_acct_url": "ACME account URI",
-      "private_key": "Private key",
-      "created_at": "Created at",
-      "updated_at": "Updated at",
-      "updated_at.value": "Last updated at {{datetime}}"
+      "private_key": "Private key"
     },
     "form": {
       "guide": "Only supports importing a registered ACME account.",
       "ca": {
-        "label": "Certificate authority",
+        "label": "$t(acme.accounts.props.ca)",
         "placeholder": "Please select certificate authority"
       },
       "acme_dir_url": {
-        "label": "ACME directory URL",
+        "label": "$t(acme.accounts.props.acme_dir_url)",
         "placeholder": "Please enter ACME directory URL"
       },
       "email": {
-        "label": "Contact email (Optional)",
+        "label": "$t(acme.accounts.props.email) (Optional)",
         "placeholder": "Please enter contact email",
         "help": "Notes: Only required if the CA has no provided contact."
       },
       "private_key": {
-        "label": "Private key",
+        "label": "$t(acme.accounts.props.private_key)",
         "placeholder": "Please enter private key\r\n\r\n-----BEGIN (RSA|EC) PRIVATE KEY-----\r\n...\r\n-----END (RSA|EC) PRIVATE KEY-----"
       }
     },

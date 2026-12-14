@@ -61,8 +61,8 @@ const SettingsPersistenceAlerting = () => {
   const formRule = createSchemaFieldRule(formSchema);
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm<z.infer<typeof formSchema>>({
     initialValues: {
       certificatesWarningDaysBeforeExpire: settings?.certificatesWarningDaysBeforeExpire,
@@ -127,8 +127,8 @@ const SettingsPersistenceDataRetention = () => {
   const formRule = createSchemaFieldRule(formSchema);
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm<z.infer<typeof formSchema>>({
     initialValues: {
       certificatesRetentionMaxDays: settings?.certificatesRetentionMaxDays,

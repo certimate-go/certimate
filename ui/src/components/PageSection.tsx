@@ -52,9 +52,9 @@ export interface PageSectionCardProps {
  */
 export const PageSectionCard = ({
   className,
-  classNames,
+  classNames = {},
   style,
-  styles,
+  styles = {},
   children,
   description,
   extra,
@@ -69,21 +69,21 @@ export const PageSectionCard = ({
   };
 
   return (
-    <PageSection className={mergeCls(className, classNames?.root)} style={{ ...style, ...styles?.root }}>
+    <PageSection className={mergeCls(className, classNames.root)} style={{ ...style, ...styles.root }}>
       <Card
         className={mergeCls("size-full", STATUSES[status!]?.root, className)}
         classNames={{
-          root: classNames?.root,
-          header: mergeCls(STATUSES[status!]?.header, classNames?.header),
-          extra: classNames?.extra,
-          body: classNames?.body,
+          root: classNames.root,
+          header: mergeCls(STATUSES[status!]?.header, classNames.header),
+          extra: classNames.extra,
+          body: classNames.body,
         }}
         style={style}
         styles={{
-          root: styles?.root,
-          header: styles?.header,
-          extra: styles?.extra,
-          body: styles?.body,
+          root: styles.root,
+          header: styles.header,
+          extra: styles.extra,
+          body: styles.body,
         }}
         extra={extra}
         loading={loading}

@@ -32,9 +32,7 @@ const SchemaConfigFields = ({ envelope }: SchemaConfigFieldsProps) => {
     <>
       {envelope.schema.noticeKey && (
         <Form.Item>
-          <Tips
-            message={envelope.schema.noticeHtml ? <span dangerouslySetInnerHTML={{ __html: t(envelope.schema.noticeKey) }} /> : t(envelope.schema.noticeKey)}
-          />
+          <Tips>{envelope.schema.noticeHtml ? <span dangerouslySetInnerHTML={{ __html: t(envelope.schema.noticeKey) }} /> : t(envelope.schema.noticeKey)}</Tips>
         </Form.Item>
       )}
       {columns.map((col) => (
@@ -92,7 +90,18 @@ const renderControl = (col: SchemaColumn, t: (key: string) => string): ReactNode
     case "fileText":
       return <FileTextArea placeholder={placeholder} autoSize={{ minRows: 3, maxRows: 10 }} />;
     case "code":
-      return <CodeTextArea language={col.language ?? "json"} lineWrapping={false} height="auto" minHeight="64px" maxHeight="256px" placeholder={placeholder} />;
+      return (
+        <CodeTextArea
+          style={{
+            height: "auto",
+            minHeight: "64px",
+            maxHeight: "256px",
+          }}
+          language={col.language}
+          lineWrap={false}
+          placeholder={placeholder}
+        />
+      );
     case "multipleSplit":
       return (
         <MultipleSplitValueInput

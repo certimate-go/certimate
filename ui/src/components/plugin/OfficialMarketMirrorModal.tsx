@@ -81,7 +81,7 @@ const OfficialMarketMirrorModal = ({ onClose, onSaved }: OfficialMarketMirrorMod
       okButtonProps={{ disabled: !settings || !selected || (selected.mirror.mode === "custom" && !selected.mirror.baseUrl) }}
       okText={t("plugin.market.mirror.save")}
     >
-      <Tips className="mb-4" message={t("plugin.market.mirror.help")} />
+      <Tips className="mb-4">{t("plugin.market.mirror.help")}</Tips>
       {error && <Alert className="mb-3" type="error" showIcon title={error} />}
       {!settings && !error && <Skeleton active />}
       {settings && (

@@ -13,11 +13,11 @@ export interface NotificationProviderPickerProps extends SharedPickerProps<Notif
   showAvailability?: boolean;
 }
 
-export interface NotificationProviderPickerInstance {
+export interface NotificationProviderPickerRef {
   inputRef: InputRef | null;
 }
 
-const NotificationProviderPicker = forwardRef<NotificationProviderPickerInstance, NotificationProviderPickerProps>(
+const NotificationProviderPicker = forwardRef<NotificationProviderPickerRef, NotificationProviderPickerProps>(
   ({ className, style, gap = "medium", placeholder, showAvailability = false, showSearch = false, onFilter, onSelect }, ref) => {
     const { t } = useTranslation();
 

@@ -69,8 +69,8 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
 
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending,
     submit: submitForm,
   } = useAntdForm({
     form,
@@ -91,10 +91,10 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
       modalProps.mask === false
         ? false
         : modalProps.mask === true || modalProps.mask == null
-          ? { closable: !formPending }
+          ? { closable: !pending }
           : {
               ...modalProps.mask,
-              closable: modalProps.mask.closable ?? !formPending,
+              closable: modalProps.mask.closable ?? !pending,
             },
     afterClose: () => {
       if (!mergedFormProps.preserve) {
@@ -112,7 +112,7 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
   };
 
   const handleCancelClick = () => {
-    if (formPending) return;
+    if (pending) return;
 
     setOpen(false);
   };
@@ -125,7 +125,7 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
         {...mergedModalProps}
         cancelButtonProps={cancelButtonProps}
         cancelText={cancelText}
-        confirmLoading={formPending}
+        confirmLoading={pending}
         forceRender
         okButtonProps={okButtonProps}
         okText={okText}

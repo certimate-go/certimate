@@ -37,12 +37,12 @@ export interface DesignerProps {
   onNodeClick?: (ctx: FixedLayoutPluginContext, node: FlowNodeEntity) => void;
 }
 
-export interface DesignerInstance extends FixedLayoutPluginContext {
+export interface DesignerRef extends FixedLayoutPluginContext {
   validateNode(node: string | FlowNodeEntity): Promise<boolean>;
   validateAllNodes(): Promise<boolean>;
 }
 
-const Designer = forwardRef<DesignerInstance, DesignerProps>(
+const Designer = forwardRef<DesignerRef, DesignerProps>(
   ({ className, style, children, defaultEditorState, defaultLayout, initialData, readonly, onDocumentChange, onNodeChange, onNodeClick }, ref) => {
     const { token: themeToken } = theme.useToken();
 

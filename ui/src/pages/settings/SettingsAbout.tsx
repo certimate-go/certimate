@@ -4,12 +4,12 @@ import { Badge, Button, Card, Tooltip } from "antd";
 
 import PageSection from "@/components/PageSection";
 import { APP_DOCUMENT_URL, APP_DOWNLOAD_URL, APP_REPO_URL, APP_VERSION } from "@/domain/app";
-import { useVersionChecker } from "@/hooks";
+import { useAppVersionChecker } from "@/hooks";
 
 const SettingsAbout = () => {
   const { t } = useTranslation();
 
-  const { hasUpdate } = useVersionChecker();
+  const { hasUpdate } = useAppVersionChecker();
 
   const handleDownloadClick = () => {
     window.open(APP_DOWNLOAD_URL, "_blank");

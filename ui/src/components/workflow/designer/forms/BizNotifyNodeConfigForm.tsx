@@ -139,7 +139,9 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
             </Form.Item>
 
             <Form.Item>
-              <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.notify.form.template.guide") }}></span>} />
+              <Tips>
+                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.notify.form.template.guide") }} />
+              </Tips>
             </Form.Item>
           </div>
 

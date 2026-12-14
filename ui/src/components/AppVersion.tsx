@@ -1,7 +1,7 @@
 import { Badge, Typography } from "antd";
 
 import { APP_DOWNLOAD_URL, APP_VERSION } from "@/domain/app";
-import { useVersionChecker } from "@/hooks";
+import { useAppVersionChecker } from "@/hooks";
 
 export interface AppVersionLinkButtonProps {
   className?: string;
@@ -25,7 +25,7 @@ export interface AppVersionBadgeProps {
 }
 
 const AppVersionBadge = ({ className, style, children }: AppVersionBadgeProps) => {
-  const { hasUpdate } = useVersionChecker();
+  const { hasUpdate } = useAppVersionChecker();
 
   return (
     <Badge

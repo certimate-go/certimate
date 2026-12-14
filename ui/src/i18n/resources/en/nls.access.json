@@ -15,6 +15,9 @@
     "search.input": {
       "placeholder": "Search by credential ID or name ..."
     },
+    "search.sorter.name.label": "$t(access.props.name)",
+    "search.sorter.created_at.label": "$t(common.text.created_at)",
+    "search.sorter.updated_at.label": "$t(common.text.updated_at)",
     "create.button": "Create credential",
     "create.modal": {
       "title": "Create credential"
@@ -101,10 +104,7 @@
       "dns_hosting": "Provider",
       "ca": "Certificate authority",
       "notification": "Notification channel"
-    },
-    "created_at": "Created at",
-    "updated_at": "Updated at",
-    "updated_at.value": "Last updated at {{datetime}}"
+    }
   },
 
   "new": {
@@ -114,7 +114,7 @@
 
   "form": {
     "name": {
-      "label": "Name",
+      "label": "$t(access.props.name)",
       "placeholder": "Please enter credential name"
     },
     "provider": {

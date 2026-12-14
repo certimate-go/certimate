@@ -111,7 +111,9 @@ const PresetListScriptTemplates = () => {
 
   return (
     <>
-      <Tips className="my-4" message={<span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.script.tips") }}></span>} />
+      <Tips className="my-4">
+        <span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.script.tips") }}></span>
+      </Tips>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <div className="h-40">
@@ -283,7 +285,14 @@ const PresetListScriptTemplateDrawer = ({
       </Form.Item>
 
       <Form.Item name="command" label={t("preset.form.script_command.label")} rules={[formRule]}>
-        <CodeTextArea height="auto" minHeight="256px" language={["shell", "powershell"]} placeholder={t("preset.form.script_command.placeholder")} />
+        <CodeTextArea
+          style={{
+            height: "auto",
+            minHeight: "256px",
+          }}
+          language={["shell", "powershell"]}
+          placeholder={t("preset.form.script_command.placeholder")}
+        />
       </Form.Item>
     </DrawerForm>
   );

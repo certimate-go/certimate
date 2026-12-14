@@ -3,7 +3,7 @@ import { useRequest } from "ahooks";
 
 import { APP_VERSION } from "@/domain/app";
 
-export type UseVersionCheckerReturns = {
+export type UseAppVersionCheckerReturns = {
   hasUpdate: boolean;
   checkUpdate: () => Promise<boolean>;
 };
@@ -36,9 +36,9 @@ const LOCAL_STORAGE_KEY = "certimate-ui-newver";
 
 /**
  * 获取版本检查器。
- * @returns {UseVersionCheckerReturns}
+ * @returns {UseAppVersionCheckerReturns}
  */
-const useVersionChecker = () => {
+const useAppVersionChecker = () => {
   const [hasUpdate, setHasUpdate] = useState(() => {
     const newver = localStorage.getItem(LOCAL_STORAGE_KEY)!;
     if (newver) {
@@ -119,4 +119,4 @@ const useVersionChecker = () => {
   };
 };
 
-export default useVersionChecker;
+export default useAppVersionChecker;

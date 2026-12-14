@@ -16,13 +16,13 @@ export interface UseAntdFormOptions<T extends NonNullable<unknown> = any> {
 export interface UseAntdFormReturns<T extends NonNullable<unknown> = any> {
   form: FormInstance<T>;
   formProps: Omit<FormProps<T>, "children">;
-  formPending: boolean;
+  pending: boolean;
   submit: (values?: T) => Promise<unknown>;
 }
 
 /**
- * 生成并获取一个 antd 表单的实例、属性等。
- * 通常为配合 Form 组件使用，以减少样板代码。
+ * 生成并获取一个 antd 表单的业务参数。
+ * 通常为配合 `antd.Form` 组件使用，以减少样板代码。
  * @param {UseAntdFormOptions} options
  * @returns {UseAntdFormReturns}
  */
@@ -30,7 +30,7 @@ const useAntdForm = <T extends NonNullable<unknown> = any>({ form, initialValues
   const formInst = form ?? Form["useForm"]()[0];
   const formName = useAntdFormName({ form: formInst, name: options.name });
   const [formInitialValues, setFormInitialValues] = useState<Partial<T>>();
-  const [formPending, setFormPending] = useState(false);
+  const [pending, setFormPending] = useState(false);
 
   useDeepCompareEffect(() => {
     let unmounted = false;
@@ -78,7 +78,7 @@ const useAntdForm = <T extends NonNullable<unknown> = any>({ form, initialValues
   }, [formInst]);
 
   const doFinish = () => {
-    if (formPending) return Promise.reject(new Error("Form is pending"));
+    if (pending) return Promise.reject(new Error("Form is pending"));
 
     setFormPending(true);
 
@@ -117,7 +117,7 @@ const useAntdForm = <T extends NonNullable<unknown> = any>({ form, initialValues
   return {
     form: wrappedFormInst,
     formProps: formProps,
-    formPending: formPending,
+    pending,
     submit: () => {
       applyTrimmedFormValues(formInst);
       return doFinish();

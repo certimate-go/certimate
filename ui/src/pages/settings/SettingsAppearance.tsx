@@ -31,8 +31,8 @@ const SettingsAppearanceTheme = () => {
 
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm({
     initialValues: {
       value: themeMode,
@@ -87,8 +87,8 @@ const SettingsAppearanceLanguage = () => {
 
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm({
     initialValues: {
       value: i18n.resolvedLanguage ?? i18n.language,
@@ -138,8 +138,8 @@ const SettingsAppearancePreferences = () => {
 
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm({
     initialValues: {
       defaultPerPage: globalAppSettings.defaultPerPage,

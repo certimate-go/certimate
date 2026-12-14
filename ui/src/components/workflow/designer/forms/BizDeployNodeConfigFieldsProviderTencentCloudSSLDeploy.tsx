@@ -24,7 +24,9 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLDeploy = () => {
   return (
     <>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssldeploy.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssldeploy.guide") }} />
+        </Tips>
       </Form.Item>
 
       <Form.Item

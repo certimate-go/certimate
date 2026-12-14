@@ -23,7 +23,9 @@ const BizDeployNodeConfigFieldsProviderAliyunCASDeploy = () => {
   return (
     <>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_casdeploy.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_casdeploy.guide") }} />
+        </Tips>
       </Form.Item>
 
       <Form.Item

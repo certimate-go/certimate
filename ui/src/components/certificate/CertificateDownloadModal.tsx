@@ -66,7 +66,7 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
       align: "end",
       width: 32,
       render: (_, record) => (
-        <Space align="center" separator={<Divider orientation="vertical" />} size={4}>
+        <Space align="center" separator={<Divider orientation="vertical" />} size={0}>
           <Button color="primary" size="small" variant="link" onClick={() => handleDownloadClick(record.format)}>
             {t("common.button.download")}
           </Button>

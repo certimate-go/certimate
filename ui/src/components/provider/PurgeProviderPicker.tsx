@@ -14,11 +14,11 @@ export interface PurgeProviderPickerProps extends SharedPickerProps<PurgeProvide
   showAvailability?: boolean;
 }
 
-export interface PurgeProviderPickerInstance {
+export interface PurgeProviderPickerRef {
   inputRef: InputRef | null;
 }
 
-const PurgeProviderPicker = forwardRef<PurgeProviderPickerInstance, PurgeProviderPickerProps>(
+const PurgeProviderPicker = forwardRef<PurgeProviderPickerRef, PurgeProviderPickerProps>(
   ({ className, style, gap = "medium", placeholder, showAvailability = false, showSearch = false, onFilter, onSelect }, ref) => {
     const { t } = useTranslation();
 

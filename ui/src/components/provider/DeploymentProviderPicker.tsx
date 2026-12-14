@@ -13,11 +13,11 @@ export interface DeploymentProviderPickerProps extends SharedPickerProps<Deploym
   showAvailability?: boolean;
 }
 
-export interface DeploymentProviderPickerInstance {
+export interface DeploymentProviderPickerRef {
   inputRef: InputRef | null;
 }
 
-const DeploymentProviderPicker = forwardRef<DeploymentProviderPickerInstance, DeploymentProviderPickerProps>(
+const DeploymentProviderPicker = forwardRef<DeploymentProviderPickerRef, DeploymentProviderPickerProps>(
   ({ className, style, gap = "medium", placeholder, showAvailability = false, showSearch = false, onFilter, onSelect }, ref) => {
     const { t } = useTranslation();
 

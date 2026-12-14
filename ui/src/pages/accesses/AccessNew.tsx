@@ -8,7 +8,7 @@ import AccessForm, { type AccessFormProps, type AccessFormUsages, useProviderFil
 import AccessTestResultPanel from "@/components/access/AccessTestResultPanel";
 import useAccessConnectionTest from "@/components/access/useAccessConnectionTest";
 import PageHeader from "@/components/PageHeader";
-import AccessProviderPicker, { type AccessProviderPickerInstance } from "@/components/provider/AccessProviderPicker";
+import AccessProviderPicker, { type AccessProviderPickerRef } from "@/components/provider/AccessProviderPicker";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES } from "@/domain/provider";
@@ -30,7 +30,7 @@ const AccessNew = () => {
   const providerUsage = searchParams.get("usage") as AccessFormUsages;
   const providerFilter = useProviderFilterByUsage(providerUsage);
 
-  const providerPickerRef = useRef<AccessProviderPickerInstance>(null);
+  const providerPickerRef = useRef<AccessProviderPickerRef>(null);
   useMount(() => {
     setTimeout(() => {
       providerPickerRef.current?.inputRef?.focus();

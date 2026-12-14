@@ -42,11 +42,13 @@ const BizNotifyNodeConfigFieldsProviderWebhook = () => {
         </div>
         <Form.Item name={[parentNamePath, "webhookData"]} initialValue={initialValues.webhookData} noStyle rules={[formRule]}>
           <CodeTextArea
-            lineWrapping={false}
-            height="auto"
-            minHeight="64px"
-            maxHeight="256px"
+            style={{
+              height: "auto",
+              minHeight: "64px",
+              maxHeight: "256px",
+            }}
             language="json"
+            lineWrap={false}
             placeholder={t("workflow_node.notify.form.webhook_data.placeholder")}
             onBlur={handleWebhookDataBlur}
           />

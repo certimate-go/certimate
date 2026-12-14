@@ -12,6 +12,7 @@ export interface SortButtonProps extends Omit<ButtonProps, "defaultValue" | "ico
   direction?: SortDirectionType;
   options: string[] | SortItemType[];
   showDirection?: boolean;
+  showText?: boolean;
   value?: string;
   onChange?: ((value: string, direction: SortDirectionType | undefined) => void) | ((value: string, direction: SortDirectionType) => void);
   onDirectionChange?: (direction?: SortDirectionType) => void;
@@ -31,7 +32,7 @@ export { type SortDirectionType };
  * @param {SortButtonProps} props
  * @returns
  */
-const SortButton = ({ className, style, children, options = [], showDirection = true, onChange, ...props }: SortButtonProps) => {
+const SortButton = ({ className, style, children, options = [], showDirection = true, showText = true, onChange, ...props }: SortButtonProps) => {
   const { t } = useTranslation();
 
   const [direction, setDirection] = useControllableValue<SortDirectionType>(props, {
@@ -150,7 +151,7 @@ const SortButton = ({ className, style, children, options = [], showDirection = 
         iconPlacement="start"
         onChange={void 0}
       >
-        {children ?? selectedItemLabel ?? t("common.components.sortbutton.button")}
+        {children ?? (showText ? (selectedItemLabel ?? t("common.components.sortbutton.button")) : null)}
       </Button>
     </Dropdown>
   );

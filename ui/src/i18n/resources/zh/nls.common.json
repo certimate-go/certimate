@@ -18,12 +18,15 @@
     "reset_filters": "重置筛选",
     "save": "保存更改",
     "save_and_continue": "保存并继续",
+    "select_file": "选择文件",
     "submit": "提交",
     "view": "查看"
   },
 
   "text": {
     "copied": "已复制",
+    "created_at": "创建时间",
+    "created_at.value": "创建于 {{datetime}}",
     "happy_browser": "当前浏览器版本过低，Certimate WebUI 无法正常工作。推荐使用 Google Chrome v{{minver}} 或更高版本的现代浏览器。",
     "loading": "正在加载……",
     "nodata": "暂无数据",
@@ -35,7 +38,9 @@
     "request_error": "请求错误",
     "saved": "已保存",
     "saving": "保存中……",
-    "search": "搜索……"
+    "search": "搜索……",
+    "updated_at": "更新时间",
+    "updated_at.value": "最近更新于 {{datetime}}"
   },
 
   "components": {

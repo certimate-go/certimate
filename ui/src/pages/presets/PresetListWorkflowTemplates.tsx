@@ -94,7 +94,9 @@ const PresetListWorkflowTemplates = () => {
 
   return (
     <>
-      <Tips className="mb-4" message={<span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.workflow.tips") }}></span>} />
+      <Tips className="mb-4">
+        <span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.workflow.tips") }}></span>
+      </Tips>
 
       <div className="mb-4 flex items-center gap-4">
         <Input

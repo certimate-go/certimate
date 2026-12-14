@@ -52,9 +52,9 @@ const getRowKey = <T,>(rowKey: keyof T | ((item: T, index: number) => React.Key)
  */
 const DataList = <T,>({
   className,
-  classNames,
+  classNames = {},
   style,
-  styles,
+  styles = {},
   empty,
   header,
   items = [],
@@ -163,8 +163,8 @@ const DataList = <T,>({
   return (
     <Spin className="select-none" spinning={loading}>
       <Card
-        className={mergeCls("relative overflow-hidden select-text", className, classNames?.root)}
-        style={{ ...style, ...styles?.root }}
+        className={mergeCls("relative overflow-hidden select-text", className, classNames.root)}
+        style={{ ...style, ...styles.root }}
         styles={{
           header: { padding: 0, minHeight: "auto" },
           body: { padding: 0 },
@@ -172,8 +172,8 @@ const DataList = <T,>({
         title={
           showHeader && (
             <div
-              className={mergeCls("flex items-center gap-2 overflow-hidden sm:gap-4", classNames?.header)}
-              style={{ ...mergedheaderStyles, ...styles?.header }}
+              className={mergeCls("flex items-center gap-2 overflow-hidden sm:gap-4", classNames.header)}
+              style={{ ...mergedheaderStyles, ...styles.header }}
             >
               {rowSelection && (
                 <div className="select-none">

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { IconFileImport } from "@tabler/icons-react";
 import { useSize } from "ahooks";
 import { Button, type ButtonProps, Input, theme } from "antd";
-import DisabledContext from "antd/es/config-provider/DisabledContext";
+import AntdDisabledContext from "antd/es/config-provider/DisabledContext";
 import { type TextAreaProps, type TextAreaRef } from "antd/es/input/TextArea";
 
 import { readFileAsText } from "@/utils/file";
@@ -50,7 +50,7 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
 
   const { token: themeToken } = theme.useToken();
 
-  const injectedDisabled = useContext(DisabledContext);
+  const injectedDisabled = useContext(AntdDisabledContext);
   const mergedDisabled = disabled ?? injectedDisabled;
 
   const [inputRef, setInputRef] = useState<TextAreaRef | null>(null);
@@ -95,8 +95,8 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragDepthRef = useRef(0);
   const [dragging, setDragging] = useState(false);
-  const uploadEnabled = !!showUpload && !readOnly && !mergedDisabled && !uploadConfigObj.disabled;
-  const dragEnabled = uploadEnabled && uploadConfigObj.draggable !== false;
+  const isUploadable = !!showUpload && !readOnly && !mergedDisabled && !uploadConfigObj.disabled;
+  const isDragable = isUploadable && uploadConfigObj.draggable !== false;
 
   const importFile = async (file: File) => {
     const value = await readFileAsText(file);
@@ -120,7 +120,7 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
   const handleDragEnter = (e: React.DragEvent<HTMLElement>) => {
     if (!hasFiles(e)) return;
     e.preventDefault();
-    if (dragEnabled) {
+    if (isDragable) {
       dragDepthRef.current += 1;
       setDragging(true);
     }
@@ -129,7 +129,7 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
   const handleDragOver = (e: React.DragEvent<HTMLElement>) => {
     if (!hasFiles(e)) return;
     e.preventDefault();
-    e.dataTransfer.dropEffect = dragEnabled ? "copy" : "none";
+    e.dataTransfer.dropEffect = isDragable ? "copy" : "none";
   };
 
   const handleDragLeave = (e: React.DragEvent<HTMLElement>) => {
@@ -144,7 +144,7 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
     dragDepthRef.current = 0;
     setDragging(false);
     const file = e.dataTransfer.files[0];
-    if (dragEnabled && file) void importFile(file);
+    if (isDragable && file) void importFile(file);
   };
 
   return (
@@ -168,7 +168,7 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
         size={size}
         onChange={(e) => onChange?.(e.target.value)}
       />
-      {dragging && dragEnabled && (
+      {dragging && isDragable && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-sm border-2 border-dashed"

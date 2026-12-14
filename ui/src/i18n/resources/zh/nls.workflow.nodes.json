@@ -484,7 +484,7 @@
     }
   },
   "deploy": {
-    "label": "部署证书到 ...",
+    "label": "部署证书到……",
     "default_name": "部署",
     "form_anchor": {
       "parameters": {

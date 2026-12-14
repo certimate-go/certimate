@@ -24,7 +24,7 @@ const CopyButton = ({ className, style, classNames = {}, styles = {}, showText =
 
   const [copied, setCopied] = useState(false);
 
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(void 0);
   useEffect(() => () => clearTimeout(timeoutRef.current), []);
 
   const handleCopy = useCallback(

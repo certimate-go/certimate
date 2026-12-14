@@ -29,7 +29,7 @@ export interface BranchBlockNodeConfigExprInputBoxProps {
   onChange?: (value: Expr) => void;
 }
 
-export interface BranchBlockNodeConfigExprInputBoxInstance {
+export interface BranchBlockNodeConfigExprInputBoxRef {
   validate: () => Promise<Expr | undefined>;
 }
 
@@ -138,7 +138,7 @@ const formValuesToExpr = (values: ConditionFormValues): Expr | undefined => {
   return expr;
 };
 
-const BranchBlockNodeConfigExprInputBox = forwardRef<BranchBlockNodeConfigExprInputBoxInstance, BranchBlockNodeConfigExprInputBoxProps>(
+const BranchBlockNodeConfigExprInputBox = forwardRef<BranchBlockNodeConfigExprInputBoxRef, BranchBlockNodeConfigExprInputBoxProps>(
   ({ className, style, ...props }, ref) => {
     const { t } = useTranslation();
 

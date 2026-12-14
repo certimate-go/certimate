@@ -25,8 +25,8 @@ const Login = () => {
   const formRule = createSchemaFieldRule(formSchema);
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending,
   } = useAntdForm<z.infer<typeof formSchema>>({
     initialValues: {
       username: "",
@@ -55,7 +55,7 @@ const Login = () => {
               <img src={withBasePath("/logo.svg")} className="w-16" />
             </div>
 
-            <Form {...formProps} form={formInst} disabled={formPending} layout="vertical" validateTrigger="onBlur">
+            <Form {...formProps} form={formInst} disabled={pending} layout="vertical" validateTrigger="onBlur">
               <Form.Item name="username" label={t("login.form.username.label")} rules={[formRule]}>
                 <Space.Compact block>
                   <Space.Addon>
@@ -75,7 +75,7 @@ const Login = () => {
               </Form.Item>
 
               <Form.Item className="mt-8 mb-0">
-                <Button block type="primary" htmlType="submit" icon={<IconArrowRight size="1.25em" />} iconPlacement="end" loading={formPending} size="large">
+                <Button block type="primary" htmlType="submit" icon={<IconArrowRight size="1.25em" />} iconPlacement="end" loading={pending} size="large">
                   {t("login.form.submit.button")}
                 </Button>
               </Form.Item>

@@ -463,9 +463,11 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
         </div>
         <Form.Item name={[parentNamePath, "preCommand"]} initialValue={initialValues.preCommand} noStyle rules={[formRule]}>
           <CodeTextArea
-            height="auto"
-            minHeight="64px"
-            maxHeight="256px"
+            style={{
+              height: "auto",
+              minHeight: "64px",
+              maxHeight: "256px",
+            }}
             language={["shell", "powershell"]}
             placeholder={t("workflow_node.deploy.form.ssh_pre_command.placeholder")}
           />
@@ -511,9 +513,11 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
         </div>
         <Form.Item name={[parentNamePath, "postCommand"]} initialValue={initialValues.postCommand} noStyle rules={[formRule]}>
           <CodeTextArea
-            height="auto"
-            minHeight="64px"
-            maxHeight="256px"
+            style={{
+              height: "auto",
+              minHeight: "64px",
+              maxHeight: "256px",
+            }}
             language={["shell", "powershell"]}
             placeholder={t("workflow_node.deploy.form.ssh_post_command.placeholder")}
           />

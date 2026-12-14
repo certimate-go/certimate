@@ -1,13 +1,13 @@
-import { startTransition, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconChevronDown } from "@tabler/icons-react";
-import { useControllableValue, useGetState } from "ahooks";
+import { useControllableValue } from "ahooks";
 import { App, Button, Drawer, Dropdown, Flex, Form, Space } from "antd";
 
 import { testPushNotification } from "@/api/notifications";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
-import { useTriggerElement, useZustandShallowSelector } from "@/hooks";
+import { useAntdDrawerWithData, useTriggerElement, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
@@ -210,59 +210,16 @@ const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...
   );
 };
 
-const useDrawer = () => {
-  type DataType = AccessEditDrawerProps["data"];
-  const [data, setData, getData] = useGetState<DataType>();
-  const [loading, setLoading] = useState<boolean>();
-  const [open, setOpen] = useState(false);
-
-  const onOpenChange = (open: boolean) => {
-    setOpen(open);
-  };
-
-  return {
-    drawerProps: {
-      afterClose: () => {
-        startTransition(() => {
-          if (!open) {
-            setData(void 0);
-            setLoading(void 0);
-          }
-        });
-      },
-      data,
-      loading,
-      open,
-      onOpenChange,
+AccessEditDrawer.useDrawer = () => {
+  type AccessEditDrawerDataType = AccessEditDrawerProps["data"];
+  return useAntdDrawerWithData<AccessEditDrawerDataType, AccessEditDrawerProps>({
+    shouldSafeUpdate: (newData, oldData) => {
+      if (newData!.id !== oldData?.id) {
+        console.warn(`[certimate] dirty data update (expected: ${oldData?.id}, actual: ${newData!.id})`);
+        return false;
+      }
     },
-
-    open: ({ data, loading }: { data: NonNullable<DataType>; loading?: boolean }) => {
-      setData(data);
-      setLoading(loading);
-      setOpen(true);
-
-      return {
-        safeUpdate: ({ data, loading }: { data?: NonNullable<DataType>; loading?: boolean }) => {
-          if (data != null) {
-            if (data.id !== getData()?.id) {
-              console.warn(`[certimate] dirty data update (expected: ${getData()?.id}, actual: ${data.id})`);
-              return;
-            }
-            setData(data);
-          }
-
-          if (loading != null) {
-            setLoading(loading);
-          }
-        },
-      };
-    },
-    close: () => {
-      setOpen(false);
-    },
-  };
+  });
 };
-
-AccessEditDrawer.useDrawer = useDrawer;
 
 export default AccessEditDrawer;

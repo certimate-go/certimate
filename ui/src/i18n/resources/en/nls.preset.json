@@ -81,7 +81,7 @@
 
   "workflow": {
     "search": {
-      "placeholder": "Search templates..."
+      "placeholder": "Search templates ..."
     },
     "empty": "No workflow templates yet. Choose \"Save as template\" in the workflow editor to create one.",
     "tag": {

@@ -39,7 +39,9 @@ const BizMonitorNodeConfigForm = ({ node, ...props }: BizMonitorNodeConfigFormPr
       <Form {...formProps} clearOnDestroy={true} form={formInst} layout="vertical" preserve={false} scrollToFirstError>
         <div id="parameters" data-anchor="parameters">
           <Form.Item>
-            <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.monitor.form.guide") }}></span>} />
+            <Tips>
+              <span dangerouslySetInnerHTML={{ __html: t("workflow_node.monitor.form.guide") }} />
+            </Tips>
           </Form.Item>
 
           <div className="flex space-x-2">

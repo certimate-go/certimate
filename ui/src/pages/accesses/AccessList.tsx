@@ -179,17 +179,17 @@ const AccessList = () => {
     setPage(1);
   };
 
-  const handleReloadClick = () => {
-    if (loading) return;
-
-    refreshData();
-  };
-
   const handlePaginationChange = (page: number, pageSize: number) => {
     if (loading) return;
 
     setPage(page);
     setPageSize(pageSize);
+  };
+
+  const handleReloadClick = () => {
+    if (loading) return;
+
+    refreshData();
   };
 
   const { drawerProps: newDrawerProps, ...newDrawer } = AccessNewDrawer.useDrawer();
@@ -382,9 +382,9 @@ const AccessList = () => {
                   <Show.Default>
                     <SortButton
                       options={[
-                        { value: "name", label: t("access.props.name") },
-                        { value: "created", label: t("access.props.created_at") },
-                        { value: "updated", label: t("access.props.updated_at") },
+                        { value: "name", label: t("access.actions.search.sorter.name.label") },
+                        { value: "created", label: t("access.actions.search.sorter.created_at.label") },
+                        { value: "updated", label: t("access.actions.search.sorter.updated_at.label") },
                       ]}
                       type="text"
                       value={sorters.field}
@@ -431,11 +431,11 @@ const AccessList = () => {
           usage={filters["usage"] as AccessUsages}
         />
         <AccessEditDrawer
+          {...editDrawerProps}
           afterDataUpdated={(data) => {
             setListData((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
           }}
           usage={filters["usage"] as AccessUsages}
-          {...editDrawerProps}
         />
       </div>
     </div>
@@ -467,10 +467,10 @@ const AccessListItem = ({
           <div className="flex flex-1 flex-col gap-1 overflow-hidden">
             <div className="text-base">{item.name || "\u00A0"}</div>
             <div className="overflow-hidden text-xs text-foreground-muted">
-              <Space align="center" separator={<Divider className="mt-1 hidden sm:block" orientation="vertical" />} size={4}>
+              <Space align="center" separator={<Divider className="mt-1 hidden sm:block" orientation="vertical" />} size={0}>
                 <div className="truncate">{t(provider?.name ?? item.provider)}</div>
                 <div className="hidden truncate sm:block">
-                  {t("acme.accounts.props.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+                  {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
                 </div>
               </Space>
             </div>
@@ -505,8 +505,7 @@ const AccessListItem = ({
               },
             ],
           }}
-          mouseEnterDelay={0.5}
-          trigger={["click", "hover"]}
+          trigger={["click"]}
         >
           <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
         </Dropdown>

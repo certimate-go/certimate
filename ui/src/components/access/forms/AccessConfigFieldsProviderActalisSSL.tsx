@@ -33,7 +33,9 @@ const AccessConfigFormFieldsProviderActalisSSL = () => {
       </Form.Item>
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }} />
+        </Tips>
       </Form.Item>
     </>
   );

@@ -88,7 +88,9 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
 
           <Show when={fieldSource === UPLOAD_SOURCE_LOCAL}>
             <Form.Item>
-              <Tips message={t("workflow_node.upload.form.guide")} />
+              <Tips>
+                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.upload.form.guide") }} />
+              </Tips>
             </Form.Item>
 
             <Form.Item name="certificate" label={t("workflow_node.upload.form.certificate_path.label")} rules={[formRule]}>
@@ -102,7 +104,9 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
 
           <Show when={fieldSource === UPLOAD_SOURCE_URL}>
             <Form.Item>
-              <Tips message={t("workflow_node.upload.form.guide")} />
+              <Tips>
+                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.upload.form.guide") }} />
+              </Tips>
             </Form.Item>
 
             <Form.Item name="certificate" label={t("workflow_node.upload.form.certificate_url.label")} rules={[formRule]}>

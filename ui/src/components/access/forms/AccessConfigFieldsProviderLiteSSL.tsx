@@ -33,7 +33,9 @@ const AccessConfigFormFieldsProviderLiteSSL = () => {
       </Form.Item>
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }} />
+        </Tips>
       </Form.Item>
     </>
   );

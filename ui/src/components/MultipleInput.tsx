@@ -38,7 +38,7 @@ const MultipleInput = ({
 }: MultipleInputProps) => {
   const { t } = useTranslation();
 
-  const itemRefs = useRef<MultipleInputItemInstance[]>([]);
+  const itemRefs = useRef<MultipleInputItemRef[]>([]);
 
   const [value, setValue] = useControllableValue<string[]>(props, {
     valuePropName: "value",
@@ -182,7 +182,7 @@ type MultipleInputItemProps = Omit<
   onEntryRemove?: () => void;
 };
 
-type MultipleInputItemInstance = {
+type MultipleInputItemRef = {
   focus: InputRef["focus"];
   blur: InputRef["blur"];
   select: InputRef["select"];
@@ -193,7 +193,7 @@ type MultipleInputItemInstance = {
  * @param {MultipleInputItemProps} props
  * @returns
  */
-const MultipleInputItem = forwardRef<MultipleInputItemInstance, MultipleInputItemProps>(
+const MultipleInputItem = forwardRef<MultipleInputItemRef, MultipleInputItemProps>(
   (
     {
       allowAdd,

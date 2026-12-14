@@ -6,7 +6,7 @@ export type UseTriggerElementOptions = {
 
 /**
  * 获取一个触发器元素。
- * 通常为配合 Drawer、Modal 等组件使用。
+ * 通常为配合 `antd.Modal`、`antd.Drawer`、`antd.Dropdown` 等组件使用。
  * @param {ReactNode} trigger
  * @param {UseTriggerElementOptions} [options]
  * @returns {ReactNode}

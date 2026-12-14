@@ -127,17 +127,17 @@ const ACMEAccounts = () => {
     setPage(1);
   };
 
-  const handleReloadClick = () => {
-    if (loading) return;
-
-    refreshData();
-  };
-
   const handlePaginationChange = (nextPage: number, nextPageSize: number) => {
     if (loading) return;
 
     setPage(nextPage);
     setPageSize(nextPageSize);
+  };
+
+  const handleReloadClick = () => {
+    if (loading) return;
+
+    refreshData();
   };
 
   const { drawerProps: newDrawerProps, ...newDrawer } = ACMEAccountNewDrawer.useDrawer();
@@ -253,17 +253,23 @@ const ACMEAccounts = () => {
               onSearch={handleSearch}
             />
           </div>
-          <div>
+          <div className="w-[160px] md:w-[200px]">
             <Select
-              className="w-[160px] md:w-[200px]"
+              className="w-full"
               classNames={{
-                input: "text-sm! placeholder:text-sm!",
+                root: "h-[40px]",
+                content: "text-sm!",
+                placeholder: "text-sm!",
               }}
               allowClear
-              defaultValue={filters["ca"] as string}
-              options={Array.from(caProvidersMap.values()).map((p) => ({
-                value: p.type,
-                label: t(p.name),
+              options={Array.from(caProvidersMap.values()).map((e) => ({
+                value: e.type,
+                label: (
+                  <div className="flex items-center gap-2 overflow-hidden">
+                    <img className="size-4" src={caProvidersMap.get(e.type)!.icon} />
+                    <div className="flex-1 truncate">{t(e.name)}</div>
+                  </div>
+                ),
               }))}
               placeholder={t("acme.accounts.actions.search.filter.ca.placeholder")}
               size="large"
@@ -271,6 +277,7 @@ const ACMEAccounts = () => {
                 filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
                 optionFilterProp: "label",
               }}
+              value={filters["ca"] as string}
               onChange={handleFilterCAChange}
             />
           </div>
@@ -317,8 +324,8 @@ const ACMEAccounts = () => {
                   <Show.Default>
                     <SortButton
                       options={[
-                        { value: "created", label: t("acme.accounts.props.created_at") },
-                        { value: "updated", label: t("acme.accounts.props.updated_at") },
+                        { value: "created", label: t("acme.accounts.actions.search.sorter.created_at.label") },
+                        { value: "updated", label: t("acme.accounts.actions.search.sorter.updated_at.label") },
                       ]}
                       type="text"
                       value={sorters.field}
@@ -403,7 +410,7 @@ const ACMEAccountListItem = ({
           <div className="flex w-full items-center gap-2">
             <div className="size-4"></div>
             <div className="text-xs text-foreground-muted">
-              {t("acme.accounts.props.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+              {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
             </div>
           </div>
         </div>
@@ -430,8 +437,7 @@ const ACMEAccountListItem = ({
               },
             ],
           }}
-          mouseEnterDelay={0.5}
-          trigger={["click", "hover"]}
+          trigger={["click"]}
         >
           <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
         </Dropdown>

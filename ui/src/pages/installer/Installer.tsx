@@ -37,8 +37,8 @@ const Setup = () => {
   const formRule = createSchemaFieldRule(formSchema);
   const {
     form: formInst,
-    formPending,
     formProps,
+    pending: formPending,
   } = useAntdForm<z.infer<typeof formSchema>>({
     initialValues: {
       token: "",

@@ -23,7 +23,9 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLUpdate = () => {
   return (
     <>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate.guide") }} />
+        </Tips>
       </Form.Item>
 
       <Form.Item

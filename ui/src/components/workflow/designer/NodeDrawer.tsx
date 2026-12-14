@@ -85,8 +85,8 @@ const NodeDrawer = ({ node, trigger, ...props }: NodeDrawerProps) => {
 };
 
 const useDrawer = () => {
-  type NodeDataType = NodeDrawerProps["node"];
-  const [node, setNode] = useState<NodeDataType>();
+  type NodeDrawerDataType = NodeDrawerProps["node"];
+  const [node, setNode] = useState<NodeDrawerDataType>();
   const [open, setOpen] = useState(false);
 
   const onOpenChange = (open: boolean) => {
@@ -107,7 +107,7 @@ const useDrawer = () => {
       onOpenChange,
     },
 
-    open: (node: NonNullable<NodeDataType>) => {
+    open: (node: NonNullable<NodeDrawerDataType>) => {
       setNode(node);
       setOpen(true);
     },

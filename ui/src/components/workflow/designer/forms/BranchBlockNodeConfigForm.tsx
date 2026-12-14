@@ -18,7 +18,7 @@ import {
 import { useAntdForm } from "@/hooks";
 
 import { NodeFormContextProvider } from "./_context";
-import BranchBlockNodeConfigExprInputBox, { type BranchBlockNodeConfigExprInputBoxInstance } from "./BranchBlockNodeConfigExprInputBox";
+import BranchBlockNodeConfigExprInputBox, { type BranchBlockNodeConfigExprInputBoxRef } from "./BranchBlockNodeConfigExprInputBox";
 
 import { NodeType } from "../nodes/typings";
 
@@ -58,7 +58,7 @@ const BranchBlockNodeConfigForm = ({ node, ...props }: BranchBlockNodeConfigForm
     initialValues: initialValues ?? getInitialValues(),
   });
 
-  const exprInputBoxRef = useRef<BranchBlockNodeConfigExprInputBoxInstance>(null);
+  const exprInputBoxRef = useRef<BranchBlockNodeConfigExprInputBoxRef>(null);
 
   return (
     <NodeFormContextProvider value={{ node }}>

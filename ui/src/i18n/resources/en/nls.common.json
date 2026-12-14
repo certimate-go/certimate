@@ -18,12 +18,15 @@
     "reset_filters": "Reset filters",
     "save": "Save changes",
     "save_and_continue": "Save and continue",
+    "select_file": "Select file",
     "submit": "Submit",
     "view": "View"
   },
 
   "text": {
     "copied": "Copied",
+    "created_at": "Created at",
+    "created_at.value": "Created at {{datetime}}",
     "happy_browser": "The browser version is too low to make Certimate WebUI working well. Recommend using modern browsers such as Google Chrome v{{minver}} or higher.",
     "loading": "Loading ...",
     "nodata": "No data available",
@@ -35,7 +38,9 @@
     "request_error": "Request error",
     "saved": "Saved successfully",
     "saving": "Saving ...",
-    "search": "Search ..."
+    "search": "Search ...",
+    "updated_at": "Updated at",
+    "updated_at.value": "Last updated at {{datetime}}"
   },
 
   "components": {

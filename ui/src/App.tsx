@@ -163,6 +163,10 @@ const RootApp = () => {
             ...antdTheme?.components?.Form,
             itemMarginBottom: 28,
           },
+          Segmented: {
+            ...antdTheme?.components?.Segmented,
+            trackBg: browserTheme === "dark" ? "#141414" : antdTheme?.components?.Segmented?.trackBg,
+          },
         },
       }}
       alert={{

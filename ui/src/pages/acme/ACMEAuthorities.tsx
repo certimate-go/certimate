@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconChevronDown, IconReload, IconRobot } from "@tabler/icons-react";
+import { IconChevronDown, IconCircleCheck, IconReload, IconRobot } from "@tabler/icons-react";
 import { useMount } from "ahooks";
 import { App, Button, Card, Collapse, Flex, Form, Input, Select, Tag, theme } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
@@ -90,8 +90,12 @@ const InternalSettings = () => {
 
   const { loading, settings } = useContext(InternalSettingsContext);
 
-  const [activeKey, setActiveKey] = useState<string>(settings.provider);
+  const [activeKey, setActiveKey] = useState<string | undefined>(settings.provider);
   useEffect(() => setActiveKey((prev) => prev || settings.provider), [settings.provider]);
+
+  const handleCollapseChange = (keys: string[]) => {
+    setActiveKey(keys.at(-1));
+  };
 
   return (
     <PageSection>
@@ -123,7 +127,7 @@ const InternalSettings = () => {
                           <div>
                             <Flex align="center" gap="small">
                               {provider.type === settings.provider && (
-                                <Tag className="px-2 py-px" color={themeToken.colorPrimary}>
+                                <Tag className="px-2 py-px" color={themeToken.colorPrimary} icon={<IconCircleCheck size="1em" />}>
                                   {t("acme.ca.sslprovider.text.default")}
                                 </Tag>
                               )}
@@ -177,10 +181,7 @@ const InternalSettings = () => {
                     showArrow: false,
                   },
                 ]}
-                onChange={(keys) => {
-                  if (keys.length === 0) return;
-                  setActiveKey(keys.at(-1)!);
-                }}
+                onChange={handleCollapseChange}
               />
             ))}
         </div>
@@ -292,7 +293,9 @@ const InternalFormProviderLetsEncryptStaging = () => {
   return (
     <InternalSharedForm provider={CA_PROVIDERS.LETSENCRYPTSTAGING}>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -306,7 +309,9 @@ const InternalFormProviderActalisSSL = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.ACTALISSSL} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -320,7 +325,9 @@ const InternalFormProviderDigiCert = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.DIGICERT} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -334,7 +341,9 @@ const InternalFormProviderGlobalSignAtlas = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.GLOBALSIGNATLAS} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -348,7 +357,9 @@ const InternalFormProviderGoogleTrustServices = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.GOOGLETRUSTSERVICES} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -362,7 +373,9 @@ const InternalFormProviderLiteSSL = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.LITESSL} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -391,7 +404,9 @@ const InternalFormProviderSectigo = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.SECTIGO} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -405,7 +420,9 @@ const InternalFormProviderSSLCom = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.SSLCOM} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.sslcom_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.sslcom_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );
@@ -419,7 +436,9 @@ const InternalFormProviderZeroSSL = () => {
       <InternalSharedFormEabFields provider={CA_PROVIDERS.ZEROSSL} />
 
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }}></span>
+        </Tips>
       </Form.Item>
     </InternalSharedForm>
   );

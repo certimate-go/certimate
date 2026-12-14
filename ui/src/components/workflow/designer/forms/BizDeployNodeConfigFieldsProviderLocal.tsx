@@ -278,7 +278,9 @@ const BizDeployNodeConfigFieldsProviderLocal = () => {
   return (
     <>
       <Form.Item>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.local.guide") }}></span>} />
+        <Tips>
+          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.local.guide") }} />
+        </Tips>
       </Form.Item>
 
       <Form.Item
@@ -459,9 +461,11 @@ const BizDeployNodeConfigFieldsProviderLocal = () => {
         </div>
         <Form.Item name={[parentNamePath, "preCommand"]} initialValue={initialValues.preCommand} noStyle rules={[formRule]}>
           <CodeTextArea
-            height="auto"
-            minHeight="64px"
-            maxHeight="256px"
+            style={{
+              height: "auto",
+              minHeight: "64px",
+              maxHeight: "256px",
+            }}
             language={["shell", "powershell"]}
             placeholder={t("workflow_node.deploy.form.local_pre_command.placeholder")}
           />
@@ -500,9 +504,11 @@ const BizDeployNodeConfigFieldsProviderLocal = () => {
         </div>
         <Form.Item name={[parentNamePath, "postCommand"]} initialValue={initialValues.postCommand} noStyle rules={[formRule]}>
           <CodeTextArea
-            height="auto"
-            minHeight="64px"
-            maxHeight="256px"
+            style={{
+              height: "auto",
+              minHeight: "64px",
+              maxHeight: "256px",
+            }}
             language={["shell", "powershell"]}
             placeholder={t("workflow_node.deploy.form.local_post_command.placeholder")}
           />

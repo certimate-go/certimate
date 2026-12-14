@@ -177,18 +177,18 @@ const SettingsDiagnosticsCrons = () => {
     }
   );
 
-  const handleReloadClick = () => {
-    if (loading) return;
-
-    setPage(1);
-    refreshData();
-  };
-
   const handlePaginationChange = (page: number, pageSize: number) => {
     if (loading) return;
 
     setPage(page);
     setPageSize(pageSize);
+  };
+
+  const handleReloadClick = () => {
+    if (loading) return;
+
+    setPage(1);
+    refreshData();
   };
 
   return (
