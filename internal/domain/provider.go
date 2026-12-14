@@ -119,7 +119,7 @@ const (
 type ACMEHttp01ProviderType ACMEChallengeProviderType
 
 func (t ACMEHttp01ProviderType) String() string {
-	return t.String()
+	return string(t)
 }
 
 /*
