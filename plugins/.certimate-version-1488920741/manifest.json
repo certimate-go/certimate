@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "provider_type": "autodns-dns",
+  "access_provider_type": "autodns-dns",
+  "capability": "dns",
+  "display_name_key": "plugin.autodns-dns.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "autodns-dns.exe",
+  "icon": "icon.png",
+  "sha256": "79cda207a5d755489f6a142b2dfc40b47888550aeb937d73fa7a60863c8653f5",
+  "usages": [
+    "dns"
+  ],
+  "priority": 0,
+  "description": "ACME DNS-01 via Autodns."
+}

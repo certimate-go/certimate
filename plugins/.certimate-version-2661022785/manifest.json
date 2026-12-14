@@ -1,0 +1,25 @@
+{
+  "version": "0.1.2",
+  "provider_type": "volcengine-dns",
+  "provider_aliases": [
+    "volcengine"
+  ],
+  "access_provider_type": "volcengine",
+  "capability": "dns",
+  "display_name_key": "plugin.volcengine-dns.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "volcengine-dns.exe",
+  "icon": "volcengine.png",
+  "sha256": "94b21c9931f9add81a8990c0e6a6acd67d5f61e20286604b7e7979f5b0b46d94",
+  "usages": [
+    "dns",
+    "hosting"
+  ],
+  "priority": 0,
+  "description": "DNS-01 via Volcano Engine DNS."
+}

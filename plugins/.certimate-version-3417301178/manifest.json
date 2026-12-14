@@ -1,0 +1,21 @@
+{
+  "version": "0.2.2",
+  "provider_type": "1panel",
+  "access_provider_type": "1panel",
+  "capability": "deploy",
+  "display_name_key": "plugin.1panel.name",
+  "category": "website",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "panel1.exe",
+  "icon": "1panel.svg",
+  "sha256": "ac07faeea06e07d1721bcc0dcd831cf22aca563ad56a5fc5785548ef6f3bfbca",
+  "usages": [
+    "hosting"
+  ],
+  "priority": 100,
+  "description": ""
+}

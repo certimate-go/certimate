@@ -1,0 +1,21 @@
+{
+  "version": "0.1.1",
+  "provider_type": "gitlab",
+  "access_provider_type": "gitlab",
+  "capability": "deploy",
+  "display_name_key": "plugin.gitlab.name",
+  "category": "website",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "gitlab.exe",
+  "icon": "logo.svg",
+  "sha256": "c79c7d0d48aba52eb1bee9c4586b337fa4c6ea8e646b7c328b2b03cc0cc4763e",
+  "usages": [
+    "hosting"
+  ],
+  "priority": 0,
+  "description": "Install a certificate on a GitLab Pages custom domain."
+}

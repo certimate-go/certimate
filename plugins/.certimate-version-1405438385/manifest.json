@@ -1,0 +1,21 @@
+{
+  "version": "0.2.2",
+  "provider_type": "1panel-console",
+  "access_provider_type": "1panel",
+  "capability": "deploy",
+  "display_name_key": "plugin.1panel-console.name",
+  "category": "other",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "panel1-console.exe",
+  "icon": "1panel.svg",
+  "sha256": "87d1a13f40e6d20cb48f9b0e41fe443894e4fd1b6518c8acf9f5883243419b66",
+  "usages": [
+    "hosting"
+  ],
+  "priority": 100,
+  "description": ""
+}

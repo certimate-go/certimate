@@ -1,0 +1,24 @@
+{
+  "version": "0.2.5",
+  "provider_type": "rfc2136-dns",
+  "provider_aliases": [
+    "rfc2136"
+  ],
+  "access_provider_type": "rfc2136-dns",
+  "capability": "dns",
+  "display_name_key": "plugin.rfc2136-dns.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "rfc2136-dns.exe",
+  "icon": "icon.svg",
+  "sha256": "bcf8c44079e7463c65ffa92edef3a74661b769be8c7303d7ed301dddc0beccd5",
+  "usages": [
+    "dns"
+  ],
+  "priority": 0,
+  "description": "DNS-01 via RFC 2136 dynamic updates with optional TSIG authentication."
+}

@@ -1,0 +1,25 @@
+{
+  "version": "0.1.1",
+  "provider_type": "jdcloud-dns",
+  "provider_aliases": [
+    "jdcloud"
+  ],
+  "access_provider_type": "jdcloud",
+  "capability": "dns",
+  "display_name_key": "plugin.jdcloud-dns.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "jdcloud-dns.exe",
+  "icon": "icon.svg",
+  "sha256": "27e225c7b966f8b6f750b8c1ad4b3987b749bbe420f097bcac664a2b8c6dd77e",
+  "usages": [
+    "dns",
+    "hosting"
+  ],
+  "priority": 0,
+  "description": "ACME DNS-01 via JD Cloud - DNS."
+}

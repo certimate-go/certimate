@@ -1,0 +1,8 @@
+{
+  "market": {
+    "id": "official",
+    "repository": "certimate-go/plugins"
+  },
+  "source": "official",
+  "installed_version": "0.1.1"
+}

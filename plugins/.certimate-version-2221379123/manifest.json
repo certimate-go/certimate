@@ -1,0 +1,21 @@
+{
+  "version": "0.1.2",
+  "provider_type": "volcengine-certcenter-purger",
+  "access_provider_type": "volcengine",
+  "capability": "purge",
+  "display_name_key": "plugin.volcengine-certcenter-purger.name",
+  "category": "other",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "volcengine-certcenter-purger.exe",
+  "icon": "volcengine.png",
+  "sha256": "1bbf1e9a634cbe1e417b1ef8689d64b1bc797fbc571ef620deac895d6b59ad18",
+  "usages": [
+    "hosting"
+  ],
+  "priority": 100,
+  "description": ""
+}

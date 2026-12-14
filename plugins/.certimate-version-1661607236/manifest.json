@@ -1,0 +1,21 @@
+{
+  "version": "0.2.2",
+  "provider_type": "qiniu-kodo",
+  "access_provider_type": "qiniu",
+  "capability": "deploy",
+  "display_name_key": "plugin.qiniu-kodo.name",
+  "category": "storage",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "qiniu-kodo.exe",
+  "icon": "qiniu.svg",
+  "sha256": "da5bd6b5ea2c804c284466c518717f19f343c5a3433578507f690073baf11fff",
+  "usages": [
+    "hosting"
+  ],
+  "priority": 100,
+  "description": ""
+}

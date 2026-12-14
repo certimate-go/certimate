@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "provider_type": "35cn-dns",
+  "provider_aliases": [
+    "35cn"
+  ],
+  "access_provider_type": "35cn",
+  "capability": "dns",
+  "display_name_key": "plugin.35cn-dns.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "35cn-dns.exe",
+  "icon": "icon.png",
+  "sha256": "f740f881606855be66bbc445f8cc494b4086232f1d622cd240cfa67580b28e1e",
+  "usages": [
+    "dns"
+  ],
+  "priority": 0,
+  "description": "ACME DNS-01 via 35.cn."
+}

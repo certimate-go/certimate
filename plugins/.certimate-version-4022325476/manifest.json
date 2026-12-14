@@ -1,0 +1,21 @@
+{
+  "version": "0.2.2",
+  "provider_type": "qiniu-cdn",
+  "access_provider_type": "qiniu",
+  "capability": "deploy",
+  "display_name_key": "plugin.qiniu-cdn.name",
+  "category": "cdn",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "qiniu-cdn.exe",
+  "icon": "qiniu.svg",
+  "sha256": "3e0b03b30775aafe5911373445724f268c6c0d1ed71478c5c8cb0d78e58d184f",
+  "usages": [
+    "hosting"
+  ],
+  "priority": 100,
+  "description": ""
+}

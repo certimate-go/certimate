@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "provider_type": "cloudns-dns",
+  "provider_aliases": [
+    "cloudns"
+  ],
+  "access_provider_type": "cloudns",
+  "capability": "dns",
+  "display_name_key": "plugin.cloudns-dns.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "cloudns-dns.exe",
+  "icon": "icon.png",
+  "sha256": "d4a8bef2e2e5f8cb7d73ea7d465973eb1946838cc302135a43a4c2272b9d8a3c",
+  "usages": [
+    "dns"
+  ],
+  "priority": 0,
+  "description": "ACME DNS-01 via ClouDNS."
+}

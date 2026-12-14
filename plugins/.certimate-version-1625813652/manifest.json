@@ -1,0 +1,24 @@
+{
+  "version": "0.2.4",
+  "provider_type": "powerdns-dns",
+  "provider_aliases": [
+    "powerdns"
+  ],
+  "access_provider_type": "powerdns-dns",
+  "capability": "dns",
+  "display_name_key": "plugin.powerdns-dns.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "powerdns-dns.exe",
+  "icon": "icon.svg",
+  "sha256": "08c9a94ed800573e04b9a03bd030a05fb3124d6ffdc9dc129ba220b59ef3cda9",
+  "usages": [
+    "dns"
+  ],
+  "priority": 0,
+  "description": "DNS-01 via the PowerDNS Authoritative HTTP API (4.9.12+ or 5.0.2+)."
+}

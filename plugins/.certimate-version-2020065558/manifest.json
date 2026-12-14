@@ -1,0 +1,21 @@
+{
+  "version": "0.1.1",
+  "provider_type": "ifttt",
+  "access_provider_type": "ifttt",
+  "capability": "notify",
+  "display_name_key": "plugin.ifttt.name",
+  "category": "",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "ifttt.exe",
+  "icon": "icon.svg",
+  "sha256": "b968f22e55b6bdf48a2c3d46a630541ed827f7ed23b6e5666f5648bc1e1502a7",
+  "usages": [
+    "notification"
+  ],
+  "priority": 0,
+  "description": "Trigger an IFTTT Webhooks event."
+}

@@ -1,0 +1,21 @@
+{
+  "version": "0.2.2",
+  "provider_type": "dogecloud-cdn",
+  "access_provider_type": "dogecloud",
+  "capability": "deploy",
+  "display_name_key": "plugin.dogecloud-cdn.name",
+  "category": "cdn",
+  "protocol_version": 4,
+  "min_core_version": "",
+  "max_core_version": "",
+  "os": "darwin",
+  "arch": "arm64",
+  "binary": "dogecloud-cdn.exe",
+  "icon": "dogecloud.png",
+  "sha256": "216f284871481fa61cdd2526a1755311ac9158310b3120ffa57f046177155b2a",
+  "usages": [
+    "hosting"
+  ],
+  "priority": 100,
+  "description": ""
+}
