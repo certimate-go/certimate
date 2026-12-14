@@ -8,12 +8,6 @@ import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import { revoke as revokeCertificate } from "@/api/certificates";
-import CertificateDetailDrawer from "@/components/certificate/CertificateDetailDrawer";
-import Empty from "@/components/Empty";
-import PageHeader from "@/components/PageHeader";
-import Show from "@/components/Show";
-import { CERTIFICATE_SOURCES } from "@/domain/certificate";
-import { usePaginationParams } from "@/hooks";
 import {
   type CertificateListItem,
   type CertificateListState,
@@ -21,7 +15,13 @@ import {
   get as getCertificate,
   list as listCertificates,
   remove as removeCertificate,
-} from "@/repository/certificate";
+} from "@/api/collections/certificate";
+import CertificateDetailDrawer from "@/components/certificate/CertificateDetailDrawer";
+import Empty from "@/components/Empty";
+import PageHeader from "@/components/PageHeader";
+import Show from "@/components/Show";
+import { CERTIFICATE_SOURCES } from "@/domain/certificate";
+import { usePaginationParams } from "@/hooks";
 import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 

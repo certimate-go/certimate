@@ -8,6 +8,7 @@ import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
 
+import { get as getAccess } from "@/api/collections/access";
 import AccessEditDrawer, { type AccessEditDrawerProps } from "@/components/access/AccessEditDrawer";
 import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
@@ -18,7 +19,6 @@ import SortButton from "@/components/SortButton";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
-import { get as getAccess } from "@/repository/access";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";

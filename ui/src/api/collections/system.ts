@@ -1,4 +1,4 @@
-﻿import { getPocketBase } from "./_pocketbase";
+﻿import { getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 

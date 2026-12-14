@@ -1,7 +1,8 @@
 import dayjs from "dayjs";
 
 import { type AccessModel } from "@/domain/access";
-import { COLLECTION_NAME_ACCESS, getPocketBase } from "./_pocketbase";
+
+import { COLLECTION_NAME_ACCESS, getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 const pbco = pb.collection(COLLECTION_NAME_ACCESS);

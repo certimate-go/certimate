@@ -2,13 +2,13 @@ import { useTranslation } from "react-i18next";
 import { Navigate, Outlet } from "react-router-dom";
 import { Alert, Divider, Layout, Space } from "antd";
 
+import { getAuthStore } from "@/api/collections/admin";
 import AppDocument from "@/components/AppDocument";
 import AppLocale from "@/components/AppLocale";
 import AppTheme from "@/components/AppTheme";
 import AppVersion from "@/components/AppVersion";
 import Show from "@/components/Show";
 import { useBrowserTheme } from "@/hooks";
-import { getAuthStore } from "@/repository/admin";
 import { SUPPORTED_CHROMIUM_MIN_VERSION, isBrowserHappy } from "@/utils/browser";
 
 export const AuthBackdrop = () => {

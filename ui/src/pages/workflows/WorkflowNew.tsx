@@ -7,6 +7,7 @@ import { App, Button, Card, Spin /*, Tag*/, Upload } from "antd";
 // import { ClientResponseError } from "pocketbase";
 
 // import { getWorkflowTemplate, listWorkflowTemplates } from "@/api/workflowtemplates";
+import { save as saveWorkflow } from "@/api/collections/workflow";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 // import WorkflowTemplateApplyDrawer from "@/components/workflow/WorkflowTemplateApplyDrawer";
@@ -21,7 +22,6 @@ import {
   validateGraph,
 } from "@/domain/workflow";
 // import { WORKFLOW_TEMPLATE_PARAM_KINDS, type WorkflowTemplateModel, sortWorkflowTemplateParams } from "@/domain/workflowTemplate";
-import { save as saveWorkflow } from "@/repository/workflow";
 import { unwrapErrMsg } from "@/utils/error";
 import { readFileAsText } from "@/utils/file";
 import { withBasePath } from "@/utils/url";

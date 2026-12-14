@@ -9,6 +9,8 @@ import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
 
+import { get as getWorkflow, list as listWorkflows, remove as removeWorkflow, save as saveWorkflow } from "@/api/collections/workflow";
+import { getWorkflowCertificateExpirations } from "@/api/collections/workflowCertificateExpirations";
 import { startRun as startWorkflowRun } from "@/api/workflows";
 import CodeTextArea from "@/components/CodeTextArea";
 import DrawerForm from "@/components/DrawerForm";
@@ -19,8 +21,6 @@ import WorkflowCertificateExpirations from "@/components/workflow/WorkflowCertif
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS, type WorkflowModel, duplicateNodes, serializeGraph } from "@/domain/workflow";
 import { useAntdForm, usePaginationParams, useZustandShallowSelector } from "@/hooks";
-import { get as getWorkflow, list as listWorkflows, remove as removeWorkflow, save as saveWorkflow } from "@/repository/workflow";
-import { getWorkflowCertificateExpirations } from "@/repository/workflowCertificateExpirations";
 import { usePersistenceSettingsStore } from "@/stores/settings";
 import { unwrapErrMsg } from "@/utils/error";
 

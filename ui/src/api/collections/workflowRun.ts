@@ -2,7 +2,7 @@
 
 import { type WorkflowRunModel } from "@/domain/workflowRun";
 
-import { COLLECTION_NAME_WORKFLOW_OUTPUT, COLLECTION_NAME_WORKFLOW_RUN, getPocketBase } from "./_pocketbase";
+import { COLLECTION_NAME_WORKFLOW_OUTPUT, COLLECTION_NAME_WORKFLOW_RUN, getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 const pbco = pb.collection(COLLECTION_NAME_WORKFLOW_RUN);

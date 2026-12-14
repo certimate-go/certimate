@@ -1,8 +1,8 @@
 ﻿import { produce } from "immer";
 import { create } from "zustand";
 
+import { get as getSettings, save as saveSettings } from "@/api/collections/settings";
 import { type EmailsSettingsContent, SETTINGS_NAMES, type SettingsModel } from "@/domain/settings";
-import { get as getSettings, save as saveSettings } from "@/repository/settings";
 
 import { type ContactEmailsState, type ContactEmailsStore } from "./typings";
 

@@ -7,6 +7,7 @@ import { App, Button, DatePicker, Divider, Dropdown, Pagination, Select, Space, 
 import dayjs, { type Dayjs } from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
+import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkflowRun, subscribe as subscribeWorkflowRun } from "@/api/collections/workflowRun";
 import { cancelRun as cancelWorkflowRun } from "@/api/workflows";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
@@ -17,7 +18,6 @@ import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS } from "@/domain/workflow";
 import { WORKFLOW_RUN_STATUSES, type WorkflowRunModel } from "@/domain/workflowRun";
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
-import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkflowRun, subscribe as subscribeWorkflowRun } from "@/repository/workflowRun";
 import { unwrapErrMsg } from "@/utils/error";
 import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 

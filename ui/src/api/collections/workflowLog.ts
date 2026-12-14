@@ -1,6 +1,6 @@
 ﻿import { type WorkflowLogModel } from "@/domain/workflowLog";
 
-import { COLLECTION_NAME_WORKFLOW_LOG, getPocketBase } from "./_pocketbase";
+import { COLLECTION_NAME_WORKFLOW_LOG, getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 const pbco = pb.collection(COLLECTION_NAME_WORKFLOW_LOG);

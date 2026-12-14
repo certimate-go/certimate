@@ -1,8 +1,8 @@
 ﻿import { produce } from "immer";
 import { create } from "zustand";
 
+import { get as getSettings, save as saveSettings } from "@/api/collections/settings";
 import { SETTINGS_NAMES, type SSLProviderSettingsContent, type SettingsModel } from "@/domain/settings";
-import { get as getSettings, save as saveSettings } from "@/repository/settings";
 
 import { type SSLProviderSettingsState, type SSLProviderSettingsStore } from "./typings";
 

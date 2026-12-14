@@ -1,4 +1,4 @@
-﻿import { COLLECTION_NAME_ADMIN, getPocketBase } from "./_pocketbase";
+﻿import { COLLECTION_NAME_ADMIN, getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 const pbco = pb.collection(COLLECTION_NAME_ADMIN);

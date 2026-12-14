@@ -12,7 +12,7 @@ import {
   type SettingsNames,
 } from "@/domain/settings";
 
-import { COLLECTION_NAME_SETTINGS, getPocketBase } from "./_pocketbase";
+import { COLLECTION_NAME_SETTINGS, getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 const pbco = pb.collection(COLLECTION_NAME_SETTINGS);

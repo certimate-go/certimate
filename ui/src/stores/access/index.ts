@@ -1,8 +1,8 @@
 ﻿import { produce } from "immer";
 import { create } from "zustand";
 
+import { list as listAccesses, remove as removeAccess, save as saveAccess } from "@/api/collections/access";
 import { type AccessModel } from "@/domain/access";
-import { list as listAccesses, remove as removeAccess, save as saveAccess } from "@/repository/access";
 
 import { type AccessesState, type AccessesStore } from "./typings";
 

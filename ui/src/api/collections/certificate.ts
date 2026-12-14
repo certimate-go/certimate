@@ -2,7 +2,8 @@ import dayjs from "dayjs";
 import { z } from "zod";
 
 import { type CertificateModel } from "@/domain/certificate";
-import { COLLECTION_NAME_CERTIFICATE, COLLECTION_NAME_CERTIFICATE_SUMMARY, COLLECTION_NAME_WORKFLOW_OUTPUT_CERTIFICATE, getPocketBase } from "./_pocketbase";
+
+import { COLLECTION_NAME_CERTIFICATE, COLLECTION_NAME_CERTIFICATE_SUMMARY, COLLECTION_NAME_WORKFLOW_OUTPUT_CERTIFICATE, getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 const pbco = pb.collection(COLLECTION_NAME_CERTIFICATE);

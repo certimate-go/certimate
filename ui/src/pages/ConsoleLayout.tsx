@@ -19,13 +19,13 @@ import {
 } from "@tabler/icons-react";
 import { Alert, Button, Drawer, Layout, Menu, type MenuProps, Tooltip, theme } from "antd";
 
+import { getAuthStore } from "@/api/collections/admin";
 import AppLocale from "@/components/AppLocale";
 import AppTheme from "@/components/AppTheme";
 import AppVersion from "@/components/AppVersion";
 import Show from "@/components/Show";
 import { APP_DOCUMENT_URL, APP_REPO_URL } from "@/domain/app";
 import { useBrowserResponsive, useTriggerElement } from "@/hooks";
-import { getAuthStore } from "@/repository/admin";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { SUPPORTED_CHROMIUM_MIN_VERSION, isBrowserHappy } from "@/utils/browser";
 import { mergeCls } from "@/utils/css";

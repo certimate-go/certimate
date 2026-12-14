@@ -4,7 +4,7 @@ import { IconChevronRight } from "@tabler/icons-react";
 import { Typography } from "antd";
 import dayjs from "dayjs";
 
-import { type WorkflowCertificateExpiry } from "@/repository/workflowCertificateExpirations";
+import { type WorkflowCertificateExpiry } from "@/api/collections/workflowCertificateExpirations";
 
 interface WorkflowCertificateExpirationsProps {
   workflowId: string;

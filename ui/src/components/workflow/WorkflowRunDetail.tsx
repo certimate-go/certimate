@@ -7,6 +7,9 @@ import { Alert, App, Button, Card, Dropdown, Empty, Skeleton, Table, type TableP
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
+import { listByWorkflowRunId as listCertificatesByWorkflowRunId } from "@/api/collections/certificate";
+import { listByWorkflowRunId as listLogsByWorkflowRunId } from "@/api/collections/workflowLog";
+import { subscribe as subscribeWorkflowRun } from "@/api/collections/workflowRun";
 import CertificateDetailDrawer from "@/components/certificate/CertificateDetailDrawer";
 import LogsViewer, { type LogsViewerRef } from "@/components/LogsViewer";
 import Show from "@/components/Show";
@@ -14,9 +17,6 @@ import { type CertificateModel } from "@/domain/certificate";
 import { WorkflowLogLevel, type WorkflowLogModel } from "@/domain/workflowLog";
 import { WORKFLOW_RUN_STATUSES, type WorkflowRunModel } from "@/domain/workflowRun";
 import { useBrowserTheme } from "@/hooks";
-import { listByWorkflowRunId as listCertificatesByWorkflowRunId } from "@/repository/certificate";
-import { listByWorkflowRunId as listLogsByWorkflowRunId } from "@/repository/workflowLog";
-import { subscribe as subscribeWorkflowRun } from "@/repository/workflowRun";
 import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 

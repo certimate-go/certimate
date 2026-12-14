@@ -5,9 +5,9 @@ import { App, Button, Flex, Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import { authWithPassword, getAuthStore, save as saveAdmin } from "@/api/collections/admin";
 import PageSection from "@/components/PageSection";
 import { useAntdForm } from "@/hooks";
-import { authWithPassword, getAuthStore, save as saveAdmin } from "@/repository/admin";
 import { unwrapErrMsg } from "@/utils/error";
 
 const SettingsSecurity = () => {

@@ -5,9 +5,9 @@ import { IconReload, IconServerOff } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
 import { Button, Card, Spin, theme } from "antd";
 
+import { getAuthStore } from "@/api/collections/admin";
 import { getStatus as getInstallerStatus } from "@/api/installer";
 import { AuthBackdrop, AuthFooter } from "@/pages/AuthLayout";
-import { getAuthStore } from "@/repository/admin";
 import { unwrapErrMsg } from "@/utils/error";
 import { withBasePath } from "@/utils/url";
 

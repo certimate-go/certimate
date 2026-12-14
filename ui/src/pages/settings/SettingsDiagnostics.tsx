@@ -5,13 +5,13 @@ import { useRequest } from "ahooks";
 import { Button, Card, Divider, Empty, Pagination, Spin, Statistic, Tag, Tooltip } from "antd";
 import dayjs from "dayjs";
 
+import { listCronJobs, listLogs } from "@/api/collections/system";
 import { getStats as getWorkflowStats } from "@/api/workflows";
 import DataList from "@/components/DataList";
 import LogsViewer from "@/components/LogsViewer";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { usePaginationParams } from "@/hooks";
-import { listCronJobs, listLogs } from "@/repository/system";
 import { getNextCronExecutions } from "@/utils/cron";
 import { unwrapErrMsg } from "@/utils/error";
 

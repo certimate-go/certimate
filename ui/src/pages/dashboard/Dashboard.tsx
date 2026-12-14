@@ -22,6 +22,7 @@ import { App, Button, Card, Col, Row, Skeleton, Table, type TableProps, Typograp
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
+import { get as getWorkflowRun, list as listWorkflowRuns } from "@/api/collections/workflowRun";
 import { get as getStatistics } from "@/api/statistics";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
@@ -30,7 +31,6 @@ import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { APP_DOWNLOAD_URL } from "@/domain/app";
 import { type WorkflowRunModel } from "@/domain/workflowRun";
 import { useAppVersionChecker, useBrowserTheme } from "@/hooks";
-import { get as getWorkflowRun, list as listWorkflowRuns } from "@/repository/workflowRun";
 import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 

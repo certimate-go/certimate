@@ -5,9 +5,9 @@ import { App, Button, Card, Form, Input, Space } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import { authWithPassword } from "@/api/collections/admin";
 import { useAntdForm } from "@/hooks";
 import { AuthBackdrop, AuthFooter } from "@/pages/AuthLayout";
-import { authWithPassword } from "@/repository/admin";
 import { unwrapErrMsg } from "@/utils/error";
 import { withBasePath } from "@/utils/url";
 

@@ -2,8 +2,8 @@ import { produce } from "immer";
 import { isEqual } from "radash";
 import { create } from "zustand";
 
+import { get as getWorkflow, save as saveWorkflow, subscribe as subscribeWorkflow } from "@/api/collections/workflow";
 import { WORKFLOW_NODE_TYPES, type WorkflowGraph, type WorkflowModel, type WorkflowNodeConfigForStart } from "@/domain/workflow";
-import { get as getWorkflow, save as saveWorkflow, subscribe as subscribeWorkflow } from "@/repository/workflow";
 
 export interface WorkflowState {
   workflow: WorkflowModel;

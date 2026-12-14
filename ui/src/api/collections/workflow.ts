@@ -1,7 +1,8 @@
 import { type RecordSubscription } from "pocketbase";
 
 import { type WorkflowModel } from "@/domain/workflow";
-import { COLLECTION_NAME_WORKFLOW, getPocketBase } from "./_pocketbase";
+
+import { COLLECTION_NAME_WORKFLOW, getPocketBase } from "../_pocketbase";
 
 const pb = getPocketBase();
 const pbco = pb.collection(COLLECTION_NAME_WORKFLOW);
