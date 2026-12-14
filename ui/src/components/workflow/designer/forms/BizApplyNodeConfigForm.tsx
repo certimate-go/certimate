@@ -512,9 +512,10 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               rules={[formRule]}
             >
               <Select
-                options={["RSA2048", "RSA3072", "RSA4096", "RSA8192", "EC256", "EC384"].map((e) => ({
-                  label: e,
-                  value: e,
+                options={["RSA2048", "RSA3072", "RSA4096", "RSA8192", "EC256", "EC384"].map((algorithm) => ({
+                  label:
+                    algorithm === "EC256" || algorithm === "RSA2048" ? t("workflow_node.apply.form.key_algorithm.not_recommended", { algorithm }) : algorithm,
+                  value: algorithm,
                 }))}
                 placeholder={t("workflow_node.apply.form.key_algorithm.placeholder")}
               />

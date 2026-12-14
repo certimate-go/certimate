@@ -179,7 +179,8 @@
       },
       "key_algorithm": {
         "label": "私钥算法",
-        "placeholder": "请选择证书的私钥算法"
+        "placeholder": "请选择证书的私钥算法",
+        "not_recommended": "{{algorithm}}（不推荐）"
       },
       "key_content": {
         "label": "私钥文件（PEM 格式）",
