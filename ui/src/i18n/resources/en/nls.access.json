@@ -734,6 +734,18 @@
       "placeholder": "Please enter GNAME AppKey",
       "tooltip": "For more information, see <a href=\"https://www.gname.com/user#/dealer_api\" target=\"_blank\">https://www.gname.com/user#/dealer_api</a>"
     },
+    "godaddy_auth_method": {
+      "label": "GoDaddy API authentication method",
+      "placeholder": "Please select GoDaddy API authentication method",
+      "option": {
+        "apikey": {
+          "label": "API key & secret"
+        },
+        "pat": {
+          "label": "Personal access token"
+        }
+      }
+    },
     "godaddy_api_key": {
       "label": "GoDaddy API key",
       "placeholder": "Please enter GoDaddy API key",
@@ -743,6 +755,11 @@
       "label": "GoDaddy API secret",
       "placeholder": "Please enter GoDaddy API secret",
       "tooltip": "For more information, see <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
+    },
+    "godaddy_personal_access_token": {
+      "label": "GoDaddy personal access token",
+      "placeholder": "Please enter GoDaddy personal access token",
+      "tooltip": "The token needs the domains.dns:update scope. For more information, see <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
     },
     "goedge_server_url": {
       "label": "GoEdge server URL",
