@@ -107,7 +107,7 @@ Related articles:
 
 ## 🖥️ Screenshot
 
-[![Screenshot](https://i.imgur.com/4DAUKEE.gif)](https://www.youtube.com/watch?v=am_yzdfyNOE)
+[![Screenshot](https://i.imgur.com/CYqgkpH.gif)](https://www.youtube.com/watch?v=JPMBRyoGMMA)
 
 ## 🤝 Contributing
 
