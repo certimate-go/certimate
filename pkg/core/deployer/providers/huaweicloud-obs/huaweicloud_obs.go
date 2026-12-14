@@ -98,12 +98,11 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 	// REF: https://support.huaweicloud.com/usermanual-obs/obs_06_3200.html
 	// REF: https://support.huaweicloud.com/api-obs/obs_04_0059.html
 	putBucketCustomDomainReq := &obssdk.PutBucketCustomDomainRequest{
-		CustomDomain:     d.config.Domain,
-		Name:             upres.CertName,
-		CertificateId:    upres.CertId,
-		Certificate:      certPEM,
-		CertificateChain: certPEM,
-		PrivateKey:       privkeyPEM,
+		CustomDomain:  d.config.Domain,
+		Name:          upres.CertName,
+		CertificateId: upres.CertId,
+		Certificate:   certPEM,
+		PrivateKey:    privkeyPEM,
 	}
 	putBucketCustomDomainResp, err := d.sdkClient.PutBucketCustomDomainWithContext(ctx, putBucketCustomDomainReq)
 	d.logger.Debug("sdk request 'obs.PutBucketCustomDomain'", slog.String("params.bucket", d.config.Bucket), slog.String("params.customdomain", d.config.Domain), slog.Any("request", putBucketCustomDomainReq), slog.Any("response", putBucketCustomDomainResp))
