@@ -413,6 +413,9 @@
       "placeholder": "Please enter ClouDNS API user password",
       "tooltip": "For more information, see <a href=\"https://www.cloudns.net/wiki/article/42/\" target=\"_blank\">https://www.cloudns.net/wiki/article/42/</a>"
     },
+    "cloudns_is_sub_auth": {
+      "label": "ClouDNS API sub-user"
+    },
     "cmcccloud_access_key_id": {
       "label": "CMCC ECloud AccessKeyID",
       "placeholder": "Please enter CMCC ECloud AccessKeyID",

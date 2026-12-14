@@ -171,6 +171,7 @@ type AccessConfigForCloudflare struct {
 type AccessConfigForClouDNS struct {
 	AuthId       string `json:"authId"`
 	AuthPassword string `json:"authPassword"`
+	IsSubAuth    bool   `json:"isSubAuth,omitempty"`
 }
 
 type AccessConfigForCMCCCloud struct {

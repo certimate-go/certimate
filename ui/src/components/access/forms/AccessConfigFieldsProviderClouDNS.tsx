@@ -1,5 +1,5 @@
 import { getI18n, useTranslation } from "react-i18next";
-import { Form, Input } from "antd";
+import { Form, Input, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
@@ -36,6 +36,15 @@ const AccessConfigFormFieldsProviderClouDNS = () => {
       >
         <Input.Password autoComplete="new-password" placeholder={t("access.form.cloudns_auth_password.placeholder")} />
       </Form.Item>
+
+      <Form.Item
+        name={[parentNamePath, "isSubAuth"]}
+        initialValue={initialValues.isSubAuth}
+        label={t("access.form.cloudns_is_sub_auth.label")}
+        rules={[formRule]}
+      >
+        <Switch />
+      </Form.Item>
     </>
   );
 };
@@ -53,6 +62,7 @@ const getSchema = ({ i18n = getI18n() }: { i18n: ReturnType<typeof getI18n> }) =
   return z.object({
     authId: z.string().nonempty(),
     authPassword: z.string().nonempty(),
+    isSubAuth: z.boolean().nullish(),
   });
 };
 

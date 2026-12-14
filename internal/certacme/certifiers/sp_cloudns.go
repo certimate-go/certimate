@@ -19,6 +19,7 @@ func init() {
 		provider, err := chlgimpl.NewChallenger(&chlgimpl.ChallengerConfig{
 			AuthId:                credentials.AuthId,
 			AuthPassword:          credentials.AuthPassword,
+			IsSubAuth:             credentials.IsSubAuth,
 			DnsPropagationTimeout: options.DnsPropagationTimeout,
 			DnsTTL:                options.DnsTTL,
 		})
