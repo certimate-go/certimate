@@ -23,8 +23,9 @@ import { startRun as startWorkflowRun } from "@/api/workflows";
 import ModalForm from "@/components/ModalForm";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
-import WorkflowGraphExportModal from "@/components/workflow/WorkflowGraphExportModal";
-import WorkflowGraphImportModal from "@/components/workflow/WorkflowGraphImportModal";
+import WorkflowGraphExportDrawer from "@/components/workflow/WorkflowGraphExportDrawer";
+import WorkflowGraphImportDrawer from "@/components/workflow/WorkflowGraphImportDrawer";
+import type { WorkflowGraph } from "@/domain/workflow";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
 
@@ -72,8 +73,8 @@ const WorkflowDetail = () => {
   const [editNameModalOpen, setEditNameModalOpen] = useState(false);
   const [editDescriptionModalOpen, setEditDescriptionModalOpen] = useState(false);
 
-  const { modalProps: graphImportModalProps, ...graphImportModal } = WorkflowGraphImportModal.useModal();
-  const { modalProps: graphExportModalProps, ...graphExportModal } = WorkflowGraphExportModal.useModal();
+  const { drawerProps: graphImportDrawerProps, ...graphImportDrawer } = WorkflowGraphImportDrawer.useDrawer();
+  const { drawerProps: graphExportDrawerProps, ...graphExportDrawer } = WorkflowGraphExportDrawer.useDrawer();
 
   const handleTabChange = (value: string) => {
     setTabValue(value);
@@ -146,25 +147,27 @@ const WorkflowDetail = () => {
   };
 
   const handleImportClick = async () => {
-    graphImportModal.open().then(async (graph) => {
-      const loadingKey = Math.random().toString(36).substring(0, 8);
-      message.loading({ key: loadingKey, content: t("common.text.saving"), duration: 0 });
+    graphImportDrawer.open();
+  };
 
-      try {
-        await workflowState.orchestrate(graph);
+  const handleImportSubmit = async (graph: WorkflowGraph) => {
+    const loadingKey = Math.random().toString(36).substring(0, 8);
+    message.loading({ key: loadingKey, content: t("common.text.saving"), duration: 0 });
 
-        message.destroy(loadingKey);
-        message.success(t("common.text.operation_succeeded"));
-      } catch (err) {
-        console.error(err);
-        message.destroy(loadingKey);
-        notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-      }
-    });
+    try {
+      await workflowState.orchestrate(graph);
+
+      message.destroy(loadingKey);
+      message.success(t("common.text.operation_succeeded"));
+    } catch (err) {
+      console.error(err);
+      message.destroy(loadingKey);
+      notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+    }
   };
 
   const handleExportClick = () => {
-    graphExportModal.open({ data: workflow.graphDraft! });
+    graphExportDrawer.open({ data: workflow.graphDraft! });
   };
 
   if (!subpath) {
@@ -268,6 +271,7 @@ const WorkflowDetail = () => {
                       },
                     ],
                   }}
+                  trigger={["click"]}
                 >
                   <Badge dot={workflow.hasDraft} status="warning">
                     <Button className="flex-1 sm:flex-none" disabled={!loadedAtOnce} icon={<IconDotsVertical size="1.25em" stroke="1.5" />} size="large" />
@@ -302,8 +306,8 @@ const WorkflowDetail = () => {
         <WorkflowDetailEditNameModal open={editNameModalOpen} onOpenChange={(open) => setEditNameModalOpen(open)} />
         <WorkflowDetailEditDescriptionModal open={editDescriptionModalOpen} onOpenChange={(open) => setEditDescriptionModalOpen(open)} />
 
-        <WorkflowGraphImportModal {...graphImportModalProps} />
-        <WorkflowGraphExportModal {...graphExportModalProps} />
+        <WorkflowGraphImportDrawer {...graphImportDrawerProps} onSubmit={handleImportSubmit} />
+        <WorkflowGraphExportDrawer {...graphExportDrawerProps} />
       </div>
     </div>
   );

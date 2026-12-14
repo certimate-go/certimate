@@ -163,6 +163,9 @@ const WorkflowDetailDesign = () => {
                       {t("workflow.detail.design.actions.publish.button")}
                     </Button>
                     <Dropdown
+                      classNames={{
+                        menu: "min-w-[160px]",
+                      }}
                       menu={{
                         items: [
                           {

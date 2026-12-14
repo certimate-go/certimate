@@ -16,9 +16,8 @@ import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import WorkflowCertificateExpirations from "@/components/workflow/WorkflowCertificateExpirations";
-import WorkflowGraphExportBox from "@/components/workflow/WorkflowGraphExportBox";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
-import { WORKFLOW_TRIGGERS, type WorkflowModel, duplicateNodes } from "@/domain/workflow";
+import { WORKFLOW_TRIGGERS, type WorkflowModel, duplicateNodes, serializeGraph } from "@/domain/workflow";
 import { useAntdForm, usePaginationParams, useZustandShallowSelector } from "@/hooks";
 import { get as getWorkflow, list as listWorkflows, remove as removeWorkflow, save as saveWorkflow } from "@/repository/workflow";
 import { getWorkflowCertificateExpirations } from "@/repository/workflowCertificateExpirations";
@@ -153,7 +152,7 @@ const WorkflowList = () => {
             to={`/workflows/${record.id}/runs`}
             onClick={(event) => event.stopPropagation()}
           >
-            <WorkflowStatus type="filled" value={lastRunStatus}>
+            <WorkflowStatus showIcon={{ type: "filled" }} value={lastRunStatus}>
               {time}
             </WorkflowStatus>
           </Link>
@@ -325,15 +324,15 @@ const WorkflowList = () => {
     setPage(1);
   };
 
+  const handlePaginationChange = (page: number, pageSize: number) => {
+    setPage(page);
+    setPageSize(pageSize);
+  };
+
   const handleReloadClick = () => {
     if (loading || certificateExpirationsLoading) return;
 
     refreshData();
-  };
-
-  const handlePaginationChange = (page: number, pageSize: number) => {
-    setPage(page);
-    setPageSize(pageSize);
   };
 
   const handleRecordCreateClick = () => {
@@ -591,7 +590,7 @@ const WorkflowList = () => {
             </div>
           </Show>
 
-          <InternalDuplicateDrawer
+          <WorkflowDuplicateDrawer
             data={duplicateDrawerData}
             open={duplicateDrawerOpen}
             afterClose={() => setDuplicateDrawerOpen(false)}
@@ -604,7 +603,7 @@ const WorkflowList = () => {
   );
 };
 
-const InternalDuplicateDrawer = ({
+const WorkflowDuplicateDrawer = ({
   data,
   trigger,
   onSubmit,
@@ -677,10 +676,11 @@ const InternalDuplicateDrawer = ({
 
       <Form.Item label={t("workflow.new.form.graph.label")}>
         <CodeTextArea
-          height="calc(min(60vh, 512px))"
           language="yaml"
-          lineWrapping={false}
-          value={data?.graphDraft ? WorkflowGraphExportBox.serialize(data.graphDraft, "yaml") : void 0}
+          lineHighlight={false}
+          lineWrap={false}
+          value={serializeGraph(data?.graphDraft ?? { nodes: [] }, "yaml")}
+          variant="filled"
           readOnly
         />
       </Form.Item>

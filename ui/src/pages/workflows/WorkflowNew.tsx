@@ -3,25 +3,27 @@ import { useTranslation } from "react-i18next";
 import { useNavigate /*, useSearchParams*/ } from "react-router-dom";
 import { IconArrowRight, IconSquarePlus2, IconUpload } from "@tabler/icons-react";
 // import { useMount } from "ahooks";
-import { App, Button, Card, Spin /*, Tag*/ } from "antd";
+import { App, Button, Card, Spin /*, Tag*/, Upload } from "antd";
 // import { ClientResponseError } from "pocketbase";
 
 // import { getWorkflowTemplate, listWorkflowTemplates } from "@/api/workflowtemplates";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
-import WorkflowGraphImportModal from "@/components/workflow/WorkflowGraphImportModal";
 // import WorkflowTemplateApplyDrawer from "@/components/workflow/WorkflowTemplateApplyDrawer";
 import {
   WORKFLOW_NODE_TYPES,
+  type WorkflowGraph,
   type WorkflowModel,
   type WorkflowNodeConfigForBizDeploy,
   type WorkflowNodeConfigForBizNotify,
   type WorkflowNodeConfigForBranchBlock,
   newNode,
+  validateGraph,
 } from "@/domain/workflow";
 // import { WORKFLOW_TEMPLATE_PARAM_KINDS, type WorkflowTemplateModel, sortWorkflowTemplateParams } from "@/domain/workflowTemplate";
 import { save as saveWorkflow } from "@/repository/workflow";
 import { unwrapErrMsg } from "@/utils/error";
+import { readFileAsText } from "@/utils/file";
 import { withBasePath } from "@/utils/url";
 
 const TEMPLATE_KEY_BLANK = "blank" as const;
@@ -142,8 +144,6 @@ const WorkflowNew = () => {
   //     </Card>
   //   );
   // };
-
-  const { modalProps: workflowImportModalProps, ...workflowImportModal } = WorkflowGraphImportModal.useModal();
 
   const handleTemplateClick = async (key: TemplateKeys) => {
     if (templatePending) return;
@@ -321,28 +321,50 @@ const WorkflowNew = () => {
     }
   };
 
-  const handleImportClick = async () => {
+  const handleImportFileChange = async (file: File) => {
     if (templatePending) return;
 
-    workflowImportModal.open().then(async (graph) => {
-      setTemplatePending(true);
-
-      try {
-        let workflow = {} as WorkflowModel;
-        workflow.name = t("workflow.new.templates.default_name");
-        workflow.description = t("workflow.new.templates.default_description");
-        workflow.graphDraft = graph;
-        workflow.hasDraft = true;
-        workflow = await saveWorkflow(workflow);
-        navigate(`/workflows/${workflow.id}`, { replace: true });
-      } catch (err) {
-        notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-
-        throw err;
-      } finally {
-        setTemplatePending(false);
+    let graph: WorkflowGraph;
+    try {
+      let format: "json" | "yaml";
+      if (file.name.endsWith(".json")) {
+        format = "json";
+      } else if (file.name.endsWith(".yaml") || file.name.endsWith(".yml")) {
+        format = "yaml";
+      } else {
+        notification.error({ title: t("common.text.operation_failed"), description: t("workflow.new.actions.import.text.unsupported_format") });
+        return;
       }
-    });
+
+      const content = await readFileAsText(file);
+      const result = validateGraph(content, format, { i18n });
+      if ("errors" in result) {
+        notification.error({ title: t("common.text.operation_failed"), description: result.errors[0] });
+        return;
+      }
+
+      graph = result.graph;
+    } catch (err) {
+      notification.error({ title: t("common.text.operation_failed"), description: unwrapErrMsg(err) });
+      return;
+    }
+
+    setTemplatePending(true);
+    try {
+      let workflow = {} as WorkflowModel;
+      workflow.name = t("workflow.new.templates.default_name");
+      workflow.description = t("workflow.new.templates.default_description");
+      workflow.graphDraft = graph;
+      workflow.hasDraft = true;
+      workflow = await saveWorkflow(workflow);
+      navigate(`/workflows/${workflow.id}`, { replace: true });
+    } catch (err) {
+      notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+
+      throw err;
+    } finally {
+      setTemplatePending(false);
+    }
   };
 
   return (
@@ -356,16 +378,16 @@ const WorkflowNew = () => {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             <Card className="size-full" styles={{ body: { padding: "1rem 0.5rem" } }} variant="borderless">
               <div className="flex flex-col gap-3">
-                <Button block icon={<IconSquarePlus2 size="1.25em" />} type="text" onClick={() => handleTemplateClick(TEMPLATE_KEY_BLANK)}>
-                  <div className="w-full text-left">{t("workflow.new.button.create")}</div>
+                <Button block color="default" icon={<IconSquarePlus2 size="1.25em" />} variant="link" onClick={() => handleTemplateClick(TEMPLATE_KEY_BLANK)}>
+                  <div className="w-full text-left">{t("workflow.new.actions.create.button")}</div>
                 </Button>
-                <Button block icon={<IconUpload size="1.25em" />} type="text" onClick={handleImportClick}>
-                  <div className="w-full text-left">{t("workflow.new.button.import")}</div>
-                </Button>
+                <Upload classNames={{ trigger: "w-full" }} accept=".json,.yaml,.yml" beforeUpload={handleImportFileChange} showUploadList={false}>
+                  <Button block color="default" icon={<IconUpload size="1.25em" />} variant="link">
+                    <div className="w-full text-left">{t("workflow.new.actions.import.button")}</div>
+                  </Button>
+                </Upload>
               </div>
             </Card>
-
-            <WorkflowGraphImportModal {...workflowImportModalProps} />
           </div>
         </div>
 

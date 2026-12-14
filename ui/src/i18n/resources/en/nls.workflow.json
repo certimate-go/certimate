@@ -59,6 +59,19 @@
         "disabled": "Inactive"
       }
     },
+    "content": {
+      "errmsg": {
+        "invalid": "Invalid graph content.",
+        "first_node_start": "The first node must be a start node.",
+        "last_node_end": "The last node must be an end node.",
+        "duplicate_start": "The start node must be unique.",
+        "invalid_id": "Invalid node ID: #{{nodeId}}.",
+        "invalid_config": "Invalid node config: #{{nodeId}}.",
+        "conflict_id": "Conflict node ID: #{{nodeId}}.",
+        "abnormal_condition_branch": "Abnormal parallel/conditional branch: #{{nodeId}}.",
+        "abnormal_try_catch_branch": "Abnormal execution result branch: #{{nodeId}}."
+      }
+    },
     "created_at": "Created at",
     "updated_at": "Updated at"
   },
@@ -66,9 +79,12 @@
   "new": {
     "heading": "Create Workflow",
     "subheading": "Using a workflow to monitor, apply, deploy and notify.",
-    "button": {
-      "create": "Create from blank",
-      "import": "Import from file"
+    "actions": {
+      "create.button": "Create from blank",
+      "import.button": "Import from file ...",
+      "import.text": {
+        "unsupported_format": "Unsupported file format."
+      }
     },
     "form": {
       "name": {
@@ -144,49 +160,15 @@
         "title": "$t(workflow.detail.design.actions.rollback.modal.title)",
         "content": "$t(workflow.detail.design.actions.rollback.modal.content)"
       },
-      "import.menu": "Import from file ...",
+      "import.menu": "Import from file",
       "import.modal": {
-        "title": "Import workflow",
+        "title": "Import workflow orchestration",
         "ok.button": "Import"
       },
-      "export.menu": "Export to file ...",
+      "export.menu": "Export to file",
       "export.modal": {
-        "title": "Export workflow"
-      }
-    },
-    "import": {
-      "form": {
-        "format": {
-          "label": "Format"
-        },
-        "content": {
-          "label": "Graph",
-          "errmsg": {
-            "invalid": "Invalid graph content",
-            "first_node_start": "The first node must be a start node",
-            "last_node_end": "The last node must be an end node",
-            "duplicate_start": "The start node must be unique",
-            "invalid_id": "Invalid node ID: #{{nodeId}}",
-            "invalid_config": "Invalid node config: #{{nodeId}}",
-            "conflict_id": "Conflict node ID: #{{nodeId}}",
-            "abnormal_condition_branch": "Abnormal parallel/conditional branch: #{{nodeId}}",
-            "abnormal_try_catch_branch": "Abnormal execution result branch: #{{nodeId}}"
-          }
-        }
-      }
-    },
-    "export": {
-      "button": "Export",
-      "modal": {
-        "title": "Export workflow"
-      },
-      "form": {
-        "format": {
-          "label": "Format"
-        },
-        "content": {
-          "label": "Graph"
-        }
+        "title": "Export workflow orchestration",
+        "tips": "Please note that the exported data may not be compatible across different Certimate versions."
       }
     },
     "design": {

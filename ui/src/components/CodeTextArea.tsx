@@ -1,46 +1,126 @@
-﻿import { useContext, useRef } from "react";
+import { useContext, useMemo, useRef } from "react";
 import { json } from "@codemirror/lang-json";
 import { yaml } from "@codemirror/lang-yaml";
 import { StreamLanguage } from "@codemirror/language";
 import { powerShell } from "@codemirror/legacy-modes/mode/powershell";
 import { shell } from "@codemirror/legacy-modes/mode/shell";
 import { basicSetup } from "@uiw/codemirror-extensions-basic-setup";
-import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
+import { vscodeDarkInit, vscodeLightInit } from "@uiw/codemirror-theme-vscode";
 import CodeMirror, { EditorView, type ReactCodeMirrorProps, type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { useFocusWithin, useHover } from "ahooks";
 import { theme } from "antd";
-import DisabledContext from "antd/es/config-provider/DisabledContext";
+import AntdDisabledContext from "antd/es/config-provider/DisabledContext";
+import { type TextAreaProps } from "antd/es/input/TextArea";
 
 import { useBrowserTheme } from "@/hooks";
 import { mergeCls } from "@/utils/css";
 
-export interface CodeTextAreaProps extends Omit<ReactCodeMirrorProps, "extensions" | "lang" | "theme"> {
-  disabled?: boolean;
+type ReservedAntdTextAreaProps = Pick<TextAreaProps, "autoFocus" | "defaultValue" | "disabled" | "placeholder" | "readOnly" | "status">;
+type ReservedReactCodeMirrorProps = Pick<ReactCodeMirrorProps, "value" | "onChange">;
+type ReservedHTMLDivProps = Omit<React.HTMLAttributes<HTMLDivElement>, "placeholder" | "onChange">;
+
+export interface CodeTextAreaProps extends ReservedAntdTextAreaProps, ReservedReactCodeMirrorProps, ReservedHTMLDivProps {
+  className?: string;
+  style?: React.CSSProperties;
   language?: string | string[];
+  lineHighlight?: boolean;
   lineNumbers?: boolean;
-  lineWrapping?: boolean;
-  readOnly?: boolean;
+  lineWrap?: boolean;
+  status?: TextAreaProps["status"]; // TODO: support status
+  variant?: Extract<TextAreaProps["variant"], "outlined" | "borderless" | "filled">;
 }
 
 /**
  * 代码文本输入框组件。支持多种编程语言的语法高亮。
- * 基于 `@uiw/react-codemirror` 实现。
  * @param {CodeTextAreaProps} props
  * @returns
  */
-const CodeTextArea = ({ className, style, disabled, language, lineNumbers = true, lineWrapping = true, readOnly, ...props }: CodeTextAreaProps) => {
+const CodeTextArea = ({
+  className,
+  style,
+  disabled,
+  language,
+  lineHighlight = true,
+  lineNumbers = true,
+  lineWrap = true,
+  readOnly,
+  variant = "outlined",
+  onChange,
+  ...props
+}: CodeTextAreaProps) => {
   const { token: themeToken } = theme.useToken();
 
   const { theme: browserTheme } = useBrowserTheme();
 
-  const injectedDisabled = useContext(DisabledContext);
+  const injectedDisabled = useContext(AntdDisabledContext);
   const mergedDisabled = disabled ?? injectedDisabled;
 
   const cmRef = useRef<ReactCodeMirrorRef>(null);
-  const isFocusing = useFocusWithin(cmRef.current?.editor);
-  const isHovering = useHover(cmRef.current?.editor);
+  const isFocusing = useFocusWithin(() => cmRef.current?.editor);
+  const isHovering = useHover(() => cmRef.current?.editor);
 
-  const cmTheme = browserTheme === "dark" ? vscodeDark : vscodeLight;
+  const computedVariantColor = useMemo<{ background?: string; foreground?: string }>(() => {
+    let bg = mergedDisabled ? themeToken.colorBgContainerDisabled : themeToken.colorBgContainer;
+
+    if (variant === "borderless") {
+      bg = "transparent";
+    } else if (variant === "filled") {
+      bg = themeToken.colorBgContainerDisabled;
+      if (mergedDisabled) bg = themeToken.colorBgContainerDisabled;
+      else if (isFocusing) bg = themeToken.colorBgContainer;
+      else if (isHovering) bg = themeToken.colorBgTextHover;
+    }
+
+    return {
+      background: bg,
+      foreground: mergedDisabled ? themeToken.colorTextDisabled : themeToken.colorText,
+    };
+  }, [themeToken, variant, mergedDisabled, isFocusing, isHovering]);
+
+  const computedVariantStyle = useMemo<React.CSSProperties>(() => {
+    const temp: React.CSSProperties = {
+      backgroundColor: computedVariantColor.background,
+      color: computedVariantColor.foreground,
+    };
+
+    if (variant === "borderless" || variant === "filled") {
+      if (mergedDisabled) {
+        return temp;
+      }
+
+      return {
+        ...temp,
+        borderColor: isFocusing ? themeToken.colorPrimaryActive : void 0,
+        borderStyle: isFocusing ? themeToken.lineType : "none",
+        borderWidth: isFocusing ? `${themeToken.lineWidth}px` : "0",
+      };
+    }
+
+    return {
+      ...temp,
+      borderColor: mergedDisabled
+        ? themeToken.colorBorder
+        : isFocusing
+          ? themeToken.colorPrimaryActive
+          : isHovering
+            ? themeToken.colorPrimaryActive
+            : themeToken.colorBorder,
+      borderStyle: themeToken.lineType,
+      borderWidth: `${themeToken.lineWidth}px`,
+    };
+  }, [themeToken, variant, mergedDisabled, isFocusing, isHovering, computedVariantColor.background, computedVariantColor.foreground]);
+
+  const cmTheme = (browserTheme === "dark" ? vscodeDarkInit : vscodeLightInit)({
+    settings: {
+      fontFamily: themeToken.fontFamily,
+      fontSize: themeToken.fontSize,
+      background: "transparent",
+      foreground: mergedDisabled ? themeToken.colorTextDisabled : themeToken.colorText,
+      gutterBackground: computedVariantColor.background,
+      gutterForeground: mergedDisabled ? themeToken.colorTextDisabled : themeToken.colorText,
+      lineHighlight: lineHighlight ? themeToken.colorBgTextHover : "transparent",
+    },
+  });
   const cmExtensions = (() => {
     const temp: NonNullable<ReactCodeMirrorProps["extensions"]> = [
       basicSetup({
@@ -51,7 +131,7 @@ const CodeTextArea = ({ className, style, disabled, language, lineNumbers = true
       }),
     ];
 
-    if (lineWrapping) {
+    if (lineWrap) {
       temp.push(EditorView.lineWrapping);
     }
 
@@ -65,6 +145,7 @@ const CodeTextArea = ({ className, style, disabled, language, lineNumbers = true
           temp.push(json());
           break;
         case "powershell":
+        case "pwsh":
           temp.push(StreamLanguage.define(powerShell));
           break;
         case "yaml":
@@ -77,51 +158,31 @@ const CodeTextArea = ({ className, style, disabled, language, lineNumbers = true
   })();
 
   return (
-    <div
-      className={mergeCls("ant-input", className)}
+    <CodeMirror
+      ref={cmRef}
+      className={mergeCls("transition-all overflow-hidden scrollbar-thin", { "cursor-not-allowed": mergedDisabled }, className)}
       style={{
-        ...style,
-        paddingBlock: themeToken.Input?.paddingBlock,
-        paddingInline: themeToken.Input?.paddingInline,
-        fontSize: themeToken.Input?.inputFontSize,
-        lineHeight: themeToken.lineHeight,
-        color: mergedDisabled ? themeToken.colorTextDisabled : themeToken.colorText,
-        backgroundColor: mergedDisabled
-          ? themeToken.colorBgContainerDisabled
-          : isFocusing
-            ? (themeToken.Input?.activeBg ?? themeToken.colorBgContainer)
-            : isHovering
-              ? (themeToken.Input?.hoverBg ?? themeToken.colorBgContainer)
-              : void 0,
-        borderWidth: `${themeToken.lineWidth}px`,
-        borderStyle: themeToken.lineType,
-        borderColor: isFocusing
-          ? (themeToken.Input?.activeBorderColor ?? themeToken.colorPrimaryActive)
-          : isHovering
-            ? (themeToken.Input?.hoverBorderColor ?? themeToken.colorPrimaryHover)
-            : themeToken.colorBorder,
         borderRadius: `${themeToken.borderRadius}px`,
-        boxShadow: isFocusing ? themeToken.Input?.activeShadow : void 0,
-        overflow: "hidden",
+        ...computedVariantStyle,
+        ...style,
       }}
-    >
-      <CodeMirror
-        ref={cmRef}
-        height="100%"
-        style={{ height: "100%" }}
-        {...props}
-        basicSetup={{
-          allowMultipleSelections: false,
-          dropCursor: false,
-          foldGutter: false,
-          lineNumbers: lineNumbers,
-          indentOnInput: false,
-        }}
-        extensions={cmExtensions}
-        readOnly={readOnly || mergedDisabled}
-        theme={cmTheme}
-      />
-    </div>
+      basicSetup={{
+        allowMultipleSelections: false,
+        dropCursor: false,
+        foldGutter: false,
+        highlightActiveLine: lineHighlight,
+        lineNumbers: lineNumbers,
+        indentOnInput: false,
+      }}
+      editable={!mergedDisabled}
+      extensions={cmExtensions}
+      maxHeight="100%"
+      maxWidth="100%"
+      readOnly={readOnly}
+      theme={cmTheme}
+      onChange={onChange}
+      {...(props as ReactCodeMirrorProps)}
+    />
   );
 };
 

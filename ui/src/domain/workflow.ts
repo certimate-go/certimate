@@ -1,6 +1,7 @@
 import { getI18n } from "react-i18next";
 import { Immer } from "immer";
 import { nanoid } from "nanoid";
+import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
 import { type WorkflowRunModel } from "./workflowRun";
 
@@ -213,7 +214,7 @@ export const newNodeId = (): string => {
     .replace(/[_-]+$/g, "");
 };
 
-export const newNode = (type: WorkflowNodeType, { i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }): WorkflowNode => {
+export const newNode = (type: WorkflowNodeType, { i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> } = {}): WorkflowNode => {
   const { t } = i18n;
 
   switch (type) {
@@ -468,4 +469,233 @@ export type ComparisonExpr = { type: ExprType.Comparison; operator: ExprComparis
 export type LogicalExpr = { type: ExprType.Logical; operator: ExprLogicalOperator; left: Expr; right: Expr };
 export type NotExpr = { type: ExprType.Not; expr: Expr };
 export type Expr = ConstantExpr | VariantExpr | ComparisonExpr | LogicalExpr | NotExpr;
+// #endregion
+
+// #region Serialization
+export const deserializeGraph = (content: string | undefined, format: "json" | "yaml"): WorkflowGraph | undefined => {
+  if (!content?.trim()) return;
+
+  let temp: Record<string, unknown>;
+  switch (format) {
+    case "json":
+      temp = JSON.parse(content);
+      break;
+
+    case "yaml":
+      temp = parseYaml(content);
+      break;
+  }
+
+  const deepParse = (item: Record<string, unknown>): WorkflowNode => {
+    item = item ?? {};
+
+    const node: WorkflowNode = {
+      id: item.id?.toString() ?? "",
+      type: (item.type?.toString() ?? "") as WorkflowNodeType,
+      data: {
+        name: item.name?.toString() ?? "",
+        disabled: item.disabled === true || item.disabled === "true",
+        config: item.config as Record<string, unknown>,
+      },
+      blocks: Array.isArray(item.blocks) ? item.blocks.map((block) => deepParse(block)) : [],
+    };
+
+    if (item.data != null) {
+      Object.entries(item.data).forEach(([k, v]) => {
+        if (k === "id" || k === "type" || k === "meta" || k === "blocks") return;
+        if (k === "name" || k === "disabled" || k === "config") return;
+        node.data[k] = v;
+      });
+    }
+
+    return node;
+  };
+  const nodes = Array.from((temp.nodes ?? []) as Array<Record<string, unknown>>).map((item) => deepParse(item));
+
+  return { nodes: nodes };
+};
+
+export const serializeGraph = (graph: WorkflowGraph | undefined, format: "json" | "yaml"): string | undefined => {
+  if (!graph) return;
+
+  const deepConvert = (node: WorkflowNode): Map<string, unknown> => {
+    // 利用 Map 来保证字段序列化的有序性
+    const map = new Map<string, unknown>([
+      ["id", node.id],
+      ["type", node.type],
+      ["name", node.data.name],
+    ]);
+
+    if (node.data.disabled != null) {
+      if (node.data.disabled) {
+        map.set("disabled", node.data.disabled);
+      }
+    }
+
+    if (node.data.config != null) {
+      map.set("config", node.data.config);
+    }
+
+    if (node.blocks != null) {
+      const hasChildren = node.blocks.length > 0;
+      if (hasChildren) {
+        const children = node.blocks.map((block) => deepConvert(block));
+        map.set("blocks", children);
+      }
+    }
+
+    Object.entries(node.data).forEach(([k, v]) => {
+      if (k === "name" || k === "disabled" || k === "config") return;
+      map.set(k, v);
+    });
+
+    return map;
+  };
+  const nodes = graph.nodes.map((node) => deepConvert(node));
+
+  let content: string = "";
+  switch (format) {
+    case "json":
+      content = JSON.stringify(
+        { ...graph, nodes },
+        (_, value) => {
+          if (value instanceof Map) {
+            return Object.fromEntries(value.entries());
+          } else {
+            return value;
+          }
+        },
+        2
+      );
+      break;
+
+    case "yaml":
+      content = stringifyYaml(
+        { ...graph, nodes },
+        {
+          indent: 2,
+          defaultKeyType: "PLAIN",
+          defaultStringType: "QUOTE_DOUBLE",
+        }
+      );
+      break;
+  }
+
+  return content;
+};
+
+export const validateGraph = (
+  content: string | undefined,
+  format: "json" | "yaml",
+  { i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> } = {}
+): { graph: WorkflowGraph } | { graph?: WorkflowGraph; errors: string[] } => {
+  const { t } = i18n;
+
+  const errors: string[] = [];
+
+  let graph: WorkflowGraph | undefined;
+  try {
+    graph = deserializeGraph(content, format);
+  } catch {
+    errors.push(t("workflow.props.content.errmsg.invalid"));
+    return { graph, errors };
+  }
+
+  if (!graph) {
+    errors.push(t("workflow.props.content.errmsg.invalid"));
+    return { graph, errors };
+  }
+
+  if (graph.nodes.at(0)?.type !== WORKFLOW_NODE_TYPES.START) {
+    errors.push(t("workflow.props.content.errmsg.first_node_start"));
+  }
+
+  if (graph.nodes.at(-1)?.type !== WORKFLOW_NODE_TYPES.END) {
+    errors.push(t("workflow.props.content.errmsg.last_node_end"));
+  }
+
+  let startNodeId: string | undefined;
+  let startNodeDuplicated: boolean = false;
+  const nodeIds = new Set<string>();
+  const deepValidate = (node: WorkflowNode) => {
+    // 验证字段：ID
+    if (!/^(?![_-])[a-zA-Z0-9_-]{1,32}$/.test(node.id)) {
+      errors.push(t("workflow.props.content.errmsg.invalid_id", { nodeId: node.id }));
+    }
+
+    // 验证字段：配置项
+    if (node.data.config != null) {
+      if (typeof node.data.config !== "object" || Array.isArray(node.data.config)) {
+        errors.push(t("workflow.props.content.errmsg.invalid_config", { nodeId: node.id }));
+      }
+    }
+
+    // 验证节点 ID 是否冲突
+    if (nodeIds.has(node.id)) {
+      errors.push(t("workflow.props.content.errmsg.conflict_id", { nodeId: node.id }));
+    } else {
+      nodeIds.add(node.id);
+    }
+
+    // 验证开始节点是否重复
+    if (node.type === WORKFLOW_NODE_TYPES.START) {
+      if (startNodeId) {
+        if (!startNodeDuplicated) {
+          startNodeDuplicated = true;
+          errors.push(t("workflow.props.content.errmsg.duplicate_start"));
+        }
+      } else {
+        startNodeId = node.id;
+      }
+    }
+
+    // 验证 Condition 分支结构
+    if (node.type === WORKFLOW_NODE_TYPES.CONDITION) {
+      const blocks = node.blocks ?? [];
+      const f1 = Array.isArray(blocks) && blocks.length > 0;
+      const f2 = Array.from(blocks).every((block) => block.type === WORKFLOW_NODE_TYPES.BRANCHBLOCK);
+      if (!f1 || !f2) {
+        errors.push(t("workflow.props.content.errmsg.abnormal_condition_branch", { nodeId: node.id }));
+      }
+    } else if (node.type === WORKFLOW_NODE_TYPES.BRANCHBLOCK) {
+      const blocks = node.blocks ?? [];
+      const f1 = Array.isArray(blocks);
+      const f2 = Array.from(blocks).every((block) => block.type !== WORKFLOW_NODE_TYPES.BRANCHBLOCK);
+      if (!f1 || !f2) {
+        errors.push(t("workflow.props.content.errmsg.abnormal_condition_branch", { nodeId: node.id }));
+      }
+    }
+
+    // 验证 TryCatch 分支结构
+    if (node.type === WORKFLOW_NODE_TYPES.TRYCATCH) {
+      const blocks = node.blocks ?? [];
+      const f1 = Array.isArray(blocks) && blocks.length >= 2;
+      const f2 = Array.from(blocks).at(0)?.type === WORKFLOW_NODE_TYPES.TRYBLOCK;
+      const f3 = Array.from(blocks).some((block) => block.type === WORKFLOW_NODE_TYPES.CATCHBLOCK);
+      if (!f1 || !f2 || !f3) {
+        errors.push(t("workflow.props.content.errmsg.abnormal_try_catch_branch", { nodeId: node.id }));
+      }
+    } else if (node.type === WORKFLOW_NODE_TYPES.TRYBLOCK || node.type === WORKFLOW_NODE_TYPES.CATCHBLOCK) {
+      const blocks = node.blocks ?? [];
+      const f1 = Array.isArray(blocks);
+      const f2 = Array.from(blocks).every((block) => block.type !== WORKFLOW_NODE_TYPES.TRYBLOCK);
+      const f3 = Array.from(blocks).every((block) => block.type !== WORKFLOW_NODE_TYPES.CATCHBLOCK);
+      if (!f1 || !f2 || !f3) {
+        errors.push(t("workflow.props.content.errmsg.abnormal_try_catch_branch", { nodeId: node.id }));
+      }
+    }
+
+    // 验证子节点
+    if (Array.isArray(node.blocks)) {
+      node.blocks.forEach((block) => deepValidate(block));
+    }
+  };
+  graph.nodes.forEach((node) => deepValidate(node));
+
+  if (errors.length > 0) {
+    return { graph, errors };
+  }
+
+  return { graph };
+};
 // #endregion
