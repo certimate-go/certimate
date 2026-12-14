@@ -1,10 +1,9 @@
-import { startTransition, useState } from "react";
-import { useControllableValue, useGetState } from "ahooks";
+import { useControllableValue } from "ahooks";
 import { Drawer } from "antd";
 
 import Show from "@/components/Show";
 import { type WorkflowRunModel } from "@/domain/workflowRun";
-import { useTriggerElement } from "@/hooks";
+import { useAntdDrawerWithData, useTriggerElement } from "@/hooks";
 
 import WorkflowRunDetail from "./WorkflowRunDetail";
 
@@ -48,61 +47,16 @@ const WorkflowRunDetailDrawer = ({ afterClose, data, loading, trigger, ...props 
   );
 };
 
-const useDrawer = () => {
-  type DataType = WorkflowRunDetailDrawerProps["data"];
-  const [data, setData, getData] = useGetState<DataType>();
-  const [loading, setLoading] = useState<boolean>();
-  const [open, setOpen] = useState(false);
-
-  const onOpenChange = (open: boolean) => {
-    setOpen(open);
-  };
-
-  return {
-    drawerProps: {
-      afterClose: () => {
-        startTransition(() => {
-          if (!open) {
-            setData(void 0);
-            setLoading(void 0);
-          }
-        });
-      },
-      data,
-      loading,
-      open,
-      onOpenChange,
+WorkflowRunDetailDrawer.useDrawer = () => {
+  type WorkflowRunDetailDrawerDataType = WorkflowRunDetailDrawerProps["data"];
+  return useAntdDrawerWithData<WorkflowRunDetailDrawerDataType, WorkflowRunDetailDrawerProps>({
+    shouldSafeUpdate: (newData, oldData) => {
+      if (newData!.id !== oldData?.id) {
+        console.warn(`[certimate] dirty data update (expected: ${oldData?.id}, actual: ${newData!.id})`);
+        return false;
+      }
     },
-
-    open: ({ data, loading }: { data: NonNullable<DataType>; loading?: boolean }) => {
-      setData(data);
-      setLoading(loading);
-      setOpen(true);
-
-      return {
-        safeUpdate: ({ data, loading }: { data?: NonNullable<DataType>; loading?: boolean }) => {
-          if (data != null) {
-            if (data.id !== getData()?.id) {
-              console.warn(`[certimate] dirty data update (expected: ${getData()?.id}, actual: ${data.id})`);
-              return;
-            }
-            setData(data);
-          }
-
-          if (loading != null) {
-            setLoading(loading);
-          }
-        },
-      };
-    },
-    close: () => {
-      setOpen(false);
-    },
-  };
+  });
 };
 
-const _default = Object.assign(WorkflowRunDetailDrawer, {
-  useDrawer,
-});
-
-export default _default;
+export default WorkflowRunDetailDrawer;

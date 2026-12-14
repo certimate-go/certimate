@@ -22,7 +22,7 @@ import { unwrapErrMsg } from "@/utils/error";
 
 import WorkflowDesigner from "./designer/Designer";
 import WorkflowToolbar from "./designer/Toolbar";
-import WorkflowGraphExportModal from "./WorkflowGraphExportModal";
+import WorkflowGraphExportDrawer from "./WorkflowGraphExportDrawer";
 import WorkflowStatus from "./WorkflowStatus";
 export interface WorkflowRunDetailProps {
   className?: string;
@@ -36,7 +36,7 @@ const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProp
   const [innerData, setInnerData] = useState(props.data);
   const mergedData = { ...props.data, ...innerData };
 
-  const unsubscriberRef = useRef<() => void>(undefined);
+  const unsubscriberRef = useRef<() => void>(void 0);
 
   useEffect(() => {
     if (props.data.status === WORKFLOW_RUN_STATUSES.PENDING || props.data.status === WORKFLOW_RUN_STATUSES.PROCESSING) {
@@ -118,10 +118,10 @@ const WorkflowRunProcess = ({ runData }: { runData: WorkflowRunModel }) => {
 
   const { token: themeToken } = theme.useToken();
 
-  const { modalProps: graphExportModalProps, ...graphExportModal } = WorkflowGraphExportModal.useModal();
+  const { drawerProps: graphExportDrawerProps, ...graphExportDrawer } = WorkflowGraphExportDrawer.useDrawer();
 
   const handleExportClick = () => {
-    graphExportModal.open({ data: runData.graph! });
+    graphExportDrawer.open({ data: runData.graph! });
   };
 
   return (
@@ -174,7 +174,7 @@ const WorkflowRunProcess = ({ runData }: { runData: WorkflowRunModel }) => {
         </WorkflowDesigner>
       </Card>
 
-      <WorkflowGraphExportModal {...graphExportModalProps} />
+      <WorkflowGraphExportDrawer {...graphExportDrawerProps} />
     </>
   );
 };

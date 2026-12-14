@@ -1,16 +1,17 @@
-﻿import { useTranslation } from "react-i18next";
+﻿import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
+  IconCancel,
   IconCircleCheck,
   IconCircleCheckFilled,
   IconCircleDashed,
-  IconCircleOff,
   IconCircleX,
   IconCircleXFilled,
   IconClock,
   IconClockFilled,
   IconLoader3,
 } from "@tabler/icons-react";
-import { theme } from "antd";
+import { Tag, type TagProps, theme } from "antd";
 
 import { WORKFLOW_RUN_STATUSES, type WorkflorRunStatusType } from "@/domain/workflowRun";
 import { mergeCls } from "@/utils/css";
@@ -54,16 +55,69 @@ const useColor = (value: WorkflorRunStatusType | string, defaultColor?: string |
   return defaultColor;
 };
 
+export interface WorkflowStatusProps {
+  className?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+  color?: string | false;
+  showIcon?: boolean | WorkflowStatusShowIconConfig;
+  value: WorkflorRunStatusType | string;
+}
+
+export type WorkflowStatusShowIconConfig = {
+  animated?: boolean;
+  size?: WorkflowStatusIconProps["size"];
+  type?: WorkflowStatusIconProps["type"];
+};
+
+const WorkflowStatus = ({ className, style, children, showIcon = true, value, ...props }: WorkflowStatusProps) => {
+  const { t } = useTranslation();
+
+  const color = useColor(value, props.color);
+
+  const iconConfigObj = useMemo(() => (typeof showIcon === "boolean" ? {} : showIcon || {}), [showIcon]);
+  const iconProps = {
+    animated: iconConfigObj.animated,
+    color: color,
+    size: iconConfigObj.size,
+    type: iconConfigObj.type,
+    value: value,
+  };
+
+  switch (value) {
+    case WORKFLOW_RUN_STATUSES.PENDING:
+    case WORKFLOW_RUN_STATUSES.PROCESSING:
+    case WORKFLOW_RUN_STATUSES.SUCCEEDED:
+    case WORKFLOW_RUN_STATUSES.FAILED:
+    case WORKFLOW_RUN_STATUSES.CANCELED:
+      return (
+        <div className={className} style={style}>
+          <div className="flex items-center gap-2">
+            {showIcon && <WorkflowStatusIcon {...iconProps} />}
+            {children ?? <span style={{ color: color }}>{t(`workflow_run.props.status.${value.toLowerCase()}`)}</span>}
+          </div>
+        </div>
+      );
+    default:
+      return (
+        <div className={className} style={style}>
+          <div className="flex items-center gap-2">{children}</div>
+        </div>
+      );
+  }
+};
+
 export interface WorkflowStatusIconProps {
   className?: string;
   style?: React.CSSProperties;
+  animated?: boolean;
   color?: string | false;
   size?: number | string;
   type?: "filled" | "outlined";
   value: WorkflorRunStatusType | string;
 }
 
-const WorkflowStatusIcon = ({ className, style, size = "1.25em", type = "outlined", value, ...props }: WorkflowStatusIconProps) => {
+const WorkflowStatusIcon = ({ className, style, animated = true, size = "1.25em", type = "outlined", value, ...props }: WorkflowStatusIconProps) => {
   const color = useColor(value, props.color);
 
   switch (value) {
@@ -75,7 +129,7 @@ const WorkflowStatusIcon = ({ className, style, size = "1.25em", type = "outline
       );
     case WORKFLOW_RUN_STATUSES.PROCESSING:
       return (
-        <span className={mergeCls("anticon", "animate-spin", className)} style={style} role="img">
+        <span className={mergeCls("anticon", { ["animate-spin"]: animated }, className)} style={style} role="img">
           <IconLoader3 color={color} size={size} />
         </span>
       );
@@ -94,7 +148,7 @@ const WorkflowStatusIcon = ({ className, style, size = "1.25em", type = "outline
     case WORKFLOW_RUN_STATUSES.CANCELED:
       return (
         <span className={mergeCls("anticon", className)} style={style} role="img">
-          <IconCircleOff color={color} size={size} />
+          <IconCancel color={color} size={size} />
         </span>
       );
     default:
@@ -106,22 +160,28 @@ const WorkflowStatusIcon = ({ className, style, size = "1.25em", type = "outline
   }
 };
 
-export interface WorkflowStatusProps {
+export interface WorkflowStatusTagProps {
   className?: string;
   style?: React.CSSProperties;
-  children?: React.ReactNode;
   color?: string | false;
-  showIcon?: boolean;
-  type?: WorkflowStatusIconProps["type"];
+  showIcon?: boolean | WorkflowStatusShowIconConfig;
   value: WorkflorRunStatusType | string;
+  variant?: TagProps["variant"];
 }
 
-const WorkflowStatus = ({ className, style, children, showIcon = true, type, value, ...props }: WorkflowStatusProps) => {
-  const { t } = useTranslation();
+const WorkflowStatusTag = ({ className, style, showIcon = true, value, variant, ...props }: WorkflowStatusTagProps) => {
+  const { i18n, t } = useTranslation();
 
   const color = useColor(value, props.color);
 
-  const renderIcon = () => (showIcon ? <WorkflowStatusIcon type={type} value={value} /> : null);
+  const iconConfigObj = useMemo(() => (typeof showIcon === "boolean" ? {} : showIcon || {}), [showIcon]);
+  const iconProps = {
+    animated: iconConfigObj.animated,
+    color: color,
+    size: iconConfigObj.size,
+    type: iconConfigObj.type,
+    value: value,
+  };
 
   switch (value) {
     case WORKFLOW_RUN_STATUSES.PENDING:
@@ -130,24 +190,22 @@ const WorkflowStatus = ({ className, style, children, showIcon = true, type, val
     case WORKFLOW_RUN_STATUSES.FAILED:
     case WORKFLOW_RUN_STATUSES.CANCELED:
       return (
-        <div className={className} style={style}>
-          <div className="flex items-center gap-2">
-            {renderIcon()}
-            {children != null ? children : <span style={{ color: color }}>{t(`workflow_run.props.status.${value.toLowerCase()}`)}</span>}
-          </div>
-        </div>
+        <Tag className={className} style={style} color={color} icon={showIcon ? <WorkflowStatusIcon {...iconProps} /> : void 0} variant={variant}>
+          {t(`workflow_run.props.status.${value.toLowerCase()}`)}
+        </Tag>
       );
     default:
       return (
-        <div className={className} style={style}>
-          <div className="flex items-center gap-2">{children != null ? children : <></>}</div>
-        </div>
+        <Tag className={className} style={style} variant={variant}>
+          {i18n.exists(`workflow_run.props.status.${value.toLowerCase()}`) ? t(`workflow_run.props.status.${value.toLowerCase()}`) : value}
+        </Tag>
       );
   }
 };
 
 const _default = Object.assign(WorkflowStatus, {
   Icon: WorkflowStatusIcon,
+  Tag: WorkflowStatusTag,
 });
 
 export default _default;

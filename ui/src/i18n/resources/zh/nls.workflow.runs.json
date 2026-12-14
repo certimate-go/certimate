@@ -3,12 +3,16 @@
 
   "text": {
     "nodata": "暂无工作流运行",
-    "nodata_description": "当前未找到任何运行历史。请先运行此工作流。",
-    "deletion_warning": "运行历史中包含工作流各节点的运行结果，删除后可能导致因找不到前次运行结果而触发重新申请或部署证书。如无必要请勿提前删除，建议保留至少 180 天。",
-    "cancellation_warning": "如遇进程意外中止、服务器超时等原因，你可以手动取消长时间挂起的运行，避免阻塞后续运行。"
+    "nodata_description": "当前未找到任何运行历史。请先运行此工作流。"
   },
 
   "actions": {
+    "search.filter.status.placeholder": "全部状态",
+    "search.filter.since.placeholder": "运行起始时间",
+    "search.filter.until.placeholder": "运行截止时间",
+    "search.sorter.status.label": "运行状态",
+    "search.sorter.started_at.label": "运行时间",
+    "search.sorter.created_at.label": "$t(common.text.created_at)",
     "view.menu": "查看详情",
     "cancel.menu": "取消运行",
     "cancel.modal": {
@@ -18,11 +22,11 @@
     "delete.menu": "删除运行",
     "delete.modal": {
       "title": "删除运行「{{name}}」",
-      "content": "<p>确定要删除该工作流运行历史吗？</p><p>这将仅会删除运行结果，不会影响已申请的证书。但可能导致下次运行工作流时，因找不到前次运行结果而触发重新申请或部署证书。</p><p>注意此操作不可撤销，请谨慎操作。</p>"
+      "content": "<p>确定要删除该工作流运行历史吗？</p><p>这仅会删除运行结果，不会影响已申请的证书。但可能导致下次运行工作流时，因找不到前次运行结果而触发重新申请或部署证书。</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     },
     "batch_delete.modal": {
       "title": "批量删除运行历史",
-      "content": "<p>确定要删除被选中的 {{count}} 个工作流运行历史吗？</p><p>这将仅会删除运行结果，不会影响已申请的证书。但可能导致下次运行工作流时因找不到前次运行结果而触发重新申请或部署证书。</p><p>注意此操作不可撤销，请谨慎操作。</p>"
+      "content": "<p>确定要删除被选中的 {{count}} 个工作流运行历史吗？</p><p>这仅会删除运行结果，不会影响已申请的证书。但可能导致下次运行工作流时因找不到前次运行结果而触发重新申请或部署证书。</p><p>注意此操作不可撤销，请谨慎操作。</p>"
     }
   },
 
@@ -42,8 +46,9 @@
       "manual": "手动"
     },
     "started_at": "开始时间",
-    "ended_at": "完成时间",
-    "artifacts": "输出产物"
+    "ended_at": "结束时间",
+    "artifacts": "输出产物",
+    "created_at": "创建时间"
   },
 
   "base": {

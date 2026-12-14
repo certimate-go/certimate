@@ -12,11 +12,17 @@ const _expandFields = ["expand.workflowRef.id", "expand.workflowRef.name", "expa
 
 export const list = async ({
   workflowId,
+  status,
+  timerange,
+  sort = "-created",
   page = 1,
   perPage = 10,
   expand = false,
 }: {
   workflowId?: string;
+  status?: string;
+  timerange?: [Date | string | null | undefined, Date | string | null | undefined];
+  sort?: string;
   page?: number;
   perPage?: number;
   expand?: boolean;
@@ -25,12 +31,21 @@ export const list = async ({
   if (workflowId) {
     filters.push(pb.filter("workflowRef={:workflowId}", { workflowId: workflowId }));
   }
+  if (status) {
+    filters.push(pb.filter("status={:status}", { status }));
+  }
+  if (timerange?.[0]) {
+    filters.push(pb.filter("startedAt>={:since}", { since: timerange[0] }));
+  }
+  if (timerange?.[1]) {
+    filters.push(pb.filter("startedAt<{:until}", { until: timerange[1] }));
+  }
 
   const list = await pbco.getList<WorkflowRunModel>(page, perPage, {
     expand: expand ? ["workflowRef"].join(",") : void 0,
     fields: [..._commonFields, ..._expandFields].join(","),
     filter: filters.join(" && "),
-    sort: "-created",
+    sort: sort,
     requestKey: null,
   });
   await enrichOutputs(list.items);

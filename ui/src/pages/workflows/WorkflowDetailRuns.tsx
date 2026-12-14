@@ -1,15 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconBox, IconBrowserShare, IconCertificate, IconDots, IconHistory, IconPlayerPause, IconTrash } from "@tabler/icons-react";
+import { useSearchParams } from "react-router-dom";
+import { IconBox, IconBrowserShare, IconCertificate, IconDots, IconEraser, IconHistory, IconPlayerPause, IconReload, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Table, type TableProps, theme } from "antd";
-import dayjs from "dayjs";
+import { App, Button, DatePicker, Divider, Dropdown, Pagination, Select, Space, Tag } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import { cancelRun as cancelWorkflowRun } from "@/api/workflows";
+import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import Show from "@/components/Show";
-import Tips from "@/components/Tips";
+import SortButton from "@/components/SortButton";
 import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDrawer";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS } from "@/domain/workflow";
@@ -17,189 +19,39 @@ import { WORKFLOW_RUN_STATUSES, type WorkflowRunModel } from "@/domain/workflowR
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
 import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkflowRun, subscribe as subscribeWorkflowRun } from "@/repository/workflowRun";
 import { unwrapErrMsg } from "@/utils/error";
+import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 
 import useWorkflowStore from "./useWorkflowStore";
 
 const WorkflowDetailRuns = () => {
-  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const { token: themeToken } = theme.useToken();
+  const { t } = useTranslation();
 
   const { modal, notification } = App.useApp();
 
   const { workflow } = useWorkflowStore(useZustandShallowSelector(["workflow"]));
 
+  const [filters, setFilters] = useState<Record<string, unknown>>(() => {
+    return {
+      status: searchParams.get("status"),
+      since: searchParams.get("since"),
+      until: searchParams.get("until"),
+    };
+  });
+  const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
+    const sorter = decodeSorter(searchParams.get("sortBy"));
+    return { field: sorter.value || "created", direction: sorter.direction || "desc" };
+  });
   const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
-  const [tableData, setTableData] = useState<WorkflowRunModel[]>([]);
-  const [tableTotal, setTableTotal] = useState<number>(0);
-  const [tableSelectedRowKeys, setTableSelectedRowKeys] = useState<string[]>([]);
-  const tableColumns: TableProps<WorkflowRunModel>["columns"] = [
-    {
-      key: "id",
-      title: "ID",
-      width: 160,
-      render: (_, record) => <span className="font-mono">{record.id}</span>,
-    },
-    {
-      key: "status",
-      title: t("workflow_run.props.status"),
-      render: (_, record) => {
-        return <WorkflowStatus type="filled" value={record.status} />;
-      },
-    },
-    {
-      key: "trigger",
-      title: t("workflow_run.props.trigger"),
-      ellipsis: true,
-      render: (_, record) => {
-        if (record.trigger === WORKFLOW_TRIGGERS.SCHEDULED) {
-          return t("workflow_run.props.trigger.scheduled");
-        } else if (record.trigger === WORKFLOW_TRIGGERS.MANUAL) {
-          return t("workflow_run.props.trigger.manual");
-        }
-
-        return <></>;
-      },
-    },
-    {
-      key: "startedAt",
-      title: t("workflow_run.props.started_at"),
-      ellipsis: true,
-      render: (_, record) => {
-        if (record.startedAt) {
-          return dayjs(record.startedAt).format("YYYY-MM-DD HH:mm:ss");
-        }
-
-        return <></>;
-      },
-    },
-    {
-      key: "endedAt",
-      title: t("workflow_run.props.ended_at"),
-      ellipsis: true,
-      render: (_, record) => {
-        if (record.endedAt) {
-          return dayjs(record.endedAt).format("YYYY-MM-DD HH:mm:ss");
-        }
-
-        return <></>;
-      },
-    },
-    {
-      key: "artifacts",
-      title: t("workflow_run.props.artifacts"),
-      width: 160,
-      render: (_, record) => {
-        if (record.outputs && record.outputs.length > 0) {
-          const keys = new Set<string>();
-          const icons: React.ReactNode[] = [];
-
-          for (const output of record.outputs) {
-            if (output.type === "ref" && output.value?.split("#")?.at(0) === "certificate") {
-              const KEY = "certificate";
-              if (keys.has(KEY)) continue;
-
-              keys.add(KEY);
-              icons.push(<IconCertificate key={KEY} size="1.25em" />);
-            } else {
-              const KEY = "other";
-              if (keys.has(KEY)) continue;
-
-              keys.add(KEY);
-              icons.push(<IconBox key={KEY} size="1.25em" />);
-            }
-          }
-
-          return <div className="flex items-center gap-2">{icons}</div>;
-        }
-
-        return <></>;
-      },
-    },
-    {
-      key: "$action",
-      align: "end",
-      fixed: "right",
-      width: 64,
-      render: (_, record) => {
-        const cancelDisabled = !([WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[]).includes(record.status);
-        const deleteDisabled = !cancelDisabled;
-
-        return (
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: "view",
-                  label: t("workflow_run.actions.view.menu"),
-                  icon: <IconBrowserShare size="1.25em" />,
-                  onClick: () => {
-                    handleRecordDetailClick(record);
-                  },
-                },
-                {
-                  key: "cancel",
-                  label: <span style={{ color: cancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>,
-                  icon: <IconPlayerPause color={cancelDisabled ? void 0 : "var(--color-warning)"} size="1.25em" />,
-                  disabled: cancelDisabled,
-                  onClick: () => {
-                    handleRecordCancelClick(record);
-                  },
-                },
-                {
-                  type: "divider",
-                },
-                {
-                  key: "delete",
-                  label: t("workflow_run.actions.delete.menu"),
-                  icon: <IconTrash size="1.25em" />,
-                  danger: true,
-                  disabled: deleteDisabled,
-                  onClick: () => {
-                    handleRecordDeleteClick(record);
-                  },
-                },
-              ],
-            }}
-            trigger={["click"]}
-          >
-            <Button icon={<IconDots size="1.25em" />} type="text" />
-          </Dropdown>
-        );
-      },
-      onCell: () => {
-        return {
-          onClick: (e) => {
-            e.stopPropagation();
-          },
-        };
-      },
-    },
-  ];
-  const tableRowSelection: TableProps<WorkflowRunModel>["rowSelection"] = {
-    fixed: true,
-    selectedRowKeys: tableSelectedRowKeys,
-    renderCell(checked, _, index, node) {
-      if (!checked) {
-        return (
-          <div className="group/selection">
-            <div className="group-hover/selection:hidden">{(page - 1) * pageSize + index + 1}</div>
-            <div className="hidden group-hover/selection:block">{node}</div>
-          </div>
-        );
-      }
-      return node;
-    },
-    onCell: () => {
-      return {
-        onClick: (e) => {
-          e.stopPropagation();
-        },
-      };
-    },
-    onChange: (keys) => {
-      setTableSelectedRowKeys(keys as string[]);
+  const [listData, setListData] = useState<WorkflowRunModel[]>([]);
+  const [listTotal, setListTotal] = useState<number>(0);
+  const [listSelectedRowKeys, setListSelectedRowKeys] = useState<string[]>([]);
+  const listRowSelection: DataListRowSelection = {
+    selectedRowKeys: listSelectedRowKeys,
+    onChange: (selectedRowKeys) => {
+      setListSelectedRowKeys(selectedRowKeys as string[]);
     },
   };
 
@@ -213,14 +65,41 @@ const WorkflowDetailRuns = () => {
         workflowId: workflow.id,
         page: page,
         perPage: pageSize,
+        status: filters["status"] as string,
+        timerange: [filters["since"] as string, filters["until"] as string],
+        sort: encodeSorter(sorters.field, sorters.direction),
       });
     },
     {
-      refreshDeps: [workflow.id, page, pageSize],
+      refreshDeps: [workflow.id, filters, sorters, page, pageSize],
+      onBefore: () => {
+        setSearchParams((prev) => {
+          const filterStatus = filters["status"] as string;
+          if (filterStatus) prev.set("status", filterStatus);
+          else prev.delete("status");
+
+          const filterSince = filters["since"] as string;
+          if (filterSince) prev.set("since", filterSince);
+          else prev.delete("since");
+
+          const filterUntil = filters["until"] as string;
+          if (filterUntil) prev.set("until", filterUntil);
+          else prev.delete("until");
+
+          const sorter = encodeSorter(sorters.field, sorters.direction);
+          if (sorter) prev.set("sortBy", sorter);
+          else prev.delete("sortBy");
+
+          prev.set("page", page.toString());
+          prev.set("perPage", pageSize.toString());
+
+          return prev;
+        });
+      },
       onSuccess: (res) => {
-        setTableData(res.items);
-        setTableTotal(res.totalItems);
-        setTableSelectedRowKeys([]);
+        setListData(res.items);
+        setListTotal(res.totalItems);
+        setListSelectedRowKeys([]);
       },
       onError: (err) => {
         if (err instanceof ClientResponseError && err.isAbort) {
@@ -237,10 +116,10 @@ const WorkflowDetailRuns = () => {
 
   useEffect(() => {
     const unsubscribers = new Map<string, () => void>();
-    const items = tableData.filter((e) => e.status === WORKFLOW_RUN_STATUSES.PENDING || e.status === WORKFLOW_RUN_STATUSES.PROCESSING);
+    const items = listData.filter((e) => e.status === WORKFLOW_RUN_STATUSES.PENDING || e.status === WORKFLOW_RUN_STATUSES.PROCESSING);
     for (const item of items) {
       subscribeWorkflowRun(item.id, (cb) => {
-        setTableData((prev) => {
+        setListData((prev) => {
           const index = prev.findIndex((e) => e.id === item.id);
           if (index !== -1) {
             prev[index] = cb.record;
@@ -263,11 +142,39 @@ const WorkflowDetailRuns = () => {
       }
       unsubscribers.clear();
     };
-  }, [tableData]);
+  }, [listData]);
+
+  const handleFilterStatusChange = (value?: string) => {
+    setFilters((prev) => ({ ...prev, status: value }));
+    setPage(1);
+  };
+
+  const handleFilterTimeRangeChange = (value: [Dayjs | null, Dayjs | null] | null) => {
+    setFilters((prev) => ({ ...prev, since: value?.[0]?.format("YYYY-MM-DD"), until: value?.[1]?.format("YYYY-MM-DD") }));
+    setPage(1);
+  };
+
+  const handleFilterReset = () => {
+    setFilters({});
+    setPage(1);
+  };
+
+  const handleSorterChange = (value: string, direction: SortDirectionType) => {
+    setSorters({ field: value, direction });
+    setPage(1);
+  };
 
   const handlePaginationChange = (page: number, pageSize: number) => {
+    if (loading) return;
+
     setPage(page);
     setPageSize(pageSize);
+  };
+
+  const handleReloadClick = () => {
+    if (loading) return;
+
+    refreshData();
   };
 
   const { drawerProps: detailDrawerProps, ...detailDrawer } = WorkflowRunDetailDrawer.useDrawer();
@@ -312,7 +219,7 @@ const WorkflowDetailRuns = () => {
         try {
           const resp = await removeWorkflowRun(workflowRun);
           if (resp) {
-            setTableData((prev) => prev.filter((item) => item.id !== workflowRun.id));
+            setListData((prev) => prev.filter((item) => item.id !== workflowRun.id));
             refreshData();
           }
         } catch (err) {
@@ -324,14 +231,14 @@ const WorkflowDetailRuns = () => {
   };
 
   const handleBatchDeleteClick = () => {
-    let records = tableData.filter((item) => tableSelectedRowKeys.includes(item.id));
-    if (records.length === 0) {
+    let selectedRuns = listData.filter((item) => listSelectedRowKeys.includes(item.id));
+    if (selectedRuns.length === 0) {
       return;
     }
 
     modal.confirm({
       title: <div className="text-error">{t("workflow_run.actions.batch_delete.modal.title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.batch_delete.modal.content", { count: selectedRuns.length }) }} />,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -341,12 +248,15 @@ const WorkflowDetailRuns = () => {
       okButtonProps: { danger: true },
       onOk: async () => {
         // 未结束的记录不允许删除
-        records = records.filter((record) => !([WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[]).includes(record.status));
+        selectedRuns = selectedRuns.filter(
+          (record) => !([WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[]).includes(record.status)
+        );
         try {
-          const resp = await removeWorkflowRun(records);
+          const resp = await removeWorkflowRun(selectedRuns);
           if (resp) {
-            setTableData((prev) => prev.filter((item) => !records.some((record) => record.id === item.id)));
-            setTableTotal((prev) => prev - records.length);
+            setListData((prev) => prev.filter((item) => !listSelectedRowKeys.includes(item.id)));
+            setListTotal((prev) => prev - selectedRuns.length);
+            setListSelectedRowKeys([]);
             refreshData();
           }
         } catch (err) {
@@ -359,67 +269,227 @@ const WorkflowDetailRuns = () => {
 
   return (
     <div className="container">
-      <div>
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_run.text.deletion_warning") }}></span>} />
-      </div>
-
-      <div className="mt-4">
-        <Tips message={<span dangerouslySetInnerHTML={{ __html: t("workflow_run.text.cancellation_warning") }}></span>} />
+      <div className="flex items-center gap-2 sm:gap-4">
+        <div className="w-[160px] md:w-[200px]">
+          <Select
+            className="w-full"
+            classNames={{
+              root: "h-[40px]",
+              content: "text-sm!",
+              placeholder: "text-sm!",
+            }}
+            allowClear
+            options={Object.values(WORKFLOW_RUN_STATUSES).map((e) => ({
+              value: e,
+              label: (
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <WorkflowStatus.Icon animated={false} value={e} />
+                  <div className="flex-1 truncate">{t(`workflow_run.props.status.${e.toLowerCase()}`)}</div>
+                </div>
+              ),
+            }))}
+            placeholder={t("workflow_run.actions.search.filter.status.placeholder")}
+            size="large"
+            value={filters["status"] as string}
+            onChange={handleFilterStatusChange}
+          />
+        </div>
+        <div className="flex-1 md:max-w-160">
+          <DatePicker.RangePicker
+            className="w-full"
+            classNames={{
+              root: "h-[40px]",
+              input: "text-sm! placeholder:text-sm!",
+            }}
+            allowClear
+            allowEmpty
+            placeholder={[t("workflow_run.actions.search.filter.since.placeholder"), t("workflow_run.actions.search.filter.until.placeholder")]}
+            size="large"
+            value={
+              filters["since"] || filters["until"]
+                ? [filters["since"] ? dayjs(filters["since"] as string) : null, filters["until"] ? dayjs(filters["until"] as string) : null]
+                : null
+            }
+            onChange={handleFilterTimeRangeChange}
+          />
+        </div>
       </div>
 
       <div className="relative mt-4">
-        <Table<WorkflowRunModel>
-          columns={tableColumns}
-          dataSource={tableData}
-          loading={loading}
-          locale={{
-            emptyText: (
-              <Empty
-                className="py-24"
-                title={loadError ? t("common.text.nodata_failed") : t("workflow_run.text.nodata")}
-                description={loadError ? unwrapErrMsg(loadError) : t("workflow_run.text.nodata_description")}
-                icon={<IconHistory size={24} />}
-              />
+        <DataList<WorkflowRunModel>
+          styles={{ header: { paddingTop: "0.75rem", paddingBottom: "0.75rem" } }}
+          items={listData}
+          empty={
+            <Empty
+              className="py-24"
+              title={loadError ? t("common.text.nodata_failed") : t("workflow_run.text.nodata")}
+              description={loadError ? unwrapErrMsg(loadError) : t("workflow_run.text.nodata_description")}
+              icon={<IconHistory size={24} />}
+              extra={
+                loadError ? (
+                  <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                    {t("common.button.reload")}
+                  </Button>
+                ) : (
+                  <>
+                    {Object.keys(filters).some((key) => !!filters[key]) && (
+                      <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
+                        {t("common.button.reset_filters")}
+                      </Button>
+                    )}
+                  </>
+                )
+              }
+            />
+          }
+          header={{
+            extra: (
+              <Show>
+                <Show.Case when={listSelectedRowKeys.length > 0}>
+                  <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="filled" onClick={handleBatchDeleteClick}>
+                    {t("common.button.delete")}
+                  </Button>
+                </Show.Case>
+                <Show.Default>
+                  <SortButton
+                    options={[
+                      { value: "status", label: t("workflow_run.actions.search.sorter.status.label") },
+                      { value: "startedAt", label: t("workflow_run.actions.search.sorter.started_at.label") },
+                      { value: "created", label: t("workflow_run.actions.search.sorter.created_at.label") },
+                    ]}
+                    type="text"
+                    value={sorters.field}
+                    direction={sorters.direction}
+                    onChange={handleSorterChange}
+                  />
+                </Show.Default>
+              </Show>
             ),
           }}
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: tableTotal,
-            showSizeChanger: true,
-            onChange: handlePaginationChange,
-            onShowSizeChange: handlePaginationChange,
-          }}
-          rowClassName="cursor-pointer"
-          rowKey={(record) => record.id}
-          rowSelection={tableRowSelection}
-          scroll={{ x: "max(100%, 960px)" }}
-          onRow={(record) => ({
-            onClick: () => {
-              handleRecordDetailClick(record);
-            },
-          })}
+          loading={loading}
+          renderItem={(item, index) => (
+            <WorkflowDetailRunListItem
+              item={item}
+              index={index}
+              onClick={() => handleRecordDetailClick(item)}
+              onActionViewClick={() => handleRecordDetailClick(item)}
+              onActionCancelClick={() => handleRecordCancelClick(item)}
+              onActionDeleteClick={() => handleRecordDeleteClick(item)}
+            />
+          )}
+          rowKey="id"
+          rowSelection={listRowSelection}
+          showHeader
         />
 
-        <Show when={tableSelectedRowKeys.length > 0}>
-          <div
-            className="absolute top-0 right-0 left-[32px] z-10 h-[54px]"
-            style={{
-              left: "32px", // Match the width of the table row selection checkbox
-              height: "54px", // Match the height of the table header
-              background: themeToken.Table?.headerBg ?? themeToken.colorBgElevated,
-            }}
-          >
-            <div className="flex size-full items-center justify-end gap-x-2 overflow-hidden px-4 py-2">
-              <Button danger ghost onClick={handleBatchDeleteClick}>
-                {t("common.button.delete")}
-              </Button>
-            </div>
-          </div>
-        </Show>
+        <Pagination
+          className="mt-4 justify-end"
+          current={page}
+          pageSize={pageSize}
+          showSizeChanger
+          total={listTotal}
+          onChange={handlePaginationChange}
+          onShowSizeChange={handlePaginationChange}
+        />
       </div>
 
       <WorkflowRunDetailDrawer {...detailDrawerProps} />
+    </div>
+  );
+};
+
+const WorkflowDetailRunListItem = ({
+  item,
+  onClick,
+  onActionViewClick,
+  onActionCancelClick,
+  onActionDeleteClick,
+}: {
+  item: WorkflowRunModel;
+  index: number;
+  onClick?: React.MouseEventHandler;
+  onActionViewClick: React.MouseEventHandler;
+  onActionCancelClick: React.MouseEventHandler;
+  onActionDeleteClick: React.MouseEventHandler;
+}) => {
+  const { t } = useTranslation();
+
+  const isCancelDisabled = useMemo(() => ([WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[]).includes(item.status), [item.status]);
+  const isDeleteDisabled = useMemo(() => !isCancelDisabled, [isCancelDisabled]);
+
+  const hasOutputs = useMemo(() => item.outputs && item.outputs.length > 0, [item.outputs]);
+  const hasOutputsAsCertificate = useMemo(
+    () => hasOutputs && item.outputs!.some((output) => output.type === "ref" && output.value?.split("#")?.at(0) === "certificate"),
+    [hasOutputs, item.outputs]
+  );
+
+  return (
+    <div className="flex gap-2 overflow-hidden sm:gap-4">
+      <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-x-4 sm:gap-y-1">
+          <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
+            <WorkflowStatus.Icon className="size-4" value={item.status} />
+            <div className="flex-1">
+              <span>{dayjs(item.startedAt).format("YYYY-MM-DD HH:mm:ss")}</span>
+              <Tag className="ml-2" color={item.trigger === WORKFLOW_TRIGGERS.MANUAL ? "warning" : "default"} variant="filled">
+                {t(`workflow_run.props.trigger.${item.trigger.toLowerCase()}`)}
+              </Tag>
+              <WorkflowStatus.Tag className="ml-2" showIcon={false} value={item.status} variant="solid" />
+              {hasOutputs && (
+                <Tag className="ml-2" color="default" variant="solid">
+                  {hasOutputsAsCertificate ? <IconCertificate size="1.25em" /> : <IconBox size="1.25em" />}
+                </Tag>
+              )}
+            </div>
+          </div>
+          <div className="flex w-full items-center gap-2">
+            <div className="size-4"></div>
+            <div className="overflow-hidden text-xs text-foreground-muted">
+              <Space align="center" separator={<Divider className="mt-1 hidden sm:block" orientation="vertical" />} size={0}>
+                <div className="truncate font-mono">{`#${item.id}`}</div>
+                <div className="hidden truncate sm:block">
+                  {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+                </div>
+              </Space>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <Dropdown
+          menu={{
+            items: [
+              {
+                key: "view",
+                label: t("workflow_run.actions.view.menu"),
+                icon: <IconBrowserShare size="1.25em" />,
+                onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
+              },
+              {
+                key: "cancel",
+                disabled: isCancelDisabled,
+                icon: <IconPlayerPause color={isCancelDisabled ? void 0 : "var(--color-warning)"} size="1.25em" />,
+                label: <span style={{ color: isCancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>,
+                onClick: (e) => onActionCancelClick(e.domEvent as React.MouseEvent),
+              },
+              {
+                type: "divider",
+              },
+              {
+                key: "delete",
+                danger: true,
+                disabled: isDeleteDisabled,
+                icon: <IconTrash size="1.25em" />,
+                label: t("workflow_run.actions.delete.menu"),
+                onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
+              },
+            ],
+          }}
+          trigger={["click"]}
+        >
+          <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
+        </Dropdown>
+      </div>
     </div>
   );
 };

@@ -3,12 +3,16 @@
 
   "text": {
     "nodata": "This workflow has no runs yet",
-    "nodata_description": "It looks like you don't have any runs. Get started by running this workflow.",
-    "deletion_warning": "The workflow run contains the execution results of each node. Deleting it may trigger re-application or re-deployment of certificates due to the inability to find the previous execution result. Please do not delete unless necessary. Recommend keeping it for at least 180 days. ",
-    "cancellation_warning": "If the process is unexpectedly terminated or the server times out, you can manually cancel long-hanging runs to prevent blocking subsequent executions."
+    "nodata_description": "It looks like you don't have any runs. Get started by running this workflow."
   },
 
   "actions": {
+    "search.filter.status.placeholder": "All statuses",
+    "search.filter.since.placeholder": "Run time range since ...",
+    "search.filter.until.placeholder": "Run time range until ...",
+    "search.sorter.status.label": "$t(workflow_run.props.status)",
+    "search.sorter.started_at.label": "Started at",
+    "search.sorter.created_at.label": "$t(common.text.created_at)",
     "view.menu": "View details",
     "cancel.menu": "Cancel running",
     "cancel.modal": {
@@ -43,7 +47,8 @@
     },
     "started_at": "Started at",
     "ended_at": "Ended at",
-    "artifacts": "Artifacts"
+    "artifacts": "Artifacts",
+    "created_at": "Created at"
   },
 
   "base": {
