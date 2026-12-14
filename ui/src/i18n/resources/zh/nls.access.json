@@ -413,6 +413,9 @@
       "placeholder": "请输入 ClouDNS API 用户密码",
       "tooltip": "这是什么？请参阅 <a href=\"https://www.cloudns.net/wiki/article/42/\" target=\"_blank\">https://www.cloudns.net/wiki/article/42/</a>"
     },
+    "cloudns_is_sub_auth": {
+      "label": "是否为 ClouDNS 子用户"
+    },
     "cmcccloud_access_key_id": {
       "label": "移动云 AccessKeyID",
       "placeholder": "请输入移动云 AccessKeyID",

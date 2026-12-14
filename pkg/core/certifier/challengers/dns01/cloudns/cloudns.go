@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/go-acme/lego/v5/providers/dns/cloudns"
+	"github.com/samber/lo"
 
 	"github.com/certimate-go/certimate/pkg/core"
 )
@@ -12,6 +13,7 @@ import (
 type ChallengerConfig struct {
 	AuthId                string `json:"authId"`
 	AuthPassword          string `json:"authPassword"`
+	IsSubAuth             bool   `json:"isSubAuth,omitempty"`
 	DnsPropagationTimeout int    `json:"dnsPropagationTimeout,omitempty"`
 	DnsTTL                int    `json:"dnsTTL,omitempty"`
 }
@@ -22,8 +24,9 @@ func NewChallenger(config *ChallengerConfig) (core.ACMEChallenger, error) {
 	}
 
 	providerConfig := cloudns.NewDefaultConfig()
-	providerConfig.AuthID = config.AuthId
+	providerConfig.AuthID = lo.If(!config.IsSubAuth, config.AuthId).Else("")
 	providerConfig.AuthPassword = config.AuthPassword
+	providerConfig.SubAuthID = lo.If(config.IsSubAuth, config.AuthId).Else("")
 	if config.DnsPropagationTimeout != 0 {
 		providerConfig.PropagationTimeout = time.Duration(config.DnsPropagationTimeout) * time.Second
 	}
