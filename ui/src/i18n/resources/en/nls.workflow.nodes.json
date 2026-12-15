@@ -396,7 +396,8 @@
       },
       "certificate_url": {
         "label": "Certificate file URL",
-        "placeholder": "Please enter the URL for downloading certificate file"
+        "placeholder": "Please enter the URL for downloading certificate file",
+        "skip_tls_verify": "Skip TLS verification for the certificate URL (unsafe)"
       },
       "private_key_pem": {
         "label": "Private key (PEM format)",
@@ -411,7 +412,8 @@
       },
       "private_key_url": {
         "label": "Private key file URL",
-        "placeholder": "Please enter the URL for downloading private key file"
+        "placeholder": "Please enter the URL for downloading private key file",
+        "skip_tls_verify": "Skip TLS verification for the private key URL (unsafe)"
       }
     }
   },
