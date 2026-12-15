@@ -131,6 +131,8 @@ export type WorkflowNodeConfigForBizUpload = {
   source: string;
   certificate: string;
   privateKey: string;
+  certificateUrlSkipTlsVerify?: boolean;
+  privateKeyUrlSkipTlsVerify?: boolean;
 };
 
 export const defaultNodeConfigForBizUpload = (): Partial<WorkflowNodeConfigForBizUpload> => {

@@ -395,7 +395,8 @@
       },
       "certificate_url": {
         "label": "证书文件 URL",
-        "placeholder": "请输入证书文件下载 URL"
+        "placeholder": "请输入证书文件下载 URL",
+        "skip_tls_verify": "下载证书时跳过 TLS 验证（不安全）"
       },
       "private_key_pem": {
         "label": "私钥文件（PEM 格式）",
@@ -410,7 +411,8 @@
       },
       "private_key_url": {
         "label": "私钥文件 URL",
-        "placeholder": "请输入私钥文件下载 URL"
+        "placeholder": "请输入私钥文件下载 URL",
+        "skip_tls_verify": "下载私钥时跳过 TLS 验证（不安全）"
       }
     }
   },

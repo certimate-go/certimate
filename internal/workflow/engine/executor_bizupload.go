@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/rsa"
@@ -8,6 +9,8 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -50,7 +53,7 @@ func (ne *bizUploadNodeExecutor) Execute(execCtx *NodeExecutionContext) (*NodeEx
 	execRes := newNodeExecutionResult(execCtx.Node)
 
 	nodeCfg := execCtx.Node.Data.Config.AsBizUpload()
-	ne.logger.Info("ready to upload certiticate ...", slog.Any("config", nodeCfg))
+	ne.logger.Info("ready to upload certificate ...", slog.String("source", nodeCfg.Source))
 
 	// 查询上次执行结果
 	lastOutput, lastCertificate, err := ne.getLastOutputArtifacts(execCtx)
@@ -110,21 +113,14 @@ func (ne *bizUploadNodeExecutor) Execute(execCtx *NodeExecutionContext) (*NodeEx
 
 	case BizUploadSourceURL:
 		{
-			client := resty.New()
-			client.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true})
-
-			certResp, err := client.NewRequest().Get(nodeCfg.Certificate)
-			if err != nil || certResp.IsError() {
+			certPEM, err = downloadUploadFile(execCtx.Context(), nodeCfg.Certificate, nodeCfg.CertificateURLSkipTLSVerify)
+			if err != nil {
 				return execRes, fmt.Errorf("failed to download certificate from URL: %w", err)
-			} else {
-				certPEM = string(certResp.Body())
 			}
 
-			privkeyResp, err := client.NewRequest().Get(nodeCfg.PrivateKey)
-			if err != nil || privkeyResp.IsError() {
+			privkeyPEM, err = downloadUploadFile(execCtx.Context(), nodeCfg.PrivateKey, nodeCfg.PrivateKeyURLSkipTLSVerify)
+			if err != nil {
 				return execRes, fmt.Errorf("failed to download private key from URL: %w", err)
-			} else {
-				privkeyPEM = string(privkeyResp.Body())
 			}
 		}
 
@@ -194,6 +190,38 @@ func (ne *bizUploadNodeExecutor) Execute(execCtx *NodeExecutionContext) (*NodeEx
 
 	ne.logger.Info("uploading completed")
 	return execRes, nil
+}
+
+func downloadUploadFile(ctx context.Context, fileURL string, skipTLSVerify bool) (string, error) {
+	client := resty.New()
+	defer client.GetClient().CloseIdleConnections()
+	client.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: skipTLSVerify})
+	client.SetRedirectPolicy(resty.RedirectPolicyFunc(func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return fmt.Errorf("stopped after 10 redirects")
+		}
+		if via[len(via)-1].URL.Scheme == "https" && req.URL.Scheme != "https" {
+			return fmt.Errorf("refusing HTTPS downgrade")
+		}
+		origin := via[0].URL
+		if skipTLSVerify && (req.URL.Scheme != origin.Scheme || !strings.EqualFold(req.URL.Host, origin.Host)) {
+			return fmt.Errorf("cannot skip TLS verification for a different origin")
+		}
+		req.Header.Del("Referer")
+		return nil
+	}))
+
+	resp, err := client.NewRequest().SetContext(ctx).Get(fileURL)
+	if err != nil {
+		if urlErr, ok := err.(*url.Error); ok {
+			return "", urlErr.Err
+		}
+		return "", err
+	}
+	if !resp.IsSuccess() {
+		return "", fmt.Errorf("HTTP %s", resp.Status())
+	}
+	return string(resp.Body()), nil
 }
 
 func (ne *bizUploadNodeExecutor) getLastOutputArtifacts(execCtx *NodeExecutionContext) (*domain.WorkflowOutput, *domain.Certificate, error) {
