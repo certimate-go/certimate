@@ -23,9 +23,9 @@ const SettingsPersistence = () => {
   );
   useMount(() => loadSettings());
 
-  const updateContextSettings = async (settings: PersistenceSettingsContent) => {
+  const updateContextSettings = async (newSettings: PersistenceSettingsContent) => {
     try {
-      await saveSettings(settings);
+      await saveSettings(newSettings);
 
       message.success(t("common.text.operation_succeeded"));
     } catch (err) {

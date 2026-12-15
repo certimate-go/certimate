@@ -22,18 +22,25 @@ import { unwrapErrMsg } from "@/utils/error";
 const ACMEAuthorities = () => {
   const { t } = useTranslation();
 
-  const { message, notification } = App.useApp();
+  const { message, modal, notification } = App.useApp();
 
   const { settings, loading, loadedAtOnce, loadSettings, saveSettings } = useSSLProviderSettingsStore(
     useZustandShallowSelector(["settings", "loading", "loadedAtOnce", "loadSettings", "saveSettings"])
   );
   useMount(() => loadSettings());
 
-  const updateContextSettings = async (settings: SSLProviderSettingsContent) => {
+  const updateContextSettings = async ({ provider: newProvider, configs: newConfigs }: SSLProviderSettingsContent) => {
+    const isProviderChanged = settings?.provider !== newProvider;
     try {
-      await saveSettings(settings);
+      await saveSettings({ ...settings, provider: newProvider, configs: newConfigs });
 
       message.success(t("common.text.operation_succeeded"));
+
+      if (isProviderChanged) {
+        modal.info({
+          content: <div dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.saved.confirm") }} />,
+        });
+      }
     } catch (err) {
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
     }

@@ -1,6 +1,5 @@
 import {
-  type ACMEAccountImportPayload,
-  type ACMEAccountView,
+  type ACMEAccountModel,
   type DNSPersistPreparePayload,
   type DNSPersistRecord,
   dnsPersistCheckSchema,
@@ -9,8 +8,8 @@ import {
 
 import { get as httpGet, post as httpPost } from "./_api";
 
-export const create = (payload: ACMEAccountImportPayload) => {
-  type RespData = ACMEAccountView;
+export const create = (payload: { ca: string; acmeDirUrl?: string; email?: string; privateKey: string }) => {
+  type RespData = ACMEAccountModel;
 
   return httpPost<RespData>({
     url: "/api/acme-accounts",
@@ -29,7 +28,7 @@ export const exportKey = (accountId: string) => {
 };
 
 export const rotateKey = (accountId: string) => {
-  type RespData = ACMEAccountView & {
+  type RespData = ACMEAccountModel & {
     privateKey: string;
   };
 

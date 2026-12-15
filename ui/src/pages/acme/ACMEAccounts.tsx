@@ -15,7 +15,7 @@ import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import SortButton from "@/components/SortButton";
-import { type ACMEAccountModel, type ACMEAccountView } from "@/domain/acmeaccount";
+import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { caProvidersMap } from "@/domain/provider";
 import { usePaginationParams } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
@@ -284,7 +284,7 @@ const ACMEAccounts = () => {
         </div>
 
         <div className="relative mt-4">
-          <DataList<ACMEAccountView>
+          <DataList<ACMEAccountModel>
             styles={{ header: { paddingTop: "0.75rem", paddingBottom: "0.75rem" } }}
             items={listData}
             empty={

@@ -24,7 +24,8 @@
         "submit": {
           "button": "Save and set as default"
         }
-      }
+      },
+      "saved.confirm": "<p>Feature support (algorithm, validity, domain count, wildcard, ACME Profiles, etc.) differs per CA. Please check whether the configuration of the workflows needs to be adjusted.</p>"
     }
   },
 

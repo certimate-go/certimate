@@ -42,7 +42,7 @@ const SettingsAbout = () => {
           <h2 className="text-center text-2xl font-semibold">Certimate</h2>
           <div className="mt-6 mb-4">
             <div className="flex items-center justify-center gap-2">
-              <p className="text-sm font-normal whitespace-normal text-foreground-muted">Version: {APP_VERSION}</p>
+              <p className="mb-0 text-sm font-normal whitespace-normal text-foreground-muted">Version: {APP_VERSION}</p>
               <Badge className="cursor-pointer" count={hasUpdate ? t("settings.about.version.new") : void 0} onClick={handleDownloadClick} />
             </div>
           </div>

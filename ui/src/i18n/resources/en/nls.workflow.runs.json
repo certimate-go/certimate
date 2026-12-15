@@ -41,9 +41,9 @@
       "canceled": "Canceled"
     },
     "trigger": {
-      "": "Trigger",
-      "scheduled": "Scheduled",
-      "manual": "Manual"
+      "": "$t(workflow.props.trigger)",
+      "scheduled": "$t(workflow.props.trigger.scheduled)",
+      "manual": "$t(workflow.props.trigger.manual)"
     },
     "started_at": "Started at",
     "ended_at": "Ended at",
@@ -52,8 +52,8 @@
   },
 
   "base": {
-    "description": "Triggered {{trigger}} at {{startedAt}}",
-    "description_with_time_cost": "Triggered {{trigger}} at {{startedAt}}. Time cost: {{timeCost}}.",
+    "description": "Triggered {{trigger}} at {{datetime}}",
+    "description_with_time_cost": "Triggered {{trigger}} at {{datetime}}. Time cost: {{timeCost}}.",
     "trigger": {
       "scheduled": "scheduledly",
       "manual": "manually"
