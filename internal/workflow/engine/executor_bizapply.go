@@ -375,6 +375,7 @@ func (ne *bizApplyNodeExecutor) execObtainCertificate(execCtx *NodeExecutionCont
 		NoCommonName:           nodeCfg.DisableCommonName,
 		ChallengeType:          nodeCfg.ChallengeType,
 		Provider:               domain.ACMEChallengeProviderType(nodeCfg.Provider),
+		ProviderAccessId:       nodeCfg.ProviderAccessId,
 		ProviderAccessConfig:   providerAccessConfig,
 		ProviderExtendedConfig: nodeCfg.ProviderConfig,
 		DisableFollowCNAME:     nodeCfg.DisableFollowCNAME,
