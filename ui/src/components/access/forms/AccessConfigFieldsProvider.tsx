@@ -11,6 +11,7 @@ import AccessConfigFieldsProviderACMEHttpReq from "./AccessConfigFieldsProviderA
 import AccessConfigFieldsProviderActalisSSL from "./AccessConfigFieldsProviderActalisSSL";
 import AccessConfigFieldsProviderAkamai from "./AccessConfigFieldsProviderAkamai";
 import AccessConfigFieldsProviderAliyun from "./AccessConfigFieldsProviderAliyun";
+import AccessConfigFieldsProviderAnyns from "./AccessConfigFieldsProviderAnyns";
 import AccessConfigFieldsProviderAPISIX from "./AccessConfigFieldsProviderAPISIX";
 import AccessConfigFieldsProviderArvanCloud from "./AccessConfigFieldsProviderArvanCloud";
 import AccessConfigFieldsProviderAsiaISPCDN from "./AccessConfigFieldsProviderAsiaISPCDN";
@@ -143,6 +144,7 @@ const providerComponentMap: Partial<Record<AccessProviderType, React.ComponentTy
   [ACCESS_PROVIDERS.ACTALISSSL]: AccessConfigFieldsProviderActalisSSL,
   [ACCESS_PROVIDERS.AKAMAI]: AccessConfigFieldsProviderAkamai,
   [ACCESS_PROVIDERS.ALIYUN]: AccessConfigFieldsProviderAliyun,
+  [ACCESS_PROVIDERS.ANYNS]: AccessConfigFieldsProviderAnyns,
   [ACCESS_PROVIDERS.APISIX]: AccessConfigFieldsProviderAPISIX,
   [ACCESS_PROVIDERS.ARVANCLOUD]: AccessConfigFieldsProviderArvanCloud,
   [ACCESS_PROVIDERS.ASIAISPCDN]: AccessConfigFieldsProviderAsiaISPCDN,

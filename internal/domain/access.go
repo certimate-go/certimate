@@ -71,6 +71,10 @@ type AccessConfigForAliyun struct {
 	ResourceGroupId string `json:"resourceGroupId,omitempty"`
 }
 
+type AccessConfigForAnyns struct {
+	ApiToken string `json:"apiToken"`
+}
+
 type AccessConfigForAPISIX struct {
 	ServerUrl                string `json:"serverUrl"`
 	ApiKey                   string `json:"apiKey"`

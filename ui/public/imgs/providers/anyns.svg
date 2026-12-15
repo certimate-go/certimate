@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="anyns 圆形幽灵图标">
+  <circle cx="50" cy="50" r="44" fill="#ffffff" stroke="#2e1065" stroke-width="8"/>
+  <g fill="none" stroke="#2e1065" stroke-width="8" stroke-linecap="round">
+    <circle cx="46.5" cy="50" r="14"/>
+    <path d="M 60.5 36 L 60.5 56 Q 60.5 64 67.5 64"/>
+  </g>
+</svg>

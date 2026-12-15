@@ -27,6 +27,7 @@ export const ACCESS_PROVIDERS = Object.freeze(
     ACTALISSSL: "actalisssl",
     AKAMAI: "akamai",
     ALIYUN: "aliyun",
+    ANYNS: "anyns",
     APISIX: "apisix",
     ARVANCLOUD: "arvancloud",
     ASIAISPCDN: "asiaispcdn",
@@ -239,6 +240,7 @@ export const accessProvidersMap: Map<AccessProvider["type"] | string, AccessProv
       [ACCESS_PROVIDERS.HUAWEIIBMC, "provider.huaweiibmc", "/imgs/providers/huawei.svg", [ACCESS_USAGES.HOSTING]],
 
       [ACCESS_PROVIDERS.AKAMAI, "provider.akamai", "/imgs/providers/akamai.svg", [ACCESS_USAGES.DNS]],
+      [ACCESS_PROVIDERS.ANYNS, "provider.anyns", "/imgs/providers/anyns.svg", [ACCESS_USAGES.DNS]],
       [ACCESS_PROVIDERS.ARVANCLOUD, "provider.arvancloud", "/imgs/providers/arvancloud.svg", [ACCESS_USAGES.DNS]],
       [ACCESS_PROVIDERS.BEGET, "provider.beget", "/imgs/providers/beget.svg", [ACCESS_USAGES.DNS]],
       [ACCESS_PROVIDERS.BOOKMYNAME, "provider.bookmyname", "/imgs/providers/bookmyname.png", [ACCESS_USAGES.DNS]],
@@ -398,6 +400,7 @@ export const ACME_DNS01_PROVIDERS = Object.freeze(
     ALIYUN: `${ACCESS_PROVIDERS.ALIYUN}`, // 兼容旧值，等同于 `ALIYUN_DNS`
     ALIYUN_DNS: `${ACCESS_PROVIDERS.ALIYUN}-dns`,
     ALIYUN_ESA: `${ACCESS_PROVIDERS.ALIYUN}-esa`,
+    ANYNS: `${ACCESS_PROVIDERS.ANYNS}`,
     ARVANCLOUD: `${ACCESS_PROVIDERS.ARVANCLOUD}`,
     AWS: `${ACCESS_PROVIDERS.AWS}`, // 兼容旧值，等同于 `AWS_ROUTE53`
     AWS_LIGHTSAIL: `${ACCESS_PROVIDERS.AWS}-lightsail`,
@@ -506,6 +509,7 @@ export const acmeDns01ProvidersMap: Map<ACMEDns01Provider["type"] | string, ACME
       [ACME_DNS01_PROVIDERS.GOOGLECLOUD_DNS, "provider.googlecloud_dns"],
       [ACME_DNS01_PROVIDERS.ORACLECLOUD_DNS, "provider.oraclecloud_dns"],
       [ACME_DNS01_PROVIDERS.AKAMAI_EDGEDNS, "provider.akamai_edgedns"],
+      [ACME_DNS01_PROVIDERS.ANYNS, "provider.anyns"],
       [ACME_DNS01_PROVIDERS.ARVANCLOUD, "provider.arvancloud"],
       [ACME_DNS01_PROVIDERS.BEGET, "provider.beget"],
       [ACME_DNS01_PROVIDERS.BOOKMYNAME, "provider.bookmyname"],

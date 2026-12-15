@@ -212,6 +212,12 @@
       "placeholder": "Please enter Aliyun resource group ID",
       "tooltip": "For more information, see <a href=\"https://www.alibabacloud.com/help/en/resource-management/product-overview\" target=\"_blank\">https://www.alibabacloud.com/help/en/resource-management/product-overview</a>"
     },
+    "anyns_api_token": {
+      "label": "AnyNS ACME token",
+      "placeholder": "Please enter AnyNS ACME token",
+      "tooltip": "For more information, see <a href=\"https://anyns.io/docs/api\" target=\"_blank\">https://anyns.io/docs/api</a>",
+      "guide": "Please use an <b>ACME token</b> (prefixed with <code>nhtdns_</code>). An ACME token can only add or remove <code>_acme-challenge</code> TXT records, and applies to all domains.<br>Learn more: <a href=\"https://anyns.io/docs/api\" target=\"_blank\">https://anyns.io/docs/api</a>"
+    },
     "apisix_server_url": {
       "label": "APISIX server URL",
       "placeholder": "Please enter APISIX server URL"
