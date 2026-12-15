@@ -34,6 +34,7 @@ type ObtainCertificateRequest struct {
 	// 提供商相关
 	ChallengeType          string
 	Provider               domain.ACMEChallengeProviderType
+	ProviderAccessId       string
 	ProviderAccessConfig   map[string]any
 	ProviderExtendedConfig map[string]any
 
@@ -119,6 +120,7 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 			}
 
 			provider, err := providerFactory(&certifiers.ProviderFactoryOptions{
+				ProviderAccessId:       request.ProviderAccessId,
 				ProviderAccessConfig:   request.ProviderAccessConfig,
 				ProviderExtendedConfig: request.ProviderExtendedConfig,
 			})

@@ -614,25 +614,22 @@ type AccessConfigForSpaceship struct {
 	ApiSecret string `json:"apiSecret"`
 }
 
+type SSHServerConfig struct {
+	Host                string `json:"host"`
+	Port                int32  `json:"port"`
+	AuthMethod          string `json:"authMethod"`
+	Username            string `json:"username"`
+	Password            string `json:"password,omitempty"`
+	Key                 string `json:"key,omitempty"`
+	KeyPassphrase       string `json:"keyPassphrase,omitempty"`
+	KeyCertificate      string `json:"keyCertificate,omitempty"`
+	HostKeyVerification string `json:"hostKeyVerification,omitempty"`
+	HostKeyFingerprint  string `json:"hostKeyFingerprint,omitempty"`
+}
+
 type AccessConfigForSSH struct {
-	Host           string `json:"host"`
-	Port           int32  `json:"port"`
-	AuthMethod     string `json:"authMethod"`
-	Username       string `json:"username"`
-	Password       string `json:"password,omitempty"`
-	Key            string `json:"key,omitempty"`
-	KeyPassphrase  string `json:"keyPassphrase,omitempty"`
-	KeyCertificate string `json:"keyCertificate,omitempty"`
-	JumpServers    []struct {
-		Host           string `json:"host"`
-		Port           int32  `json:"port"`
-		AuthMethod     string `json:"authMethod"`
-		Username       string `json:"username"`
-		Password       string `json:"password,omitempty"`
-		Key            string `json:"key,omitempty"`
-		KeyPassphrase  string `json:"keyPassphrase,omitempty"`
-		KeyCertificate string `json:"keyCertificate,omitempty"`
-	} `json:"jumpServers,omitempty"`
+	SSHServerConfig `json:",squash"`
+	JumpServers     []SSHServerConfig `json:"jumpServers,omitempty"`
 }
 
 type AccessConfigForSSLCom struct {

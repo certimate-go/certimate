@@ -64,11 +64,11 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
       applyTrimmedFormValues(formInst);
       formValues = await formInst.validateFields();
       formValues.reserve = usage === "ca" ? "ca" : usage === "notification" ? "notif" : void 0;
-    } catch (err) {
+    } catch {
       message.warning(t("common.errmsg.form_invalid"));
 
       setFormPending(false);
-      throw err;
+      return false;
     }
 
     try {
@@ -98,6 +98,7 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
       }
 
       afterSubmit?.(formValues);
+      return true;
     } catch (err) {
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
 
@@ -120,13 +121,11 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
   };
 
   const handleOkClick = async () => {
-    await submitForm();
-    setOpen(false);
+    if (await submitForm()) setOpen(false);
   };
 
   const handleOkAndContinueClick = async () => {
-    await submitForm();
-    message.success(t("common.text.saved"));
+    if (await submitForm()) message.success(t("common.text.saved"));
   };
 
   const handleCancelClick = () => {

@@ -1453,6 +1453,17 @@
       "label": "Server port",
       "placeholder": "Please enter server port"
     },
+    "ssh_host_key_verification": {
+      "label": "Host key verification",
+      "strict": "Strict",
+      "tofu": "Trust on first use",
+      "warning": "The first connection cannot verify the server’s identity. Use a trusted network. Once the fingerprint is saved, verification switches to strict mode."
+    },
+    "ssh_host_key_fingerprint": {
+      "label": "SSH host key fingerprint",
+      "help": "Run the following command in a trusted server console and copy the matching SHA256 fingerprint.",
+      "invalid": "Enter the full SHA256 host key fingerprint"
+    },
     "ssh_auth_method": {
       "label": "Authentication method",
       "placeholder": "Please select authentication method",

@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/certimate-go/certimate/internal/domain"
+	"github.com/certimate-go/certimate/internal/repository"
+	"github.com/certimate-go/certimate/internal/tools/ssh"
 	"github.com/certimate-go/certimate/pkg/core"
 	chlgimpl "github.com/certimate-go/certimate/pkg/core/certifier/challengers/http01/ssh"
 	xmaps "github.com/certimate-go/certimate/pkg/utils/maps"
@@ -19,7 +21,11 @@ func init() {
 		jumpServers := make([]chlgimpl.ServerConfig, len(credentials.JumpServers))
 		for i, jumpServer := range credentials.JumpServers {
 			jumpServers[i] = chlgimpl.ServerConfig{
-				SshHost:           jumpServer.Host,
+				SshHost: jumpServer.Host,
+				SshHostKeyCallback: ssh.HostKeyCallback(
+					jumpServer.HostKeyVerification, jumpServer.HostKeyFingerprint,
+					repository.NewSSHHostKeyStore(options.ProviderAccessId, i+1),
+				),
 				SshPort:           jumpServer.Port,
 				SshAuthMethod:     jumpServer.AuthMethod,
 				SshUsername:       jumpServer.Username,
@@ -32,7 +38,11 @@ func init() {
 
 		provider, err := chlgimpl.NewChallenger(&chlgimpl.ChallengerConfig{
 			ServerConfig: chlgimpl.ServerConfig{
-				SshHost:           credentials.Host,
+				SshHost: credentials.Host,
+				SshHostKeyCallback: ssh.HostKeyCallback(
+					credentials.HostKeyVerification, credentials.HostKeyFingerprint,
+					repository.NewSSHHostKeyStore(options.ProviderAccessId, 0),
+				),
 				SshPort:           credentials.Port,
 				SshAuthMethod:     credentials.AuthMethod,
 				SshUsername:       credentials.Username,

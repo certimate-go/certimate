@@ -1453,6 +1453,17 @@
       "label": "服务器端口",
       "placeholder": "请输入服务器端口"
     },
+    "ssh_host_key_verification": {
+      "label": "主机密钥验证",
+      "strict": "严格验证",
+      "tofu": "首次连接时信任",
+      "warning": "首次连接时无法确认服务器身份。请确保首次连接的网络可信。记录指纹后将自动切换到严格验证。"
+    },
+    "ssh_host_key_fingerprint": {
+      "label": "SSH 主机密钥指纹",
+      "help": "请在可信的服务器控制台运行以下命令，复制对应的 SHA256 指纹。",
+      "invalid": "请输入完整的 SHA256 主机密钥指纹"
+    },
     "ssh_auth_method": {
       "label": "认证方式",
       "placeholder": "请选择认证方式",
