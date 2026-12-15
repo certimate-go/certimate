@@ -20,6 +20,7 @@ import (
 type registeredPlugin struct {
 	source        *plugin.DiscoveredPlugin
 	fingerprint   string
+	pendingCache  []byte
 	stamps        []pluginFileStamp
 	runtimePlugin *plugin.DiscoveredPlugin
 	runtimeDir    string
@@ -41,6 +42,11 @@ func (p *registeredPlugin) installDir() string {
 		return p.source.InstallDir
 	}
 	return p.source.Dir
+}
+
+type fileIdentity struct {
+	device, inode uint64
+	changed       int64
 }
 
 type pluginFileStamp struct {
@@ -82,7 +88,7 @@ func samePluginStamps(previous, current []pluginFileStamp) bool {
 		b := current[i]
 		if a.path != b.path || a.info.Size() != b.info.Size() || a.info.Mode() != b.info.Mode() ||
 			!a.info.ModTime().Equal(b.info.ModTime()) || !os.SameFile(a.info, b.info) ||
-			pluginChangeTime(a.info) != pluginChangeTime(b.info) {
+			pluginFileIdentity(a.info) != pluginFileIdentity(b.info) {
 			return false
 		}
 	}

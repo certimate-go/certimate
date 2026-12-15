@@ -11,25 +11,15 @@ import (
 	"github.com/certimate-go/certimate/internal/certmgmt/purgers"
 	"github.com/certimate-go/certimate/internal/domain"
 	"github.com/certimate-go/certimate/internal/pluginhost"
-	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
 func TestReloader_PurgeLifecycle(t *testing.T) {
 	vendor := &purgeVendorService{count: 2}
 	srv := newPurgeVendorServer(t, vendor)
 
-	root := t.TempDir()
-	fixture := map[string]any{
-		"capability": plugin.CapabilityPurge, "schemaRevision": "v1", "omitAccessSchema": true,
-		"providerType": purgePluginProvider, "accessProviderType": purgeAccessType,
-	}
-	dir := setupE2EPlugin(t, root, purgePluginProvider, purgeAccessType, fixture)
-	cfg := plugin.PluginConfig{PluginDir: root, CoreVersion: "0.4.28"}
-	catalog, errs := pluginhost.ScanAndRegister(context.Background(), cfg, slog.Default())
-	if len(errs) != 0 {
-		t.Fatal(errs)
-	}
-	t.Cleanup(catalog.Close)
+	fixture := map[string]any{"schemaRevision": "v1"}
+	catalog, cfg := setupPurgeE2E(t, fixture)
+	dir := filepath.Join(cfg.PluginDir, purgePluginProvider)
 	reloader := pluginhost.NewReloader(cfg, catalog, slog.Default())
 
 	res, err := purgeViaClient(t, purgePluginProvider, srv.URL, 24*time.Hour)

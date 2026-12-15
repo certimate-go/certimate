@@ -5,9 +5,9 @@ import (
 	"syscall"
 )
 
-func pluginChangeTime(info fs.FileInfo) int64 {
+func pluginFileIdentity(info fs.FileInfo) fileIdentity {
 	if stat, ok := info.Sys().(*syscall.Stat_t); ok {
-		return stat.Ctim.Nano()
+		return fileIdentity{device: uint64(stat.Dev), inode: uint64(stat.Ino), changed: stat.Ctim.Nano()}
 	}
-	return 0
+	return fileIdentity{}
 }

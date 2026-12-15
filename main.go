@@ -67,7 +67,6 @@ func main() {
 			}
 
 			settings.Setup()
-			stopPlugins = scanPlugins()
 			return nil
 		})
 
@@ -82,6 +81,9 @@ func main() {
 		})
 
 		pb.OnServe().BindFunc(func(e *core.ServeEvent) error {
+			// PocketBase applies collection migrations between bootstrap and serve.
+			stopPlugins = scanPlugins()
+
 			// Setup core services
 			scheduler.Setup()
 			workflow.Setup()
@@ -144,7 +146,8 @@ func scanPlugins() func() {
 		CoreVersion: app.AppVersion,
 	}
 
-	catalog, errs := pluginhost.ScanAndRegister(context.Background(), cfg, logger)
+	cache := repository.NewPluginRegistrationCache(app.GetApp())
+	catalog, errs := pluginhost.ScanAndRegisterWithCache(context.Background(), cfg, logger, cache)
 	pluginhost.SetGlobalCatalog(catalog)
 	for _, err := range errs {
 		logger.Warn("[CERTIMATE] plugin registration error", slog.Any("error", err))

@@ -17,10 +17,15 @@ import (
 )
 
 func ScanAndRegister(ctx context.Context, cfg plugin.PluginConfig, logger *slog.Logger) (*Catalog, []error) {
+	return ScanAndRegisterWithCache(ctx, cfg, logger, nil)
+}
+
+func ScanAndRegisterWithCache(ctx context.Context, cfg plugin.PluginConfig, logger *slog.Logger, cache RegistrationCache) (*Catalog, []error) {
 	if logger == nil {
 		logger = slog.Default()
 	}
 	catalog := NewCatalog()
+	catalog.cache = cache
 	wireAccessCheckKnownProviders(catalog)
 
 	if cfg.PluginDir == "" {
@@ -63,7 +68,11 @@ func ScanAndRegister(ctx context.Context, cfg plugin.PluginConfig, logger *slog.
 				}
 			}
 		}
-		p, err := preparePlugin(ctx, manager, dp, logger, "")
+		if p := catalog.restorePlugin(ctx, manager, dp, logger); p != nil {
+			prepared = append(prepared, p)
+			continue
+		}
+		p, err := catalog.preparePlugin(ctx, manager, dp, logger, "")
 		if err != nil {
 			logger.Error("plugin registration failed",
 				slog.String("provider", dp.Manifest.ProviderType),
@@ -80,7 +89,7 @@ func ScanAndRegister(ctx context.Context, cfg plugin.PluginConfig, logger *slog.
 		errs = append(errs, err)
 	}
 	for _, p := range ordered {
-		if err := catalog.publish(p); err != nil {
+		if err := catalog.publishAndCache(ctx, p, logger); err != nil {
 			logger.Error("plugin registration failed",
 				slog.String("provider", p.source.Manifest.ProviderType),
 				slog.Any("error", err))
@@ -124,7 +133,8 @@ func isCoreOwnedAccessType(accessType string) bool {
 	return false
 }
 
-func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.DiscoveredPlugin, logger *slog.Logger, fingerprint string) (*registeredPlugin, error) {
+func (c *Catalog) preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.DiscoveredPlugin, logger *slog.Logger, fingerprint string) (*registeredPlugin, error) {
+	defer releasePluginPages(dp.BinaryPath)
 	if fingerprint == "" {
 		var err error
 		fingerprint, err = pluginFingerprint(dp)
@@ -139,6 +149,9 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 	var err error
 	accepted := false
 	defer func() {
+		if runtimeDir != "" && runtimeDP != nil {
+			releasePluginPages(runtimeDP.BinaryPath)
+		}
 		if !accepted && runtimeDir != "" {
 			os.RemoveAll(runtimeDir)
 		}
@@ -166,6 +179,32 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 	if err != nil {
 		return nil, fmt.Errorf("bootstrap: %w", err)
 	}
+	registered, err := buildRegistration(manager, dp, runtimeDP, logger, meta, schema)
+	if err != nil {
+		return nil, err
+	}
+	stamps, err := pluginFileStamps(dp)
+	if err != nil {
+		return nil, err
+	}
+	after, err := pluginFingerprint(dp)
+	if err != nil {
+		return nil, err
+	}
+	if fingerprint != after {
+		return nil, fmt.Errorf("plugin changed while loading")
+	}
+	registered.fingerprint = fingerprint
+	registered.stamps = stamps
+	registered.runtimeDir = runtimeDir
+	if c.cache != nil {
+		registered.pendingCache = encodeRegistration(manager.Config(), registered, meta, schema)
+	}
+	accepted = true
+	return registered, nil
+}
+
+func buildRegistration(manager *plugin.Manager, dp, runtimeDP *plugin.DiscoveredPlugin, logger *slog.Logger, meta *plugin.Metadata, schema *plugin.ConfigSchema) (*registeredPlugin, error) {
 	if meta == nil || schema == nil {
 		return nil, fmt.Errorf("plugin returned empty metadata or schema")
 	}
@@ -211,23 +250,12 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 		}
 		ownsAccess = true
 	}
-	stamps, err := pluginFileStamps(dp)
-	if err != nil {
-		return nil, err
-	}
-	after, err := pluginFingerprint(dp)
-	if err != nil {
-		return nil, err
-	}
-	if fingerprint != after {
-		return nil, fmt.Errorf("plugin changed while loading")
-	}
 	usages := dp.Manifest.Usages
 	if len(usages) == 0 {
 		usages = defaultAccessUsages(capability)
 	}
 	registered := &registeredPlugin{
-		source: dp, fingerprint: fingerprint, stamps: stamps, runtimeDir: runtimeDir, runtimePlugin: runtimeDP,
+		source: dp, runtimePlugin: runtimeDP,
 		capability: capability, accessType: accessType, ownsAccess: ownsAccess,
 		envelopes: envelopes,
 		entry: &CatalogEntry{
@@ -275,7 +303,6 @@ func preparePlugin(ctx context.Context, manager *plugin.Manager, dp *plugin.Disc
 			logger:            logger.With(slog.String("plugin", providerType)),
 		}
 	}
-	accepted = true
 	return registered, nil
 }
 

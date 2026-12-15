@@ -4,6 +4,6 @@ package pluginhost
 
 import "io/fs"
 
-func pluginChangeTime(fs.FileInfo) int64 {
-	return 0
+func pluginFileIdentity(fs.FileInfo) fileIdentity {
+	return fileIdentity{}
 }

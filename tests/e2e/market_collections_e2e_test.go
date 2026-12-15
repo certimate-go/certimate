@@ -2,6 +2,7 @@ package e2e_test
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -11,6 +12,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/certimate-go/certimate/internal/pluginhost"
+	"github.com/certimate-go/certimate/internal/providerschema"
 	"github.com/certimate-go/certimate/internal/repository"
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
@@ -31,7 +33,7 @@ func TestE2E_PluginMarketCollectionsUpgrade(t *testing.T) {
 	if !slices.ContainsFunc(sources, func(item pluginhost.MarketSourceStatus) bool { return item.MarketSource == source }) {
 		t.Fatalf("missing migrated source: %+v", sources)
 	}
-	for _, collection := range []string{"plugin_market_sources", "plugin_market_cache"} {
+	for _, collection := range []string{"plugin_market_sources", "plugin_market_cache", "plugin_registration_cache"} {
 		if status := api.request("GET", "/api/collections/"+collection+"/records", nil, nil); status != 200 {
 			t.Fatalf("PocketBase collection %s returned HTTP %d", collection, status)
 		}
@@ -43,6 +45,29 @@ func TestE2E_PluginMarketCollectionsUpgrade(t *testing.T) {
 	api.market("GET", "?providerType="+provider+"&source="+source.ID, nil, 0, "", &page)
 	if len(page.Items) != 1 || page.Items[0].ProviderType != provider || page.Items[0].Source != source {
 		t.Fatalf("missing migrated cache entry: %+v", page.Items)
+	}
+}
+
+func TestE2E_PluginRegistrationCacheRestart(t *testing.T) {
+	state := t.TempDir()
+	_, stop := startMarketFixture(t, state)
+	stop()
+	restarted, _ := startMarketFixture(t, state)
+	api := restarted.login(fixtureEmail)
+
+	for _, name := range []string{"fixture-legacy", "fixture-manual"} {
+		var response struct {
+			Code int
+			Data providerschema.Envelope
+		}
+		status := api.request("GET", "/api/provider-schemas/"+name+"?category=deploy", nil, &response)
+		if status != 200 || response.Code != 0 || response.Data.Provider != name || len(response.Data.Schema.Columns) == 0 {
+			t.Fatalf("restored schema for %s: HTTP %d, %+v", name, status, response)
+		}
+		starts, err := os.ReadFile(filepath.Join(state, name+".starts"))
+		if err != nil || string(starts) != "0.1.0\n" {
+			t.Fatalf("%s should bootstrap only on first start, got %q: %v", name, starts, err)
+		}
 	}
 }
 

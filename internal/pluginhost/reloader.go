@@ -109,16 +109,18 @@ func (r *Reloader) reloadLocked(ctx context.Context, checkStamps bool) *ReloadRe
 		}
 		fingerprint, err := pluginFingerprint(dp)
 		if err != nil {
+			releasePluginPages(dp.BinaryPath)
 			result.Errors = append(result.Errors, fmt.Sprintf("inspect %q: %v", name, err))
 			continue
 		}
 		if old != nil && old.fingerprint == fingerprint {
+			releasePluginPages(dp.BinaryPath)
 			if stamps != nil {
 				old.stamps = stamps
 			}
 			continue
 		}
-		candidate, err := preparePlugin(ctx, r.manager, dp, r.logger, fingerprint)
+		candidate, err := r.catalog.preparePlugin(ctx, r.manager, dp, r.logger, fingerprint)
 		if err != nil {
 			registerIncompatibleAccessOwner(r.catalog, dp, err, r.logger)
 			result.Errors = append(result.Errors, fmt.Sprintf("load %q: %v", name, err))
@@ -132,7 +134,7 @@ func (r *Reloader) reloadLocked(ctx context.Context, checkStamps bool) *ReloadRe
 	}
 	for _, candidate := range ordered {
 		name := candidate.source.Manifest.ProviderType
-		if err := r.catalog.publish(candidate); err != nil {
+		if err := r.catalog.publishAndCache(ctx, candidate, r.logger); err != nil {
 			result.Errors = append(result.Errors, fmt.Sprintf("load %q: %v", name, err))
 			continue
 		}
@@ -159,6 +161,7 @@ func (r *Reloader) reloadLocked(ctx context.Context, checkStamps bool) *ReloadRe
 				}
 			}
 			r.catalog.unregister(name)
+			r.catalog.deleteRegistration(ctx, name, r.logger)
 			if old.source.InstallDir != "" {
 				r.catalog.runtimeDirs.retire(old.source.Dir)
 			}
@@ -192,7 +195,7 @@ func (r *Reloader) activate(ctx context.Context, providerType, versionDir string
 		return nil, fmt.Errorf("plugin identity does not match %q", providerType)
 	}
 	dp.InstallDir = installDir
-	prepared, err := preparePlugin(ctx, r.manager, dp, r.logger, "")
+	prepared, err := r.catalog.preparePlugin(ctx, r.manager, dp, r.logger, "")
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +242,7 @@ func (r *Reloader) activate(ctx context.Context, providerType, versionDir string
 		}
 	}
 
-	if err := r.catalog.publish(ordered[0]); err != nil {
+	if err := r.catalog.publishAndCache(ctx, ordered[0], r.logger); err != nil {
 		if update {
 			if rollbackErr := switchMarketVersion(installDir, previous); rollbackErr != nil {
 				return nil, fmt.Errorf("%w: %v (cause: %v)", ErrUpdateCorrupted, rollbackErr, err)
@@ -278,6 +281,7 @@ func (r *Reloader) remove(ctx context.Context, providerType string) (*ReloadResu
 		return nil, err
 	}
 	r.catalog.unregister(providerType)
+	r.catalog.deleteRegistration(ctx, providerType, r.logger)
 	if versionDir != installDir {
 		r.catalog.runtimeDirs.retire(versionDir)
 	}

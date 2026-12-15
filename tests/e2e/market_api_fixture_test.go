@@ -136,7 +136,10 @@ func TestMarketBrowserFixture(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(state, "seeded")); os.IsNotExist(err) {
 		for _, name := range []string{"fixture-legacy", "fixture-manual"} {
-			setupE2EPlugin(t, root, name, name+"-access", map[string]any{"schemaRevision": "0.1.0", "accessField": "token", "deployField": "message"})
+			setupE2EPlugin(t, root, name, name+"-access", map[string]any{
+				"schemaRevision": "0.1.0", "accessField": "token", "deployField": "message",
+				"startupLog": filepath.Join(state, name+".starts"),
+			})
 		}
 		legacyMeta := []byte(`{"source":"official","installed_version":"0.1.0","market_version_at_install":"0.1.0","installed_at":"2026-11-01T12:00:00Z","release_tag":"v0.1.0"}`)
 		if err := os.WriteFile(filepath.Join(root, "fixture-legacy", ".market.json"), legacyMeta, 0o644); err != nil {
@@ -147,7 +150,8 @@ func TestMarketBrowserFixture(t *testing.T) {
 		}
 	}
 	cfg := plugin.PluginConfig{PluginDir: root, CoreVersion: app.AppVersion}
-	catalog, failures := pluginhost.ScanAndRegister(context.Background(), cfg, slog.Default())
+	cache := repository.NewPluginRegistrationCache(pb)
+	catalog, failures := pluginhost.ScanAndRegisterWithCache(context.Background(), cfg, slog.Default(), cache)
 	if len(failures) != 0 {
 		t.Fatal(failures)
 	}
