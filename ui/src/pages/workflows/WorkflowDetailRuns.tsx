@@ -1,9 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { IconBox, IconBrowserShare, IconCertificate, IconDots, IconEraser, IconHistory, IconPlayerPause, IconReload, IconTrash } from "@tabler/icons-react";
+import {
+  IconBox,
+  IconBrowserShare,
+  IconCertificate,
+  IconCircleDashed,
+  IconDots,
+  IconEraser,
+  IconHistory,
+  IconPlayerPause,
+  IconReload,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, DatePicker, Divider, Dropdown, Pagination, Select, Space, Tag } from "antd";
+import { App, Button, DatePicker, Divider, Dropdown, Pagination, Space, Tag } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -11,13 +22,15 @@ import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkfl
 import { cancelRun as cancelWorkflowRun } from "@/api/workflows";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
+import SelectDropdownButton from "@/components/SelectDropdownButton";
 import Show from "@/components/Show";
-import SortButton from "@/components/SortButton";
+import SortDropdownButton from "@/components/SortDropdownButton";
 import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDrawer";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS } from "@/domain/workflow";
 import { WORKFLOW_RUN_STATUSES, type WorkflowRunModel } from "@/domain/workflowRun";
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
+import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 
@@ -34,11 +47,12 @@ const WorkflowDetailRuns = () => {
 
   const [filters, setFilters] = useState<Record<string, unknown>>(() => {
     return {
-      status: searchParams.get("status"),
-      since: searchParams.get("since"),
-      until: searchParams.get("until"),
+      status: searchParams.get("status") || void 0,
+      since: searchParams.get("since") || void 0,
+      until: searchParams.get("until") || void 0,
     };
   });
+  const filtersHasValue = Object.keys(filters).some((key) => !!filters[key]);
   const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
     const sorter = decodeSorter(searchParams.get("sortBy"));
     return { field: sorter.value || "created", direction: sorter.direction || "desc" };
@@ -145,7 +159,7 @@ const WorkflowDetailRuns = () => {
   }, [listData]);
 
   const handleFilterStatusChange = (value?: string) => {
-    setFilters((prev) => ({ ...prev, status: value }));
+    setFilters((prev) => ({ ...prev, status: value || void 0 }));
     setPage(1);
   };
 
@@ -269,32 +283,8 @@ const WorkflowDetailRuns = () => {
 
   return (
     <div className="container">
-      <div className="flex items-center gap-2 sm:gap-4">
-        <div className="w-[160px] md:w-[200px]">
-          <Select
-            className="w-full"
-            classNames={{
-              root: "h-[40px]",
-              content: "text-sm!",
-              placeholder: "text-sm!",
-            }}
-            allowClear
-            options={Object.values(WORKFLOW_RUN_STATUSES).map((e) => ({
-              value: e,
-              label: (
-                <div className="flex items-center gap-2 overflow-hidden">
-                  <WorkflowStatus.Icon animated={false} value={e} />
-                  <div className="flex-1 truncate">{t(`workflow_run.props.status.${e.toLowerCase()}`)}</div>
-                </div>
-              ),
-            }))}
-            placeholder={t("workflow_run.actions.search.filter.status.placeholder")}
-            size="large"
-            value={filters["status"] as string}
-            onChange={handleFilterStatusChange}
-          />
-        </div>
-        <div className="flex-1 md:max-w-160">
+      <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap">
+        <div className="w-full flex-1 sm:w-auto md:max-w-160">
           <DatePicker.RangePicker
             className="w-full"
             classNames={{
@@ -303,6 +293,7 @@ const WorkflowDetailRuns = () => {
             }}
             allowClear
             allowEmpty
+            disabled={loading}
             placeholder={[t("workflow_run.actions.search.filter.since.placeholder"), t("workflow_run.actions.search.filter.until.placeholder")]}
             size="large"
             value={
@@ -312,6 +303,49 @@ const WorkflowDetailRuns = () => {
             }
             onChange={handleFilterTimeRangeChange}
           />
+        </div>
+        <div className="flex w-full items-center gap-x-2 sm:w-auto sm:gap-x-4">
+          <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
+            <SelectDropdownButton
+              className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["status"] })}
+              allowClear
+              disabled={loading}
+              options={[
+                {
+                  value: "",
+                  icon: <IconCircleDashed className="block size-full" />,
+                  label: t("workflow_run.props.status.any"),
+                },
+                ...Object.values(WORKFLOW_RUN_STATUSES).map((e) => ({
+                  value: e,
+                  icon: <WorkflowStatus.Icon className="block size-full" animated={false} value={e} />,
+                  label: t(`workflow_run.props.status.${e.toLowerCase()}`),
+                })),
+              ]}
+              placeholder={
+                <div className="flex items-center gap-2">
+                  <IconCircleDashed size="1.25em" />
+                  <span className="flex-1 truncate">{t("workflow_run.actions.search.filter.status.placeholder")}</span>
+                </div>
+              }
+              size="large"
+              value={filters["status"] as string}
+              variant="filled"
+              onChange={handleFilterStatusChange}
+            />
+          </div>
+          {filtersHasValue && (
+            <div>
+              <Button
+                className="text-foreground-muted hover:text-foreground"
+                disabled={loading}
+                icon={<IconEraser size="1.25em" />}
+                size="large"
+                variant="filled"
+                onClick={handleFilterReset}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -332,7 +366,7 @@ const WorkflowDetailRuns = () => {
                   </Button>
                 ) : (
                   <>
-                    {Object.keys(filters).some((key) => !!filters[key]) && (
+                    {filtersHasValue && (
                       <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
                         {t("common.button.reset_filters")}
                       </Button>
@@ -351,7 +385,7 @@ const WorkflowDetailRuns = () => {
                   </Button>
                 </Show.Case>
                 <Show.Default>
-                  <SortButton
+                  <SortDropdownButton
                     options={[
                       { value: "status", label: t("workflow_run.actions.search.sorter.status.label") },
                       { value: "startedAt", label: t("workflow_run.actions.search.sorter.started_at.label") },
@@ -385,6 +419,7 @@ const WorkflowDetailRuns = () => {
         <Pagination
           className="mt-4 justify-end"
           current={page}
+          disabled={loading}
           pageSize={pageSize}
           showSizeChanger
           total={listTotal}
@@ -426,7 +461,7 @@ const WorkflowDetailRunListItem = ({
   return (
     <div className="flex gap-2 overflow-hidden sm:gap-4">
       <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-x-4 sm:gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-4">
           <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
             <WorkflowStatus.Icon className="size-4" value={item.status} />
             <div className="flex-1">

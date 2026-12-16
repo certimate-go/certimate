@@ -12,9 +12,7 @@
   },
 
   "actions": {
-    "search.input": {
-      "placeholder": "按授权 ID 或名称搜索……"
-    },
+    "search.input.placeholder": "按授权 ID 或名称搜索……",
     "search.sorter.name.label": "$t(access.props.name)",
     "search.sorter.created_at.label": "$t(common.text.created_at)",
     "search.sorter.updated_at.label": "$t(common.text.updated_at)",

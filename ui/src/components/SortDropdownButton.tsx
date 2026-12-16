@@ -3,19 +3,24 @@ import { useTranslation } from "react-i18next";
 import { IconCheck, IconSortAscending, IconSortDescending } from "@tabler/icons-react";
 import { useControllableValue } from "ahooks";
 import { Button, type ButtonProps, Dropdown, type MenuProps } from "antd";
+import { type MenuItemGroupType, type MenuItemType } from "antd/es/menu/interface";
 
+import Show from "@/components/Show";
+import { mergeCls } from "@/utils/css";
 import { type SortDirectionType } from "@/utils/sort";
 
-export interface SortButtonProps extends Omit<ButtonProps, "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
+export interface SortDropdownButtonProps extends Omit<ButtonProps, "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
   defaultDirection?: SortDirectionType;
   defaultValue?: string;
   direction?: SortDirectionType;
+  open?: boolean;
   options: string[] | SortItemType[];
   showDirection?: boolean;
   showText?: boolean;
   value?: string;
   onChange?: ((value: string, direction: SortDirectionType | undefined) => void) | ((value: string, direction: SortDirectionType) => void);
   onDirectionChange?: (direction?: SortDirectionType) => void;
+  onOpenChange?: (open: boolean) => void;
   onValueChange?: (value: string) => void;
 }
 
@@ -28,12 +33,30 @@ export type SortItemType = {
 export { type SortDirectionType };
 
 /**
- * 排序按钮组件。
- * @param {SortButtonProps} props
+ * 排序下拉项按钮组件。
+ * @param {SortDropdownButtonProps} props
  * @returns
  */
-const SortButton = ({ className, style, children, options = [], showDirection = true, showText = true, onChange, ...props }: SortButtonProps) => {
+const SortDropdownButton = ({
+  className,
+  classNames = {},
+  style,
+  styles = {},
+  children,
+  disabled,
+  options = [],
+  showDirection = true,
+  showText = true,
+  onChange,
+  ...props
+}: SortDropdownButtonProps) => {
   const { t } = useTranslation();
+
+  const [open, setOpen] = useControllableValue<boolean>(props, {
+    valuePropName: "open",
+    defaultValuePropName: "defaultOpen",
+    trigger: "onOpenChange",
+  });
 
   const [direction, setDirection] = useControllableValue<SortDirectionType>(props, {
     valuePropName: "direction",
@@ -48,6 +71,17 @@ const SortButton = ({ className, style, children, options = [], showDirection = 
     defaultValuePropName: "defaultValue",
     trigger: "onValueChange",
   });
+
+  const mergedOptions = useMemo<SortItemType[]>(
+    () =>
+      options.map((item) => {
+        const label = typeof item === "string" ? item : item.label;
+        const value = typeof item === "string" ? item : item.value;
+        const disabled = typeof item === "string" ? void 0 : item.disabled;
+        return { label, value, disabled };
+      }),
+    [options]
+  );
 
   const handleDirectionChange = useCallback(
     (newDirection: SortDirectionType) => {
@@ -74,10 +108,7 @@ const SortButton = ({ className, style, children, options = [], showDirection = 
       key: "items",
       type: "group",
       label: t("common.components.sortbutton.options.group.label") || "Sort by",
-      children: options.map((item) => {
-        const key = typeof item === "string" ? item : item.value;
-        const label = typeof item === "string" ? item : item.label;
-        const disabled = typeof item === "string" ? false : item.disabled;
+      children: mergedOptions.map(({ label, value: key, disabled }) => {
         return {
           key,
           label,
@@ -123,38 +154,56 @@ const SortButton = ({ className, style, children, options = [], showDirection = 
     return menuItems;
   }, [options, value, direction, showDirection, handleValueChange, handleDirectionChange]);
 
-  const selectedItemLabel = useMemo(() => {
-    const selectedItem = options.find((item) => (typeof item === "string" ? item === value : item.value === value));
-    return typeof selectedItem === "string" ? selectedItem : selectedItem?.label;
-  }, [options, value]);
+  const selectedOption = useMemo<SortItemType | undefined>(() => {
+    if (value == null) return;
+
+    const option = mergedOptions.find((item) => item.value === value);
+    if (value != null && !option) return { label: <>{value}</>, value };
+    return option;
+  }, [mergedOptions, value]);
+  const selectedMenuItem = useMemo<MenuItemType | undefined>(() => {
+    if (selectedOption == null) return;
+
+    const item = (menuItems![0] as MenuItemGroupType).children!.find((item) => item!.key === selectedOption?.value);
+    if (selectedOption && !item) return { key: selectedOption.value, label: selectedOption.label };
+    return item as MenuItemType;
+  }, [menuItems, selectedOption]);
 
   return (
     <Dropdown
       classNames={{
-        menu: "min-w-[160px]",
+        menu: "min-w-[160px] max-h-[320px] overflow-y-auto sm:max-h-max sm:overflow-y-hidden",
       }}
       styles={{
         item: { padding: "0.375rem 0.5rem" },
         itemTitle: { padding: "0.375rem 0.75rem" },
         menu: { padding: "0.5rem 0.25rem" },
       }}
+      disabled={disabled}
       menu={{
         items: menuItems,
       }}
+      open={open}
       trigger={["click"]}
+      onOpenChange={(open) => setOpen(open)}
     >
       <Button
         className={className}
+        classNames={classNames}
         style={style}
+        styles={styles}
         {...props}
+        disabled={disabled}
         icon={direction === "asc" ? <IconSortAscending size="1.25em" /> : <IconSortDescending size="1.25em" />}
         iconPlacement="start"
         onChange={void 0}
       >
-        {children ?? (showText ? (selectedItemLabel ?? t("common.components.sortbutton.button")) : null)}
+        <div className={mergeCls("w-full text-left overflow-hidden", "content" in classNames && classNames.content)}>
+          <Show when={showText}>{children ?? selectedMenuItem?.label ?? t("common.components.sortbutton.button")}</Show>
+        </div>
       </Button>
     </Dropdown>
   );
 };
 
-export default SortButton;
+export default SortDropdownButton;

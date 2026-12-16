@@ -7,7 +7,7 @@
   },
 
   "actions": {
-    "search.filter.status.placeholder": "全部状态",
+    "search.filter.status.placeholder": "所有状态",
     "search.filter.since.placeholder": "运行起始时间",
     "search.filter.until.placeholder": "运行截止时间",
     "search.sorter.status.label": "运行状态",
@@ -34,6 +34,7 @@
     "workflow": "工作流",
     "status": {
       "": "状态",
+      "any": "任意状态",
       "pending": "等待运行",
       "processing": "运行中",
       "succeeded": "已成功",
