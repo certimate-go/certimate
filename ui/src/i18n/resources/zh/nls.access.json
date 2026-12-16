@@ -734,6 +734,18 @@
       "placeholder": "请输入 GNAME AppKey",
       "tooltip": "这是什么？请参阅 <a href=\"https://www.gname.com/user#/dealer_api\" target=\"_blank\">https://www.gname.com/user#/dealer_api</a>"
     },
+    "godaddy_auth_method": {
+      "label": "GoDaddy API 认证方式",
+      "placeholder": "请选择 GoDaddy API 认证方式",
+      "option": {
+        "apikey": {
+          "label": "API Key"
+        },
+        "pat": {
+          "label": "Personal Access Token"
+        }
+      }
+    },
     "godaddy_api_key": {
       "label": "GoDaddy API Key",
       "placeholder": "请输入 GoDaddy API Key",
@@ -743,6 +755,11 @@
       "label": "GoDaddy API Secret",
       "placeholder": "请输入 GoDaddy API Secret",
       "tooltip": "这是什么？请参阅 <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
+    },
+    "godaddy_personal_access_token": {
+      "label": "GoDaddy Personal Access Token",
+      "placeholder": "请输入 GoDaddy Personal Access Token",
+      "tooltip": "请参阅 <a href=\"https://developer.godaddy.com/en/personal-access-token\" target=\"_blank\">https://developer.godaddy.com/en/personal-access-token</a>"
     },
     "goedge_server_url": {
       "label": "GoEdge 服务地址",

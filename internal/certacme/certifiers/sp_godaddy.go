@@ -17,8 +17,10 @@ func init() {
 		}
 
 		provider, err := chlgimpl.NewChallenger(&chlgimpl.ChallengerConfig{
+			AuthMethod:            credentials.AuthMethod,
 			ApiKey:                credentials.ApiKey,
 			ApiSecret:             credentials.ApiSecret,
+			PersonalAccessToken:   credentials.PersonalAccessToken,
 			DnsPropagationTimeout: options.DnsPropagationTimeout,
 			DnsTTL:                options.DnsTTL,
 		})
