@@ -212,6 +212,20 @@
       "placeholder": "Please enter Aliyun resource group ID",
       "tooltip": "For more information, see <a href=\"https://www.alibabacloud.com/help/en/resource-management/product-overview\" target=\"_blank\">https://www.alibabacloud.com/help/en/resource-management/product-overview</a>"
     },
+    "anyns_auth_method": {
+      "label": "AnyNS API authentication method",
+      "placeholder": "Please select AnyNS API authentication method",
+      "option": {
+        "acmetoken": {
+          "label": "ACME API token"
+        }
+      }
+    },
+    "anyns_api_token": {
+      "label": "AnyNS API token",
+      "placeholder": "Please enter AnyNS API token",
+      "tooltip": "For more information, see <a href=\"https://anyns.io/docs/api\" target=\"_blank\">https://anyns.io/docs/api</a>"
+    },
     "apisix_server_url": {
       "label": "APISIX server URL",
       "placeholder": "Please enter APISIX server URL"

@@ -57,6 +57,7 @@
   "aliyun_oss": "Alibaba Cloud - OSS (Object Storage Service)",
   "aliyun_vod": "Alibaba Cloud - ApsaraVideo VOD (Video on Demand)",
   "aliyun_waf": "Alibaba Cloud - WAF (Web Application Firewall)",
+  "anyns": "AnyNS",
   "apisix": "Apache APISIX",
   "arvancloud": "ArvanCloud",
   "asiaispcdn": "Asia-ISP CDN",
