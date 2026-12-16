@@ -1,4 +1,4 @@
-package godaddy
+package v3
 
 type DNSRecord struct {
 	RecordID string `json:"recordId"`

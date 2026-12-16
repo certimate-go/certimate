@@ -320,7 +320,7 @@ type AccessConfigForGname struct {
 }
 
 type AccessConfigForGoDaddy struct {
-	AuthMethod          string `json:"authMethod,omitempty"`
+	AuthMethod          string `json:"authMethod"`
 	ApiKey              string `json:"apiKey,omitempty"`
 	ApiSecret           string `json:"apiSecret,omitempty"`
 	PersonalAccessToken string `json:"personalAccessToken,omitempty"`

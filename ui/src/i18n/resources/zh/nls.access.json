@@ -739,7 +739,7 @@
       "placeholder": "请选择 GoDaddy API 认证方式",
       "option": {
         "apikey": {
-          "label": "API Key & Secret"
+          "label": "API Key"
         },
         "pat": {
           "label": "Personal Access Token"
@@ -759,7 +759,7 @@
     "godaddy_personal_access_token": {
       "label": "GoDaddy Personal Access Token",
       "placeholder": "请输入 GoDaddy Personal Access Token",
-      "tooltip": "令牌需要 domains.dns:update 权限。请参阅 <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
+      "tooltip": "请参阅 <a href=\"https://developer.godaddy.com/en/personal-access-token\" target=\"_blank\">https://developer.godaddy.com/en/personal-access-token</a>"
     },
     "goedge_server_url": {
       "label": "GoEdge 服务地址",

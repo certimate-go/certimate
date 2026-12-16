@@ -1,4 +1,4 @@
-package godaddy
+package v3
 
 type Options struct {
 	PersonalAccessToken string

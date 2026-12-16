@@ -1,6 +1,6 @@
 // A simple SDK client for the GoDaddy Domains API v3.
 // API documentation: https://developer.godaddy.com/en/docs/references/rest/domains/v3
-package godaddy
+package v3
 
 import (
 	"encoding/json"

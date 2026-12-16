@@ -25,7 +25,7 @@ func NewChallenger(config *ChallengerConfig) (core.ACMEChallenger, error) {
 	}
 
 	switch config.AuthMethod {
-	case "", AUTH_METHOD_APIKEY:
+	case AUTH_METHOD_APIKEY:
 		{
 			providerConfig := godaddy.NewDefaultConfig()
 			providerConfig.APIKey = config.ApiKey

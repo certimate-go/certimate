@@ -37,18 +37,6 @@ const AccessConfigFormFieldsProviderGoDaddy = () => {
         </Radio.Group>
       </Form.Item>
 
-      <Show when={fieldAuthMethod === AUTH_METHOD_PAT}>
-        <Form.Item
-          name={[parentNamePath, "personalAccessToken"]}
-          initialValue={initialValues.personalAccessToken}
-          label={t("access.form.godaddy_personal_access_token.label")}
-          rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.godaddy_personal_access_token.tooltip") }}></span>}
-        >
-          <Input.Password autoComplete="new-password" placeholder={t("access.form.godaddy_personal_access_token.placeholder")} />
-        </Form.Item>
-      </Show>
-
       <Show when={fieldAuthMethod === AUTH_METHOD_APIKEY}>
         <Form.Item
           name={[parentNamePath, "apiKey"]}
@@ -70,13 +58,26 @@ const AccessConfigFormFieldsProviderGoDaddy = () => {
           <Input.Password autoComplete="new-password" placeholder={t("access.form.godaddy_api_secret.placeholder")} />
         </Form.Item>
       </Show>
+
+      <Show when={fieldAuthMethod === AUTH_METHOD_PAT}>
+        <Form.Item
+          name={[parentNamePath, "personalAccessToken"]}
+          initialValue={initialValues.personalAccessToken}
+          label={t("access.form.godaddy_personal_access_token.label")}
+          rules={[formRule]}
+          tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.godaddy_personal_access_token.tooltip") }}></span>}
+        >
+          <Input.Password autoComplete="new-password" placeholder={t("access.form.godaddy_personal_access_token.placeholder")} />
+        </Form.Item>
+      </Show>
     </>
   );
 };
 
 const getInitialValues = (): Nullish<z.infer<ReturnType<typeof getSchema>>> => {
   return {
-    authMethod: AUTH_METHOD_APIKEY,
+    authMethod: AUTH_METHOD_PAT,
+    personalAccessToken: "",
   };
 };
 

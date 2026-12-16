@@ -11,7 +11,7 @@ import (
 	"github.com/go-acme/lego/v5/platform/env"
 	"github.com/samber/lo"
 
-	godaddysdk "github.com/certimate-go/certimate/pkg/sdk3rd/godaddy"
+	godaddysdk3 "github.com/certimate-go/certimate/pkg/sdk3rd/godaddy/v3"
 )
 
 const (
@@ -39,9 +39,12 @@ type Config struct {
 	HTTPTimeout        time.Duration
 }
 
+// 这里有意不使用 lego 提供的 goddayv3 实现，
+// 因为它需要升级 golang 版本。
+// TODO: remove on v0.5
 type DNSProvider struct {
 	config *Config
-	client *godaddysdk.Client
+	client *godaddysdk3.Client
 
 	recordIDs   map[string]string // Key: ChallengeToken; Value: RecordID
 	recordIDsMu sync.Mutex
@@ -77,8 +80,8 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, fmt.Errorf("godaddyv3: invalid TTL, TTL (%d) must be greater than or equal to %d", config.TTL, minTTL)
 	}
 
-	client, err := godaddysdk.NewClient(
-		godaddysdk.WithPersonalAccessToken(config.PersonalAccessToken),
+	client, err := godaddysdk3.NewClient(
+		godaddysdk3.WithPersonalAccessToken(config.PersonalAccessToken),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("godaddyv3: %w", err)
@@ -107,7 +110,7 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 		return fmt.Errorf("godaddyv3: %w", err)
 	}
 
-	response, err := d.client.CreateDNSRecordWithContext(ctx, dns01.UnFqdn(authZone), &godaddysdk.CreateDNSRecordRequest{
+	response, err := d.client.CreateDNSRecordWithContext(ctx, dns01.UnFqdn(authZone), &godaddysdk3.CreateDNSRecordRequest{
 		Name: lo.ToPtr(subDomain),
 		Type: lo.ToPtr("TXT"),
 		Data: lo.ToPtr(info.Value),

@@ -739,7 +739,7 @@
       "placeholder": "Please select GoDaddy API authentication method",
       "option": {
         "apikey": {
-          "label": "API key & secret"
+          "label": "API key"
         },
         "pat": {
           "label": "Personal access token"
@@ -759,7 +759,7 @@
     "godaddy_personal_access_token": {
       "label": "GoDaddy personal access token",
       "placeholder": "Please enter GoDaddy personal access token",
-      "tooltip": "The token needs the domains.dns:update scope. For more information, see <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
+      "tooltip": "For more information, see <a href=\"https://developer.godaddy.com/en/personal-access-token\" target=\"_blank\">https://developer.godaddy.com/en/personal-access-token</a>"
     },
     "goedge_server_url": {
       "label": "GoEdge server URL",
