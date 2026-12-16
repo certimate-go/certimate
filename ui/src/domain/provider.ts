@@ -364,7 +364,7 @@ export const caProvidersMap: Map<CAProvider["type"] | string, CAProvider> = new 
       [CA_PROVIDERS.SECTIGO, "sectigo.com"],
       [CA_PROVIDERS.SSLCOM, "ssl.com"],
       [CA_PROVIDERS.ZEROSSL, "zerossl.com", undefined, "accessOptional"],
-      [CA_PROVIDERS.LITESSL, "litessl.cn (freessl.cn)"],
+      [CA_PROVIDERS.LITESSL, "litessl.com"],
       [CA_PROVIDERS.ACMECA, "ACME v2 (RFC 8555)"],
     ] satisfies Array<[CAProviderType, string, ("builtin" | undefined)?, ("accessOptional" | undefined)?]>
   ).map(([type, description, builtin, accessOptional]) => [

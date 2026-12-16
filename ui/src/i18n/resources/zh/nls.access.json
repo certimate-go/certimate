@@ -949,7 +949,7 @@
       "tooltip": "这是什么？请参阅 <a href=\"https://app.luadns.com/api_keys\" target=\"_blank\">https://app.luadns.com/api_keys</a>"
     },
     "litessl_eab": {
-      "guide": "点击下方链接了解如何获取 LiteSSL EAB：<br><a href=\"https://freessl.cn/automation/eab-manager\" target=\"_blank\">https://freessl.cn/automation/eab-manager</a>"
+      "guide": "点击下方链接了解如何获取 LiteSSL EAB：<br><a href=\"https://litessl.com/en/console/acme-accounts\" target=\"_blank\">https://litessl.com/en/console/acme-accounts</a>"
     },
     "matrix_server_url": {
       "label": "Matrix 服务地址",
