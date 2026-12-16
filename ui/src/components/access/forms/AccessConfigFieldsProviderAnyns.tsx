@@ -3,6 +3,8 @@ import { Form, Input, Radio } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import Show from "@/components/Show";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const AUTH_METHOD_ACMETOKEN = "acmetoken" as const;
@@ -15,10 +17,7 @@ const AccessConfigFormFieldsProviderAnyns = () => {
     [parentNamePath]: getSchema({ i18n }),
   });
   const formRule = createSchemaFieldRule(formSchema);
-  const formInst = Form.useFormInstance();
   const initialValues = getInitialValues();
-
-  const fieldAuthMethod = Form.useWatch<string>([parentNamePath, "authMethod"], formInst);
 
   return (
     <>
