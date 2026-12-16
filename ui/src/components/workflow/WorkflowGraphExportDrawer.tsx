@@ -17,12 +17,12 @@ export interface WorkflowGraphExportDrawerProps {
   data?: WorkflowGraph;
   loading?: boolean;
   open?: boolean;
+  popupTrigger?: React.ReactNode;
   title?: React.ReactNode;
-  trigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }
 
-const WorkflowGraphExportDrawer = ({ afterClose, data = { nodes: [] }, loading, title, trigger, ...props }: WorkflowGraphExportDrawerProps) => {
+const WorkflowGraphExportDrawer = ({ afterClose, data = { nodes: [] }, loading, title, popupTrigger, ...props }: WorkflowGraphExportDrawerProps) => {
   const { t } = useTranslation();
 
   const [open, setOpen] = useControllableValue({
@@ -31,7 +31,7 @@ const WorkflowGraphExportDrawer = ({ afterClose, data = { nodes: [] }, loading, 
     onChange: props.onOpenChange,
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const [format, setFormat] = useState<WorkflowGraphFormatType>("yaml");
   const content = useMemo(() => serializeGraph(data, format), [data, format]);
@@ -42,7 +42,7 @@ const WorkflowGraphExportDrawer = ({ afterClose, data = { nodes: [] }, loading, 
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus

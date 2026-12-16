@@ -20,11 +20,11 @@ export interface ACMEAccountDetailDrawerProps {
   data?: ACMEAccountModel;
   loading?: boolean;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }
 
-const ACMEAccountDetailDrawer = ({ afterClose, afterDataUpdated, data, loading, trigger, ...props }: ACMEAccountDetailDrawerProps) => {
+const ACMEAccountDetailDrawer = ({ afterClose, afterDataUpdated, data, loading, popupTrigger, ...props }: ACMEAccountDetailDrawerProps) => {
   const { t } = useTranslation();
 
   const [open, setOpen] = useControllableValue({
@@ -33,11 +33,11 @@ const ACMEAccountDetailDrawer = ({ afterClose, afterDataUpdated, data, loading, 
     onChange: props.onOpenChange,
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus
@@ -244,7 +244,7 @@ const ACMEAccountDetailDrawerContent = ({
           <>
             <Divider />
             <Checkbox checked={rotationChecked} disabled={rotationPending} onChange={(e) => setRotationChecked(e.target.checked)}>
-              {t("acme.accounts.rotation.confirm")}
+              {t("acme.accounts.rotation.checkbox")}
             </Checkbox>
             <Flex className="mt-4" align="center" gap="small">
               <Button danger disabled={!rotationChecked} loading={rotationPending} type="primary" onClick={handleRotationConfirm}>

@@ -1,4 +1,4 @@
-import { useContext, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { json } from "@codemirror/lang-json";
 import { yaml } from "@codemirror/lang-yaml";
 import { StreamLanguage } from "@codemirror/language";
@@ -8,8 +8,7 @@ import { basicSetup } from "@uiw/codemirror-extensions-basic-setup";
 import { vscodeDarkInit, vscodeLightInit } from "@uiw/codemirror-theme-vscode";
 import CodeMirror, { EditorView, type ReactCodeMirrorProps, type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { useFocusWithin, useHover } from "ahooks";
-import { theme } from "antd";
-import AntdDisabledContext from "antd/es/config-provider/DisabledContext";
+import { ConfigProvider, theme } from "antd";
 import { type TextAreaProps } from "antd/es/input/TextArea";
 
 import { useBrowserTheme } from "@/hooks";
@@ -51,9 +50,9 @@ const CodeTextArea = ({
   const { token: themeToken } = theme.useToken();
 
   const { theme: browserTheme } = useBrowserTheme();
+  const { componentDisabled } = ConfigProvider.useConfig();
 
-  const injectedDisabled = useContext(AntdDisabledContext);
-  const mergedDisabled = disabled ?? injectedDisabled;
+  const mergedDisabled = disabled ?? componentDisabled;
 
   const cmRef = useRef<ReactCodeMirrorRef>(null);
   const isFocusing = useFocusWithin(() => cmRef.current?.editor);

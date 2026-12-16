@@ -16,11 +16,11 @@ export interface CertificateDownloadModalProps {
   afterClose?: () => void;
   data: Pick<CertificateModel, "id" | "subjectAltNames">;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }
 
-const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: CertificateDownloadModalProps) => {
+const CertificateDownloadModal = ({ afterClose, data, popupTrigger, ...props }: CertificateDownloadModalProps) => {
   const { t } = useTranslation();
 
   const { message } = App.useApp();
@@ -39,7 +39,7 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
     }
   };
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const { form: formInst, formProps } = useAntdForm({
     name: "certficateDownloadAdvancedForm",
@@ -174,7 +174,7 @@ const CertificateDownloadModal = ({ afterClose, data, trigger, ...props }: Certi
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Modal
         afterClose={afterClose}

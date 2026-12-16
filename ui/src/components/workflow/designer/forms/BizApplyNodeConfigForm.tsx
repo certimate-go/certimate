@@ -462,7 +462,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                     if (!accessOptionFilter(data.provider, data)) return;
                     formInst.setFieldValue("providerAccessId", data.id);
                   }}
-                  trigger={
+                  popupTrigger={
                     <Button size="small" type="link">
                       {t("workflow_node.apply.form.provider_access.button")}
                       <IconPlus size="1.25em" />
@@ -581,7 +581,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                     formInst.setFieldValue("caProviderAccessId", data.id);
                   }}
                   data={{ provider: caProvidersMap.get(fieldCAProvider!)?.provider }}
-                  trigger={
+                  popupTrigger={
                     <Button size="small" type="link">
                       {t("workflow_node.apply.form.ca_provider_access.button")}
                       <IconChevronRight size="1.25em" />

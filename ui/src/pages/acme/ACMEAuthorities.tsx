@@ -38,7 +38,8 @@ const ACMEAuthorities = () => {
 
       if (isProviderChanged) {
         modal.info({
-          content: <div dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.saved.confirm") }} />,
+          title: t("common.text.prompt"),
+          content: <div dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.text.saved_prompt") }} />,
         });
       }
     } catch (err) {

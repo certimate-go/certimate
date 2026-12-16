@@ -78,7 +78,7 @@ const WorkflowDetailDesign = () => {
 
   const handlePublishClick = async () => {
     if (!(await designerRef.current!.validateAllNodes())) {
-      message.warning(t("workflow.detail.design.uncompleted_design.alert"));
+      message.warning(t("workflow.detail.design.text.uncompleted_design_warning"));
       return;
     }
 
@@ -149,7 +149,7 @@ const WorkflowDetailDesign = () => {
                     <Alert
                       className="py-1.25"
                       showIcon
-                      title={<div className="truncate">{t("workflow.detail.design.unpublished_draft.alert")}</div>}
+                      title={<div className="truncate">{t("workflow.detail.design.text.unpublished_draft_warning")}</div>}
                       type="warning"
                     />
                   </div>

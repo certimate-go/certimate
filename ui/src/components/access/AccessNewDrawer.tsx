@@ -21,12 +21,12 @@ export interface AccessNewDrawerProps {
   data?: AccessFormProps["initialValues"];
   loading?: boolean;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   usage: AccessFormUsages;
   onOpenChange?: (open: boolean) => void;
 }
 
-const AccessNewDrawer = ({ afterClose, afterDataCreated, data, loading, trigger, usage, ...props }: AccessNewDrawerProps) => {
+const AccessNewDrawer = ({ afterClose, afterDataCreated, data, loading, popupTrigger, usage, ...props }: AccessNewDrawerProps) => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
@@ -41,7 +41,7 @@ const AccessNewDrawer = ({ afterClose, afterDataCreated, data, loading, trigger,
     trigger: "onOpenChange",
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const providerFilter = useProviderFilterByUsage(usage);
 
@@ -98,7 +98,7 @@ const AccessNewDrawer = ({ afterClose, afterDataCreated, data, loading, trigger,
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}

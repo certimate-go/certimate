@@ -1,9 +1,8 @@
-﻿import { useContext, useMemo, useRef, useState } from "react";
+﻿import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconFileImport } from "@tabler/icons-react";
 import { useSize } from "ahooks";
-import { Button, type ButtonProps, Input, theme } from "antd";
-import AntdDisabledContext from "antd/es/config-provider/DisabledContext";
+import { Button, type ButtonProps, ConfigProvider, Input, theme } from "antd";
 import { type TextAreaProps, type TextAreaRef } from "antd/es/input/TextArea";
 
 import { readFileAsText } from "@/utils/file";
@@ -49,9 +48,10 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
   const { t } = useTranslation();
 
   const { token: themeToken } = theme.useToken();
+  const { componentDisabled, componentSize } = ConfigProvider.useConfig();
 
-  const injectedDisabled = useContext(AntdDisabledContext);
-  const mergedDisabled = disabled ?? injectedDisabled;
+  const mergedDisabled = disabled ?? componentDisabled;
+  const mergedSize = size ?? componentSize;
 
   const [inputRef, setInputRef] = useState<TextAreaRef | null>(null);
   const inputElRef = useMemo(() => inputRef?.nativeElement, [inputRef]);
@@ -165,7 +165,7 @@ const FileTextArea = ({ className, style, autoSize, disabled, readOnly, showUplo
         autoSize={autoSize}
         disabled={mergedDisabled}
         readOnly={readOnly}
-        size={size}
+        size={mergedSize}
         onChange={(e) => onChange?.(e.target.value)}
       />
       {dragging && isDragable && (

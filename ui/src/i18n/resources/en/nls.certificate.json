@@ -13,9 +13,7 @@
   },
 
   "actions": {
-    "search.input": {
-      "placeholder": "Search by certificate name or serial number ..."
-    },
+    "search.input.placeholder": "Search by certificate name or serial number ...",
     "goto_workflows.button": "Go to workflows",
     "view.menu": "View details",
     "revoke.menu": "Revoke",

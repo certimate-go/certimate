@@ -13,9 +13,7 @@
   },
 
   "actions": {
-    "search.input": {
-      "placeholder": "按证书名称或序列号搜索……"
-    },
+    "search.input.placeholder": "按证书名称或序列号搜索……",
     "goto_workflows.button": "前往工作流",
     "view.menu": "查看详情",
     "revoke.menu": "吊销证书",

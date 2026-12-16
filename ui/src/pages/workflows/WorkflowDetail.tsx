@@ -3,9 +3,11 @@ import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   IconDotsVertical,
+  IconHierarchy3,
   IconHistory,
   IconPencilRuler,
   IconPlayerPlay,
+  IconReload,
   IconRestore,
   IconSend2,
   IconToggleLeft,
@@ -20,6 +22,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import { startRun as startWorkflowRun } from "@/api/workflows";
+import Empty from "@/components/Empty";
 import ModalForm from "@/components/ModalForm";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
@@ -79,6 +82,10 @@ const WorkflowDetail = () => {
   const handleTabChange = (value: string) => {
     setTabValue(value);
     navigate(`/workflows/${workflowId}/${value}`);
+  };
+
+  const handleReloadClick = () => {
+    workflowState.init(workflowId!);
   };
 
   const handleExecuteClick = () => {
@@ -293,9 +300,21 @@ const WorkflowDetail = () => {
             when={loadedAtOnce}
             fallback={
               <div className="container">
-                <div className="mt-6">
+                {loading ? (
                   <Skeleton active />
-                </div>
+                ) : (
+                  <Empty
+                    className="py-24"
+                    title={t("common.text.nodata_failed")}
+                    description={unwrapErrMsg("There are some problems with your operation.")}
+                    icon={<IconHierarchy3 size={24} />}
+                    extra={
+                      <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                        {t("common.button.reload")}
+                      </Button>
+                    }
+                  />
+                )}
               </div>
             }
           >

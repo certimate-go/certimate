@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { App, Button, type ButtonProps } from "antd";
 
+import Show from "@/components/Show";
 import { mergeCls } from "@/utils/css";
 
-export interface CopyButtonProps extends Omit<ButtonProps, "children" | "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
+export interface CopyButtonProps extends Omit<ButtonProps, "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
   showText?: boolean;
   value: string;
   onCopied?: () => void;
@@ -17,7 +18,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, "children" | "default
  * @param {CopyButtonProps} props
  * @returns
  */
-const CopyButton = ({ className, style, classNames = {}, styles = {}, showText = true, value, onCopied, ...props }: CopyButtonProps) => {
+const CopyButton = ({ className, style, classNames = {}, styles = {}, children, showText = true, value, onCopied, ...props }: CopyButtonProps) => {
   const { t } = useTranslation();
 
   const { message } = App.useApp();
@@ -61,7 +62,7 @@ const CopyButton = ({ className, style, classNames = {}, styles = {}, showText =
         iconPlacement="start"
         onChange={void 0}
       >
-        {showText && (copied ? t("common.components.copybutton.button.copied") : t("common.components.copybutton.button"))}
+        <Show when={showText}>{copied ? t("common.components.copybutton.button.copied") : (children ?? t("common.components.copybutton.button"))}</Show>
       </Button>
     </CopyToClipboard>
   );

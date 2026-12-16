@@ -14,9 +14,7 @@
   },
 
   "actions": {
-    "search.input": {
-      "placeholder": "按工作流名称搜索……"
-    },
+    "search.input.placeholder": "按工作流名称搜索……",
     "create.button": "新建工作流",
     "create.modal": {
       "title": "新建工作流"
@@ -220,14 +218,10 @@
         "save_as_template.button": "保存为模板",
         "update_template.button": "更新已有模板"
       },
-      "uncompleted_design": {
-        "alert": "流程编排未就绪，请检查是否有节点未完成配置。"
-      },
-      "unpublished_draft": {
-        "alert": "当前编排有尚未发布的更改。"
-      },
-      "unsaved_changes": {
-        "confirm": "<p>你有尚未保存的更改。确定要关闭面板吗？</p>"
+      "text": {
+        "uncompleted_design_warning": "流程编排未就绪，请检查是否有节点未完成配置。",
+        "unpublished_draft_warning": "当前编排有尚未发布的更改。",
+        "unsaved_changes_confirm": "<p>你有尚未保存的更改。确定要关闭面板吗？</p>"
       }
     },
     "runs": {

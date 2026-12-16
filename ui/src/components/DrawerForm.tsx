@@ -15,8 +15,8 @@ export interface DrawerFormProps<T extends NonNullable<unknown> = any> extends O
   okButtonProps?: ModalProps["okButtonProps"];
   okText?: ModalProps["okText"];
   open?: boolean;
+  popupTrigger?: React.ReactNode;
   title?: React.ReactNode;
-  trigger?: React.ReactNode;
   onFinish?: (values: T) => unknown | Promise<unknown>;
   onOpenChange?: (open: boolean) => void;
 }
@@ -38,7 +38,7 @@ const DrawerForm = <T extends NonNullable<unknown> = any>({
   okText,
   okButtonProps = {},
   title,
-  trigger,
+  popupTrigger,
   onFinish,
   ...props
 }: DrawerFormProps<T>) => {
@@ -50,11 +50,7 @@ const DrawerForm = <T extends NonNullable<unknown> = any>({
     trigger: "onOpenChange",
   });
 
-  const triggerEl = useTriggerElement(trigger, {
-    onClick: () => {
-      setOpen(true);
-    },
-  });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const {
     form: formInst,
@@ -114,7 +110,7 @@ const DrawerForm = <T extends NonNullable<unknown> = any>({
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Drawer
         {...mergedDrawerProps}

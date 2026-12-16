@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { IconBrowserShare, IconCertificate, IconChevronRight, IconDots, IconExternalLink, IconReload, IconShieldCancel, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Input, Segmented, Select, Table, type TableProps, Tag, Tooltip, Typography, theme } from "antd";
+import { App, Button, Dropdown, Input, Pagination, Segmented, Select, Table, type TableProps, Tag, Tooltip, Typography, theme } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -535,7 +535,7 @@ const CertificateList = () => {
                   icon={<IconCertificate size={24} />}
                   extra={
                     loadError ? (
-                      <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
+                      <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
                         {t("common.button.reload")}
                       </Button>
                     ) : !isFiltered ? (
@@ -547,14 +547,7 @@ const CertificateList = () => {
                 />
               ),
             }}
-            pagination={{
-              current: page,
-              pageSize: pageSize,
-              total: tableTotal,
-              showSizeChanger: true,
-              onChange: handlePaginationChange,
-              onShowSizeChange: handlePaginationChange,
-            }}
+            pagination={false}
             rowClassName="cursor-pointer"
             rowKey={(record) => record.id}
             rowSelection={tableRowSelection}
@@ -567,6 +560,17 @@ const CertificateList = () => {
                 handleRecordDetailClick(record.id);
               },
             })}
+          />
+
+          <Pagination
+            className="mt-4 justify-end"
+            current={page}
+            disabled={loading}
+            pageSize={pageSize}
+            showSizeChanger
+            total={tableTotal}
+            onChange={handlePaginationChange}
+            onShowSizeChange={handlePaginationChange}
           />
 
           <Show when={tableSelectedRowKeys.length > 0}>

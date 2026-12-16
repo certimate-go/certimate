@@ -73,7 +73,7 @@ const CertificateDetail = ({ data, ...props }: CertificateDetailProps) => {
       <div className="flex items-center justify-end">
         <CertificateDownloadModal
           data={data}
-          trigger={
+          popupTrigger={
             <Button icon={<IconDownload size="1.25em" />} type="primary">
               {t("common.button.download")}
             </Button>

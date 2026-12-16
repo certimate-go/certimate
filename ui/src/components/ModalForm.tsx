@@ -30,8 +30,8 @@ export interface ModalFormProps<T extends NonNullable<unknown> = any> extends Om
   okButtonProps?: ModalProps["okButtonProps"];
   okText?: ModalProps["okText"];
   open?: boolean;
+  popupTrigger?: React.ReactNode;
   title?: ModalProps["title"];
-  trigger?: React.ReactNode;
   width?: ModalProps["width"];
   onFinish?: (values: T) => unknown | Promise<unknown>;
   onOpenChange?: (open: boolean) => void;
@@ -54,7 +54,7 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
   okButtonProps = {},
   okText,
   title,
-  trigger,
+  popupTrigger,
   width,
   onFinish,
   ...props
@@ -65,7 +65,7 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
     trigger: "onOpenChange",
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const {
     form: formInst,
@@ -119,7 +119,7 @@ const ModalForm = <T extends NonNullable<unknown> = any>({
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Modal
         {...mergedModalProps}

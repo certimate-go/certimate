@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconHierarchy3, IconPlayerPlay, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useControllableValue, useMount, useRequest } from "ahooks";
-import { App, Button, Dropdown, Form, Input, Segmented, Skeleton, Switch, Table, type TableProps, theme } from "antd";
+import { App, Button, Dropdown, Form, Input, Pagination, Segmented, Skeleton, Switch, Table, type TableProps, theme } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
@@ -539,7 +539,7 @@ const WorkflowList = () => {
                   icon={<IconHierarchy3 size={24} />}
                   extra={
                     loadError ? (
-                      <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
+                      <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
                         {t("common.button.reload")}
                       </Button>
                     ) : (
@@ -551,14 +551,7 @@ const WorkflowList = () => {
                 />
               ),
             }}
-            pagination={{
-              current: page,
-              pageSize: pageSize,
-              total: tableTotal,
-              showSizeChanger: true,
-              onChange: handlePaginationChange,
-              onShowSizeChange: handlePaginationChange,
-            }}
+            pagination={false}
             rowClassName="cursor-pointer"
             rowKey={(record) => record.id}
             rowSelection={tableRowSelection}
@@ -571,6 +564,17 @@ const WorkflowList = () => {
                 handleRecordDetailClick(record);
               },
             })}
+          />
+
+          <Pagination
+            className="mt-4 justify-end"
+            current={page}
+            disabled={loading}
+            pageSize={pageSize}
+            showSizeChanger
+            total={tableTotal}
+            onChange={handlePaginationChange}
+            onShowSizeChange={handlePaginationChange}
           />
 
           <Show when={tableSelectedRowKeys.length > 0}>
@@ -605,14 +609,14 @@ const WorkflowList = () => {
 
 const WorkflowDuplicateDrawer = ({
   data,
-  trigger,
+  popupTrigger,
   onSubmit,
   ...props
 }: {
   afterClose?: () => void;
   data?: Nullish<WorkflowModel>;
   open: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
   onSubmit?: (record: Nullish<WorkflowModel>) => void;
 }) => {
@@ -661,7 +665,7 @@ const WorkflowDuplicateDrawer = ({
       open={open}
       preserve={false}
       title={t("workflow.actions.create.modal.title")}
-      trigger={trigger}
+      popupTrigger={popupTrigger}
       validateTrigger="onSubmit"
       onFinish={handleFormFinish}
       onOpenChange={props.onOpenChange}

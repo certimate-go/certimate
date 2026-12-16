@@ -4,7 +4,6 @@ import {
   IconCancel,
   IconCircleCheck,
   IconCircleCheckFilled,
-  IconCircleDashed,
   IconCircleX,
   IconCircleXFilled,
   IconClock,
@@ -16,7 +15,7 @@ import { Tag, type TagProps, theme } from "antd";
 import { WORKFLOW_RUN_STATUSES, type WorkflorRunStatusType } from "@/domain/workflowRun";
 import { mergeCls } from "@/utils/css";
 
-const useColor = (value: WorkflorRunStatusType | string, defaultColor?: string | false) => {
+const useStatusColor = (value: WorkflorRunStatusType | string, defaultColor?: string | false) => {
   const { token: themeToken } = theme.useToken();
 
   switch (value) {
@@ -73,16 +72,19 @@ export type WorkflowStatusShowIconConfig = {
 const WorkflowStatus = ({ className, style, children, showIcon = true, value, ...props }: WorkflowStatusProps) => {
   const { t } = useTranslation();
 
-  const color = useColor(value, props.color);
+  const color = useStatusColor(value, props.color);
 
   const iconConfigObj = useMemo(() => (typeof showIcon === "boolean" ? {} : showIcon || {}), [showIcon]);
-  const iconProps = {
-    animated: iconConfigObj.animated,
-    color: color,
-    size: iconConfigObj.size,
-    type: iconConfigObj.type,
-    value: value,
-  };
+  const iconProps = useMemo(
+    () => ({
+      animated: iconConfigObj.animated ?? true,
+      color: color,
+      size: iconConfigObj.size ?? "1.25em",
+      type: iconConfigObj.type ?? "outlined",
+      value: value,
+    }),
+    [color, iconConfigObj, value]
+  );
 
   switch (value) {
     case WORKFLOW_RUN_STATUSES.PENDING:
@@ -94,7 +96,7 @@ const WorkflowStatus = ({ className, style, children, showIcon = true, value, ..
         <div className={className} style={style}>
           <div className="flex items-center gap-2">
             {showIcon && <WorkflowStatusIcon {...iconProps} />}
-            {children ?? <span style={{ color: color }}>{t(`workflow_run.props.status.${value.toLowerCase()}`)}</span>}
+            {children ?? <span style={{ color: iconProps.color }}>{t(`workflow_run.props.status.${value.toLowerCase()}`)}</span>}
           </div>
         </div>
       );
@@ -117,46 +119,39 @@ export interface WorkflowStatusIconProps {
   value: WorkflorRunStatusType | string;
 }
 
-const WorkflowStatusIcon = ({ className, style, animated = true, size = "1.25em", type = "outlined", value, ...props }: WorkflowStatusIconProps) => {
-  const color = useColor(value, props.color);
+const WorkflowStatusIcon = ({ className, style, animated = true, size, type = "outlined", value, ...props }: WorkflowStatusIconProps) => {
+  const color = useStatusColor(value, props.color);
 
   switch (value) {
     case WORKFLOW_RUN_STATUSES.PENDING:
-      return (
-        <span className={mergeCls("anticon", className)} style={style} role="img">
-          {type === "filled" ? <IconClockFilled color={color} size={size} /> : <IconClock color={color} size={size} />}
-        </span>
+      return type === "filled" ? (
+        <IconClockFilled className={className} style={style} color={color} size={size} />
+      ) : (
+        <IconClock className={className} style={style} color={color} size={size} />
       );
+
     case WORKFLOW_RUN_STATUSES.PROCESSING:
-      return (
-        <span className={mergeCls("anticon", { ["animate-spin"]: animated }, className)} style={style} role="img">
-          <IconLoader3 color={color} size={size} />
-        </span>
-      );
+      return <IconLoader3 className={mergeCls({ ["animate-spin"]: animated }, className)} style={style} color={color} size={size} />;
+
     case WORKFLOW_RUN_STATUSES.SUCCEEDED:
-      return (
-        <span className={mergeCls("anticon", className)} style={style} role="img">
-          {type === "filled" ? <IconCircleCheckFilled color={color} size={size} /> : <IconCircleCheck color={color} size={size} />}
-        </span>
+      return type === "filled" ? (
+        <IconCircleCheckFilled className={className} style={style} color={color} size={size} />
+      ) : (
+        <IconCircleCheck className={className} style={style} color={color} size={size} />
       );
+
     case WORKFLOW_RUN_STATUSES.FAILED:
-      return (
-        <span className={mergeCls("anticon", className)} style={style} role="img">
-          {type === "filled" ? <IconCircleXFilled color={color} size={size} /> : <IconCircleX color={color} size={size} />}
-        </span>
+      return type === "filled" ? (
+        <IconCircleXFilled className={className} style={style} color={color} size={size} />
+      ) : (
+        <IconCircleX className={className} style={style} color={color} size={size} />
       );
+
     case WORKFLOW_RUN_STATUSES.CANCELED:
-      return (
-        <span className={mergeCls("anticon", className)} style={style} role="img">
-          <IconCancel color={color} size={size} />
-        </span>
-      );
+      return <IconCancel className={className} style={style} color={color} size={size} />;
+
     default:
-      return (
-        <span className={mergeCls("anticon", className)} style={style} role="img">
-          <IconCircleDashed color={color} size={size} />
-        </span>
-      );
+      return <span className={mergeCls("anticon", className)} style={{ width: size, height: size, ...style }} color={color} />;
   }
 };
 
@@ -172,7 +167,7 @@ export interface WorkflowStatusTagProps {
 const WorkflowStatusTag = ({ className, style, showIcon = true, value, variant, ...props }: WorkflowStatusTagProps) => {
   const { i18n, t } = useTranslation();
 
-  const color = useColor(value, props.color);
+  const color = useStatusColor(value, props.color);
 
   const iconConfigObj = useMemo(() => (typeof showIcon === "boolean" ? {} : showIcon || {}), [showIcon]);
   const iconProps = {

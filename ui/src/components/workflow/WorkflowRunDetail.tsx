@@ -381,7 +381,7 @@ const WorkflowRunArtifacts = ({ runData }: { runData: WorkflowRunModel }) => {
         <div className="flex items-center justify-end">
           <CertificateDetailDrawer
             data={record}
-            trigger={
+            popupTrigger={
               <Tooltip title={t("common.button.view")}>
                 <Button color="primary" disabled={!!record.deleted} icon={<IconBrowserShare size="1.25em" />} variant="text" />
               </Tooltip>
