@@ -3,8 +3,6 @@ import { Form, Input, Radio } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import Show from "@/components/Show";
-
 import { useFormNestedFieldsContext } from "./_context";
 
 const AUTH_METHOD_ACMETOKEN = "acmetoken" as const;
