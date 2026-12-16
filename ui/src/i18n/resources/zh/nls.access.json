@@ -212,11 +212,19 @@
       "placeholder": "请输入阿里云资源组 ID",
       "tooltip": "这是什么？请参阅 <a href=\"https://help.aliyun.com/zh/resource-management/resource-group/product-overview\" target=\"_blank\">https://help.aliyun.com/zh/resource-management/resource-group/product-overview</a>"
     },
+    "anyns_auth_method": {
+      "label": "AnyNS API 认证方式",
+      "placeholder": "请选择 AnyNS API 认证方式",
+      "option": {
+        "acmetoken": {
+          "label": "ACME API 令牌"
+        }
+      }
+    },
     "anyns_api_token": {
-      "label": "AnyNS ACME 令牌",
-      "placeholder": "请输入 AnyNS ACME 令牌",
-      "tooltip": "这是什么？请参阅 <a href=\"https://anyns.io/docs/api\" target=\"_blank\">https://anyns.io/docs/api</a>",
-      "guide": "请使用 <b>ACME 令牌</b>（前缀 <code>nhtdns_</code>），ACME 令牌仅能增删 <code>_acme-challenge</code> TXT 记录，且作用于全域。<br>了解更多：<a href=\"https://anyns.io/docs/api\" target=\"_blank\">https://anyns.io/docs/api</a>"
+      "label": "AnyNS API 令牌",
+      "placeholder": "请输入 AnyNS API 令牌",
+      "tooltip": "这是什么？请参阅 <a href=\"https://anyns.io/docs/api\" target=\"_blank\">https://anyns.io/docs/api</a>"
     },
     "apisix_server_url": {
       "label": "APISIX 服务地址",

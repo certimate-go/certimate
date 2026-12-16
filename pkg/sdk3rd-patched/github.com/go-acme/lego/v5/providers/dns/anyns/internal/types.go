@@ -1,8 +1,21 @@
 package internal
 
-// APIResponse represents the response envelope of the ACME endpoints.
+import "fmt"
+
+type APIError struct {
+	Code    string `json:"error"`
+	Message string `json:"message"`
+}
+
+func (a *APIError) Error() string {
+	return fmt.Sprintf("%s: %s", a.Code, a.Message)
+}
+
+type Payload struct {
+	FQDN  string `json:"fqdn"`
+	Value string `json:"value"`
+}
+
 type APIResponse struct {
-	Code    int    `json:"code"`
-	Error   string `json:"error,omitempty"`
-	Message string `json:"message,omitempty"`
+	Code int `json:"code"`
 }

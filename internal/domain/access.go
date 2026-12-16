@@ -72,7 +72,8 @@ type AccessConfigForAliyun struct {
 }
 
 type AccessConfigForAnyns struct {
-	ApiToken string `json:"apiToken"`
+	AuthMethod string `json:"authMethod,omitempty"`
+	ApiToken   string `json:"apiToken"`
 }
 
 type AccessConfigForAPISIX struct {

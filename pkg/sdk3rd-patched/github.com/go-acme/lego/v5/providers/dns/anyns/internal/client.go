@@ -9,69 +9,55 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strings"
 	"time"
 )
 
-const defaultBaseURL = "https://anyns.io"
+const defaultBaseURL = "https://anyns.io/api"
 
 // Client the AnyNS API client.
 type Client struct {
-	apiToken string
+	token string
 
 	BaseURL    *url.URL
 	HTTPClient *http.Client
 }
 
 // NewClient creates a new Client.
-func NewClient(apiToken string) (*Client, error) {
-	if apiToken == "" {
-		return nil, errors.New("api token missing")
+func NewClient(token string) (*Client, error) {
+	if token == "" {
+		return nil, errors.New("credentials missing")
 	}
 
-	baseURL, err := url.Parse(defaultBaseURL)
-	if err != nil {
-		return nil, fmt.Errorf("parse base url: %w", err)
-	}
+	baseURL, _ := url.Parse(defaultBaseURL)
 
 	return &Client{
-		apiToken: apiToken,
-		BaseURL:  baseURL,
-		HTTPClient: &http.Client{
-			Timeout: 30 * time.Second,
-		},
+		token:      token,
+		BaseURL:    baseURL,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 	}, nil
 }
 
-// Present creates the ACME challenge TXT record.
-// REF: https://anyns.io/docs/api
-func (c *Client) Present(ctx context.Context, fqdn, value string) error {
-	return c.acme(ctx, "present", fqdn, value)
+func (c *Client) AddChallengeRecord(ctx context.Context, payload Payload) error {
+	return c.post(ctx, "present", payload)
 }
 
-// Cleanup removes the ACME challenge TXT record.
-// REF: https://anyns.io/docs/api
-func (c *Client) Cleanup(ctx context.Context, fqdn, value string) error {
-	return c.acme(ctx, "cleanup", fqdn, value)
+func (c *Client) RemoveChallengeRecord(ctx context.Context, payload Payload) error {
+	return c.post(ctx, "cleanup", payload)
 }
 
-func (c *Client) acme(ctx context.Context, action, fqdn, value string) error {
-	endpoint := c.BaseURL.JoinPath("api", "dns", "acme", action)
-
-	payload := struct {
-		FQDN  string `json:"fqdn"`
-		Value string `json:"value"`
-	}{
-		FQDN:  fqdn,
-		Value: value,
-	}
+func (c *Client) post(ctx context.Context, action string, payload Payload) error {
+	endpoint := c.BaseURL.JoinPath("dns", "acme", action)
 
 	req, err := newJSONRequest(ctx, http.MethodPost, endpoint, payload)
 	if err != nil {
 		return err
 	}
 
-	req.Header.Set("Authorization", "Bearer "+c.apiToken)
+	return c.do(req, nil)
+}
+
+func (c *Client) do(req *http.Request, result any) error {
+	req.Header.Set("Authorization", "Bearer "+c.token)
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
@@ -80,21 +66,22 @@ func (c *Client) acme(ctx context.Context, action, fqdn, value string) error {
 
 	defer func() { _ = resp.Body.Close() }()
 
+	if resp.StatusCode/100 != 2 {
+		return parseError(req, resp)
+	}
+
+	if result == nil {
+		return nil
+	}
+
 	raw, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return err
 	}
 
-	// The ACME endpoints always answer with HTTP 200 and report failures as protocol literals.
-	var response APIResponse
-
-	err = json.Unmarshal(raw, &response)
+	err = json.Unmarshal(raw, result)
 	if err != nil {
-		return fmt.Errorf("unexpected response: %s", strings.TrimSpace(string(raw)))
-	}
-
-	if response.Code != 200 {
-		return fmt.Errorf("%s: %s", response.Error, response.Message)
+		return err
 	}
 
 	return nil
@@ -122,4 +109,19 @@ func newJSONRequest(ctx context.Context, method string, endpoint *url.URL, paylo
 	}
 
 	return req, nil
+}
+
+func parseError(req *http.Request, resp *http.Response) error {
+	raw, _ := io.ReadAll(resp.Body)
+
+	println(string(raw))
+
+	errAPI := new(APIError)
+
+	err := json.Unmarshal(raw, errAPI)
+	if err != nil {
+		return err
+	}
+
+	return errAPI
 }

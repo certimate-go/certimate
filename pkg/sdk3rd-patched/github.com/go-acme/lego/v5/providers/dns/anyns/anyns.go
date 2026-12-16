@@ -19,7 +19,7 @@ import (
 const (
 	envNamespace = "ANYNS_"
 
-	EnvApiToken = envNamespace + "API_TOKEN"
+	EnvToken = envNamespace + "TOKEN"
 
 	EnvTTL                = envNamespace + "TTL"
 	EnvPropagationTimeout = envNamespace + "PROPAGATION_TIMEOUT"
@@ -31,7 +31,7 @@ var _ challenge.ProviderTimeout = (*DNSProvider)(nil)
 
 // Config is used to configure the creation of the DNSProvider.
 type Config struct {
-	ApiToken string
+	Token string
 
 	PropagationTimeout time.Duration
 	PollingInterval    time.Duration
@@ -59,13 +59,13 @@ type DNSProvider struct {
 
 // NewDNSProvider returns a DNSProvider instance configured for AnyNS.
 func NewDNSProvider() (*DNSProvider, error) {
-	values, err := env.Get(EnvApiToken)
+	values, err := env.Get(EnvToken)
 	if err != nil {
 		return nil, fmt.Errorf("anyns: %w", err)
 	}
 
 	config := NewDefaultConfig()
-	config.ApiToken = values[EnvApiToken]
+	config.Token = values[EnvToken]
 
 	return NewDNSProviderConfig(config)
 }
@@ -76,7 +76,7 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		return nil, errors.New("anyns: the configuration of the DNS provider is nil")
 	}
 
-	client, err := internal.NewClient(config.ApiToken)
+	client, err := internal.NewClient(config.Token)
 	if err != nil {
 		return nil, fmt.Errorf("anyns: %w", err)
 	}
@@ -95,9 +95,14 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	err := d.client.Present(ctx, info.EffectiveFQDN, info.Value)
+	payload := internal.Payload{
+		FQDN:  info.EffectiveFQDN,
+		Value: info.Value,
+	}
+
+	err := d.client.AddChallengeRecord(ctx, payload)
 	if err != nil {
-		return fmt.Errorf("anyns: present: %w", err)
+		return fmt.Errorf("anyns: add challenge record: %w", err)
 	}
 
 	return nil
@@ -107,9 +112,14 @@ func (d *DNSProvider) Present(ctx context.Context, domain, token, keyAuth string
 func (d *DNSProvider) CleanUp(ctx context.Context, domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)
 
-	err := d.client.Cleanup(ctx, info.EffectiveFQDN, info.Value)
+	payload := internal.Payload{
+		FQDN:  info.EffectiveFQDN,
+		Value: info.Value,
+	}
+
+	err := d.client.RemoveChallengeRecord(ctx, payload)
 	if err != nil {
-		return fmt.Errorf("anyns: cleanup: %w", err)
+		return fmt.Errorf("anyns: remove challenge record: %w", err)
 	}
 
 	return nil

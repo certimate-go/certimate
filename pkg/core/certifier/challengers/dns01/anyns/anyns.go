@@ -10,6 +10,7 @@ import (
 )
 
 type ChallengerConfig struct {
+	AuthMethod            string `json:"authMethod"`
 	ApiToken              string `json:"apiToken"`
 	DnsPropagationTimeout int    `json:"dnsPropagationTimeout,omitempty"`
 	DnsTTL                int    `json:"dnsTTL,omitempty"`
@@ -21,7 +22,13 @@ func NewChallenger(config *ChallengerConfig) (core.ACMEChallenger, error) {
 	}
 
 	providerConfig := anyns.NewDefaultConfig()
-	providerConfig.ApiToken = config.ApiToken
+	switch config.AuthMethod {
+	case AUTH_METHOD_ACMETOKEN:
+		providerConfig.Token = config.ApiToken
+	default:
+		return nil, fmt.Errorf("unsupported auth method '%s'", config.AuthMethod)
+	}
+
 	if config.DnsPropagationTimeout != 0 {
 		providerConfig.PropagationTimeout = time.Duration(config.DnsPropagationTimeout) * time.Second
 	}
