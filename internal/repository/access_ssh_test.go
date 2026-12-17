@@ -18,7 +18,7 @@ func TestSSHHostKeyRepository(t *testing.T) {
 
 	var legacy core.MigrationsList
 	for _, m := range core.AppMigrations.Items() {
-		if m.File < "1797292800_ssh_host_keys.go" {
+		if m.File < "1797292800_upgrade_v0.4.41.go" {
 			legacy.Add(m)
 		}
 	}
