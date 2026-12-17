@@ -27,14 +27,19 @@ $(OS_ARCH):
 clean:
 	rm -rf $(BUILD_DIR)
 
+lint-go:
+	go test -mod=readonly ./.github/scripts/golint
+	go run -mod=readonly ./.github/scripts/golint
+
 # 帮助信息
 help:
 	@echo "Usage:"
 	@echo "  make        - 编译所有平台的二进制文件"
 	@echo "  make clean  - 清理构建文件"
+	@echo "  make lint-go - 检查 Go 仓储命名和配置读取规范"
 	@echo "  make help   - 显示此帮助信息"
 
-.PHONY: all build clean help
+.PHONY: all build clean lint-go help
 
 local.run:
 	go mod vendor&& npm --prefix=./ui install && npm --prefix=./ui run build && go run main.go serve --http 127.0.0.1:8090
