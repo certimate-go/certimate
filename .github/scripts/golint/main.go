@@ -44,6 +44,25 @@ func main() {
 }
 
 func check(files []*ast.File, report func(ast.Node, string)) {
+	// A repository package can also export plain data returned by its methods.
+	receivers := make(map[string]bool)
+	for _, file := range files {
+		if file.Name.Name != "repository" {
+			continue
+		}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv == nil || !fn.Name.IsExported() {
+				continue
+			}
+			recv := fn.Recv.List[0].Type
+			if ptr, ok := recv.(*ast.StarExpr); ok {
+				recv = ptr.X
+			}
+			receivers[ident(recv)] = true
+		}
+	}
+
 	repositories := make(map[string]bool)
 	configMaps := make(map[string]bool)
 	for _, file := range files {
@@ -61,6 +80,9 @@ func check(files []*ast.File, report func(ast.Node, string)) {
 			case *ast.StructType:
 				if pkg == "repository" && spec.Name.IsExported() {
 					stem := repositoryStem(name)
+					if stem == name && !receivers[name] {
+						continue
+					}
 					if name != stem+"Repository" {
 						report(spec.Name, "rename "+name+" to "+stem+"Repository")
 					}
@@ -83,12 +105,17 @@ func check(files []*ast.File, report func(ast.Node, string)) {
 				}
 				name := n.Name.Name
 				stem := repositoryStem(name)
-				if stem == name || name == stem+"Repository" {
+				if strings.HasSuffix(name, "Repository") {
 					continue
 				}
-				// A package can supply the prefix, e.g. ssh.HostKeyRepository.
-				if repositories[strings.ToLower(stem)] || repositories[strings.ToLower(file.Name.Name+stem)] {
-					report(n.Name, "rename "+name+" to "+stem+"Repository")
+				// A package can supply a prefix, e.g. ssh.HostKeyRepository
+				// or pluginhost.marketCacheRepository.
+				for repo := range repositories {
+					prefix, match := strings.CutSuffix(repo, strings.ToLower(stem))
+					if match && strings.HasPrefix(file.Name.Name, prefix) {
+						report(n.Name, "rename "+name+" to "+stem+"Repository")
+						break
+					}
 				}
 			case *ast.FuncDecl:
 				if file.Name.Name != "domain" || n.Recv == nil || n.Body == nil || !strings.HasPrefix(n.Name.Name, "As") {
