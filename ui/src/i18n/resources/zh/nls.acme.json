@@ -12,7 +12,8 @@
       "title": "全局提供商",
       "subtitle": "配置默认的证书颁发机构。如果你希望在每个工作流中选择不同的证书颁发机构，请前往「授权凭据」页面。",
       "text": {
-        "default": "默认"
+        "default": "默认",
+        "saved_prompt": "<p>不同的证书颁发机构所支持的特性（算法、有效期、通配符、域名数量、ACME Profiles 等）不完全相同，切换提供商后请检查已有工作流的配置是否需要调整。</p>"
       },
       "actions": {
         "configure.button": "配置"
@@ -36,9 +37,7 @@
       "nodata_description": "当前未找到账户。申请证书时会自动创建账户，也可手动导入。"
     },
     "actions": {
-      "search.input": {
-        "placeholder": "按账户 ID、邮箱或 URI 搜索……"
-      },
+      "search.input.placeholder": "按账户 ID、邮箱或 URI 搜索……",
       "search.filter.ca.placeholder": "全部证书颁发机构",
       "search.sorter.created_at.label": "$t(common.text.created_at)",
       "search.sorter.updated_at.label": "$t(common.text.updated_at)",
@@ -61,7 +60,10 @@
       }
     },
     "props": {
-      "ca": "证书颁发机构",
+      "ca": {
+        "": "证书颁发机构",
+        "any": "任意证书颁发机构"
+      },
       "email": "联系邮箱",
       "acme_dir_url": "ACME Directory URL",
       "acme_acct_url": "ACME Account URI",
@@ -90,8 +92,8 @@
     "rotation": {
       "title": "轮换密钥",
       "content": "<p>ACME 账户密钥可以轮换，而无需创建新账户或更改账户 URI。</p><p>由于账户 URI 保持不变，绑定到账户的现有信息（如 DNS-PERSIST-01 记录）仍然有效。</p>",
-      "button": "轮换",
-      "confirm": "我已确认没有其他 ACME 客户端仍在使用旧密钥。"
+      "checkbox": "我已确认没有其他 ACME 客户端仍在使用旧密钥。",
+      "button": "轮换"
     }
   },
 

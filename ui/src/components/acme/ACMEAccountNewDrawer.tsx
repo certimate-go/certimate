@@ -21,11 +21,11 @@ export interface ACMEAccountNewDrawerProps {
   data?: Nullish<MaybeModelRecord<ACMEAccountModel>>;
   loading?: boolean;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }
 
-const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, trigger, ...props }: ACMEAccountNewDrawerProps) => {
+const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, popupTrigger, ...props }: ACMEAccountNewDrawerProps) => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
@@ -39,7 +39,7 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
     onChange: props.onOpenChange,
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const formSchema = z
     .object({
@@ -109,7 +109,7 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, tri
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}
         autoFocus

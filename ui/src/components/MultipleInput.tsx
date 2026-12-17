@@ -6,7 +6,7 @@ import { Button, Input, type InputProps, type InputRef } from "antd";
 import { produce } from "immer";
 
 export interface MultipleInputProps extends Omit<InputProps, "count" | "defaultValue" | "showCount" | "value" | "onChange" | "onPressEnter" | "onClear"> {
-  allowClear?: boolean;
+  allowClear?: boolean | MultipleInputAllowClearConfig;
   defaultValue?: string[];
   maxCount?: number;
   minCount?: number;
@@ -18,6 +18,11 @@ export interface MultipleInputProps extends Omit<InputProps, "count" | "defaultV
   onValueRemove?: (index: number) => void;
   onValueSort?: (oldIndex: number, newIndex: number) => void;
 }
+
+export type MultipleInputAllowClearConfig = {
+  clearIcon?: React.ReactNode;
+  disabled?: boolean;
+};
 
 /**
  * 多值输入组件。支持动态添加、删除和排序输入项。

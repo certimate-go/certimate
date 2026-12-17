@@ -14,9 +14,7 @@
   },
 
   "actions": {
-    "search.input": {
-      "placeholder": "Search by workflow name ..."
-    },
+    "search.input.placeholder": "Search by workflow name ...",
     "create.button": "Create workflow",
     "create.modal": {
       "title": "Create workflow"
@@ -221,14 +219,10 @@
         "save_as_template.button": "Save as template",
         "update_template.button": "Update existing template"
       },
-      "uncompleted_design": {
-        "alert": "The orchestration is not ready. Please check if there are any nodes not configured."
-      },
-      "unpublished_draft": {
-        "alert": "The orchestration is not released yet."
-      },
-      "unsaved_changes": {
-        "confirm": "<p>You have unsaved changes. Do you really want to close the panel and drop those changes?</p>"
+      "text": {
+        "uncompleted_design_warning": "The orchestration is not ready. Please check if there are any nodes not configured.",
+        "unpublished_draft_warning": "The orchestration is not released yet.",
+        "unsaved_changes_confirm": "<p>You have unsaved changes. Do you really want to close the panel and drop those changes?</p>"
       }
     },
     "runs": {

@@ -15,7 +15,7 @@ import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
-import SortButton from "@/components/SortButton";
+import SortDropdownButton from "@/components/SortDropdownButton";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
@@ -54,6 +54,7 @@ const AccessList = () => {
       keyword: searchParams.get("keyword"),
     };
   });
+  const filtersHasValue = Object.keys(filters).some((key) => !!filters[key]);
   const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
     const sorter = decodeSorter(searchParams.get("sortBy"));
     return { field: sorter.value || "created", direction: sorter.direction || "desc" };
@@ -307,13 +308,14 @@ const AccessList = () => {
       </div>
 
       <div className="container">
-        <div className="flex items-center gap-2 md:gap-4">
-          <div className="flex-1 md:max-w-160">
+        <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap">
+          <div className="w-full flex-1 sm:w-auto md:max-w-160">
             <Input.Search
               classNames={{
                 input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
+              disabled={loading}
               placeholder={t("access.actions.search.input.placeholder")}
               size="large"
               value={keyword}
@@ -358,7 +360,7 @@ const AccessList = () => {
                     </Button>
                   ) : (
                     <Flex align="center" justify="center" gap="small">
-                      {Object.keys(filters).some((key) => !!filters[key]) && (
+                      {filtersHasValue && (
                         <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
                           {t("common.button.reset_filters")}
                         </Button>
@@ -380,7 +382,7 @@ const AccessList = () => {
                     </Button>
                   </Show.Case>
                   <Show.Default>
-                    <SortButton
+                    <SortDropdownButton
                       options={[
                         { value: "name", label: t("access.actions.search.sorter.name.label") },
                         { value: "created", label: t("access.actions.search.sorter.created_at.label") },
@@ -414,6 +416,7 @@ const AccessList = () => {
           <Pagination
             className="mt-4 justify-end"
             current={page}
+            disabled={loading}
             pageSize={pageSize}
             showSizeChanger
             total={listTotal}
@@ -462,12 +465,12 @@ const AccessListItem = ({
   return (
     <div className="flex gap-2 overflow-hidden sm:gap-4">
       <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
-        <div className="flex items-center gap-4 overflow-hidden">
+        <div className="flex gap-x-2 gap-y-1 overflow-hidden sm:gap-x-4">
           <Avatar shape="square" size={40} src={provider?.icon} />
           <div className="flex flex-1 flex-col gap-1 overflow-hidden">
             <div className="text-base">{item.name || "\u00A0"}</div>
             <div className="overflow-hidden text-xs text-foreground-muted">
-              <Space align="center" separator={<Divider className="mt-1 hidden sm:block" orientation="vertical" />} size={0}>
+              <Space align="center" separator={<Divider className="hidden sm:block" orientation="vertical" />} size={0}>
                 <div className="truncate">{t(provider?.name ?? item.provider)}</div>
                 <div className="hidden truncate sm:block">
                   {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}

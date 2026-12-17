@@ -34,6 +34,7 @@
     "operation_confirm": "Operation confirm",
     "operation_succeeded": "Operation succeeded",
     "operation_failed": "Operation failed",
+    "prompt": "Prompt",
     "random_roll": "Random roll",
     "request_error": "Request error",
     "saved": "Saved successfully",
@@ -53,6 +54,9 @@
     },
     "filetextarea": {
       "button": "Import from file"
+    },
+    "filterbutton": {
+      "button": "Filter"
     },
     "sortbutton": {
       "button": "Sorting",

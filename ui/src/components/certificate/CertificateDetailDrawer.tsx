@@ -13,22 +13,22 @@ export interface CertificateDetailDrawerProps {
   data?: CertificateModel;
   loading?: boolean;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }
 
-const CertificateDetailDrawer = ({ afterClose, data, certificateId = data?.id, loading, trigger, ...props }: CertificateDetailDrawerProps) => {
+const CertificateDetailDrawer = ({ afterClose, data, certificateId = data?.id, loading, popupTrigger, ...props }: CertificateDetailDrawerProps) => {
   const [open, setOpen] = useControllableValue<boolean>(props, {
     valuePropName: "open",
     defaultValuePropName: "defaultOpen",
     trigger: "onOpenChange",
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}

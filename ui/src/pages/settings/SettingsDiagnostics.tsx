@@ -203,7 +203,7 @@ const SettingsDiagnosticsCrons = () => {
               empty={
                 <Empty description={loadError ? unwrapErrMsg(loadError) : t("common.text.nodata")}>
                   {loadError && (
-                    <Button ghost icon={<IconReload size="1.25em" />} type="primary" onClick={handleReloadClick}>
+                    <Button icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
                       {t("common.button.reload")}
                     </Button>
                   )}

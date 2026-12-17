@@ -22,18 +22,18 @@ export interface NodeDrawerProps {
   loading?: boolean;
   node?: FlowNodeEntity;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }
 
-const NodeDrawer = ({ node, trigger, ...props }: NodeDrawerProps) => {
+const NodeDrawer = ({ node, popupTrigger, ...props }: NodeDrawerProps) => {
   const [open, setOpen] = useControllableValue<boolean>(props, {
     valuePropName: "open",
     defaultValuePropName: "defaultOpen",
     trigger: "onOpenChange",
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const drawerProps = {
     ...props,
@@ -46,7 +46,7 @@ const NodeDrawer = ({ node, trigger, ...props }: NodeDrawerProps) => {
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Show>
         <Show.Case when={node?.flowNodeType === NodeType.Start}>

@@ -98,7 +98,7 @@
           "label": "Certificate obtaining timeout",
           "placeholder": "Please enter certificate obtaining timeout",
           "unit": "seconds",
-          "help": "Note: Set to <b>0</b> to use the system default.",
+          "help": "Notes: Leave it blank to use the default value provided by <em>go-acme/lego</em>.",
           "tooltip": "If you don't understand this option, just keep it by default."
         }
       }

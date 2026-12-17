@@ -12,7 +12,8 @@
       "title": "System-wide provider",
       "subtitle": "Configure the default CA. You can use different CAs for each workflow as well. If you want to do this, please visit the \"Credentials\" page.",
       "text": {
-        "default": "Default CA"
+        "default": "Default CA",
+        "saved_prompt": "<p>Feature support (algorithm, validity, domain count, wildcard, ACME Profiles, etc.) differs per CA. Please check whether the configuration of the workflows needs to be adjusted.</p>"
       },
       "actions": {
         "configure.button": "Configure"
@@ -36,9 +37,7 @@
       "nodata_description": "It looks like you don't have any accounts. An account will be created when requesting certificates, or you can import an existing one."
     },
     "actions": {
-      "search.input": {
-        "placeholder": "Search by account ID, email or URI ..."
-      },
+      "search.input.placeholder": "Search by account ID, email or URI ...",
       "search.filter.ca.placeholder": "All certificate authorities",
       "search.sorter.created_at.label": "$t(common.text.created_at)",
       "search.sorter.updated_at.label": "$t(common.text.updated_at)",
@@ -61,7 +60,10 @@
       }
     },
     "props": {
-      "ca": "Certificate authority",
+      "ca": {
+        "": "Certificate authority",
+        "any": "Anyone"
+      },
       "email": "Contact email",
       "acme_dir_url": "ACME directory URL",
       "acme_acct_url": "ACME account URI",
@@ -90,8 +92,8 @@
     "rotation": {
       "title": "Rotate key",
       "content": "<p>An ACME account key can be rotated without creating a new account or changing the account URI.</p><p>Because the account URI remains unchanged, existing information bound to the account (such as DNS-PERSIST-01 records) remain valid.</p>",
-      "button": "Rotate",
-      "confirm": "I've confirmed that no other ACME clients still use the old key."
+      "checkbox": "I've confirmed that no other ACME clients still use the old key.",
+      "button": "Rotate"
     }
   },
 

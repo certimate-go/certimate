@@ -181,7 +181,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
                     formInst.setFieldValue("providerAccessId", data.id);
                   }}
                   data={{ provider: deploymentProvidersMap.get(fieldProvider!)?.provider }}
-                  trigger={
+                  popupTrigger={
                     <Button size="small" type="link">
                       {t("workflow_node.deploy.form.provider_access.button")}
                       <IconPlus size="1.25em" />

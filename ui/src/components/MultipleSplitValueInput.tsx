@@ -96,7 +96,7 @@ const MultipleSplitValueInput = ({
           form={formInst}
           modalProps={{ destroyOnHidden: true }}
           title={modalTitle}
-          trigger={
+          popupTrigger={
             <Button className="px-2" disabled={disabled} size={size}>
               <IconList size="1.25em" />
             </Button>

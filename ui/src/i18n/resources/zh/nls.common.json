@@ -34,6 +34,7 @@
     "operation_confirm": "操作确认",
     "operation_succeeded": "操作成功",
     "operation_failed": "操作失败",
+    "prompt": "提示",
     "random_roll": "随机生成",
     "request_error": "请求错误",
     "saved": "已保存",
@@ -53,6 +54,9 @@
     },
     "filetextarea": {
       "button": "从文件导入"
+    },
+    "filterbutton": {
+      "button": "筛选"
     },
     "sortbutton": {
       "button": "排序",

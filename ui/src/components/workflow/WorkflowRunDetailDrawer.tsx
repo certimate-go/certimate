@@ -12,22 +12,22 @@ export interface WorkflowRunDetailDrawerProps {
   data?: WorkflowRunModel;
   loading?: boolean;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }
 
-const WorkflowRunDetailDrawer = ({ afterClose, data, loading, trigger, ...props }: WorkflowRunDetailDrawerProps) => {
+const WorkflowRunDetailDrawer = ({ afterClose, data, loading, popupTrigger, ...props }: WorkflowRunDetailDrawerProps) => {
   const [open, setOpen] = useControllableValue<boolean>(props, {
     valuePropName: "open",
     defaultValuePropName: "defaultOpen",
     trigger: "onOpenChange",
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}

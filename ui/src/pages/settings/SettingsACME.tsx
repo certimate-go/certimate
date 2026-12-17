@@ -23,9 +23,9 @@ const SettingsACME = () => {
   );
   useMount(() => loadSettings());
 
-  const updateContextSettings = async (settings: SSLProviderSettingsContent) => {
+  const updateContextSettings = async ({ timeout: newTimeout }: SSLProviderSettingsContent) => {
     try {
-      await saveSettings(settings);
+      await saveSettings({ ...settings, timeout: newTimeout });
 
       message.success(t("common.text.operation_succeeded"));
     } catch (err) {
@@ -58,7 +58,7 @@ const SettingsACMEOthers = () => {
   });
   const formRule = createSchemaFieldRule(formSchema);
   const { form: formInst, formProps } = useAntdForm<z.infer<typeof formSchema>>({
-    initialValues: { timeout: settings.timeout },
+    initialValues: { timeout: +settings.timeout! || void 0 },
     onSubmit: async (values) => {
       setFormPending(true);
 

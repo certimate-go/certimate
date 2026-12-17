@@ -23,12 +23,12 @@ export interface AccessEditDrawerProps {
   data?: AccessFormProps["initialValues"];
   loading?: boolean;
   open?: boolean;
-  trigger?: React.ReactNode;
+  popupTrigger?: React.ReactNode;
   usage: AccessFormUsages;
   onOpenChange?: (open: boolean) => void;
 }
 
-const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...props }: AccessEditDrawerProps) => {
+const AccessEditDrawer = ({ afterDataUpdated, data, loading, popupTrigger, usage, ...props }: AccessEditDrawerProps) => {
   const { t } = useTranslation();
 
   const { message, notification } = App.useApp();
@@ -43,7 +43,7 @@ const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...
     trigger: "onOpenChange",
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const [formInst] = Form.useForm();
   const [formPending, setFormPending] = useState(false);
@@ -144,7 +144,7 @@ const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Drawer
         afterOpenChange={(open) => !open && afterClose?.()}

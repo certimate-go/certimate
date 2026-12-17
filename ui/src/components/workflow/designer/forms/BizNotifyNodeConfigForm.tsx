@@ -171,7 +171,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
                       formInst.setFieldValue("providerAccessId", data.id);
                     }}
                     data={{ provider: fieldProvider }}
-                    trigger={
+                    popupTrigger={
                       <Button size="small" type="link">
                         {t("workflow_node.notify.form.provider_access.button")}
                         <IconPlus size="1.25em" />

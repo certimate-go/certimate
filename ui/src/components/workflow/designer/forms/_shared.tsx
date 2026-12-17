@@ -157,7 +157,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
     if (changed) {
       modal.confirm({
         title: t("common.text.operation_confirm"),
-        content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.unsaved_changes.confirm") }} />,
+        content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.text.unsaved_changes_confirm") }} />,
         onOk: () => resolve(void 0),
       });
     } else {

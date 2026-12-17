@@ -19,7 +19,6 @@ export interface LogGroup {
   id: string;
   title: string;
   items: LogLine[];
-  renderTitle?: (group: Omit<LogGroup, "renderTitle">) => React.ReactNode;
 }
 
 export type LogItemType = LogGroup | LogLine;
@@ -30,17 +29,18 @@ export interface LogsViewerProps {
   items: LogItemType[];
   showTime?: boolean;
   showLineBreaks?: boolean;
+  renderGroupTitle?: (group: LogGroup) => React.ReactNode;
 }
 
 export interface LogsViewerRef {
   download: (options?: { filename?: string }) => void;
 }
 
-const LEVELS = new Map<LogLevel, { short: string; cn: string | string[]; cn2: string | string[] }>([
-  ["debug", { short: "DBG", cn: "text-stone-400", cn2: "border-stone-400/30" }],
-  ["info", { short: "INF", cn: "text-stone-200", cn2: "border-stone-200/30" }],
-  ["warn", { short: "WRN", cn: ["text-warning", "bg-warning/6"], cn2: "border-warning/30" }],
-  ["error", { short: "ERR", cn: ["text-error", "bg-error/6"], cn2: "border-error/30" }],
+const LEVELS = new Map<LogLevel, { short: string; cn: string | string[]; cnOnData: string | string[] }>([
+  ["debug", { short: "DBG", cn: ["text-stone-400", "bg-stone-400/5"], cnOnData: "border-stone-400/30" }],
+  ["info", { short: "INF", cn: "text-stone-200", cnOnData: "border-stone-200/30" }],
+  ["warn", { short: "WRN", cn: ["text-warning", "bg-warning/5"], cnOnData: "border-warning/30" }],
+  ["error", { short: "ERR", cn: ["text-error", "bg-error/5"], cnOnData: "border-error/30" }],
 ]);
 
 const LogsViewerLine = memo(
@@ -77,11 +77,13 @@ const LogsViewerLine = memo(
 
         {open &&
           Object.entries(line.data ?? {}).map(([key, value]) => (
-            <div key={key} className={mergeCls("relative flex gap-2 px-2 py-0.5 font-mono text-xs/relaxed border-warning/20 border-s-2 ms-3", lv?.cn, lv?.cn2)}>
-              {showTime && <span className="invisible truncate">{`[${datetime}]`}</span>}
-              <span className={mergeCls("flex-1 break-all", showLineBreaks ? "whitespace-normal" : "whitespace-pre-wrap")}>
-                {`${key}: ${JSON.stringify(value)}`}
-              </span>
+            <div key={key} className={mergeCls("relative ps-3", lv?.cn)}>
+              <div className={mergeCls("flex gap-2 border-s-2 py-0.5 px-2 font-mono text-xs/relaxed", lv?.cnOnData)}>
+                {showTime && <span className="invisible truncate">{`[${datetime}]`}</span>}
+                <span className={mergeCls("flex-1 break-all", showLineBreaks ? "whitespace-normal" : "whitespace-pre-wrap")}>
+                  {`${key}: ${JSON.stringify(value)}`}
+                </span>
+              </div>
             </div>
           ))}
       </>
@@ -93,7 +95,17 @@ const LogsViewerLine = memo(
 );
 
 const LogsViewerGroup = memo(
-  ({ group, showTime, showLineBreaks }: { group: LogGroup; showTime: boolean; showLineBreaks: boolean }) => {
+  ({
+    group,
+    showTime,
+    showLineBreaks,
+    renderTitle,
+  }: {
+    group: LogGroup;
+    showTime: boolean;
+    showLineBreaks: boolean;
+    renderTitle?: LogsViewerProps["renderGroupTitle"];
+  }) => {
     const [open, setOpen] = useState(true);
 
     const handleToggle = useCallback((e: React.ToggleEvent<HTMLDetailsElement>) => {
@@ -107,7 +119,7 @@ const LogsViewerGroup = memo(
         <summary className={mergeCls("mb-1 list-none rounded-xl px-2 py-2 hover:bg-stone-200/6 cursor-pointer transition-colors", { "bg-stone-200/6": open })}>
           <div className="flex items-center gap-2 overflow-hidden">
             {groupIcon}
-            <div className={mergeCls("flex-1 text-sm", { truncate: !group.renderTitle })}>{group.renderTitle?.(group) ?? group.title}</div>
+            <div className={mergeCls("flex-1 text-sm", { truncate: !renderTitle })}>{renderTitle?.(group) ?? group.title}</div>
           </div>
         </summary>
         <div className="my-2">
@@ -124,7 +136,8 @@ const LogsViewerGroup = memo(
       prev.group.items?.length === next.group.items?.length &&
       prev.group.items.map((item) => item.id).join(";") === next.group.items.map((item) => item.id).join(";") &&
       prev.showTime === next.showTime &&
-      prev.showLineBreaks === next.showLineBreaks
+      prev.showLineBreaks === next.showLineBreaks &&
+      prev.renderTitle === next.renderTitle
     );
   }
 );
@@ -132,13 +145,15 @@ const LogsViewerGroup = memo(
 /**
  * 日志查看组件。
  */
-const LogsViewer = memo(({ className, style, items = [], showTime = true, showLineBreaks = true }: LogsViewerProps) => {
+const LogsViewer = memo(({ className, style, items = [], showTime = true, showLineBreaks = true, renderGroupTitle }: LogsViewerProps) => {
   const grouped = items.length > 0 && "items" in items[0];
 
   return (
     <div className={mergeCls("overflow-hidden w-full bg-stone-950 select-text", className)} style={style}>
       {grouped
-        ? (items as LogGroup[]).map((group) => <LogsViewerGroup key={group.id} group={group} showTime={showTime} showLineBreaks={showLineBreaks} />)
+        ? (items as LogGroup[]).map((group) => (
+            <LogsViewerGroup key={group.id} group={group} showTime={showTime} showLineBreaks={showLineBreaks} renderTitle={renderGroupTitle} />
+          ))
         : (items as LogLine[]).map((line) => <LogsViewerLine key={line.id} line={line} showTime={showTime} showLineBreaks={showLineBreaks} />)}
     </div>
   );

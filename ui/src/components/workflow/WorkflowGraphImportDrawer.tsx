@@ -12,14 +12,14 @@ import WorkflowGraphSnippet, { type WorkflowGraphFormatType } from "./WorkflowGr
 
 export interface WorkflowGraphImportDrawerProps {
   open?: boolean;
+  popupTrigger?: React.ReactNode;
   title?: React.ReactNode;
-  trigger?: React.ReactNode;
   onCancel?: () => void;
   onOpenChange?: (open: boolean) => void;
   onSubmit?: (graph: WorkflowGraph) => unknown | Promise<unknown>;
 }
 
-const WorkflowGraphImportDrawer = ({ title, trigger, onSubmit, ...props }: WorkflowGraphImportDrawerProps) => {
+const WorkflowGraphImportDrawer = ({ title, popupTrigger, onSubmit, ...props }: WorkflowGraphImportDrawerProps) => {
   const { i18n, t } = useTranslation();
 
   const [open, setOpen] = useControllableValue({
@@ -28,7 +28,7 @@ const WorkflowGraphImportDrawer = ({ title, trigger, onSubmit, ...props }: Workf
     onChange: props.onOpenChange,
   });
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setOpen(true) });
 
   const [format, setFormat] = useState<WorkflowGraphFormatType>("yaml");
   const [content, setContent] = useState<string>();
@@ -60,7 +60,7 @@ const WorkflowGraphImportDrawer = ({ title, trigger, onSubmit, ...props }: Workf
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
       <Drawer
         afterOpenChange={(open) => !open && (setContent(void 0), setErrors(void 0), setPending(false))}
         autoFocus

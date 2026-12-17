@@ -60,38 +60,53 @@ const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProp
 
   return (
     <div className={className} style={style}>
-      <Alert
-        showIcon
-        title={
-          <div className="text-xs">
-            {mergedData.endedAt
-              ? t("workflow_run.base.description_with_time_cost", {
-                  trigger: t(`workflow_run.base.trigger.${mergedData.trigger}`),
-                  startedAt: dayjs(mergedData.startedAt).format("YYYY-MM-DD HH:mm:ss"),
-                  timeCost: dayjs(mergedData.endedAt).diff(dayjs(mergedData.startedAt), "second") + "s",
-                })
-              : t("workflow_run.base.description", {
-                  trigger: t(`workflow_run.base.trigger.${mergedData.trigger}`),
-                  startedAt: dayjs(mergedData.startedAt).format("YYYY-MM-DD HH:mm:ss"),
-                })}
-          </div>
-        }
-        type={
-          {
-            [WORKFLOW_RUN_STATUSES.SUCCEEDED]: "success" as const,
-            [WORKFLOW_RUN_STATUSES.FAILED]: "error" as const,
-            [WORKFLOW_RUN_STATUSES.CANCELED]: "warning" as const,
-          }[mergedData.status] ?? ("info" as const)
-        }
-      />
-      {!!mergedData.error && (
-        <Alert
-          className="mt-1"
-          icon={<IconBug size="1em" color="var(--color-error)" />}
-          showIcon
-          title={<div className="text-xs text-error">{mergedData.error}</div>}
-        />
-      )}
+      <div className="space-y-1">
+        <div>
+          <Alert
+            title={
+              <div className="flex gap-2 text-xs">
+                <div className="mt-px">
+                  <WorkflowStatus.Icon size="1.25em" value={mergedData.status} />
+                </div>
+                <div className="flex-1">
+                  {mergedData.endedAt
+                    ? t("workflow_run.base.description_with_time_cost", {
+                        trigger: t(`workflow_run.base.trigger.${mergedData.trigger}`),
+                        datetime: dayjs(mergedData.startedAt).format("YYYY-MM-DD HH:mm:ss"),
+                        timeCost: dayjs(mergedData.endedAt).diff(dayjs(mergedData.startedAt), "second") + "s",
+                      })
+                    : t("workflow_run.base.description", {
+                        trigger: t(`workflow_run.base.trigger.${mergedData.trigger}`),
+                        datetime: dayjs(mergedData.startedAt).format("YYYY-MM-DD HH:mm:ss"),
+                      })}
+                </div>
+              </div>
+            }
+            type={
+              {
+                [WORKFLOW_RUN_STATUSES.SUCCEEDED]: "success" as const,
+                [WORKFLOW_RUN_STATUSES.FAILED]: "error" as const,
+                [WORKFLOW_RUN_STATUSES.CANCELED]: "warning" as const,
+              }[mergedData.status] ?? ("info" as const)
+            }
+          />
+        </div>
+        <div>
+          <Show when={!!mergedData.error}>
+            <Alert
+              showIcon={false}
+              title={
+                <div className="flex gap-2 text-xs text-error">
+                  <div className="mt-px">
+                    <IconBug size="1.25em" />
+                  </div>
+                  <div className="flex-1">{mergedData.error}</div>
+                </div>
+              }
+            />
+          </Show>
+        </div>
+      </div>
 
       <div className="mt-6">
         <h3 className="text-base">{t("workflow_run.process")}</h3>
@@ -310,16 +325,16 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
                     data: record.data,
                   };
                 }),
-                renderTitle: (group) => (
-                  <div className="flex items-center overflow-hidden">
-                    <div className="flex-1 truncate">{group.title}</div>
-                    <div className="font-mono text-xs text-stone-400">{`#${group.id}`}</div>
-                  </div>
-                ),
               };
             })}
             showTime={showTimestamp}
             showLineBreaks={showWhitespace}
+            renderGroupTitle={(group) => (
+              <div className="flex items-center overflow-hidden">
+                <div className="flex-1 truncate">{group.title}</div>
+                <div className="font-mono text-xs text-stone-400">{`#${group.id}`}</div>
+              </div>
+            )}
           />
         </Show>
       </div>
@@ -366,7 +381,7 @@ const WorkflowRunArtifacts = ({ runData }: { runData: WorkflowRunModel }) => {
         <div className="flex items-center justify-end">
           <CertificateDetailDrawer
             data={record}
-            trigger={
+            popupTrigger={
               <Tooltip title={t("common.button.view")}>
                 <Button color="primary" disabled={!!record.deleted} icon={<IconBrowserShare size="1.25em" />} variant="text" />
               </Tooltip>

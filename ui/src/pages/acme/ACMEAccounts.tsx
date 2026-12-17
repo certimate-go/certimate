@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { IconBrowserShare, IconCirclePlus, IconDots, IconEraser, IconMail, IconPlus, IconReload, IconRobot, IconTrash } from "@tabler/icons-react";
+import {
+  IconBrowserShare,
+  IconCirclePlus,
+  IconDots,
+  IconEraser,
+  IconIdBadge2,
+  IconMail,
+  IconPlus,
+  IconReload,
+  IconRobot,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Flex, Input, Pagination, Select } from "antd";
+import { App, Button, Dropdown, Flex, Input, Pagination } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -13,13 +24,14 @@ import ACMEAccountNewDrawer from "@/components/acme/ACMEAccountNewDrawer";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
+import SelectDropdownButton from "@/components/SelectDropdownButton";
 import Show from "@/components/Show";
-import SortButton from "@/components/SortButton";
-import { type ACMEAccountModel, type ACMEAccountView } from "@/domain/acmeaccount";
+import SortDropdownButton from "@/components/SortDropdownButton";
+import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { caProvidersMap } from "@/domain/provider";
 import { usePaginationParams } from "@/hooks";
+import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
-import { matchSearchOption } from "@/utils/search";
 import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 
 const ACMEAccounts = () => {
@@ -32,9 +44,10 @@ const ACMEAccounts = () => {
   const [filters, setFilters] = useState<Record<string, unknown>>(() => {
     return {
       keyword: searchParams.get("keyword"),
-      ca: searchParams.get("ca"),
+      ca: searchParams.get("ca") || void 0,
     };
   });
+  const filtersHasValue = Object.keys(filters).some((key) => !!filters[key]);
   const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
     const sorter = decodeSorter(searchParams.get("sortBy"));
     return { field: sorter.value || "created", direction: sorter.direction || "desc" };
@@ -112,7 +125,7 @@ const ACMEAccounts = () => {
   };
 
   const handleFilterCAChange = (value?: string) => {
-    setFilters((prev) => ({ ...prev, ca: value }));
+    setFilters((prev) => ({ ...prev, ca: value || void 0 }));
     setPage(1);
   };
 
@@ -239,13 +252,14 @@ const ACMEAccounts = () => {
       </div>
 
       <div className="container">
-        <div className="flex items-center gap-2 sm:gap-4">
-          <div className="flex-1 md:max-w-160">
+        <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap">
+          <div className="w-full flex-1 sm:w-auto md:max-w-160">
             <Input.Search
               classNames={{
                 input: "text-sm! placeholder:text-sm!",
               }}
               allowClear
+              disabled={loading}
               placeholder={t("acme.accounts.actions.search.input.placeholder")}
               size="large"
               value={keyword}
@@ -253,38 +267,53 @@ const ACMEAccounts = () => {
               onSearch={handleSearch}
             />
           </div>
-          <div className="w-[160px] md:w-[200px]">
-            <Select
-              className="w-full"
-              classNames={{
-                root: "h-[40px]",
-                content: "text-sm!",
-                placeholder: "text-sm!",
-              }}
-              allowClear
-              options={Array.from(caProvidersMap.values()).map((e) => ({
-                value: e.type,
-                label: (
+          <div className="flex w-full items-center gap-4 sm:w-auto">
+            <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
+              <SelectDropdownButton
+                className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["ca"] })}
+                allowClear
+                disabled={loading}
+                options={[
+                  {
+                    value: "",
+                    icon: <IconIdBadge2 className="block size-full" />,
+                    label: t("acme.accounts.props.ca.any"),
+                  },
+                  ...Array.from(caProvidersMap.values()).map((e) => ({
+                    value: e.type,
+                    icon: <img className="block size-full" src={caProvidersMap.get(e.type)!.icon} />,
+                    label: t(e.name),
+                  })),
+                ]}
+                placeholder={
                   <div className="flex items-center gap-2 overflow-hidden">
-                    <img className="size-4" src={caProvidersMap.get(e.type)!.icon} />
-                    <div className="flex-1 truncate">{t(e.name)}</div>
+                    <IconIdBadge2 size="1.25em" />
+                    <span className="flex-1 truncate">{t("acme.accounts.actions.search.filter.ca.placeholder")}</span>
                   </div>
-                ),
-              }))}
-              placeholder={t("acme.accounts.actions.search.filter.ca.placeholder")}
-              size="large"
-              showSearch={{
-                filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
-                optionFilterProp: "label",
-              }}
-              value={filters["ca"] as string}
-              onChange={handleFilterCAChange}
-            />
+                }
+                size="large"
+                value={filters["ca"] as string}
+                variant="filled"
+                onChange={handleFilterCAChange}
+              />
+            </div>
+            {filtersHasValue && (
+              <div>
+                <Button
+                  className="text-foreground-muted hover:text-foreground"
+                  disabled={loading}
+                  icon={<IconEraser size="1.25em" />}
+                  size="large"
+                  variant="filled"
+                  onClick={handleFilterReset}
+                />
+              </div>
+            )}
           </div>
         </div>
 
         <div className="relative mt-4">
-          <DataList<ACMEAccountView>
+          <DataList<ACMEAccountModel>
             styles={{ header: { paddingTop: "0.75rem", paddingBottom: "0.75rem" } }}
             items={listData}
             empty={
@@ -300,7 +329,7 @@ const ACMEAccounts = () => {
                     </Button>
                   ) : (
                     <Flex align="center" justify="center" gap="small">
-                      {Object.keys(filters).some((key) => !!filters[key]) && (
+                      {filtersHasValue && (
                         <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
                           {t("common.button.reset_filters")}
                         </Button>
@@ -322,7 +351,7 @@ const ACMEAccounts = () => {
                     </Button>
                   </Show.Case>
                   <Show.Default>
-                    <SortButton
+                    <SortDropdownButton
                       options={[
                         { value: "created", label: t("acme.accounts.actions.search.sorter.created_at.label") },
                         { value: "updated", label: t("acme.accounts.actions.search.sorter.updated_at.label") },
@@ -354,6 +383,7 @@ const ACMEAccounts = () => {
           <Pagination
             className="mt-4 justify-end"
             current={page}
+            disabled={loading}
             pageSize={pageSize}
             showSizeChanger
             total={listTotal}
@@ -398,18 +428,18 @@ const ACMEAccountListItem = ({
   return (
     <div className="flex gap-2 overflow-hidden sm:gap-4">
       <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-x-4 sm:gap-y-1">
-          <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-4">
+          <div className="flex w-full flex-auto items-center gap-2 overflow-hidden sm:w-auto sm:flex-1 md:flex-2">
             <img className="size-4" src={provider?.icon} />
             <div className="flex-1 truncate">{provider ? t(provider.name) : item.ca}</div>
           </div>
-          <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
+          <div className="flex w-full flex-auto items-center gap-2 overflow-hidden sm:w-auto sm:flex-1 md:flex-3">
             <IconMail className="size-4" stroke="1.25" />
             <div className="flex-1 truncate">{item.email}</div>
           </div>
-          <div className="flex w-full items-center gap-2">
+          <div className="flex w-full items-center gap-2 overflow-hidden">
             <div className="size-4"></div>
-            <div className="text-xs text-foreground-muted">
+            <div className="flex-1 truncate text-xs text-foreground-muted">
               {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
             </div>
           </div>

@@ -7,20 +7,6 @@ export interface ACMEAccountModel extends BaseModel {
   acmeAcctUrl: string;
 }
 
-export interface ACMEAccountView extends BaseModel {
-  ca: string;
-  email: string;
-  acmeDirUrl: string;
-  acmeAcctUrl: string;
-}
-
-export interface ACMEAccountImportPayload {
-  privateKey: string;
-  ca: string;
-  acmeDirUrl?: string;
-  email?: string;
-}
-
 export const dnsPersistRecordSchema = z.object({
   domain: z.string().min(1),
   name: z.string().min(1),

@@ -149,7 +149,7 @@ const ConsoleLayout = () => {
             </div>
             <div className="flex size-full items-center justify-between overflow-hidden px-6">
               <div className="flex items-center gap-4">
-                <SiderMenuDrawer trigger={<Button icon={<IconMenu2 size="1.25em" />} />} />
+                <SiderMenuDrawer popupTrigger={<Button icon={<IconMenu2 size="1.25em" />} />} />
               </div>
               <div className="flex size-full grow items-center justify-end gap-4 overflow-hidden">
                 <AppTheme.Dropdown>
@@ -296,12 +296,12 @@ const SiderMenu = ({
   );
 };
 
-const SiderMenuDrawer = ({ trigger }: { trigger: React.ReactNode }) => {
+const SiderMenuDrawer = ({ popupTrigger }: { popupTrigger: React.ReactNode }) => {
   const { token: themeToken } = theme.useToken();
 
   const [siderOpen, setSiderOpen] = useState(false);
 
-  const triggerEl = useTriggerElement(trigger, { onClick: () => setSiderOpen(true) });
+  const popupTriggerEl = useTriggerElement(popupTrigger, { onClick: () => setSiderOpen(true) });
 
   const handleMenuSelect = () => {
     setSiderOpen(false);
@@ -309,7 +309,7 @@ const SiderMenuDrawer = ({ trigger }: { trigger: React.ReactNode }) => {
 
   return (
     <>
-      {triggerEl}
+      {popupTriggerEl}
 
       <Drawer
         autoFocus

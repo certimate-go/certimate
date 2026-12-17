@@ -12,9 +12,7 @@
   },
 
   "actions": {
-    "search.input": {
-      "placeholder": "Search by credential ID or name ..."
-    },
+    "search.input.placeholder": "Search by credential ID or name ...",
     "search.sorter.name.label": "$t(access.props.name)",
     "search.sorter.created_at.label": "$t(common.text.created_at)",
     "search.sorter.updated_at.label": "$t(common.text.updated_at)",
