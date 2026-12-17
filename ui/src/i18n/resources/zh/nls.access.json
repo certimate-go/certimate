@@ -64,6 +64,7 @@
     "reason": {
       "auth_rejected": "认证被拒绝，请检查凭据。",
       "connect_failed": "无法连通服务，请检查接入点与网络设置。",
+      "ssh_host_key_failed": "SSH 主机密钥校验失败，请通过可信渠道核实服务器指纹。若选择首次连接时信任，请先保存授权再测试。",
       "tls_failed": "TLS/SSL 校验失败，请检查证书相关设置。",
       "timeout": "测试超时，未能得出结论。",
       "canceled": "测试已取消。",

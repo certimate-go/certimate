@@ -64,6 +64,7 @@
     "reason": {
       "auth_rejected": "Authentication was rejected. Check the credentials.",
       "connect_failed": "Could not reach the service. Check the endpoint and network settings.",
+      "ssh_host_key_failed": "SSH host key verification failed. Verify the server fingerprint independently. To trust on first use, save the access configuration before testing.",
       "tls_failed": "TLS/SSL verification failed. Check the certificate settings.",
       "timeout": "The test timed out before a conclusion was reached.",
       "canceled": "The test was canceled.",

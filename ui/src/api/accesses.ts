@@ -5,6 +5,7 @@ import { get as httpGet, post as httpPost } from "./_api";
 export const ACCESS_TEST_REASON_CODES = [
   "auth_rejected",
   "connect_failed",
+  "ssh_host_key_failed",
   "tls_failed",
   "timeout",
   "canceled",

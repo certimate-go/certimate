@@ -161,7 +161,7 @@ const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...
                   </Button>
                 </Show.Case>
                 <Show.Case when={connTest.supported}>
-                  <Button className="max-sm:invisible" disabled={formChanged} loading={connTest.testing} onClick={connTest.run}>
+                  <Button className="max-sm:invisible" disabled={formChanged || formPending} loading={connTest.testing} onClick={connTest.run}>
                     {t("access.actions.test_conn.button")}
                   </Button>
                 </Show.Case>
@@ -172,7 +172,7 @@ const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...
                   {t("common.button.cancel")}
                 </Button>
                 <Space.Compact>
-                  <Button disabled={isTesting} loading={formPending} type="primary" onClick={handleOkClick}>
+                  <Button disabled={isTesting || connTest.testing} loading={formPending} type="primary" onClick={handleOkClick}>
                     {t("common.button.save")}
                   </Button>
                   <Dropdown
@@ -188,7 +188,7 @@ const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...
                     placement="bottomRight"
                     trigger={["click"]}
                   >
-                    <Button disabled={formPending || isTesting || loading} icon={<IconChevronDown size="1.25em" />} type="primary" />
+                    <Button disabled={formPending || isTesting || connTest.testing || loading} icon={<IconChevronDown size="1.25em" />} type="primary" />
                   </Dropdown>
                 </Space.Compact>
               </Flex>
@@ -201,7 +201,14 @@ const AccessEditDrawer = ({ afterDataUpdated, data, loading, trigger, usage, ...
         title={<div className="flex-1 truncate">{data?.id ? `${t("access.actions.edit.modal.title")} #${data.id}` : t("access.actions.edit.modal.title")}</div>}
         onClose={handleCancelClick}
       >
-        <AccessForm disabled={formPending} form={formInst} fresh={false} initialValues={data} usage={usage} onFormValuesChange={handleFormChange} />
+        <AccessForm
+          disabled={formPending || connTest.testing}
+          form={formInst}
+          fresh={false}
+          initialValues={data}
+          usage={usage}
+          onFormValuesChange={handleFormChange}
+        />
 
         {connTest.result ? <AccessTestResultPanel className="mt-4" result={connTest.result} /> : null}
       </Drawer>

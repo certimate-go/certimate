@@ -30,6 +30,7 @@ type AccessTestReasonCode string
 const (
 	AccessTestReasonCodeAuthRejected       AccessTestReasonCode = "auth_rejected"
 	AccessTestReasonCodeConnectFailed      AccessTestReasonCode = "connect_failed"
+	AccessTestReasonCodeSSHHostKeyFailed   AccessTestReasonCode = "ssh_host_key_failed"
 	AccessTestReasonCodeTlsFailed          AccessTestReasonCode = "tls_failed"
 	AccessTestReasonCodeTimeout            AccessTestReasonCode = "timeout"
 	AccessTestReasonCodeCanceled           AccessTestReasonCode = "canceled"

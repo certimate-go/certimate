@@ -15,6 +15,7 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/certimate-go/certimate/internal/domain"
+	xssh "github.com/certimate-go/certimate/internal/tools/ssh"
 	"github.com/certimate-go/certimate/pkg/core"
 )
 
@@ -33,12 +34,20 @@ const (
 	sshClientVersion = "SSH-2.0-Certimate_AccessCheck_1.0"
 )
 
-type checker struct{}
+var errHostKeyVerification = errors.New("SSH host key verification failed")
+
+type checker struct {
+	newHostKeyRepository func() xssh.HostKeyRepository
+}
 
 var _ Provider = (*checker)(nil)
 
 func New() Provider {
 	return &checker{}
+}
+
+func NewWithHostKeyRepository(factory func() xssh.HostKeyRepository) Provider {
+	return &checker{newHostKeyRepository: factory}
 }
 
 func (c *checker) ProviderType() string {
@@ -50,13 +59,21 @@ func (c *checker) Scope() []string {
 }
 
 func (c *checker) Check(ctx context.Context, config map[string]any) (*CheckResult, error) {
+	return c.CheckStored(ctx, "", config)
+}
+
+func (c *checker) CheckStored(ctx context.Context, accessId string, config map[string]any) (*CheckResult, error) {
 	if _, ok := ctx.Deadline(); !ok {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, core.AccessCheckDefaultBudget)
 		defer cancel()
 	}
 
-	cfg, err := parseConfig(config)
+	var repo xssh.HostKeyRepository
+	if accessId != "" && c.newHostKeyRepository != nil {
+		repo = c.newHostKeyRepository()
+	}
+	cfg, err := parseConfig(config, repo, accessId)
 	if err != nil {
 		return nil, err
 	}
@@ -100,6 +117,15 @@ func (c *checker) Check(ctx context.Context, config map[string]any) (*CheckResul
 		return inconclusiveResult(ctx.Err(), diagnostics), nil
 	}
 	if dialErr != nil {
+		if errors.Is(dialErr, errHostKeyVerification) {
+			diagnostics := []string{chain[failedHop].addr()}
+			if failedHop < len(chain)-1 {
+				diagnostics = append(diagnostics, fmt.Sprintf("jump server [%d]", failedHop+1))
+			}
+			result := connectFailedResult(diagnostics)
+			result.ReasonCode = core.AccessCheckReasonSSHHostKeyFailed
+			return result, nil
+		}
 		if isAuthFailure(dialErr) {
 			return authRejectedResult(diagnostics, failedHop == len(chain)-1), nil
 		}
@@ -109,35 +135,17 @@ func (c *checker) Check(ctx context.Context, config map[string]any) (*CheckResul
 	return passedResult(diagnostics), nil
 }
 
-type configWire struct {
-	Host           string       `json:"host"`
-	Port           int32        `json:"port"`
-	AuthMethod     string       `json:"authMethod"`
-	Username       string       `json:"username"`
-	Password       string       `json:"password,omitempty"`
-	Key            string       `json:"key,omitempty"`
-	KeyPassphrase  string       `json:"keyPassphrase,omitempty"`
-	KeyCertificate string       `json:"keyCertificate,omitempty"`
-	JumpServers    []configWire `json:"jumpServers,omitempty"`
-}
-
 type checkConfig struct {
 	Target      endpointConfig
 	JumpServers []endpointConfig
 }
 
 type endpointConfig struct {
-	Host           string
-	Port           int
-	AuthMethod     string
-	Username       string
-	Password       string
-	Key            string
-	KeyPassphrase  string
-	KeyCertificate string
+	domain.SSHServerConfig
+	verify ssh.HostKeyCallback
 }
 
-func parseConfig(config map[string]any) (*checkConfig, error) {
+func parseConfig(config map[string]any, repo xssh.HostKeyRepository, accessId string) (*checkConfig, error) {
 	if len(config) == 0 {
 		return nil, fmt.Errorf("%w: config is empty", core.ErrAccessCheckConfigInvalid)
 	}
@@ -147,19 +155,19 @@ func parseConfig(config map[string]any) (*checkConfig, error) {
 		return nil, fmt.Errorf("%w: config is not serializable", core.ErrAccessCheckConfigInvalid)
 	}
 
-	var wire configWire
+	var wire domain.AccessConfigForSSH
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return nil, fmt.Errorf("%w: config fields are malformed", core.ErrAccessCheckConfigInvalid)
 	}
 
-	target, err := wire.toEndpointConfig()
+	target, err := toEndpointConfig(wire.SSHServerConfig, repo, accessId, 0)
 	if err != nil {
 		return nil, err
 	}
 
 	cfg := &checkConfig{Target: *target}
 	for i := range wire.JumpServers {
-		jump, err := wire.JumpServers[i].toEndpointConfig()
+		jump, err := toEndpointConfig(wire.JumpServers[i], repo, accessId, i+1)
 		if err != nil {
 			return nil, fmt.Errorf("%w: jump server [%d]: %s", core.ErrAccessCheckConfigInvalid, i+1, err.Error())
 		}
@@ -169,18 +177,12 @@ func parseConfig(config map[string]any) (*checkConfig, error) {
 	return cfg, nil
 }
 
-func (w *configWire) toEndpointConfig() (*endpointConfig, error) {
+func toEndpointConfig(server domain.SSHServerConfig, repo xssh.HostKeyRepository, accessId string, jump int) (*endpointConfig, error) {
 	e := &endpointConfig{
-		Host:           strings.TrimSpace(w.Host),
-		Port:           int(w.Port),
-		AuthMethod:     w.AuthMethod,
-		Username:       w.Username,
-		Password:       w.Password,
-		Key:            w.Key,
-		KeyPassphrase:  w.KeyPassphrase,
-		KeyCertificate: w.KeyCertificate,
+		SSHServerConfig: server,
+		verify:          xssh.HostKeyCallback(server.HostKeyVerification, server.HostKeyFingerprint, repo, accessId, jump),
 	}
-
+	e.Host = strings.TrimSpace(e.Host)
 	if e.Host == "" {
 		return nil, fmt.Errorf("%w: host is required", core.ErrAccessCheckConfigInvalid)
 	}
@@ -225,7 +227,7 @@ func (e *endpointConfig) addr() string {
 	if port == 0 {
 		port = sshDefaultPort
 	}
-	return net.JoinHostPort(e.Host, strconv.Itoa(port))
+	return net.JoinHostPort(e.Host, strconv.Itoa(int(port)))
 }
 
 type connChain struct {
@@ -251,16 +253,6 @@ func (c *connChain) Close() error {
 func dialChain(ctx context.Context, chain []endpointConfig, auths [][]ssh.AuthMethod) (*connChain, int, error) {
 	cc := &connChain{}
 
-	watcherDone := make(chan struct{})
-	defer close(watcherDone)
-	go func() {
-		select {
-		case <-ctx.Done():
-			cc.Close()
-		case <-watcherDone:
-		}
-	}()
-
 	var prevCli *ssh.Client
 	for i := range chain {
 		ep := &chain[i]
@@ -277,11 +269,12 @@ func dialChain(ctx context.Context, chain []endpointConfig, auths [][]ssh.AuthMe
 			cc.Close()
 			return nil, i, err
 		}
-		cc.conns = append(cc.conns, conn)
-
-		if deadline, ok := ctx.Deadline(); ok {
-			conn.SetDeadline(deadline)
+		if i == 0 {
+			// Closing the entry TCP connection also interrupts handshakes inside a tunnel.
+			stop := context.AfterFunc(ctx, func() { conn.Close() })
+			defer stop()
 		}
+		cc.conns = append(cc.conns, conn)
 
 		cli, err := newClientOnConn(ep, conn, auths[i])
 		if err != nil {
@@ -298,9 +291,14 @@ func dialChain(ctx context.Context, chain []endpointConfig, auths [][]ssh.AuthMe
 
 func newClientOnConn(ep *endpointConfig, conn net.Conn, authMethods []ssh.AuthMethod) (*ssh.Client, error) {
 	sshConn, chans, reqs, err := ssh.NewClientConn(conn, ep.addr(), &ssh.ClientConfig{
-		User:            ep.Username,
-		Auth:            authMethods,
-		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
+		User: ep.Username,
+		Auth: authMethods,
+		HostKeyCallback: func(addr string, remote net.Addr, key ssh.PublicKey) error {
+			if err := ep.verify(addr, remote, key); err != nil {
+				return fmt.Errorf("%w: %w", errHostKeyVerification, err)
+			}
+			return nil
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -317,19 +315,8 @@ func probeEndpoint(ctx context.Context, ep *endpointConfig) (bool, error) {
 	}
 	defer conn.Close()
 
-	watcherDone := make(chan struct{})
-	defer close(watcherDone)
-	go func() {
-		select {
-		case <-ctx.Done():
-			conn.Close()
-		case <-watcherDone:
-		}
-	}()
-
-	if deadline, ok := ctx.Deadline(); ok {
-		conn.SetDeadline(deadline)
-	}
+	stop := context.AfterFunc(ctx, func() { conn.Close() })
+	defer stop()
 
 	if _, err := conn.Write([]byte(sshClientVersion + "\r\n")); err != nil {
 		return false, err

@@ -24,6 +24,11 @@ type accessRepository interface {
 	GetById(ctx context.Context, id string) (*domain.Access, error)
 }
 
+// Stored checks may need the identity of a server-side record, never a value from the draft config.
+type storedAccessChecker interface {
+	CheckStored(ctx context.Context, accessId string, config map[string]any) (*core.AccessCheckResult, error)
+}
+
 type Service struct {
 	registry   *Registry
 	accessRepo accessRepository
@@ -104,7 +109,12 @@ func (s *Service) Test(ctx context.Context, userId string, req *dtos.AccessTestR
 	defer cancel()
 
 	startedAt := time.Now()
-	result, err := entry.Checker.Check(checkCtx, config)
+	var result *core.AccessCheckResult
+	if checker, ok := entry.Checker.(storedAccessChecker); ok && req.Source == dtos.AccessTestSourceStored {
+		result, err = checker.CheckStored(checkCtx, req.AccessId, config)
+	} else {
+		result, err = entry.Checker.Check(checkCtx, config)
+	}
 	if err != nil {
 		if errors.Is(err, core.ErrAccessCheckConfigInvalid) {
 			s.logger.Warn("access check config rejected", slog.String("provider", providerType), slog.String("error", err.Error()))

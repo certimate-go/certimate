@@ -26,13 +26,14 @@ const (
 )
 
 const (
-	AccessCheckReasonAuthRejected   = "auth_rejected"
-	AccessCheckReasonConnectFailed  = "connect_failed"
-	AccessCheckReasonTlsFailed      = "tls_failed"
-	AccessCheckReasonTimeout        = "timeout"
-	AccessCheckReasonCanceled       = "canceled"
-	AccessCheckReasonProbeForbidden = "probe_forbidden"
-	AccessCheckReasonRemoteError    = "remote_error"
+	AccessCheckReasonAuthRejected     = "auth_rejected"
+	AccessCheckReasonConnectFailed    = "connect_failed"
+	AccessCheckReasonSSHHostKeyFailed = "ssh_host_key_failed"
+	AccessCheckReasonTlsFailed        = "tls_failed"
+	AccessCheckReasonTimeout          = "timeout"
+	AccessCheckReasonCanceled         = "canceled"
+	AccessCheckReasonProbeForbidden   = "probe_forbidden"
+	AccessCheckReasonRemoteError      = "remote_error"
 )
 
 const (

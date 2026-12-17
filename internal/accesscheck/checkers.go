@@ -1,6 +1,8 @@
 package accesscheck
 
 import (
+	"github.com/certimate-go/certimate/internal/repository"
+	xssh "github.com/certimate-go/certimate/internal/tools/ssh"
 	"github.com/certimate-go/certimate/pkg/core"
 
 	acmecaimpl "github.com/certimate-go/certimate/pkg/core/accesschecker/providers/acmeca"
@@ -38,7 +40,10 @@ import (
 )
 
 func init() {
-	registerCoreChecker(sshimpl.New())
+	// Do not initialize PocketBase before the application has set its data directory.
+	registerCoreChecker(sshimpl.NewWithHostKeyRepository(func() xssh.HostKeyRepository {
+		return repository.NewSSHHostKeyRepository()
+	}))
 	registerCoreChecker(cfimpl.New())
 	registerCoreChecker(ftpimpl.New())
 	registerCoreChecker(s3impl.New())
