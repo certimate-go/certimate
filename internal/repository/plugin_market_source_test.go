@@ -38,7 +38,7 @@ func TestPluginMarketSourcesUpgradeAndPersistence(t *testing.T) {
 	if _, err := core.NewMigrationsRunner(app, earlier).Up(); err != nil {
 		t.Fatal(err)
 	}
-	cache := NewPluginMarketCache(app)
+	cache := NewPluginMarketCacheRepository(app)
 	official := plugin.OfficialMarketSource().IndexURL()
 	syncInfo := PluginMarketSync{SyncedAt: time.Now(), ETag: "pre-upgrade"}
 	if err := cache.Save(ctx, official, []*plugin.MarketManifest{{Manifest: plugin.Manifest{ProviderType: "cached"}}}, syncInfo); err != nil {
@@ -58,7 +58,7 @@ func TestPluginMarketSourcesUpgradeAndPersistence(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	repo := NewPluginMarketSources(app)
+	repo := NewPluginMarketSourceRepository(app)
 	if sources, err := repo.List(ctx); err != nil || len(sources) != 0 {
 		t.Fatalf("migration seeded sources: %v %v", sources, err)
 	}
@@ -92,7 +92,7 @@ func TestPluginMarketSourcesUpgradeAndPersistence(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	repo = NewPluginMarketSources(open())
+	repo = NewPluginMarketSourceRepository(open())
 	sources, err := repo.List(ctx)
 	if err != nil || len(sources) != 1 || sources[0] != source {
 		t.Fatalf("restart sources: %v %v", sources, err)

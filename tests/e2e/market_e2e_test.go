@@ -145,7 +145,7 @@ func newLifecycleMarket(t *testing.T, root string, server *httptest.Server) (*pl
 	if err != nil {
 		t.Fatal(err)
 	}
-	sources := repository.NewPluginMarketSources(pb)
+	sources := repository.NewPluginMarketSourceRepository(pb)
 	if err := sources.Add(ctx, source); err != nil {
 		t.Fatal(err)
 	}

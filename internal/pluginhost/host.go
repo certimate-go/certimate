@@ -20,7 +20,7 @@ func ScanAndRegister(ctx context.Context, cfg plugin.PluginConfig, logger *slog.
 	return ScanAndRegisterWithCache(ctx, cfg, logger, nil)
 }
 
-func ScanAndRegisterWithCache(ctx context.Context, cfg plugin.PluginConfig, logger *slog.Logger, cache RegistrationCache) (*Catalog, []error) {
+func ScanAndRegisterWithCache(ctx context.Context, cfg plugin.PluginConfig, logger *slog.Logger, cache RegistrationCacheRepository) (*Catalog, []error) {
 	if logger == nil {
 		logger = slog.Default()
 	}

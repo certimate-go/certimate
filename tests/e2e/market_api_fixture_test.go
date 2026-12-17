@@ -150,7 +150,7 @@ func TestMarketBrowserFixture(t *testing.T) {
 		}
 	}
 	cfg := plugin.PluginConfig{PluginDir: root, CoreVersion: app.AppVersion}
-	cache := repository.NewPluginRegistrationCache(pb)
+	cache := repository.NewPluginRegistrationCacheRepository(pb)
 	catalog, failures := pluginhost.ScanAndRegisterWithCache(context.Background(), cfg, slog.Default(), cache)
 	if len(failures) != 0 {
 		t.Fatal(failures)
@@ -344,7 +344,7 @@ func TestMarketBrowserFixture(t *testing.T) {
 		return writer.Result(), nil
 	})
 	svc := pluginhost.NewMarketService(pluginhost.MarketConfig{
-		Sources: repository.NewPluginMarketSources(pb), Cache: repository.NewPluginMarketCache(pb),
+		Sources: repository.NewPluginMarketSourceRepository(pb), Cache: repository.NewPluginMarketCacheRepository(pb),
 		Settings: repository.NewSettingsRepository(),
 		MirrorPresets: []pluginhost.MarketMirrorPreset{
 			{ID: "fixture", Name: "Fixture CDN", BaseURL: "https://preset.fixture.example/mirror"},

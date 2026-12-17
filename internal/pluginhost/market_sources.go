@@ -13,7 +13,7 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
-type marketSourceStore interface {
+type marketSourceRepository interface {
 	List(context.Context) ([]plugin.MarketSource, error)
 	Add(context.Context, plugin.MarketSource) error
 	Remove(context.Context, string) error

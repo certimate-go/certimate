@@ -57,7 +57,7 @@ type Catalog struct {
 	plugins     map[string]*registeredPlugin
 	owner       string
 	runtimeDirs *runtimeDirectorySet
-	cache       RegistrationCache
+	cache       RegistrationCacheRepository
 }
 
 var catalogSequence atomic.Uint64

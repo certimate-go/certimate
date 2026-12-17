@@ -14,9 +14,9 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
-// RegistrationCache stores one bootstrap result per provider. Discovery and
+// RegistrationCacheRepository stores one bootstrap result per provider. Discovery and
 // registration still validate the installed plugin on every host startup.
-type RegistrationCache interface {
+type RegistrationCacheRepository interface {
 	Load(context.Context, string) ([]byte, error)
 	Save(context.Context, string, []byte) error
 	Delete(context.Context, string) error

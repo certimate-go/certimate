@@ -56,7 +56,7 @@ type MarketService struct {
 	official    *marketCatalog
 	mirror      *MarketMirror
 	sourcesMu   sync.Mutex
-	sourceStore marketSourceStore
+	sourceStore marketSourceRepository
 	sources     map[string]*marketCatalog
 	leases      map[string]int
 	jobs        *jobStore
@@ -73,7 +73,7 @@ type marketCatalog struct {
 	pluginDir        string
 	cache            []*plugin.MarketManifest
 	cachedAt         time.Time
-	store            marketCache
+	store            marketCacheRepository
 	loaded           bool
 	syncInfo         repository.PluginMarketSync
 	refreshing       chan struct{}
@@ -91,8 +91,8 @@ type marketCatalog struct {
 }
 
 type MarketConfig struct {
-	Cache             marketCache
-	Sources           marketSourceStore
+	Cache             marketCacheRepository
+	Sources           marketSourceRepository
 	CatalogTransport  http.RoundTripper
 	DownloadTransport http.RoundTripper
 	IndexURL          string

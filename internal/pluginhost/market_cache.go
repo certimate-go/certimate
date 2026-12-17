@@ -15,7 +15,7 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
-type marketCache interface {
+type marketCacheRepository interface {
 	Load(context.Context, string) ([]*plugin.MarketManifest, repository.PluginMarketSync, error)
 	Save(context.Context, string, []*plugin.MarketManifest, repository.PluginMarketSync) error
 }

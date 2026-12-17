@@ -146,7 +146,7 @@ func scanPlugins() func() {
 		CoreVersion: app.AppVersion,
 	}
 
-	cache := repository.NewPluginRegistrationCache(app.GetApp())
+	cache := repository.NewPluginRegistrationCacheRepository(app.GetApp())
 	catalog, errs := pluginhost.ScanAndRegisterWithCache(context.Background(), cfg, logger, cache)
 	pluginhost.SetGlobalCatalog(catalog)
 	for _, err := range errs {
@@ -156,8 +156,8 @@ func scanPlugins() func() {
 	pluginhost.SetGlobalReloader(reloader)
 
 	marketSvc := pluginhost.NewMarketService(pluginhost.MarketConfig{
-		Cache:          repository.NewPluginMarketCache(app.GetApp()),
-		Sources:        repository.NewPluginMarketSources(app.GetApp()),
+		Cache:          repository.NewPluginMarketCacheRepository(app.GetApp()),
+		Sources:        repository.NewPluginMarketSourceRepository(app.GetApp()),
 		Settings:       repository.NewSettingsRepository(),
 		PluginDir:      pluginDir,
 		DownloadMirror: os.Getenv("CERTIMATE_PLUGIN_DOWNLOAD_MIRROR"),

@@ -30,11 +30,11 @@ func TestMarketSourceRefreshCannotOverwriteReaddedSource(t *testing.T) {
 	if err := app.RunAllMigrations(); err != nil {
 		t.Fatal(err)
 	}
-	cache := repository.NewPluginMarketCache(app)
+	cache := repository.NewPluginMarketCacheRepository(app)
 	started, resume := make(chan struct{}), make(chan struct{})
 	var calls atomic.Int32
 	svc := NewMarketService(MarketConfig{
-		Sources: repository.NewPluginMarketSources(app), Cache: cache, PluginDir: t.TempDir(), CacheTTL: time.Hour,
+		Sources: repository.NewPluginMarketSourceRepository(app), Cache: cache, PluginDir: t.TempDir(), CacheTTL: time.Hour,
 		CatalogTransport: sourceRoundTripper(func(r *http.Request) (*http.Response, error) {
 			body := `{"plugins":[{"provider_type":"new","version":"2.0.0"}]}`
 			if calls.Add(1) == 2 {

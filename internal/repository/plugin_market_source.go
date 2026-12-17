@@ -12,11 +12,13 @@ import (
 	"github.com/certimate-go/certimate/pkg/plugin"
 )
 
-type PluginMarketSources struct{ app core.App }
+type PluginMarketSourceRepository struct{ app core.App }
 
-func NewPluginMarketSources(app core.App) *PluginMarketSources { return &PluginMarketSources{app: app} }
+func NewPluginMarketSourceRepository(app core.App) *PluginMarketSourceRepository {
+	return &PluginMarketSourceRepository{app: app}
+}
 
-func (r *PluginMarketSources) List(ctx context.Context) ([]plugin.MarketSource, error) {
+func (r *PluginMarketSourceRepository) List(ctx context.Context) ([]plugin.MarketSource, error) {
 	collection, err := r.app.FindCollectionByNameOrId(domain.CollectionNamePluginMarketSources)
 	if err != nil {
 		return nil, err
@@ -34,7 +36,7 @@ func (r *PluginMarketSources) List(ctx context.Context) ([]plugin.MarketSource, 
 	return result, nil
 }
 
-func (r *PluginMarketSources) Add(ctx context.Context, source plugin.MarketSource) error {
+func (r *PluginMarketSourceRepository) Add(ctx context.Context, source plugin.MarketSource) error {
 	collection, err := r.app.FindCollectionByNameOrId(domain.CollectionNamePluginMarketSources)
 	if err != nil {
 		return err
@@ -45,7 +47,7 @@ func (r *PluginMarketSources) Add(ctx context.Context, source plugin.MarketSourc
 	return r.app.SaveWithContext(ctx, record)
 }
 
-func (r *PluginMarketSources) Remove(ctx context.Context, id string) error {
+func (r *PluginMarketSourceRepository) Remove(ctx context.Context, id string) error {
 	return r.app.RunInTransaction(func(tx core.App) error {
 		collection, err := tx.FindCollectionByNameOrId(domain.CollectionNamePluginMarketSources)
 		if err != nil {

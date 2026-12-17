@@ -22,15 +22,15 @@ type PluginMarketSync struct {
 	OfficialExpiresAt time.Time                  `json:",omitzero"`
 }
 
-type PluginMarketCache struct {
+type PluginMarketCacheRepository struct {
 	app core.App
 }
 
-func NewPluginMarketCache(app core.App) *PluginMarketCache {
-	return &PluginMarketCache{app: app}
+func NewPluginMarketCacheRepository(app core.App) *PluginMarketCacheRepository {
+	return &PluginMarketCacheRepository{app: app}
 }
 
-func (r *PluginMarketCache) Load(ctx context.Context, source string) ([]*plugin.MarketManifest, PluginMarketSync, error) {
+func (r *PluginMarketCacheRepository) Load(ctx context.Context, source string) ([]*plugin.MarketManifest, PluginMarketSync, error) {
 	var sync PluginMarketSync
 	collection, err := r.app.FindCollectionByNameOrId(domain.CollectionNamePluginMarketCache)
 	if err != nil {
@@ -60,7 +60,7 @@ func (r *PluginMarketCache) Load(ctx context.Context, source string) ([]*plugin.
 	return entries, sync, nil
 }
 
-func (r *PluginMarketCache) Save(ctx context.Context, source string, entries []*plugin.MarketManifest, sync PluginMarketSync) error {
+func (r *PluginMarketCacheRepository) Save(ctx context.Context, source string, entries []*plugin.MarketManifest, sync PluginMarketSync) error {
 	return r.app.RunInTransaction(func(tx core.App) error {
 		collection, err := tx.FindCollectionByNameOrId(domain.CollectionNamePluginMarketCache)
 		if err != nil {

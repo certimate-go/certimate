@@ -36,7 +36,7 @@ func TestPluginRegistrationCachePersistence(t *testing.T) {
 		t.Fatal("plugin registration cache should be private")
 	}
 
-	cache := NewPluginRegistrationCache(app)
+	cache := NewPluginRegistrationCacheRepository(app)
 	if got, err := cache.Load(ctx, "alpha"); err != nil || got != nil {
 		t.Fatalf("initial miss: %q, %v", got, err)
 	}
@@ -53,7 +53,7 @@ func TestPluginRegistrationCachePersistence(t *testing.T) {
 	if err := app.ResetBootstrapState(); err != nil {
 		t.Fatal(err)
 	}
-	cache = NewPluginRegistrationCache(open())
+	cache = NewPluginRegistrationCacheRepository(open())
 	if got, err := cache.Load(ctx, "alpha"); err != nil || !bytes.Equal(got, latest) {
 		t.Fatalf("after restart: %q, %v", got, err)
 	}

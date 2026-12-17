@@ -11,10 +11,10 @@ import (
 	"github.com/certimate-go/certimate/internal/domain"
 )
 
-type PluginRegistrationCache struct{ app core.App }
+type PluginRegistrationCacheRepository struct{ app core.App }
 
-func NewPluginRegistrationCache(app core.App) *PluginRegistrationCache {
-	return &PluginRegistrationCache{app: app}
+func NewPluginRegistrationCacheRepository(app core.App) *PluginRegistrationCacheRepository {
+	return &PluginRegistrationCacheRepository{app: app}
 }
 
 func pluginRegistrationRecord(ctx context.Context, app core.App, providerType string) (*core.Record, error) {
@@ -32,7 +32,7 @@ func pluginRegistrationRecord(ctx context.Context, app core.App, providerType st
 	return &record, err
 }
 
-func (r *PluginRegistrationCache) Load(ctx context.Context, providerType string) ([]byte, error) {
+func (r *PluginRegistrationCacheRepository) Load(ctx context.Context, providerType string) ([]byte, error) {
 	record, err := pluginRegistrationRecord(ctx, r.app, providerType)
 	if err != nil || record.IsNew() {
 		return nil, err
@@ -40,7 +40,7 @@ func (r *PluginRegistrationCache) Load(ctx context.Context, providerType string)
 	return []byte(record.GetString("payload")), nil
 }
 
-func (r *PluginRegistrationCache) Save(ctx context.Context, providerType string, payload []byte) error {
+func (r *PluginRegistrationCacheRepository) Save(ctx context.Context, providerType string, payload []byte) error {
 	return r.app.RunInTransaction(func(tx core.App) error {
 		record, err := pluginRegistrationRecord(ctx, tx, providerType)
 		if err != nil {
@@ -51,7 +51,7 @@ func (r *PluginRegistrationCache) Save(ctx context.Context, providerType string,
 	})
 }
 
-func (r *PluginRegistrationCache) Delete(ctx context.Context, providerType string) error {
+func (r *PluginRegistrationCacheRepository) Delete(ctx context.Context, providerType string) error {
 	record, err := pluginRegistrationRecord(ctx, r.app, providerType)
 	if err != nil || record.IsNew() {
 		return err

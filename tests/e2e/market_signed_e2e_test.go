@@ -262,7 +262,7 @@ func TestE2E_OfficialIndexHighWaterSurvivesMirrorAndRestart(t *testing.T) {
 	expired := makeOfficialCDNFixture(t, 2, 2, now.Add(-2*time.Hour), now.Add(-time.Hour))
 	index := func(mirror string, cached bool, fixture officialCDNFixture, code int) *pluginhost.MarketService {
 		return pluginhost.NewMarketService(pluginhost.MarketConfig{
-			PluginDir: t.TempDir(), Cache: repository.NewPluginMarketCache(app),
+			PluginDir: t.TempDir(), Cache: repository.NewPluginMarketCacheRepository(app),
 			IndexURL: mirror + plugin.OfficialMarketIndexPath, OfficialTrust: fixture.trust,
 			CatalogTransport: fixtureTransport(func(request *http.Request) (*http.Response, error) {
 				if conditional := request.Header.Get("If-None-Match"); cached != (conditional == "fixture-etag") {
@@ -425,7 +425,7 @@ func TestE2E_OfficialMarketRecoversWhenSettingsReadResumes(t *testing.T) {
 }
 
 type officialReadCacheFixture struct {
-	*repository.PluginMarketCache
+	*repository.PluginMarketCacheRepository
 	readErr error
 }
 
@@ -433,7 +433,7 @@ func (cache *officialReadCacheFixture) Load(ctx context.Context, source string) 
 	if cache.readErr != nil {
 		return nil, repository.PluginMarketSync{}, cache.readErr
 	}
-	return cache.PluginMarketCache.Load(ctx, source)
+	return cache.PluginMarketCacheRepository.Load(ctx, source)
 }
 
 func TestE2E_OfficialMarketReportsUnavailableVerifiedCache(t *testing.T) {
@@ -449,7 +449,7 @@ func TestE2E_OfficialMarketReportsUnavailableVerifiedCache(t *testing.T) {
 	healthy := makeOfficialCDNFixture(t, 1, 2, now, now.Add(time.Hour))
 	old := makeOfficialCDNFixture(t, 1, 1, now, now.Add(time.Hour))
 	served := healthy
-	cache := &officialReadCacheFixture{PluginMarketCache: repository.NewPluginMarketCache(app)}
+	cache := &officialReadCacheFixture{PluginMarketCacheRepository: repository.NewPluginMarketCacheRepository(app)}
 	requests := 0
 	config := pluginhost.MarketConfig{
 		Cache: cache, OfficialTrust: healthy.trust, PluginDir: t.TempDir(),
