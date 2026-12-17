@@ -12,6 +12,7 @@ type DeployCertificateRequest struct {
 	// 提供商相关
 	_                      struct{}
 	Provider               domain.DeploymentProviderType
+	ProviderAccessId       string
 	ProviderAccessConfig   map[string]any
 	ProviderExtendedConfig map[string]any
 
@@ -34,6 +35,7 @@ func (c *Client) DeployCertificate(ctx context.Context, request *DeployCertifica
 	}
 
 	provider, err := providerFactory(&deployers.ProviderFactoryOptions{
+		ProviderAccessId:       request.ProviderAccessId,
 		ProviderAccessConfig:   request.ProviderAccessConfig,
 		ProviderExtendedConfig: request.ProviderExtendedConfig,
 	})

@@ -104,7 +104,7 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 	case FILE_FORMAT_PEM:
 		{
 			if d.config.FilePathForKey != "" {
-				if err := xfile.WriteString(d.config.FilePathForKey, privkeyPEM); err != nil {
+				if err := xfile.WritePrivate(d.config.FilePathForKey, []byte(privkeyPEM)); err != nil {
 					return nil, fmt.Errorf("failed to save private key file: %w", err)
 				}
 				d.logger.Info("ssl private key file saved", slog.String("path", d.config.FilePathForKey))
@@ -150,7 +150,7 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 			d.logger.Info("ssl certificate transformed to pfx")
 
 			if d.config.FilePathForCrt != "" {
-				if err := xfile.Write(d.config.FilePathForCrt, pfxData); err != nil {
+				if err := xfile.WritePrivate(d.config.FilePathForCrt, pfxData); err != nil {
 					return nil, fmt.Errorf("failed to save certificate file: %w", err)
 				}
 				d.logger.Info("ssl certificate file saved", slog.String("path", d.config.FilePathForCrt))
@@ -176,7 +176,7 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 			d.logger.Info("ssl certificate transformed to jks")
 
 			if d.config.FilePathForCrt != "" {
-				if err := xfile.Write(d.config.FilePathForCrt, jksData); err != nil {
+				if err := xfile.WritePrivate(d.config.FilePathForCrt, jksData); err != nil {
 					return nil, fmt.Errorf("failed to save certificate file: %w", err)
 				}
 				d.logger.Info("ssl certificate file saved", slog.String("path", d.config.FilePathForCrt))

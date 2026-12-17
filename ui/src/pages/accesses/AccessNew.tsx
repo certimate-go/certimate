@@ -68,9 +68,9 @@ const AccessNew = () => {
       applyTrimmedFormValues(formInst);
       formValues = await formInst.validateFields();
       formValues.reserve = providerUsage === "ca" ? "ca" : providerUsage === "notification" ? "notif" : void 0;
-    } catch (err) {
+    } catch {
       setFormPending(false);
-      throw err;
+      return;
     }
 
     try {

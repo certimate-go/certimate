@@ -1,6 +1,6 @@
 import { getI18n, useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
-import { type AnchorProps, Form, type FormInstance, Input, Radio } from "antd";
+import { type AnchorProps, Checkbox, Form, type FormInstance, Input, Radio } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
@@ -42,6 +42,7 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
 
   const fieldSource = Form.useWatch("source", { form: formInst, preserve: true });
   const fieldCertificate = Form.useWatch("certificate", { form: formInst, preserve: true });
+  const fieldPrivateKey = Form.useWatch("privateKey", { form: formInst, preserve: true });
   const fieldName = (() => {
     if (!fieldSource || fieldSource === UPLOAD_SOURCE_FORM) {
       return fieldCertificate ? getX509SubjectAltNames(fieldCertificate).join(";") : void 0;
@@ -110,11 +111,25 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
             </Form.Item>
 
             <Form.Item name="certificate" label={t("workflow_node.upload.form.certificate_url.label")} rules={[formRule]}>
-              <Input placeholder={t("workflow_node.upload.form.certificate_url.placeholder")} />
+              <Input
+                placeholder={t("workflow_node.upload.form.certificate_url.placeholder")}
+                onChange={() => formInst.setFieldValue("certificateUrlSkipTlsVerify", false)}
+              />
+            </Form.Item>
+
+            <Form.Item name="certificateUrlSkipTlsVerify" valuePropName="checked" hidden={!/^https:\/\//i.test(fieldCertificate ?? "")}>
+              <Checkbox>{t("workflow_node.upload.form.certificate_url.skip_tls_verify")}</Checkbox>
             </Form.Item>
 
             <Form.Item name="privateKey" label={t("workflow_node.upload.form.private_key_url.label")} rules={[formRule]}>
-              <Input placeholder={t("workflow_node.upload.form.private_key_url.placeholder")} />
+              <Input
+                placeholder={t("workflow_node.upload.form.private_key_url.placeholder")}
+                onChange={() => formInst.setFieldValue("privateKeyUrlSkipTlsVerify", false)}
+              />
+            </Form.Item>
+
+            <Form.Item name="privateKeyUrlSkipTlsVerify" valuePropName="checked" hidden={!/^https:\/\//i.test(fieldPrivateKey ?? "")}>
+              <Checkbox>{t("workflow_node.upload.form.private_key_url.skip_tls_verify")}</Checkbox>
             </Form.Item>
           </Show>
         </div>
@@ -151,6 +166,8 @@ const getSchema = ({ i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }) 
       name: z.string().nullish(),
       certificate: z.string().nonempty(),
       privateKey: z.string().nonempty(),
+      certificateUrlSkipTlsVerify: z.boolean().optional(),
+      privateKeyUrlSkipTlsVerify: z.boolean().optional(),
     })
     .superRefine((values, ctx) => {
       switch (values.source) {

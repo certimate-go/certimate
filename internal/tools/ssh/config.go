@@ -1,5 +1,7 @@
 package ssh
 
+import "golang.org/x/crypto/ssh"
+
 const (
 	defaultPort       int            = 22
 	defaultAuthMethod AuthMethodType = AuthMethodTypeNone
@@ -7,14 +9,15 @@ const (
 )
 
 type ServerConfig struct {
-	Host           string
-	Port           int
-	AuthMethod     AuthMethodType
-	Username       string
-	Password       string
-	Key            string
-	KeyPassphrase  string
-	KeyCertificate string
+	Host            string
+	Port            int
+	HostKeyCallback ssh.HostKeyCallback
+	AuthMethod      AuthMethodType
+	Username        string
+	Password        string
+	Key             string
+	KeyPassphrase   string
+	KeyCertificate  string
 }
 
 type Config struct {

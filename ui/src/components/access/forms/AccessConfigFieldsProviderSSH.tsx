@@ -27,23 +27,74 @@ const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean })
   const initialValues = getInitialValues();
 
   const fieldAuthMethod = Form.useWatch<string>([parentNamePath, "authMethod"], formInst);
-  const fieldJumpServers = Form.useWatch<any[]>([parentNamePath, "jumpServers"], formInst);
+  const fieldJumpServers = Form.useWatch<z.infer<ReturnType<typeof getSchema>>["jumpServers"]>([parentNamePath, "jumpServers"], formInst);
+  const fieldVerification = Form.useWatch<string>([parentNamePath, "hostKeyVerification"], formInst);
+
+  const renderHostFields = (index?: number) => {
+    const prefix = index == null ? parentNamePath : index;
+    const path = index == null ? [parentNamePath] : [parentNamePath, "jumpServers", index];
+    const verification = index == null ? fieldVerification : fieldJumpServers?.[index]?.hostKeyVerification;
+    const resetHostKey = () => {
+      formInst.setFieldValue([...path, "hostKeyFingerprint"], "");
+      formInst.setFieldValue([...path, "hostKeyVerification"], "strict");
+    };
+
+    return (
+      <>
+        <div className="flex space-x-2">
+          <div className="w-2/3">
+            <Form.Item
+              name={[prefix, "host"]}
+              initialValue={index == null ? initialValues.host : undefined}
+              label={t("access.form.ssh_host.label")}
+              rules={[formRule]}
+            >
+              <Input onChange={resetHostKey} placeholder={t("access.form.ssh_host.placeholder")} />
+            </Form.Item>
+          </div>
+          <div className="w-1/3">
+            <Form.Item
+              name={[prefix, "port"]}
+              initialValue={index == null ? initialValues.port : undefined}
+              label={t("access.form.ssh_port.label")}
+              rules={[formRule]}
+            >
+              <InputNumber onChange={resetHostKey} style={{ width: "100%" }} min={1} max={65535} placeholder={t("access.form.ssh_port.placeholder")} />
+            </Form.Item>
+          </div>
+        </div>
+        <Form.Item
+          name={[prefix, "hostKeyVerification"]}
+          initialValue={index == null ? initialValues.hostKeyVerification : undefined}
+          label={t("access.form.ssh_host_key_verification.label")}
+          extra={verification === "tofu" && t("access.form.ssh_host_key_verification.warning")}
+          rules={[formRule]}
+        >
+          <Radio.Group onChange={() => formInst.setFieldValue([...path, "hostKeyFingerprint"], "")}>
+            <Radio value="strict">{t("access.form.ssh_host_key_verification.strict")}</Radio>
+            <Radio value="tofu">{t("access.form.ssh_host_key_verification.tofu")}</Radio>
+          </Radio.Group>
+        </Form.Item>
+        <Form.Item
+          name={[prefix, "hostKeyFingerprint"]}
+          label={t("access.form.ssh_host_key_fingerprint.label")}
+          extra={
+            <>
+              {t("access.form.ssh_host_key_fingerprint.help")} <code>{'for f in /etc/ssh/ssh_host_*_key.pub; do ssh-keygen -lf "$f"; done'}</code>
+            </>
+          }
+          hidden={verification === "tofu"}
+          rules={[formRule]}
+        >
+          <Input placeholder="SHA256:…" autoComplete="off" />
+        </Form.Item>
+      </>
+    );
+  };
 
   return (
     <>
-      <div className="flex space-x-2">
-        <div className="w-2/3">
-          <Form.Item name={[parentNamePath, "host"]} initialValue={initialValues.host} label={t("access.form.ssh_host.label")} rules={[formRule]}>
-            <Input placeholder={t("access.form.ssh_host.placeholder")} />
-          </Form.Item>
-        </div>
-
-        <div className="w-1/3">
-          <Form.Item name={[parentNamePath, "port"]} initialValue={initialValues.port} label={t("access.form.ssh_port.label")} rules={[formRule]}>
-            <InputNumber style={{ width: "100%" }} min={1} max={65535} placeholder={t("access.form.ssh_port.placeholder")} />
-          </Form.Item>
-        </div>
-      </div>
+      {renderHostFields()}
 
       <Form.Item
         name={[parentNamePath, "authMethod"]}
@@ -100,7 +151,7 @@ const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean })
                 className={mergeCls({ hidden: !fields.length })}
                 items={fields?.map(({ key, name: index }) => {
                   const subfieldHost = fieldJumpServers?.[index]?.host;
-                  const subfieldPort = fieldJumpServers?.[index]?.post;
+                  const subfieldPort = fieldJumpServers?.[index]?.port;
                   const subfieldAuthMethod = fieldJumpServers?.[index]?.authMethod;
 
                   const subfieldHostAndPort =
@@ -158,18 +209,7 @@ const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean })
                     ),
                     children: (
                       <>
-                        <div className="flex space-x-2">
-                          <div className="w-2/3">
-                            <Form.Item name={[index, "host"]} label={t("access.form.ssh_host.label")} shouldUpdate rules={[formRule]}>
-                              <Input placeholder={t("access.form.ssh_host.placeholder")} />
-                            </Form.Item>
-                          </div>
-                          <div className="w-1/3">
-                            <Form.Item name={[index, "port"]} label={t("access.form.ssh_port.label")} shouldUpdate rules={[formRule]}>
-                              <InputNumber style={{ width: "100%" }} placeholder={t("access.form.ssh_port.placeholder")} min={1} max={65535} />
-                            </Form.Item>
-                          </div>
-                        </div>
+                        {renderHostFields(index)}
 
                         <Form.Item name={[index, "authMethod"]} label={t("access.form.ssh_auth_method.label")} shouldUpdate rules={[formRule]}>
                           <Radio.Group
@@ -229,19 +269,7 @@ const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean })
                   };
                 })}
               />
-              <Button
-                className="w-full"
-                type="dashed"
-                icon={<IconCirclePlus size="1.25em" />}
-                onClick={() => {
-                  add();
-                  setTimeout(() => {
-                    const jumpServer = getInitialValues();
-                    delete jumpServer.jumpServers;
-                    formInst.setFieldValue([parentNamePath, "jumpServers", (fieldJumpServers?.length ?? 0) + 1 - 1], jumpServer);
-                  }, 0);
-                }}
-              >
+              <Button className="w-full" type="dashed" icon={<IconCirclePlus size="1.25em" />} onClick={() => add(getInitialValues())}>
                 {t("access.form.ssh_jump_servers.add.button")}
               </Button>
             </div>
@@ -257,6 +285,7 @@ const getInitialValues = (): Nullish<z.infer<ReturnType<typeof getSchema>>> => {
   return {
     host: "127.0.0.1",
     port: 22,
+    hostKeyVerification: "strict",
     authMethod: AUTH_METHOD_PASSWORD,
     username: "root",
   };
@@ -269,6 +298,8 @@ const getSchema = ({ i18n = getI18n() }: { i18n: ReturnType<typeof getI18n> }) =
     .object({
       host: z.string().refine((v) => isHostname(v), t("common.errmsg.host_invalid")),
       port: z.coerce.number().refine((v) => isPortNumber(v), t("common.errmsg.port_invalid")),
+      hostKeyVerification: z.enum(["strict", "tofu"]),
+      hostKeyFingerprint: z.string().trim().nullish(),
       authMethod: z.enum([AUTH_METHOD_NONE, AUTH_METHOD_PASSWORD, AUTH_METHOD_KEY]),
       username: z.string().nonempty(),
       password: z.string().nullish(),
@@ -277,6 +308,14 @@ const getSchema = ({ i18n = getI18n() }: { i18n: ReturnType<typeof getI18n> }) =
       keyCertificate: z.string().max(20480).nullish(),
     })
     .superRefine((values, ctx) => {
+      if (values.hostKeyVerification === "strict" && !/^SHA256:[A-Za-z0-9+/]{43}$/.test(values.hostKeyFingerprint ?? "")) {
+        ctx.addIssue({
+          code: "custom",
+          message: t("access.form.ssh_host_key_fingerprint.invalid"),
+          path: ["hostKeyFingerprint"],
+        });
+      }
+
       switch (values.authMethod) {
         case AUTH_METHOD_PASSWORD:
           {

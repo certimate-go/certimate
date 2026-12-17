@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/certimate-go/certimate/internal/domain"
+	"github.com/certimate-go/certimate/internal/repository"
+	"github.com/certimate-go/certimate/internal/tools/ssh"
 	"github.com/certimate-go/certimate/pkg/core"
 	dplyimpl "github.com/certimate-go/certimate/pkg/core/deployer/providers/ssh"
 	xmaps "github.com/certimate-go/certimate/pkg/utils/maps"
@@ -16,10 +18,15 @@ func init() {
 			return nil, fmt.Errorf("failed to populate provider access config: %w", err)
 		}
 
+		hostKeyRepo := repository.NewSSHHostKeyRepository()
 		jumpServers := make([]dplyimpl.ServerConfig, len(credentials.JumpServers))
 		for i, jumpServer := range credentials.JumpServers {
 			jumpServers[i] = dplyimpl.ServerConfig{
-				SshHost:           jumpServer.Host,
+				SshHost: jumpServer.Host,
+				SshHostKeyCallback: ssh.HostKeyCallback(
+					jumpServer.HostKeyVerification, jumpServer.HostKeyFingerprint,
+					hostKeyRepo, options.ProviderAccessId, i+1,
+				),
 				SshPort:           jumpServer.Port,
 				SshAuthMethod:     jumpServer.AuthMethod,
 				SshUsername:       jumpServer.Username,
@@ -32,7 +39,11 @@ func init() {
 
 		provider, err := dplyimpl.NewDeployer(&dplyimpl.DeployerConfig{
 			ServerConfig: dplyimpl.ServerConfig{
-				SshHost:           credentials.Host,
+				SshHost: credentials.Host,
+				SshHostKeyCallback: ssh.HostKeyCallback(
+					credentials.HostKeyVerification, credentials.HostKeyFingerprint,
+					hostKeyRepo, options.ProviderAccessId, 0,
+				),
 				SshPort:           credentials.Port,
 				SshAuthMethod:     credentials.AuthMethod,
 				SshUsername:       credentials.Username,
