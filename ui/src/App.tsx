@@ -120,8 +120,6 @@ const RootApp = () => {
           colorSuccess: antdColorsMap[browserTheme].success,
           colorWarning: antdColorsMap[browserTheme].warning,
           colorError: antdColorsMap[browserTheme].error,
-          borderRadius: 12,
-          fontSize: 14,
 
           /* @see https://tailwindcss.com/docs/responsive-design#overview */
           screenXS: antdResponsiveMap.xs,
@@ -144,6 +142,13 @@ const RootApp = () => {
           screenXXLMax: antdResponsiveMap["3xl"] - 1,
           screenXXXL: antdResponsiveMap["3xl"],
           screenXXXLMin: antdResponsiveMap["3xl"],
+
+          red: antdColorsMap[browserTheme].error,
+          green: antdColorsMap[browserTheme].success,
+          yellow: antdColorsMap[browserTheme].warning,
+          blue: antdColorsMap[browserTheme].info,
+          borderRadius: 12,
+          fontSize: 14,
           padding: 16,
           paddingXS: 8,
           paddingXXS: 6,

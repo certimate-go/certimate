@@ -278,24 +278,27 @@ const WorkflowList = () => {
     {
       refreshDeps: [filters, sorter, page, pageSize],
       onBefore: () => {
-        setSearchParams((prev) => {
-          if (filters["keyword"]) {
-            prev.set("keyword", filters["keyword"] as string);
-          } else {
-            prev.delete("keyword");
-          }
+        setSearchParams(
+          (prev) => {
+            if (filters["keyword"]) {
+              prev.set("keyword", filters["keyword"] as string);
+            } else {
+              prev.delete("keyword");
+            }
 
-          if (filters["state"]) {
-            prev.set("state", filters["state"] as string);
-          } else {
-            prev.delete("state");
-          }
+            if (filters["state"]) {
+              prev.set("state", filters["state"] as string);
+            } else {
+              prev.delete("state");
+            }
 
-          prev.set("page", page.toString());
-          prev.set("perPage", pageSize.toString());
+            prev.set("page", page.toString());
+            prev.set("perPage", pageSize.toString());
 
-          return prev;
-        });
+            return prev;
+          },
+          { replace: true }
+        );
       },
       onSuccess: (res) => {
         setTableData(res.items);
@@ -483,7 +486,7 @@ const WorkflowList = () => {
               <>
                 <Button
                   aria-label={t("common.button.reload")}
-                  icon={<IconReload size="1.25em" stroke="1.5" />}
+                  icon={<IconReload size="1.25em" />}
                   loading={loading || certificateExpirationsLoading}
                   size="large"
                   onClick={handleReloadClick}

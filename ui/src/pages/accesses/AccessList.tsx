@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconEraser, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useMount, useRequest } from "ahooks";
-import { App, Avatar, Button, Divider, Dropdown, Flex, Input, Pagination, Segmented, Space } from "antd";
+import { App, Avatar, Button, Dropdown, Flex, Input, Pagination, Segmented, Tag, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
@@ -15,7 +15,7 @@ import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
-import SortDropdownButton from "@/components/SortDropdownButton";
+import SortDropButton from "@/components/SortDropButton";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
 import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
@@ -122,24 +122,27 @@ const AccessList = () => {
     {
       refreshDeps: [filters, sorters, page, pageSize, catalogVersion],
       onBefore: () => {
-        setSearchParams((prev) => {
-          const filterUsage = filters["usage"] as string;
-          if (filterUsage) prev.set("usage", filterUsage);
-          else prev.delete("usage");
+        setSearchParams(
+          (prev) => {
+            const filterUsage = filters["usage"] as string;
+            if (filterUsage) prev.set("usage", filterUsage);
+            else prev.delete("usage");
 
-          const filterKeyword = filters["keyword"] as string;
-          if (filterKeyword) prev.set("keyword", filterKeyword);
-          else prev.delete("keyword");
+            const filterKeyword = filters["keyword"] as string;
+            if (filterKeyword) prev.set("keyword", filterKeyword);
+            else prev.delete("keyword");
 
-          const sorter = encodeSorter(sorters.field, sorters.direction);
-          if (sorter) prev.set("sortBy", sorter);
-          else prev.delete("sortBy");
+            const sorter = encodeSorter(sorters.field, sorters.direction);
+            if (sorter) prev.set("sortBy", sorter);
+            else prev.delete("sortBy");
 
-          prev.set("page", page.toString());
-          prev.set("perPage", pageSize.toString());
+            prev.set("page", page.toString());
+            prev.set("perPage", pageSize.toString());
 
-          return prev;
-        });
+            return prev;
+          },
+          { replace: true }
+        );
       },
       onSuccess: (res) => {
         setListData(res.items);
@@ -300,7 +303,7 @@ const AccessList = () => {
             ),
             secondary: (
               <>
-                <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />
+                <Button icon={<IconReload size="1.25em" />} loading={loading} size="large" onClick={handleReloadClick} />
               </>
             ),
           }}
@@ -308,7 +311,7 @@ const AccessList = () => {
       </div>
 
       <div className="container">
-        <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap sm:gap-2">
           <div className="w-full flex-1 sm:w-auto md:max-w-160">
             <Input.Search
               classNames={{
@@ -377,12 +380,12 @@ const AccessList = () => {
               extra: (
                 <Show>
                   <Show.Case when={listSelectedRowKeys.length > 0}>
-                    <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="filled" onClick={handleBatchDeleteClick}>
+                    <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="text" onClick={handleBatchDeleteClick}>
                       {t("common.button.delete")}
                     </Button>
                   </Show.Case>
                   <Show.Default>
-                    <SortDropdownButton
+                    <SortDropButton
                       options={[
                         { value: "name", label: t("access.actions.search.sorter.name.label") },
                         { value: "created", label: t("access.actions.search.sorter.created_at.label") },
@@ -462,56 +465,75 @@ const AccessListItem = ({
   const { t } = useTranslation();
 
   const provider = getAccessProvider(item.provider);
+
   return (
-    <div className="flex gap-2 overflow-hidden sm:gap-4">
+    <div className="flex gap-4 overflow-hidden">
       <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
-        <div className="flex gap-x-2 gap-y-1 overflow-hidden sm:gap-x-4">
+        <div className="flex gap-x-4 gap-y-1 overflow-hidden">
           <Avatar shape="square" size={40} src={provider?.icon} />
-          <div className="flex flex-1 flex-col gap-1 overflow-hidden">
-            <div className="text-base">{item.name || "\u00A0"}</div>
-            <div className="overflow-hidden text-xs text-foreground-muted">
-              <Space align="center" separator={<Divider className="hidden sm:block" orientation="vertical" />} size={0}>
-                <div className="truncate">{t(provider?.name ?? item.provider)}</div>
-                <div className="hidden truncate sm:block">
-                  {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
-                </div>
-              </Space>
+          <div className="flex flex-1 flex-col gap-y-1">
+            <div className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+              <div className="text-base">{item.name}</div>
+              <Tag variant="filled">{t(provider?.name ?? item.provider)}</Tag>
+            </div>
+            <div className="w-full overflow-hidden">
+              <div className="truncate text-xs text-foreground-muted">
+                {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
+              </div>
             </div>
           </div>
         </div>
       </div>
       <div>
-        <Dropdown
-          menu={{
-            items: [
-              {
-                key: "edit",
-                label: t("access.actions.edit.menu"),
-                icon: <IconEdit size="1.25em" />,
-                onClick: (e) => onActionEditClick(e.domEvent as React.MouseEvent),
-              },
-              {
-                key: "duplicate",
-                label: t("access.actions.duplicate.menu"),
-                icon: <IconBoxMultiple size="1.25em" />,
-                onClick: (e) => onActionDuplicateClick(e.domEvent as React.MouseEvent),
-              },
-              {
-                type: "divider",
-              },
-              {
-                key: "delete",
-                label: t("access.actions.delete.menu"),
-                danger: true,
-                icon: <IconTrash size="1.25em" />,
-                onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
-              },
-            ],
-          }}
-          trigger={["click"]}
-        >
-          <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
-        </Dropdown>
+        <div className="hidden md:flex md:items-center">
+          <Tooltip title={t("access.actions.edit.menu")} mouseEnterDelay={1}>
+            <Button className="text-foreground-muted hover:text-foreground" icon={<IconEdit size="1.25em" />} variant="text" onClick={onActionEditClick} />
+          </Tooltip>
+          <Tooltip title={t("access.actions.duplicate.menu")} mouseEnterDelay={1}>
+            <Button
+              className="text-foreground-muted hover:text-foreground"
+              icon={<IconBoxMultiple size="1.25em" />}
+              variant="text"
+              onClick={onActionDuplicateClick}
+            />
+          </Tooltip>
+          <Tooltip title={t("access.actions.delete.menu")} mouseEnterDelay={1}>
+            <Button color="danger" icon={<IconTrash size="1.25em" />} variant="text" onClick={onActionDeleteClick} />
+          </Tooltip>
+        </div>
+        <div className="md:hidden">
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: "edit",
+                  label: t("access.actions.edit.menu"),
+                  icon: <IconEdit size="1.25em" />,
+                  onClick: (e) => onActionEditClick(e.domEvent as React.MouseEvent),
+                },
+                {
+                  key: "duplicate",
+                  label: t("access.actions.duplicate.menu"),
+                  icon: <IconBoxMultiple size="1.25em" />,
+                  onClick: (e) => onActionDuplicateClick(e.domEvent as React.MouseEvent),
+                },
+                {
+                  type: "divider",
+                },
+                {
+                  key: "delete",
+                  label: t("access.actions.delete.menu"),
+                  danger: true,
+                  icon: <IconTrash size="1.25em" />,
+                  onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
+                },
+              ],
+            }}
+            trigger={["click"]}
+          >
+            <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
+          </Dropdown>
+        </div>
       </div>
     </div>
   );

@@ -165,6 +165,7 @@ const PresetListNotifyTemplates = () => {
                   trigger={["click"]}
                 >
                   <Button
+                    className="text-foreground-muted hover:text-foreground"
                     icon={<IconDots size="1.25em" />}
                     type="text"
                     onClick={(e) => {

@@ -1,6 +1,7 @@
 // import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import dayjs from "dayjs";
+import dayjsRelativeTime from "dayjs/plugin/relativeTime";
 import dayjsUtc from "dayjs/plugin/utc";
 
 import App from "./App";
@@ -10,6 +11,7 @@ import "./global.css";
 import { usePluginCatalogStore } from "./stores/pluginCatalog";
 
 dayjs.extend(dayjsUtc);
+dayjs.extend(dayjsRelativeTime);
 
 const renderApp = () => {
   createRoot(document.getElementById("root")!).render(

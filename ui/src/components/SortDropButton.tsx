@@ -9,7 +9,7 @@ import Show from "@/components/Show";
 import { mergeCls } from "@/utils/css";
 import { type SortDirectionType } from "@/utils/sort";
 
-export interface SortDropdownButtonProps extends Omit<ButtonProps, "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
+export interface SortDropButtonProps extends Omit<ButtonProps, "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
   defaultDirection?: SortDirectionType;
   defaultValue?: string;
   direction?: SortDirectionType;
@@ -25,6 +25,7 @@ export interface SortDropdownButtonProps extends Omit<ButtonProps, "defaultValue
 }
 
 export type SortItemType = {
+  key?: React.Key;
   label: React.ReactNode;
   value: string;
   disabled?: boolean;
@@ -34,10 +35,10 @@ export { type SortDirectionType };
 
 /**
  * 排序下拉项按钮组件。
- * @param {SortDropdownButtonProps} props
+ * @param {SortDropButtonProps} props
  * @returns
  */
-const SortDropdownButton = ({
+const SortDropButton = ({
   className,
   classNames = {},
   style,
@@ -49,7 +50,7 @@ const SortDropdownButton = ({
   showText = true,
   onChange,
   ...props
-}: SortDropdownButtonProps) => {
+}: SortDropButtonProps) => {
   const { t } = useTranslation();
 
   const [open, setOpen] = useControllableValue<boolean>(props, {
@@ -107,14 +108,14 @@ const SortDropdownButton = ({
     menuItems.push({
       key: "items",
       type: "group",
-      label: t("common.components.sortbutton.options.group.label") || "Sort by",
-      children: mergedOptions.map(({ label, value: key, disabled }) => {
+      label: t("common.components.sortdropbutton.options.group.label") || "Sort by",
+      children: mergedOptions.map(({ key, label, value: val, disabled }) => {
         return {
-          key,
+          key: key ?? val,
           label,
           disabled,
-          icon: <IconCheck className={key === value ? "visible" : "invisible"} size="1.25em" />,
-          onClick: () => handleValueChange(key),
+          icon: <IconCheck className={val === value ? "visible" : "invisible"} size="1.25em" />,
+          onClick: () => handleValueChange(val),
         };
       }),
     });
@@ -123,14 +124,14 @@ const SortDropdownButton = ({
       menuItems.push({
         key: "direction",
         type: "group",
-        label: t("common.components.sortbutton.direction.group.label") || "Order",
+        label: t("common.components.sortdropbutton.direction.group.label") || "Order",
         children: [
           {
             key: "asc",
             label: (
               <div className="flex items-center gap-2">
                 <IconSortAscending size="1.25em" />
-                <span>{t("common.components.sortbutton.direction.asc") || "Ascending"}</span>
+                <span>{t("common.components.sortdropbutton.direction.asc") || "Ascending"}</span>
               </div>
             ),
             icon: <IconCheck className={direction === "asc" ? "visible" : "invisible"} size="1.25em" />,
@@ -141,7 +142,7 @@ const SortDropdownButton = ({
             label: (
               <div className="flex items-center gap-2">
                 <IconSortDescending size="1.25em" />
-                <span>{t("common.components.sortbutton.direction.desc") || "Descending"}</span>
+                <span>{t("common.components.sortdropbutton.direction.desc") || "Descending"}</span>
               </div>
             ),
             icon: <IconCheck className={direction === "desc" ? "visible" : "invisible"} size="1.25em" />,
@@ -199,11 +200,11 @@ const SortDropdownButton = ({
         onChange={void 0}
       >
         <div className={mergeCls("w-full text-left overflow-hidden", "content" in classNames && classNames.content)}>
-          <Show when={showText}>{children ?? selectedMenuItem?.label ?? t("common.components.sortbutton.button")}</Show>
+          <Show when={showText}>{children ?? selectedMenuItem?.label ?? t("common.components.sortdropbutton.button")}</Show>
         </div>
       </Button>
     </Dropdown>
   );
 };
 
-export default SortDropdownButton;
+export default SortDropButton;

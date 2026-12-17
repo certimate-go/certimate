@@ -395,7 +395,7 @@ const PluginList = () => {
             <>
               <Button
                 aria-label={t("plugin.market.action.refresh")}
-                icon={<IconReload size="1.25em" stroke="1.5" />}
+                icon={<IconReload size="1.25em" />}
                 loading={loading || listing?.refreshing}
                 size="large"
                 onClick={() => void loadListing(true)}
@@ -410,12 +410,7 @@ const PluginList = () => {
                   ],
                 }}
               >
-                <Button
-                  aria-haspopup="menu"
-                  aria-label={t("plugin.market.action.market_actions")}
-                  icon={<IconDots size="1.25em" stroke="1.5" />}
-                  size="large"
-                />
+                <Button aria-haspopup="menu" aria-label={t("plugin.market.action.market_actions")} icon={<IconDots size="1.25em" />} size="large" />
               </Dropdown>
             </>
           }

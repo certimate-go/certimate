@@ -169,8 +169,8 @@ const CopyableInputTextArea = ({
         {showCopy ? (
           <CopyButton
             classNames={{
-              content: "text-foreground-muted group-hover/copybutton:text-foreground",
-              icon: "text-foreground-muted group-hover/copybutton:text-foreground",
+              content: mergeCls({ ["text-foreground-muted group-hover/copybutton:text-foreground"]: !copyButtonProps.disabled }),
+              icon: mergeCls({ ["text-foreground-muted group-hover/copybutton:text-foreground"]: !copyButtonProps.disabled }),
             }}
             value={value}
             {...copyButtonProps}

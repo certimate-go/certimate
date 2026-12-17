@@ -24,11 +24,14 @@ import WorkflowDesigner from "./designer/Designer";
 import WorkflowToolbar from "./designer/Toolbar";
 import WorkflowGraphExportDrawer from "./WorkflowGraphExportDrawer";
 import WorkflowStatus from "./WorkflowStatus";
+
 export interface WorkflowRunDetailProps {
   className?: string;
   style?: React.CSSProperties;
   data: WorkflowRunModel;
 }
+
+const UNSTABLE_RUN_STATUSES = [WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[];
 
 const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProps) => {
   const { t } = useTranslation();
@@ -37,13 +40,12 @@ const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProp
   const mergedData = { ...props.data, ...innerData };
 
   const unsubscriberRef = useRef<() => void>(void 0);
-
   useEffect(() => {
-    if (props.data.status === WORKFLOW_RUN_STATUSES.PENDING || props.data.status === WORKFLOW_RUN_STATUSES.PROCESSING) {
+    if (UNSTABLE_RUN_STATUSES.includes(props.data.status)) {
       subscribeWorkflowRun(props.data.id, (cb) => {
         setInnerData(cb.record);
 
-        if (cb.record.status !== WORKFLOW_RUN_STATUSES.PENDING && cb.record.status !== WORKFLOW_RUN_STATUSES.PROCESSING) {
+        if (!UNSTABLE_RUN_STATUSES.includes(cb.record.status)) {
           unsubscriberRef.current?.();
           unsubscriberRef.current = undefined;
         }
@@ -60,7 +62,7 @@ const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProp
 
   return (
     <div className={className} style={style}>
-      <div className="space-y-1">
+      <div className="space-y-2">
         <div>
           <Alert
             title={
@@ -103,6 +105,7 @@ const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProp
                   <div className="flex-1">{mergedData.error}</div>
                 </div>
               }
+              type="error"
             />
           </Show>
         </div>
@@ -229,7 +232,7 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
         );
       },
       onFinally: () => {
-        if (runStatus !== WORKFLOW_RUN_STATUSES.PENDING && runStatus !== WORKFLOW_RUN_STATUSES.PROCESSING) {
+        if (!UNSTABLE_RUN_STATUSES.includes(runStatus)) {
           req.cancel();
         }
       },

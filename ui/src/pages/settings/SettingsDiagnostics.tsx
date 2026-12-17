@@ -75,7 +75,7 @@ const SettingsDiagnosticsLogs = () => {
     <PageSection>
       <PageSection.Card
         title={t("settings.diagnostics.logs.title")}
-        extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} type="text" onClick={handleReloadClick} />}
+        extra={<Button icon={<IconReload size="1.25em" />} type="text" onClick={handleReloadClick} />}
       >
         <Card className="size-full overflow-hidden bg-stone-950 text-stone-200" styles={{ body: { padding: "0.25rem" } }}>
           <div className="relative">
@@ -195,7 +195,7 @@ const SettingsDiagnosticsCrons = () => {
     <PageSection>
       <PageSection.Card
         title={t("settings.diagnostics.crons.title")}
-        extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} type="text" onClick={handleReloadClick} />}
+        extra={<Button icon={<IconReload size="1.25em" />} type="text" onClick={handleReloadClick} />}
       >
         <div className="space-y-4">
           <div>

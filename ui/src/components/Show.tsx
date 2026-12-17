@@ -1,13 +1,16 @@
 import { Children as ReactChildren, isValidElement } from "react";
 
+type Whenable = boolean | (() => boolean);
+const whenify = (value: Whenable) => (typeof value === "function" ? !!value() : !!value);
+
 export type ShowProps =
   | {
       children: React.ReactNode;
     }
   | {
-      when: boolean;
       children: React.ReactNode;
       fallback?: React.ReactNode;
+      when: Whenable;
     };
 
 /**
@@ -39,17 +42,16 @@ export type ShowProps =
 const Show = ({ children, ...props }: ShowProps) => {
   if ("when" in props) {
     const { when, fallback } = props;
-    return when ? children : fallback;
+    return whenify(when) ? children : fallback;
   }
 
   let fallback: React.ReactNode | undefined;
 
   const cases = ReactChildren.toArray(children);
   for (let i = 0; i < cases.length; i++) {
-    type ElementProps = { when: boolean; children: React.ReactNode };
     const child = cases[i];
-    if (isValidElement<ElementProps>(child)) {
-      if (child.type === ShowCase && child.props.when) {
+    if (isValidElement<ShowCaseProps>(child)) {
+      if (child.type === ShowCase && whenify(child.props.when)) {
         return child.props.children;
       } else if (child.type === ShowDefault) {
         if (fallback) {
@@ -66,7 +68,7 @@ const Show = ({ children, ...props }: ShowProps) => {
 
 interface ShowCaseProps {
   children: React.ReactNode;
-  when: boolean;
+  when: Whenable;
 }
 
 /**
@@ -75,7 +77,7 @@ interface ShowCaseProps {
  * @returns
  */
 const ShowCase = ({ children, when }: ShowCaseProps) => {
-  return when ? children : null;
+  return whenify(when) ? children : null;
 };
 
 interface ShowDefaultProps {

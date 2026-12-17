@@ -155,7 +155,7 @@ const InternalSettings = () => {
                       </div>
                     ),
                     children: (
-                      <div className="md:max-w-160">
+                      <div>
                         {(() => {
                           switch (provider.type) {
                             case CA_PROVIDERS.LETSENCRYPT:
@@ -280,13 +280,19 @@ const InternalSharedFormEabFields = ({ provider }: { provider: CAProviderType })
 
   return (
     <>
-      <Form.Item name="eabKid" dependencies={["eabHmacKey"]} label={t("access.form.shared_acme_eab_kid.label")} rules={[formRule]}>
-        <Input allowClear={accessOptional} autoComplete="new-password" placeholder={t("access.form.shared_acme_eab_kid.placeholder")} />
-      </Form.Item>
+      <div className="flex flex-wrap gap-4 md:flex-nowrap">
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1">
+          <Form.Item name="eabKid" dependencies={["eabHmacKey"]} label={t("access.form.shared_acme_eab_kid.label")} rules={[formRule]}>
+            <Input allowClear={accessOptional} autoComplete="new-password" placeholder={t("access.form.shared_acme_eab_kid.placeholder")} />
+          </Form.Item>
+        </div>
 
-      <Form.Item name="eabHmacKey" dependencies={["eabKid"]} label={t("access.form.shared_acme_eab_hmac_key.label")} rules={[formRule]}>
-        <Input.Password allowClear={accessOptional} autoComplete="new-password" placeholder={t("access.form.shared_acme_eab_hmac_key.placeholder")} />
-      </Form.Item>
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1">
+          <Form.Item name="eabHmacKey" dependencies={["eabKid"]} label={t("access.form.shared_acme_eab_hmac_key.label")} rules={[formRule]}>
+            <Input.Password allowClear={accessOptional} autoComplete="new-password" placeholder={t("access.form.shared_acme_eab_hmac_key.placeholder")} />
+          </Form.Item>
+        </div>
+      </div>
     </>
   );
 };
@@ -300,11 +306,13 @@ const InternalFormProviderLetsEncryptStaging = () => {
 
   return (
     <InternalSharedForm provider={CA_PROVIDERS.LETSENCRYPTSTAGING}>
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -316,11 +324,13 @@ const InternalFormProviderActalisSSL = () => {
     <InternalSharedForm provider={CA_PROVIDERS.ACTALISSSL}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.ACTALISSSL} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -332,11 +342,13 @@ const InternalFormProviderDigiCert = () => {
     <InternalSharedForm provider={CA_PROVIDERS.DIGICERT}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.DIGICERT} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -348,11 +360,13 @@ const InternalFormProviderGlobalSignAtlas = () => {
     <InternalSharedForm provider={CA_PROVIDERS.GLOBALSIGNATLAS}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.GLOBALSIGNATLAS} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -364,11 +378,13 @@ const InternalFormProviderGoogleTrustServices = () => {
     <InternalSharedForm provider={CA_PROVIDERS.GOOGLETRUSTSERVICES}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.GOOGLETRUSTSERVICES} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -380,11 +396,13 @@ const InternalFormProviderLiteSSL = () => {
     <InternalSharedForm provider={CA_PROVIDERS.LITESSL}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.LITESSL} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -399,23 +417,30 @@ const InternalFormProviderSectigo = () => {
 
   return (
     <InternalSharedForm provider={CA_PROVIDERS.SECTIGO}>
-      <Form.Item name="validationType" initialValue="dv" label={t("access.form.sectigo_validation_type.label")} rules={[formRule]}>
-        <Select
-          options={["dv", "ov", "ev"].map((s) => ({
-            label: t(`access.form.sectigo_validation_type.option.${s}.label`),
-            value: s,
-          }))}
-          placeholder={t("access.form.sectigo_validation_type.placeholder")}
-        />
-      </Form.Item>
+      <div className="flex flex-wrap gap-4 md:flex-nowrap">
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1">
+          <Form.Item name="validationType" initialValue="dv" label={t("access.form.sectigo_validation_type.label")} rules={[formRule]}>
+            <Select
+              options={["dv", "ov", "ev"].map((s) => ({
+                label: t(`access.form.sectigo_validation_type.option.${s}.label`),
+                value: s,
+              }))}
+              placeholder={t("access.form.sectigo_validation_type.placeholder")}
+            />
+          </Form.Item>
+        </div>
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1"></div>
+      </div>
 
       <InternalSharedFormEabFields provider={CA_PROVIDERS.SECTIGO} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -427,11 +452,13 @@ const InternalFormProviderSSLCom = () => {
     <InternalSharedForm provider={CA_PROVIDERS.SSLCOM}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.SSLCOM} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.sslcom_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.sslcom_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -443,11 +470,13 @@ const InternalFormProviderZeroSSL = () => {
     <InternalSharedForm provider={CA_PROVIDERS.ZEROSSL}>
       <InternalSharedFormEabFields provider={CA_PROVIDERS.ZEROSSL} />
 
-      <Form.Item>
-        <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }}></span>
-        </Tips>
-      </Form.Item>
+      <div className="md:max-w-160">
+        <Form.Item>
+          <Tips>
+            <span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }}></span>
+          </Tips>
+        </Form.Item>
+      </div>
     </InternalSharedForm>
   );
 };
@@ -464,32 +493,43 @@ const InternalFormProviderACMECA = () => {
 
   return (
     <InternalSharedForm provider={CA_PROVIDERS.ACMECA}>
-      <Form.Item
-        name="endpoint"
-        label={t("access.form.acmeca_endpoint.label")}
-        rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_endpoint.tooltip") }}></span>}
-      >
-        <Input placeholder={t("access.form.acmeca_endpoint.placeholder")} />
-      </Form.Item>
+      <div className="flex flex-wrap gap-4 md:flex-nowrap">
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1">
+          <Form.Item
+            name="endpoint"
+            label={t("access.form.acmeca_endpoint.label")}
+            rules={[formRule]}
+            tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_endpoint.tooltip") }}></span>}
+          >
+            <Input placeholder={t("access.form.acmeca_endpoint.placeholder")} />
+          </Form.Item>
+        </div>
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1"></div>
+      </div>
 
-      <Form.Item
-        name="eabKid"
-        label={t("access.form.acmeca_eab_kid.label")}
-        rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_eab_kid.tooltip") }}></span>}
-      >
-        <Input autoComplete="new-password" placeholder={t("access.form.acmeca_eab_kid.placeholder")} />
-      </Form.Item>
+      <div className="flex flex-wrap gap-4 md:flex-nowrap">
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1">
+          <Form.Item
+            name="eabKid"
+            label={t("access.form.acmeca_eab_kid.label")}
+            rules={[formRule]}
+            tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_eab_kid.tooltip") }}></span>}
+          >
+            <Input autoComplete="new-password" placeholder={t("access.form.acmeca_eab_kid.placeholder")} />
+          </Form.Item>
+        </div>
 
-      <Form.Item
-        name="eabHmacKey"
-        label={t("access.form.acmeca_eab_hmac_key.label")}
-        rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_eab_hmac_key.tooltip") }}></span>}
-      >
-        <Input.Password autoComplete="new-password" placeholder={t("access.form.acmeca_eab_hmac_key.placeholder")} />
-      </Form.Item>
+        <div className="w-full flex-none md:w-auto md:max-w-160 md:flex-1">
+          <Form.Item
+            name="eabHmacKey"
+            label={t("access.form.acmeca_eab_hmac_key.label")}
+            rules={[formRule]}
+            tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_eab_hmac_key.tooltip") }}></span>}
+          >
+            <Input.Password autoComplete="new-password" placeholder={t("access.form.acmeca_eab_hmac_key.placeholder")} />
+          </Form.Item>
+        </div>
+      </div>
     </InternalSharedForm>
   );
 };

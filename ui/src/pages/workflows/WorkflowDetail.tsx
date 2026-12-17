@@ -281,7 +281,7 @@ const WorkflowDetail = () => {
                   trigger={["click"]}
                 >
                   <Badge dot={workflow.hasDraft} status="warning">
-                    <Button className="flex-1 sm:flex-none" disabled={!loadedAtOnce} icon={<IconDotsVertical size="1.25em" stroke="1.5" />} size="large" />
+                    <Button className="flex-1 sm:flex-none" disabled={!loadedAtOnce} icon={<IconDotsVertical size="1.25em" />} size="large" />
                   </Badge>
                 </Dropdown>
               ),

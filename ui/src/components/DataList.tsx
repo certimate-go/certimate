@@ -118,7 +118,7 @@ const DataList = <T,>({
         return header;
       } else if (typeof header === "object") {
         return (
-          <div className="flex size-full items-center justify-between gap-2 sm:gap-4">
+          <div className="flex size-full items-center justify-between gap-4">
             <div className="flex-1 truncate">{"title" in header && header.title ? header.title : defaultTitle}</div>
             <div className="overflow-hidden">{"extra" in header && header.extra}</div>
           </div>
@@ -251,7 +251,7 @@ const DataListItem: React.FC<DataListItemProps> = memo(
     return (
       <div
         ref={itemElRef}
-        className={mergeCls("overflow-hidden", selectable ? "flex gap-2 sm:gap-4" : "", className)}
+        className={mergeCls("overflow-hidden", selectable ? "flex gap-4" : "", className)}
         style={{
           ...style,
           backgroundColor: selected ? (isHovering ? themeToken.colorPrimaryBgHover : themeToken.colorPrimaryBg) : void 0,

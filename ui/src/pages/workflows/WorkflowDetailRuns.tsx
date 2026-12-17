@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import {
   IconBox,
   IconBrowserShare,
+  IconCalendar,
   IconCertificate,
   IconCircleDashed,
   IconDots,
@@ -11,10 +12,11 @@ import {
   IconHistory,
   IconPlayerPause,
   IconReload,
+  IconStopwatch,
   IconTrash,
 } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, DatePicker, Divider, Dropdown, Pagination, Space, Tag } from "antd";
+import { App, Button, DatePicker, Dropdown, Pagination, Tag, Tooltip } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -22,9 +24,9 @@ import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkfl
 import { cancelRun as cancelWorkflowRun } from "@/api/workflows";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
-import SelectDropdownButton from "@/components/SelectDropdownButton";
+import SelectDropButton from "@/components/SelectDropButton";
 import Show from "@/components/Show";
-import SortDropdownButton from "@/components/SortDropdownButton";
+import SortDropButton from "@/components/SortDropButton";
 import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDrawer";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS } from "@/domain/workflow";
@@ -35,6 +37,8 @@ import { unwrapErrMsg } from "@/utils/error";
 import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 
 import useWorkflowStore from "./useWorkflowStore";
+
+const UNSTABLE_RUN_STATUSES = [WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[];
 
 const WorkflowDetailRuns = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -87,28 +91,31 @@ const WorkflowDetailRuns = () => {
     {
       refreshDeps: [workflow.id, filters, sorters, page, pageSize],
       onBefore: () => {
-        setSearchParams((prev) => {
-          const filterStatus = filters["status"] as string;
-          if (filterStatus) prev.set("status", filterStatus);
-          else prev.delete("status");
+        setSearchParams(
+          (prev) => {
+            const filterStatus = filters["status"] as string;
+            if (filterStatus) prev.set("status", filterStatus);
+            else prev.delete("status");
 
-          const filterSince = filters["since"] as string;
-          if (filterSince) prev.set("since", filterSince);
-          else prev.delete("since");
+            const filterSince = filters["since"] as string;
+            if (filterSince) prev.set("since", filterSince);
+            else prev.delete("since");
 
-          const filterUntil = filters["until"] as string;
-          if (filterUntil) prev.set("until", filterUntil);
-          else prev.delete("until");
+            const filterUntil = filters["until"] as string;
+            if (filterUntil) prev.set("until", filterUntil);
+            else prev.delete("until");
 
-          const sorter = encodeSorter(sorters.field, sorters.direction);
-          if (sorter) prev.set("sortBy", sorter);
-          else prev.delete("sortBy");
+            const sorter = encodeSorter(sorters.field, sorters.direction);
+            if (sorter) prev.set("sortBy", sorter);
+            else prev.delete("sortBy");
 
-          prev.set("page", page.toString());
-          prev.set("perPage", pageSize.toString());
+            prev.set("page", page.toString());
+            prev.set("perPage", pageSize.toString());
 
-          return prev;
-        });
+            return prev;
+          },
+          { replace: true }
+        );
       },
       onSuccess: (res) => {
         setListData(res.items);
@@ -127,36 +134,6 @@ const WorkflowDetailRuns = () => {
       },
     }
   );
-
-  useEffect(() => {
-    const unsubscribers = new Map<string, () => void>();
-    const items = listData.filter((e) => e.status === WORKFLOW_RUN_STATUSES.PENDING || e.status === WORKFLOW_RUN_STATUSES.PROCESSING);
-    for (const item of items) {
-      subscribeWorkflowRun(item.id, (cb) => {
-        setListData((prev) => {
-          const index = prev.findIndex((e) => e.id === item.id);
-          if (index !== -1) {
-            prev[index] = cb.record;
-          }
-          return [...prev];
-        });
-
-        if (cb.record.status !== WORKFLOW_RUN_STATUSES.PENDING && cb.record.status !== WORKFLOW_RUN_STATUSES.PROCESSING) {
-          unsubscribers.get(cb.record.id)?.();
-          unsubscribers.delete(cb.record.id);
-        }
-      }).then((unsubscriber) => {
-        unsubscribers.set(item.id, unsubscriber);
-      });
-    }
-
-    return () => {
-      for (const unsubscriber of unsubscribers.values()) {
-        unsubscriber();
-      }
-      unsubscribers.clear();
-    };
-  }, [listData]);
 
   const handleFilterStatusChange = (value?: string) => {
     setFilters((prev) => ({ ...prev, status: value || void 0 }));
@@ -283,7 +260,7 @@ const WorkflowDetailRuns = () => {
 
   return (
     <div className="container">
-      <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap">
+      <div className="flex flex-wrap items-center gap-2 overflow-hidden sm:flex-nowrap sm:gap-4">
         <div className="w-full flex-1 sm:w-auto md:max-w-160">
           <DatePicker.RangePicker
             className="w-full"
@@ -306,7 +283,7 @@ const WorkflowDetailRuns = () => {
         </div>
         <div className="flex w-full items-center gap-x-2 sm:w-auto sm:gap-x-4">
           <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
-            <SelectDropdownButton
+            <SelectDropButton
               className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["status"] })}
               allowClear
               disabled={loading}
@@ -330,7 +307,6 @@ const WorkflowDetailRuns = () => {
               }
               size="large"
               value={filters["status"] as string}
-              variant="filled"
               onChange={handleFilterStatusChange}
             />
           </div>
@@ -341,7 +317,6 @@ const WorkflowDetailRuns = () => {
                 disabled={loading}
                 icon={<IconEraser size="1.25em" />}
                 size="large"
-                variant="filled"
                 onClick={handleFilterReset}
               />
             </div>
@@ -380,12 +355,12 @@ const WorkflowDetailRuns = () => {
             extra: (
               <Show>
                 <Show.Case when={listSelectedRowKeys.length > 0}>
-                  <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="filled" onClick={handleBatchDeleteClick}>
+                  <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="text" onClick={handleBatchDeleteClick}>
                     {t("common.button.delete")}
                   </Button>
                 </Show.Case>
                 <Show.Default>
-                  <SortDropdownButton
+                  <SortDropButton
                     options={[
                       { value: "status", label: t("workflow_run.actions.search.sorter.status.label") },
                       { value: "startedAt", label: t("workflow_run.actions.search.sorter.started_at.label") },
@@ -434,11 +409,11 @@ const WorkflowDetailRuns = () => {
 };
 
 const WorkflowDetailRunListItem = ({
-  item,
   onClick,
   onActionViewClick,
   onActionCancelClick,
   onActionDeleteClick,
+  ...props
 }: {
   item: WorkflowRunModel;
   index: number;
@@ -449,81 +424,139 @@ const WorkflowDetailRunListItem = ({
 }) => {
   const { t } = useTranslation();
 
-  const isCancelDisabled = useMemo(() => ([WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[]).includes(item.status), [item.status]);
+  const [innerItem, setInnerItem] = useState(props.item);
+  const mergedItem = { ...props.item, ...innerItem };
+
+  const unsubscriberRef = useRef<() => void>(void 0);
+  useEffect(() => {
+    if (UNSTABLE_RUN_STATUSES.includes(props.item.status)) {
+      subscribeWorkflowRun(props.item.id, (cb) => {
+        setInnerItem(cb.record);
+
+        if (!UNSTABLE_RUN_STATUSES.includes(cb.record.status)) {
+          unsubscriberRef.current?.();
+          unsubscriberRef.current = undefined;
+        }
+      }).then((unsubscriber) => {
+        unsubscriberRef.current = unsubscriber;
+      });
+    }
+
+    return () => {
+      unsubscriberRef.current?.();
+      unsubscriberRef.current = undefined;
+    };
+  }, [props.item.id, props.item.status]);
+
+  const isCancelDisabled = useMemo(() => !UNSTABLE_RUN_STATUSES.includes(mergedItem.status), [mergedItem.status]);
   const isDeleteDisabled = useMemo(() => !isCancelDisabled, [isCancelDisabled]);
 
-  const hasOutputs = useMemo(() => item.outputs && item.outputs.length > 0, [item.outputs]);
+  const hasOutputs = useMemo(() => mergedItem.outputs && mergedItem.outputs.length > 0, [mergedItem.outputs]);
   const hasOutputsAsCertificate = useMemo(
-    () => hasOutputs && item.outputs!.some((output) => output.type === "ref" && output.value?.split("#")?.at(0) === "certificate"),
-    [hasOutputs, item.outputs]
+    () => hasOutputs && mergedItem.outputs!.some((output) => output.type === "ref" && output.value?.split("#")?.at(0) === "certificate"),
+    [hasOutputs, mergedItem.outputs]
   );
 
   return (
-    <div className="flex gap-2 overflow-hidden sm:gap-4">
+    <div className="flex gap-4 overflow-hidden">
       <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-4">
-          <div className="flex w-full flex-auto items-center gap-2 sm:w-auto sm:flex-1">
-            <WorkflowStatus.Icon className="size-4" value={item.status} />
-            <div className="flex-1">
-              <span>{dayjs(item.startedAt).format("YYYY-MM-DD HH:mm:ss")}</span>
-              <Tag className="ml-2" color={item.trigger === WORKFLOW_TRIGGERS.MANUAL ? "warning" : "default"} variant="filled">
-                {t(`workflow_run.props.trigger.${item.trigger.toLowerCase()}`)}
+        <div className="flex gap-x-2">
+          <div className="">
+            <WorkflowStatus.Icon className="size-6" type="filled" value={mergedItem.status} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:flex-1 md:flex-3">
+            <div className="flex w-full flex-auto flex-wrap items-center gap-x-2 gap-y-1 overflow-hidden">
+              <span className="font-mono break-all">{`#${mergedItem.id}`}</span>
+              <Tag color={mergedItem.trigger === WORKFLOW_TRIGGERS.MANUAL ? "warning" : "default"} variant="filled">
+                {t(`workflow_run.props.trigger.${mergedItem.trigger.toLowerCase()}`)}
               </Tag>
-              <WorkflowStatus.Tag className="ml-2" showIcon={false} value={item.status} variant="solid" />
-              {hasOutputs && (
-                <Tag className="ml-2" color="default" variant="solid">
-                  {hasOutputsAsCertificate ? <IconCertificate size="1.25em" /> : <IconBox size="1.25em" />}
-                </Tag>
-              )}
+              <WorkflowStatus.Tag showIcon={false} value={mergedItem.status} />
+              {hasOutputs && <Tag color="default" icon={hasOutputsAsCertificate ? <IconCertificate size="1.25em" /> : <IconBox size="1.25em" />} />}
+            </div>
+            <div className="flex w-full items-center gap-x-4 overflow-hidden sm:hidden">
+              <div className="flex items-center gap-x-2 overflow-hidden">
+                <IconCalendar className="text-foreground-muted" size="1.25em" stroke="1.5" />
+                <div className="flex-1 truncate text-foreground-muted">{dayjs().to(dayjs(mergedItem.startedAt))}</div>
+              </div>
+              <div className="flex items-center gap-x-2 overflow-hidden">
+                <IconStopwatch className="text-foreground-muted" size="1.25em" stroke="1.5" />
+                <div className="flex-1 truncate text-xs text-foreground-muted">
+                  {mergedItem.endedAt ? `${dayjs(mergedItem.endedAt).diff(mergedItem.startedAt, "s")}s` : "-"}
+                </div>
+              </div>
+            </div>
+            <div className="flex w-full items-center gap-x-2 overflow-hidden">
+              <div className="flex-1 truncate text-xs text-foreground-muted">
+                {t("common.text.updated_at.value", { datetime: dayjs(mergedItem.updated).format("YYYY-MM-DD HH:mm:ss") })}
+              </div>
             </div>
           </div>
-          <div className="flex w-full items-center gap-2">
-            <div className="size-4"></div>
-            <div className="overflow-hidden text-xs text-foreground-muted">
-              <Space align="center" separator={<Divider className="mt-1 hidden sm:block" orientation="vertical" />} size={0}>
-                <div className="truncate font-mono">{`#${item.id}`}</div>
-                <div className="hidden truncate sm:block">
-                  {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
-                </div>
-              </Space>
+          <div className="hidden gap-x-4 gap-y-1 sm:flex sm:flex-1 sm:flex-wrap md:flex-2">
+            <div className="flex w-full items-center gap-x-2 overflow-hidden">
+              <IconCalendar className="text-foreground-muted" size="1.25em" stroke="1.5" />
+              <div className="flex-1 truncate text-foreground-muted">{dayjs().to(dayjs(mergedItem.startedAt))}</div>
+            </div>
+            <div className="flex w-full items-center gap-x-2 overflow-hidden">
+              <IconStopwatch className="text-foreground-muted" size="1.25em" stroke="1.5" />
+              <div className="flex-1 truncate text-foreground-muted">
+                {mergedItem.endedAt ? `${dayjs(mergedItem.endedAt).diff(mergedItem.startedAt, "s")}s` : "-"}
+              </div>
             </div>
           </div>
         </div>
       </div>
       <div>
-        <Dropdown
-          menu={{
-            items: [
-              {
-                key: "view",
-                label: t("workflow_run.actions.view.menu"),
-                icon: <IconBrowserShare size="1.25em" />,
-                onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
-              },
-              {
-                key: "cancel",
-                disabled: isCancelDisabled,
-                icon: <IconPlayerPause color={isCancelDisabled ? void 0 : "var(--color-warning)"} size="1.25em" />,
-                label: <span style={{ color: isCancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>,
-                onClick: (e) => onActionCancelClick(e.domEvent as React.MouseEvent),
-              },
-              {
-                type: "divider",
-              },
-              {
-                key: "delete",
-                danger: true,
-                disabled: isDeleteDisabled,
-                icon: <IconTrash size="1.25em" />,
-                label: t("workflow_run.actions.delete.menu"),
-                onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
-              },
-            ],
-          }}
-          trigger={["click"]}
-        >
-          <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
-        </Dropdown>
+        <div className="hidden md:flex md:items-center">
+          <Tooltip title={t("workflow_run.actions.view.menu")} mouseEnterDelay={1}>
+            <Button
+              className="text-foreground-muted hover:text-foreground"
+              icon={<IconBrowserShare size="1.25em" />}
+              variant="text"
+              onClick={onActionViewClick}
+            />
+          </Tooltip>
+          <Tooltip disabled={isCancelDisabled} title={t("workflow_run.actions.cancel.menu")} mouseEnterDelay={1}>
+            <Button color="yellow" disabled={isCancelDisabled} icon={<IconPlayerPause size="1.25em" />} variant="text" onClick={onActionCancelClick} />
+          </Tooltip>
+          <Tooltip disabled={isDeleteDisabled} title={t("workflow_run.actions.delete.menu")} mouseEnterDelay={1}>
+            <Button color="danger" disabled={isDeleteDisabled} icon={<IconTrash size="1.25em" />} variant="text" onClick={onActionDeleteClick} />
+          </Tooltip>
+        </div>
+        <div className="md:hidden">
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: "view",
+                  label: t("workflow_run.actions.view.menu"),
+                  icon: <IconBrowserShare size="1.25em" />,
+                  onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
+                },
+                {
+                  key: "cancel",
+                  disabled: isCancelDisabled,
+                  icon: <IconPlayerPause color={isCancelDisabled ? void 0 : "var(--color-warning)"} size="1.25em" />,
+                  label: <span style={{ color: isCancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>,
+                  onClick: (e) => onActionCancelClick(e.domEvent as React.MouseEvent),
+                },
+                {
+                  type: "divider",
+                },
+                {
+                  key: "delete",
+                  danger: true,
+                  disabled: isDeleteDisabled,
+                  icon: <IconTrash size="1.25em" />,
+                  label: t("workflow_run.actions.delete.menu"),
+                  onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
+                },
+              ],
+            }}
+            trigger={["click"]}
+          >
+            <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
+          </Dropdown>
+        </div>
       </div>
     </div>
   );

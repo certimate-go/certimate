@@ -55,21 +55,27 @@ const usePaginationParams = ({
   });
 
   useEffect(() => {
-    setSearchParams((prev) => {
-      if (syncUrl) {
-        prev.set(pagePropName, page.toString());
-      }
-      return prev;
-    });
+    setSearchParams(
+      (prev) => {
+        if (syncUrl) {
+          prev.set(pagePropName, page.toString());
+        }
+        return prev;
+      },
+      { replace: true }
+    );
   }, [syncUrl, page, pagePropName]);
 
   useEffect(() => {
-    setSearchParams((prev) => {
-      if (syncUrl) {
-        prev.set(pageSizePropName, pageSize.toString());
-      }
-      return prev;
-    });
+    setSearchParams(
+      (prev) => {
+        if (syncUrl) {
+          prev.set(pageSizePropName, pageSize.toString());
+        }
+        return prev;
+      },
+      { replace: true }
+    );
   }, [syncUrl, pageSize, pageSizePropName]);
 
   return {

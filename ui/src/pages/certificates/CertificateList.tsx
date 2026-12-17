@@ -474,7 +474,7 @@ const CertificateList = () => {
         <PageHeader
           title={t("certificate.page.heading")}
           description={t("certificate.page.subheading")}
-          extra={<Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />}
+          extra={<Button icon={<IconReload size="1.25em" />} loading={loading} size="large" onClick={handleReloadClick} />}
         />
       </div>
 

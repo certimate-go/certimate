@@ -55,10 +55,10 @@
     "filetextarea": {
       "button": "Import from file"
     },
-    "filterbutton": {
+    "selectdropbutton": {
       "button": "Filter"
     },
-    "sortbutton": {
+    "sortdropbutton": {
       "button": "Sorting",
       "options.group.label": "Sort by",
       "direction.group.label": "Order",

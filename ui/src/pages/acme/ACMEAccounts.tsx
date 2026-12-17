@@ -14,7 +14,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Flex, Input, Pagination } from "antd";
+import { App, Button, Dropdown, Flex, Input, Pagination, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -24,9 +24,9 @@ import ACMEAccountNewDrawer from "@/components/acme/ACMEAccountNewDrawer";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
-import SelectDropdownButton from "@/components/SelectDropdownButton";
+import SelectDropButton from "@/components/SelectDropButton";
 import Show from "@/components/Show";
-import SortDropdownButton from "@/components/SortDropdownButton";
+import SortDropButton from "@/components/SortDropButton";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { caProvidersMap } from "@/domain/provider";
 import { usePaginationParams } from "@/hooks";
@@ -82,24 +82,27 @@ const ACMEAccounts = () => {
     {
       refreshDeps: [filters, sorters, page, pageSize],
       onBefore: () => {
-        setSearchParams((prev) => {
-          const filterKeyword = filters["keyword"] as string;
-          if (filterKeyword) prev.set("keyword", filterKeyword);
-          else prev.delete("keyword");
+        setSearchParams(
+          (prev) => {
+            const filterKeyword = filters["keyword"] as string;
+            if (filterKeyword) prev.set("keyword", filterKeyword);
+            else prev.delete("keyword");
 
-          const filterCA = filters["ca"] as string;
-          if (filterCA) prev.set("ca", filterCA);
-          else prev.delete("ca");
+            const filterCA = filters["ca"] as string;
+            if (filterCA) prev.set("ca", filterCA);
+            else prev.delete("ca");
 
-          const sorter = encodeSorter(sorters.field, sorters.direction);
-          if (sorter) prev.set("sortBy", sorter);
-          else prev.delete("sortBy");
+            const sorter = encodeSorter(sorters.field, sorters.direction);
+            if (sorter) prev.set("sortBy", sorter);
+            else prev.delete("sortBy");
 
-          prev.set("page", page.toString());
-          prev.set("perPage", pageSize.toString());
+            prev.set("page", page.toString());
+            prev.set("perPage", pageSize.toString());
 
-          return prev;
-        });
+            return prev;
+          },
+          { replace: true }
+        );
       },
       onSuccess: (res) => {
         setListData(res.items);
@@ -244,7 +247,7 @@ const ACMEAccounts = () => {
             ),
             secondary: (
               <>
-                <Button icon={<IconReload size="1.25em" stroke="1.5" />} loading={loading} size="large" onClick={handleReloadClick} />
+                <Button icon={<IconReload size="1.25em" />} loading={loading} size="large" onClick={handleReloadClick} />
               </>
             ),
           }}
@@ -252,7 +255,7 @@ const ACMEAccounts = () => {
       </div>
 
       <div className="container">
-        <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap">
+        <div className="flex flex-wrap items-center gap-2 overflow-hidden sm:flex-nowrap sm:gap-4">
           <div className="w-full flex-1 sm:w-auto md:max-w-160">
             <Input.Search
               classNames={{
@@ -269,7 +272,7 @@ const ACMEAccounts = () => {
           </div>
           <div className="flex w-full items-center gap-4 sm:w-auto">
             <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
-              <SelectDropdownButton
+              <SelectDropButton
                 className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["ca"] })}
                 allowClear
                 disabled={loading}
@@ -293,7 +296,6 @@ const ACMEAccounts = () => {
                 }
                 size="large"
                 value={filters["ca"] as string}
-                variant="filled"
                 onChange={handleFilterCAChange}
               />
             </div>
@@ -304,7 +306,6 @@ const ACMEAccounts = () => {
                   disabled={loading}
                   icon={<IconEraser size="1.25em" />}
                   size="large"
-                  variant="filled"
                   onClick={handleFilterReset}
                 />
               </div>
@@ -346,12 +347,12 @@ const ACMEAccounts = () => {
               extra: (
                 <Show>
                   <Show.Case when={listSelectedRowKeys.length > 0}>
-                    <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="filled" onClick={handleBatchDeleteClick}>
+                    <Button color="danger" icon={<IconTrash size="1.25em" />} iconPlacement="start" variant="text" onClick={handleBatchDeleteClick}>
                       {t("common.button.delete")}
                     </Button>
                   </Show.Case>
                   <Show.Default>
-                    <SortDropdownButton
+                    <SortDropButton
                       options={[
                         { value: "created", label: t("acme.accounts.actions.search.sorter.created_at.label") },
                         { value: "updated", label: t("acme.accounts.actions.search.sorter.updated_at.label") },
@@ -425,19 +426,20 @@ const ACMEAccountListItem = ({
   const { t } = useTranslation();
 
   const provider = caProvidersMap.get(item.ca);
+
   return (
-    <div className="flex gap-2 overflow-hidden sm:gap-4">
+    <div className="flex gap-4 overflow-hidden">
       <div className="flex-1 cursor-pointer overflow-hidden" onClick={onClick}>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-4">
-          <div className="flex w-full flex-auto items-center gap-2 overflow-hidden sm:w-auto sm:flex-1 md:flex-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div className="flex w-full flex-auto items-center gap-x-2 overflow-hidden sm:w-auto sm:flex-1 md:flex-2">
             <img className="size-4" src={provider?.icon} />
             <div className="flex-1 truncate">{provider ? t(provider.name) : item.ca}</div>
           </div>
-          <div className="flex w-full flex-auto items-center gap-2 overflow-hidden sm:w-auto sm:flex-1 md:flex-3">
-            <IconMail className="size-4" stroke="1.25" />
+          <div className="flex w-full flex-auto items-center gap-x-2 overflow-hidden sm:w-auto sm:flex-1 md:flex-3">
+            <IconMail className="size-4" stroke="1.5" />
             <div className="flex-1 truncate">{item.email}</div>
           </div>
-          <div className="flex w-full items-center gap-2 overflow-hidden">
+          <div className="flex w-full items-center gap-x-2 overflow-hidden">
             <div className="size-4"></div>
             <div className="flex-1 truncate text-xs text-foreground-muted">
               {t("common.text.updated_at.value", { datetime: dayjs(item.updated).format("YYYY-MM-DD HH:mm:ss") })}
@@ -446,31 +448,46 @@ const ACMEAccountListItem = ({
         </div>
       </div>
       <div>
-        <Dropdown
-          menu={{
-            items: [
-              {
-                key: "view",
-                label: t("acme.accounts.actions.view.menu"),
-                icon: <IconBrowserShare size="1.25em" />,
-                onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
-              },
-              {
-                type: "divider",
-              },
-              {
-                key: "delete",
-                label: t("acme.accounts.actions.delete.menu"),
-                danger: true,
-                icon: <IconTrash size="1.25em" />,
-                onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
-              },
-            ],
-          }}
-          trigger={["click"]}
-        >
-          <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
-        </Dropdown>
+        <div className="hidden md:flex md:items-center">
+          <Tooltip title={t("acme.accounts.actions.view.menu")} mouseEnterDelay={1}>
+            <Button
+              className="text-foreground-muted hover:text-foreground"
+              icon={<IconBrowserShare size="1.25em" />}
+              variant="text"
+              onClick={onActionViewClick}
+            />
+          </Tooltip>
+          <Tooltip title={t("acme.accounts.actions.delete.menu")} mouseEnterDelay={1}>
+            <Button color="danger" icon={<IconTrash size="1.25em" />} variant="text" onClick={onActionDeleteClick} />
+          </Tooltip>
+        </div>
+        <div className="md:hidden">
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: "view",
+                  label: t("acme.accounts.actions.view.menu"),
+                  icon: <IconBrowserShare size="1.25em" />,
+                  onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
+                },
+                {
+                  type: "divider",
+                },
+                {
+                  key: "delete",
+                  label: t("acme.accounts.actions.delete.menu"),
+                  danger: true,
+                  icon: <IconTrash size="1.25em" />,
+                  onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
+                },
+              ],
+            }}
+            trigger={["click"]}
+          >
+            <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
+          </Dropdown>
+        </div>
       </div>
     </div>
   );

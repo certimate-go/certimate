@@ -55,10 +55,10 @@
     "filetextarea": {
       "button": "从文件导入"
     },
-    "filterbutton": {
+    "selectdropbutton": {
       "button": "筛选"
     },
-    "sortbutton": {
+    "sortdropbutton": {
       "button": "排序",
       "options.group.label": "排序字段",
       "direction.group.label": "排序方向",

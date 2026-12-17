@@ -9,8 +9,8 @@ import Show from "@/components/Show";
 import { mergeCls } from "@/utils/css";
 
 type ReservedAntdButtonProps = Omit<ButtonProps, "children" | "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange">;
-type BaseSelectDropdownButtonProps = ReservedAntdButtonProps & {
-  allowClear?: boolean | SelectDropdownButtonAllowClearConfig;
+type BaseSelectDropButtonProps = ReservedAntdButtonProps & {
+  allowClear?: boolean | SelectDropButtonAllowClearConfig;
   defaultActiveFirstOption?: boolean;
   defaultValue?: string;
   open?: boolean;
@@ -21,7 +21,7 @@ type BaseSelectDropdownButtonProps = ReservedAntdButtonProps & {
   onOpenChange?: (open: boolean) => void;
 };
 
-export type SelectDropdownButtonProps = BaseSelectDropdownButtonProps &
+export type SelectDropButtonProps = BaseSelectDropButtonProps &
   (
     | {
         options: string[] | SelectItemType[];
@@ -32,23 +32,24 @@ export type SelectDropdownButtonProps = BaseSelectDropdownButtonProps &
   );
 
 export type SelectItemType = {
+  key?: React.Key;
   icon?: React.ReactNode;
   label: React.ReactNode;
   value: string;
   disabled?: boolean;
 };
 
-export type SelectDropdownButtonAllowClearConfig = {
+export type SelectDropButtonAllowClearConfig = {
   clearIcon?: React.ReactNode;
   disabled?: boolean;
 };
 
 /**
  * 选择器下拉项按钮组件。
- * @param {SelectDropdownButtonProps} props
+ * @param {SelectDropButtonProps} props
  * @returns
  */
-const SelectDropdownButton = ({
+const SelectDropButton = ({
   className,
   classNames = {},
   style,
@@ -61,7 +62,7 @@ const SelectDropdownButton = ({
   variant,
   onChange,
   ...props
-}: SelectDropdownButtonProps) => {
+}: SelectDropButtonProps) => {
   const { t } = useTranslation();
 
   const { token: themeToken } = theme.useToken();
@@ -81,11 +82,12 @@ const SelectDropdownButton = ({
   const mergedOptions = useMemo<SelectItemType[]>(() => {
     if ("options" in props) {
       return (props.options ?? []).map((item) => {
+        const key = typeof item === "string" || typeof item === "number" || typeof item === "bigint" ? item : item.key;
         const icon = typeof item === "string" ? void 0 : item.icon;
         const label = typeof item === "string" ? item : item.label;
         const value = typeof item === "string" ? item : item.value;
         const disabled = typeof item === "string" ? void 0 : item.disabled;
-        return { icon, label, value, disabled };
+        return { key, icon, label, value, disabled };
       });
     }
 
@@ -126,7 +128,7 @@ const SelectDropdownButton = ({
       ...mergedOptions.map((item, index) => {
         const isActive = (value != null && item.value === value) || (value == null && defaultActiveFirstOption && index === 0);
         return {
-          key: item.value,
+          key: item.key ?? item.value,
           label: (
             <div className="flex items-center gap-2 overflow-hidden">
               {hasIcons && <div className="size-4">{item.icon}</div>}
@@ -181,7 +183,7 @@ const SelectDropdownButton = ({
     >
       <Button
         ref={buttonElRef}
-        className={mergeCls("group/selectbutton overflow-hidden transition-all", className)}
+        className={mergeCls("group/selectdropbutton overflow-hidden transition-all", className)}
         classNames={classNames}
         style={style}
         styles={styles}
@@ -190,14 +192,14 @@ const SelectDropdownButton = ({
         icon={
           allowClear && value && isHovering ? (
             <span
-              className={mergeCls("text-foreground-muted/60", { ["hover:text-foreground-muted"]: !allowClearButtonProps.disabled })}
+              className={mergeCls({ ["text-foreground-muted/60 hover:text-foreground-muted"]: !allowClearButtonProps.disabled })}
               style={{ color: allowClearButtonProps.disabled ? themeToken.colorTextDisabled : undefined }}
               onClick={handleValueClear}
             >
               {allowClearConfigObj.clearIcon ?? <IconCircleXFilled size="1em" />}
             </span>
           ) : (
-            <span className="text-foreground-muted">
+            <span className="text-foreground-muted group-hover/selectdropbutton:text-inherit group-active/selectdropbutton:text-inherit">
               <IconChevronDown size="1em" />
             </span>
           )
@@ -208,8 +210,8 @@ const SelectDropdownButton = ({
       >
         <div className={mergeCls("w-full text-left overflow-hidden", "content" in classNames && classNames.content)}>
           <Show>
-            <Show.Case when={selectedOption == null}>{placeholder ?? t("common.components.filterbutton.button")}</Show.Case>
-            <Show.Case when={value == null}>{placeholder ?? selectedMenuItem!.label ?? t("common.components.filterbutton.button")}</Show.Case>
+            <Show.Case when={selectedOption == null}>{placeholder ?? t("common.components.selectdropbutton.button")}</Show.Case>
+            <Show.Case when={value == null}>{placeholder ?? selectedMenuItem!.label ?? t("common.components.selectdropbutton.button")}</Show.Case>
             <Show.Default>
               {renderLabel ? renderLabel({ option: selectedOption, originalNode: selectedMenuItem?.label }) : selectedMenuItem?.label}
             </Show.Default>
@@ -220,7 +222,7 @@ const SelectDropdownButton = ({
   );
 };
 
-export interface SelectDropdownOptionProps {
+export interface SelectDropOptionProps {
   icon?: React.ReactNode;
   children: React.ReactNode;
   value: string;
@@ -229,13 +231,13 @@ export interface SelectDropdownOptionProps {
 
 /**
  * 选择器下拉项组件。
- * @param {SelectDropdownOptionProps} props
+ * @param {SelectDropOptionProps} props
  * @returns
  */
-const SelectDropdownOption = ({ children }: SelectDropdownOptionProps) => {
+const SelectDropOption = ({ children }: SelectDropOptionProps) => {
   return children;
 };
 
-export default Object.assign(SelectDropdownButton, {
-  Option: SelectDropdownOption,
+export default Object.assign(SelectDropButton, {
+  Option: SelectDropOption,
 });
