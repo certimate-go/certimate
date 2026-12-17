@@ -7,10 +7,10 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-type hostKeyStoreFunc func(address, fingerprint string) (string, error)
+type hostKeyRepositoryFunc func(accessId string, jump int, address, fingerprint string) (string, error)
 
-func (f hostKeyStoreFunc) LoadOrStoreHostKey(address, fingerprint string) (string, error) {
-	return f(address, fingerprint)
+func (f hostKeyRepositoryFunc) LoadOrStoreHostKey(accessId string, jump int, address, fingerprint string) (string, error) {
+	return f(accessId, jump, address, fingerprint)
 }
 
 func TestHostKeyCallback(t *testing.T) {
@@ -21,11 +21,17 @@ func TestHostKeyCallback(t *testing.T) {
 		mode, fingerprint string
 		wantOK            bool
 	}{
-		{"", "", false}, {"strict", "", false}, {"strict", pin, true}, {"", pin, true},
-		{"strict", other, false}, {"insecure", pin, false}, {"tofu", other, false},
-		{"tofu", pin, true}, {"tofu", "", false},
+		{"", "", false},
+		{"strict", "", false},
+		{"strict", pin, true},
+		{"", pin, true},
+		{"strict", other, false},
+		{"insecure", pin, false},
+		{"tofu", other, false},
+		{"tofu", pin, true},
+		{"tofu", "", false},
 	} {
-		verify := HostKeyCallback(tc.mode, tc.fingerprint, nil)
+		verify := HostKeyCallback(tc.mode, tc.fingerprint, nil, "access", 0)
 		if err := verify("test:22", nil, key); (err == nil) != tc.wantOK {
 			t.Errorf("mode %q fingerprint %q: %v", tc.mode, tc.fingerprint, err)
 		}
@@ -37,9 +43,9 @@ func TestFirstUseChecksStoredKey(t *testing.T) {
 	other := hostSigner(t).PublicKey()
 	writeErr := errors.New("cannot persist host key")
 	var stored string
-	verify := HostKeyCallback("tofu", "", hostKeyStoreFunc(func(address, fingerprint string) (string, error) {
-		if address != "test:22" {
-			t.Fatalf("unexpected address %s", address)
+	repo := hostKeyRepositoryFunc(func(accessId string, jump int, address, fingerprint string) (string, error) {
+		if accessId != "access" || jump != 1 || address != "test:22" {
+			t.Fatalf("unexpected host: access %q, jump %d, address %q", accessId, jump, address)
 		}
 		if writeErr != nil {
 			return "", writeErr
@@ -48,7 +54,8 @@ func TestFirstUseChecksStoredKey(t *testing.T) {
 			stored = fingerprint
 		}
 		return stored, nil
-	}))
+	})
+	verify := HostKeyCallback("tofu", "", repo, "access", 1)
 	if err := verify("test:22", nil, key); !errors.Is(err, writeErr) {
 		t.Fatalf("expected storage error, got %v", err)
 	}
