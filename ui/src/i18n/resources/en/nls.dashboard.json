@@ -23,9 +23,16 @@
 
   "recent_workflow_runs": {
     "": "Recent workflow runs",
-    "nodata": {
-      "description": "It looks like you don't have any runs. Get started by running a workflow.",
-      "button": "Go to workflows"
+    "text": {
+      "nodata": "No workflow runs",
+      "nodata_description": "It looks like you don't have any runs. Get started by running a workflow."
+    },
+    "filter": {
+      "all": "All runs",
+      "failed_only": "Failed only"
+    },
+    "actions": {
+      "goto_workflows.button": "Go to workflows"
     }
   }
 }

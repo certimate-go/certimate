@@ -112,18 +112,15 @@ const WorkflowRunDetail = ({ className, style, ...props }: WorkflowRunDetailProp
       </div>
 
       <div className="mt-6">
-        <h3 className="text-base">{t("workflow_run.process")}</h3>
         <WorkflowRunProcess runData={mergedData} />
       </div>
 
       <div className="mt-6">
-        <h3 className="text-base">{t("workflow_run.logs")}</h3>
         <WorkflowRunLogs runData={mergedData} />
       </div>
 
       <Show when={mergedData.outputs && mergedData.outputs.length > 0}>
         <div className="mt-6">
-          <h3 className="text-base">{t("workflow_run.artifacts")}</h3>
           <WorkflowRunArtifacts runData={mergedData} />
         </div>
       </Show>
@@ -144,6 +141,7 @@ const WorkflowRunProcess = ({ runData }: { runData: WorkflowRunModel }) => {
 
   return (
     <>
+      <h3 className="text-base">{t("workflow_run.process")}</h3>
       <Card
         className="size-full overflow-hidden"
         styles={{
@@ -259,89 +257,93 @@ const WorkflowRunLogs = ({ runData }: { runData: WorkflowRunModel }) => {
   };
 
   return (
-    <Card
-      className="bg-stone-950 text-stone-200"
-      styles={{
-        header: { padding: "1rem 1.25rem" },
-        body: { padding: "1.25rem 1rem 0.75rem 1rem" },
-      }}
-      title={
-        <div className="flex items-center gap-2">
-          <div className="grow overflow-hidden">
-            <WorkflowStatus value={runStatus} />
+    <>
+      <h3 className="text-base">{t("workflow_run.logs")}</h3>
+      <Card
+        className="bg-stone-950 text-stone-200"
+        styles={{
+          header: { padding: "1rem 1.25rem" },
+          body: { padding: "1.25rem 1rem 0.75rem 1rem" },
+        }}
+        title={
+          <div className="flex items-center gap-2">
+            <div className="grow overflow-hidden">
+              <WorkflowStatus value={runStatus} />
+            </div>
+            <div>
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: "show-timestamp",
+                      label: t("workflow_run.logs.menu.show_timestamps"),
+                      icon: <IconCheck className={showTimestamp ? "visible" : "invisible"} size="1.25em" />,
+                      onClick: () => setShowTimestamp(!showTimestamp),
+                    },
+                    {
+                      key: "show-whitespace",
+                      label: t("workflow_run.logs.menu.show_whitespaces"),
+                      icon: <IconCheck className={showWhitespace ? "visible" : "invisible"} size="1.25em" />,
+                      onClick: () => setShowWhitespace(!showWhitespace),
+                    },
+                    {
+                      type: "divider",
+                    },
+                    {
+                      key: "download-logs",
+                      label: t("workflow_run.logs.menu.download_logs"),
+                      icon: <IconDownload size="1.25em" />,
+                      onClick: handleDownloadClick,
+                    },
+                  ],
+                }}
+                trigger={["click"]}
+              >
+                <Button color="primary" icon={<IconSettings2 size="1.25em" />} ghost={browserTheme === "light"} />
+              </Dropdown>
+            </div>
           </div>
-          <div>
-            <Dropdown
-              menu={{
-                items: [
-                  {
-                    key: "show-timestamp",
-                    label: t("workflow_run.logs.menu.show_timestamps"),
-                    icon: <IconCheck className={showTimestamp ? "visible" : "invisible"} size="1.25em" />,
-                    onClick: () => setShowTimestamp(!showTimestamp),
-                  },
-                  {
-                    key: "show-whitespace",
-                    label: t("workflow_run.logs.menu.show_whitespaces"),
-                    icon: <IconCheck className={showWhitespace ? "visible" : "invisible"} size="1.25em" />,
-                    onClick: () => setShowWhitespace(!showWhitespace),
-                  },
-                  {
-                    type: "divider",
-                  },
-                  {
-                    key: "download-logs",
-                    label: t("workflow_run.logs.menu.download_logs"),
-                    icon: <IconDownload size="1.25em" />,
-                    onClick: handleDownloadClick,
-                  },
-                ],
-              }}
-              trigger={["click"]}
-            >
-              <Button color="primary" icon={<IconSettings2 size="1.25em" />} ghost={browserTheme === "light"} />
-            </Dropdown>
-          </div>
-        </div>
-      }
-    >
-      <div className="min-h-8">
-        <Show when={!loading || listData.length > 0} fallback={<Skeleton active />}>
-          <LogsViewer
-            ref={logsViewerRef}
-            items={listData.map((group) => {
-              enum LogLevel {
-                Info = WorkflowLogLevel.Info,
-                Warn = WorkflowLogLevel.Warn,
-                Error = WorkflowLogLevel.Error,
-              }
+        }
+      >
+        <div className="min-h-8">
+          <Show when={!loading || listData.length > 0} fallback={<Skeleton active />}>
+            <LogsViewer
+              ref={logsViewerRef}
+              items={listData.map((group) => {
+                enum LogLevel {
+                  Info = WorkflowLogLevel.Info,
+                  Warn = WorkflowLogLevel.Warn,
+                  Error = WorkflowLogLevel.Error,
+                }
 
-              return {
-                id: group.id,
-                title: group.group,
-                items: group.items?.map((record, index) => {
-                  return {
-                    id: `${group.id}-${index}`,
-                    level: +record.level < LogLevel.Info ? "debug" : +record.level < LogLevel.Warn ? "info" : +record.level < LogLevel.Error ? "warn" : "error",
-                    time: record.timestamp,
-                    message: record.message,
-                    data: record.data,
-                  };
-                }),
-              };
-            })}
-            showTime={showTimestamp}
-            showLineBreaks={showWhitespace}
-            renderGroupTitle={(group) => (
-              <div className="flex items-center overflow-hidden">
-                <div className="flex-1 truncate">{group.title}</div>
-                <div className="font-mono text-xs text-stone-400">{`#${group.id}`}</div>
-              </div>
-            )}
-          />
-        </Show>
-      </div>
-    </Card>
+                return {
+                  id: group.id,
+                  title: group.group,
+                  items: group.items?.map((record, index) => {
+                    return {
+                      id: `${group.id}-${index}`,
+                      level:
+                        +record.level < LogLevel.Info ? "debug" : +record.level < LogLevel.Warn ? "info" : +record.level < LogLevel.Error ? "warn" : "error",
+                      time: record.timestamp,
+                      message: record.message,
+                      data: record.data,
+                    };
+                  }),
+                };
+              })}
+              showTime={showTimestamp}
+              showLineBreaks={showWhitespace}
+              renderGroupTitle={(group) => (
+                <div className="flex items-center overflow-hidden">
+                  <div className="flex-1 truncate">{group.title}</div>
+                  <div className="font-mono text-xs text-stone-400">{`#${group.id}`}</div>
+                </div>
+              )}
+            />
+          </Show>
+        </div>
+      </Card>
+    </>
   );
 };
 
@@ -419,17 +421,20 @@ const WorkflowRunArtifacts = ({ runData }: { runData: WorkflowRunModel }) => {
   );
 
   return (
-    <Table<CertificateModel>
-      columns={tableColumns}
-      dataSource={tableData}
-      loading={loading}
-      locale={{
-        emptyText: <Empty description={t("common.text.nodata")} />,
-      }}
-      pagination={false}
-      rowKey={(record) => record.id}
-      size="medium"
-    />
+    <>
+      <h3 className="text-base">{t("workflow_run.artifacts")}</h3>
+      <Table<CertificateModel>
+        columns={tableColumns}
+        dataSource={tableData}
+        loading={loading}
+        locale={{
+          emptyText: <Empty description={t("common.text.nodata")} />,
+        }}
+        pagination={false}
+        rowKey={(record) => record.id}
+        size="medium"
+      />
+    </>
   );
 };
 

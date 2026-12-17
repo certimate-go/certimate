@@ -23,9 +23,16 @@
 
   "recent_workflow_runs": {
     "": "最近的工作流运行",
-    "nodata": {
-      "description": "当前未找到工作流运行历史。请先运行一个工作流。",
-      "button": "前往工作流"
+    "text": {
+      "nodata": "暂无工作流运行",
+      "nodata_description": "当前未找到工作流运行历史。请先运行一个工作流。"
+    },
+    "filter": {
+      "all": "全部",
+      "failed_only": "仅失败"
+    },
+    "actions": {
+      "goto_workflows.button": "前往工作流"
     }
   }
 }

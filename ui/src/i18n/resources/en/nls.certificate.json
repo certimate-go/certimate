@@ -2,7 +2,7 @@
   "$ns": "certificate",
 
   "text": {
-    "nodata": "No Certificates",
+    "nodata": "No certificates",
     "nodata_description": "It looks like you don't have any certificates. Get started by running a workflow.",
     "no_matches": "No certificates match these filters"
   },

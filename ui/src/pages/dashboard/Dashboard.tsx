@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import {
   IconActivity,
   IconAlertHexagon,
   IconBox,
+  IconBrowserShare,
+  IconCalendar,
   IconCertificate,
   IconCirclePlus,
   IconClockExclamation,
@@ -12,20 +14,23 @@ import {
   IconExternalLink,
   IconHexagonLetterC,
   IconHexagonLetterX,
+  IconHierarchy3,
   IconHistory,
   IconPlugConnected,
   IconReload,
   IconRoute,
 } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Card, Col, Row, Skeleton, Table, type TableProps, Typography } from "antd";
+import { App, Button, Card, Col, Row, Segmented, Tag, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import { get as getWorkflowRun, list as listWorkflowRuns } from "@/api/collections/workflowRun";
 import { get as getStatistics } from "@/api/statistics";
+import DataList from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
+import Show from "@/components/Show";
 import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDrawer";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { APP_DOWNLOAD_URL } from "@/domain/app";
@@ -49,13 +54,11 @@ const Dashboard = () => {
         </div>
 
         <div className="mt-6">
-          <h2 className="text-base">{t("dashboard.shortcut")}</h2>
           <Shortcuts />
         </div>
 
         <div className="mt-6">
-          <h2 className="text-base">{t("dashboard.recent_workflow_runs")}</h2>
-          <WorkflowRunHistoryTable />
+          <WorkflowRunList />
         </div>
       </div>
     </div>
@@ -120,7 +123,7 @@ const StatisticCard = ({
   );
 };
 
-const StatisticCards = ({ className, style }: { className?: string; style?: React.CSSProperties }) => {
+const StatisticCards = () => {
   const navigate = useNavigate();
 
   const { t } = useTranslation();
@@ -163,74 +166,72 @@ const StatisticCards = ({ className, style }: { className?: string; style?: Reac
   );
 
   return (
-    <div className={className} style={style}>
-      <Row className="justify-stretch" gutter={[16, 16]}>
-        <Col className="overflow-hidden" {...cardGridSpans}>
-          <StatisticCard
-            style={cardStylesFn("var(--color-info)")}
-            icon={<IconHexagonLetterC size={48} />}
-            label={t("dashboard.statistics.all_certificates")}
-            loading={loading}
-            value={statistics?.certificateTotal ?? "-"}
-            onClick={() => navigate("/certificates")}
-          />
-        </Col>
-        <Col className="overflow-hidden" {...cardGridSpans}>
-          <StatisticCard
-            style={cardStylesFn("var(--color-primary)")}
-            icon={<IconClockExclamation size={48} />}
-            label={t("dashboard.statistics.expiring_without_replacement")}
-            loading={loading}
-            value={statistics?.certificateExpiringWithoutReplacement ?? "-"}
-            onClick={() => navigate("/certificates?state=expiringWithoutReplacement")}
-          />
-        </Col>
-        <Col className="overflow-hidden" {...cardGridSpans}>
-          <StatisticCard
-            style={cardStylesFn("var(--color-warning)")}
-            icon={<IconAlertHexagon size={48} />}
-            label={t("dashboard.statistics.expiring_soon_certificates")}
-            loading={loading}
-            value={statistics?.certificateExpiringSoon ?? "-"}
-            onClick={() => navigate("/certificates?state=expiringSoon")}
-          />
-        </Col>
-        <Col className="overflow-hidden" {...cardGridSpans}>
-          <StatisticCard
-            style={cardStylesFn("var(--color-error)")}
-            icon={<IconHexagonLetterX size={48} />}
-            label={t("dashboard.statistics.expired_certificates")}
-            loading={loading}
-            value={statistics?.certificateExpired ?? "-"}
-            onClick={() => navigate("/certificates?state=expired")}
-          />
-        </Col>
-        <Col className="overflow-hidden" {...cardGridSpans}>
-          <StatisticCard
-            style={cardStylesFn("var(--color-info)")}
-            icon={<IconRoute size={48} />}
-            label={t("dashboard.statistics.all_workflows")}
-            loading={loading}
-            value={statistics?.workflowTotal ?? "-"}
-            onClick={() => navigate("/workflows")}
-          />
-        </Col>
-        <Col className="overflow-hidden" {...cardGridSpans}>
-          <StatisticCard
-            style={cardStylesFn("var(--color-success)")}
-            icon={<IconActivity size={48} />}
-            label={t("dashboard.statistics.enabled_workflows")}
-            loading={loading}
-            value={statistics?.workflowEnabled ?? "-"}
-            onClick={() => navigate("/workflows?state=enabled")}
-          />
-        </Col>
-      </Row>
-    </div>
+    <Row className="justify-stretch" gutter={[16, 16]}>
+      <Col className="overflow-hidden" {...cardGridSpans}>
+        <StatisticCard
+          style={cardStylesFn("var(--color-info)")}
+          icon={<IconHexagonLetterC size={48} />}
+          label={t("dashboard.statistics.all_certificates")}
+          loading={loading}
+          value={statistics?.certificateTotal ?? "-"}
+          onClick={() => navigate("/certificates")}
+        />
+      </Col>
+      <Col className="overflow-hidden" {...cardGridSpans}>
+        <StatisticCard
+          style={cardStylesFn("var(--color-primary)")}
+          icon={<IconClockExclamation size={48} />}
+          label={t("dashboard.statistics.expiring_without_replacement")}
+          loading={loading}
+          value={statistics?.certificateExpiringWithoutReplacement ?? "-"}
+          onClick={() => navigate("/certificates?state=expiringWithoutReplacement")}
+        />
+      </Col>
+      <Col className="overflow-hidden" {...cardGridSpans}>
+        <StatisticCard
+          style={cardStylesFn("var(--color-warning)")}
+          icon={<IconAlertHexagon size={48} />}
+          label={t("dashboard.statistics.expiring_soon_certificates")}
+          loading={loading}
+          value={statistics?.certificateExpiringSoon ?? "-"}
+          onClick={() => navigate("/certificates?state=expiringSoon")}
+        />
+      </Col>
+      <Col className="overflow-hidden" {...cardGridSpans}>
+        <StatisticCard
+          style={cardStylesFn("var(--color-error)")}
+          icon={<IconHexagonLetterX size={48} />}
+          label={t("dashboard.statistics.expired_certificates")}
+          loading={loading}
+          value={statistics?.certificateExpired ?? "-"}
+          onClick={() => navigate("/certificates?state=expired")}
+        />
+      </Col>
+      <Col className="overflow-hidden" {...cardGridSpans}>
+        <StatisticCard
+          style={cardStylesFn("var(--color-info)")}
+          icon={<IconRoute size={48} />}
+          label={t("dashboard.statistics.all_workflows")}
+          loading={loading}
+          value={statistics?.workflowTotal ?? "-"}
+          onClick={() => navigate("/workflows")}
+        />
+      </Col>
+      <Col className="overflow-hidden" {...cardGridSpans}>
+        <StatisticCard
+          style={cardStylesFn("var(--color-success)")}
+          icon={<IconActivity size={48} />}
+          label={t("dashboard.statistics.enabled_workflows")}
+          loading={loading}
+          value={statistics?.workflowEnabled ?? "-"}
+          onClick={() => navigate("/workflows?state=enabled")}
+        />
+      </Col>
+    </Row>
   );
 };
 
-const Shortcuts = ({ className, style }: { className?: string; style?: React.CSSProperties }) => {
+const Shortcuts = () => {
   const navigate = useNavigate();
 
   const { t } = useTranslation();
@@ -238,7 +239,8 @@ const Shortcuts = ({ className, style }: { className?: string; style?: React.CSS
   const { hasUpdate } = useAppVersionChecker();
 
   return (
-    <div className={className} style={style}>
+    <>
+      <h2 className="text-base">{t("dashboard.shortcut")}</h2>
       <div className="flex items-center gap-4 not-md:flex-wrap">
         <Button
           className="shadow-sm"
@@ -262,116 +264,19 @@ const Shortcuts = ({ className, style }: { className?: string; style?: React.CSS
           </Button>
         )}
       </div>
-    </div>
+    </>
   );
 };
 
-const WorkflowRunHistoryTable = ({ className, style }: { className?: string; style?: React.CSSProperties }) => {
+const WorkflowRunList = () => {
   const navigate = useNavigate();
 
   const { t } = useTranslation();
 
   const { notification } = App.useApp();
 
-  const [tableData, setTableData] = useState<WorkflowRunModel[]>([]);
-  const tableColumns: TableProps<WorkflowRunModel>["columns"] = [
-    {
-      key: "$index",
-      align: "center",
-      fixed: "left",
-      width: 48,
-      render: (_, __, index) => index + 1,
-    },
-    {
-      key: "id",
-      title: "ID",
-      width: 160,
-      render: (_, record) => <span className="font-mono">{record.id}</span>,
-    },
-    {
-      key: "workflow",
-      title: t("workflow_run.props.workflow"),
-      render: (_, record) => {
-        const workflow = record.expand?.workflowRef;
-        return (
-          <div className="max-w-full">
-            <Typography.Link
-              ellipsis
-              onClick={() => {
-                if (workflow) {
-                  navigate(`/workflows/${workflow.id}`);
-                }
-              }}
-            >
-              {workflow?.name ?? <span className="font-mono">{`#${record.workflowRef}`}</span>}
-            </Typography.Link>
-          </div>
-        );
-      },
-    },
-    {
-      key: "status",
-      title: t("workflow_run.props.status"),
-      render: (_, record) => {
-        return <WorkflowStatus showIcon={{ type: "filled" }} value={record.status} />;
-      },
-    },
-    {
-      key: "startedAt",
-      title: t("workflow_run.props.started_at"),
-      ellipsis: true,
-      render: (_, record) => {
-        if (record.startedAt) {
-          return dayjs(record.startedAt).format("YYYY-MM-DD HH:mm:ss");
-        }
-
-        return <></>;
-      },
-    },
-    {
-      key: "endedAt",
-      title: t("workflow_run.props.ended_at"),
-      ellipsis: true,
-      render: (_, record) => {
-        if (record.endedAt) {
-          return dayjs(record.endedAt).format("YYYY-MM-DD HH:mm:ss");
-        }
-
-        return <></>;
-      },
-    },
-    {
-      key: "artifacts",
-      title: t("workflow_run.props.artifacts"),
-      width: 160,
-      render: (_, record) => {
-        if (record.outputs && record.outputs.length > 0) {
-          const keys = new Set<string>();
-          const icons: React.ReactNode[] = [];
-
-          for (const output of record.outputs) {
-            if (output.type === "ref" && output.value?.split("#")?.at(0) === "certificate") {
-              const KEY = "certificate";
-              if (keys.has(KEY)) continue;
-
-              keys.add(KEY);
-              icons.push(<IconCertificate key={KEY} size="1.25em" />);
-            } else {
-              const KEY = "other";
-              if (keys.has(KEY)) continue;
-
-              keys.add(KEY);
-              icons.push(<IconBox key={KEY} size="1.25em" />);
-            }
-          }
-
-          return <div className="flex items-center gap-2">{icons}</div>;
-        }
-
-        return <></>;
-      },
-    },
-  ];
+  const [listFailedOnly, setListFailedOnly] = useState(false);
+  const [listData, setListData] = useState<WorkflowRunModel[]>([]);
 
   const {
     loading,
@@ -380,14 +285,16 @@ const WorkflowRunHistoryTable = ({ className, style }: { className?: string; sty
   } = useRequest(
     () => {
       return listWorkflowRuns({
+        status: listFailedOnly ? "failed" : void 0,
         page: 1,
-        perPage: 15,
+        perPage: 20,
         expand: true,
       });
     },
     {
+      refreshDeps: [listFailedOnly],
       onSuccess: (res) => {
-        setTableData(res.items);
+        setListData(res.items);
       },
       onError: (err) => {
         if (err instanceof ClientResponseError && err.isAbort) {
@@ -418,46 +325,99 @@ const WorkflowRunHistoryTable = ({ className, style }: { className?: string; sty
   };
 
   return (
-    <div className={className} style={style}>
-      <Table<WorkflowRunModel>
-        columns={tableColumns}
-        dataSource={tableData}
+    <>
+      <div className="relative">
+        <h2 className="text-base">{t("dashboard.recent_workflow_runs")}</h2>
+        <Segmented
+          className="absolute top-1/2 right-0 -translate-y-1/2"
+          options={[
+            { value: "all", label: t("dashboard.recent_workflow_runs.filter.all") },
+            { value: "failed_only", label: t("dashboard.recent_workflow_runs.filter.failed_only") },
+          ]}
+          size="medium"
+          value={listFailedOnly ? "failed_only" : "all"}
+          onChange={(value) => setListFailedOnly(value === "failed_only")}
+        />
+      </div>
+      <DataList<WorkflowRunModel>
+        styles={{ header: { paddingTop: "0.75rem", paddingBottom: "0.75rem" } }}
+        items={listData}
+        empty={
+          <Empty
+            className="py-24"
+            title={loadError ? t("common.text.nodata_failed") : t("dashboard.recent_workflow_runs.text.nodata")}
+            description={loadError ? unwrapErrMsg(loadError) : t("dashboard.recent_workflow_runs.text.nodata_description")}
+            icon={<IconHistory size={24} />}
+            extra={
+              loadError ? (
+                <Button icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
+                  {t("common.button.reload")}
+                </Button>
+              ) : (
+                <Button icon={<IconExternalLink size="1.25em" />} type="primary" onClick={() => navigate("/workflows")}>
+                  {t("dashboard.recent_workflow_runs.actions.goto_workflows.button")}
+                </Button>
+              )
+            }
+          />
+        }
         loading={loading}
-        locale={{
-          emptyText: loading ? (
-            <Skeleton />
-          ) : (
-            <Empty
-              className="py-24"
-              title={loadError ? t("common.text.nodata_failed") : t("common.text.nodata")}
-              description={loadError ? unwrapErrMsg(loadError) : t("dashboard.recent_workflow_runs.nodata_description")}
-              icon={<IconHistory size={24} />}
-              extra={
-                loadError ? (
-                  <Button icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
-                    {t("common.button.reload")}
-                  </Button>
-                ) : (
-                  <Button icon={<IconExternalLink size="1.25em" />} type="primary" onClick={() => navigate("/workflows")}>
-                    {t("dashboard.recent_workflow_runs.nodata.button")}
-                  </Button>
-                )
-              }
-            />
-          ),
-        }}
-        pagination={false}
-        rowClassName="cursor-pointer"
-        rowKey={(record) => record.id}
-        scroll={{ x: "max(100%, 720px)" }}
-        onRow={(record) => ({
-          onClick: () => {
-            handleRecordDetailClick(record);
-          },
-        })}
+        renderItem={(item, index) => <WorkflowRunListItem item={item} index={index} onClick={() => handleRecordDetailClick(item)} />}
+        rowKey="id"
+        size="small"
       />
 
       <WorkflowRunDetailDrawer {...detailDrawerProps} />
+    </>
+  );
+};
+
+const WorkflowRunListItem = ({ item, onClick }: { item: WorkflowRunModel; index: number; onClick?: React.MouseEventHandler }) => {
+  const navigate = useNavigate();
+
+  const { t } = useTranslation();
+
+  const hasOutputs = useMemo(() => item.outputs && item.outputs.length > 0, [item.outputs]);
+  const hasOutputsAsCertificate = useMemo(
+    () => hasOutputs && item.outputs!.some((output) => output.type === "ref" && output.value?.split("#")?.at(0) === "certificate"),
+    [hasOutputs, item.outputs]
+  );
+
+  const handleWorkflowRefClick = () => {
+    if (item.expand?.workflowRef) {
+      navigate(`/workflows/${item.expand.workflowRef.id}`);
+    }
+  };
+
+  return (
+    <div className="cursor-pointer overflow-hidden" onClick={onClick}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex w-full flex-auto flex-wrap items-center gap-x-2 gap-y-1 overflow-hidden sm:flex-1 sm:flex-nowrap md:flex-3">
+          <WorkflowStatus.Icon className="size-4 sm:size-5" type="filled" value={item.status} />
+          <span className="font-mono">{`#${item.id}`}</span>
+          <WorkflowStatus.Tag showIcon={false} value={item.status} />
+          {hasOutputs && <Tag color="default" icon={hasOutputsAsCertificate ? <IconCertificate size="1.25em" /> : <IconBox size="1.25em" />} />}
+        </div>
+        <div className="flex w-full items-center gap-x-2 overflow-hidden sm:flex-1 md:flex-2">
+          <IconHierarchy3 size="1.25em" stroke="1.5" />
+          <div className="flex-1 truncate text-foreground-muted">
+            <Show when={!!item.expand?.workflowRef} fallback={<span className="font-mono">{`#${item.workflowRef}`}</span>}>
+              <Button className="p-0!" color="default" variant="link" onClick={handleWorkflowRefClick}>
+                {item.expand!.workflowRef!.name}
+              </Button>
+            </Show>
+          </div>
+        </div>
+        <div className="flex w-full items-center gap-x-2 overflow-hidden sm:flex-1 md:flex-2">
+          <IconCalendar size="1.25em" stroke="1.5" />
+          <div className="flex-1 truncate">{dayjs(item.startedAt).format("YYYY-MM-DD HH:mm:ss")}</div>
+        </div>
+        <div className="hidden sm:block">
+          <Tooltip title={t("workflow_run.actions.view.menu")} mouseEnterDelay={1}>
+            <Button className="text-foreground-muted hover:text-foreground" icon={<IconBrowserShare size="1.25em" />} variant="text" onClick={onClick} />
+          </Tooltip>
+        </div>
+      </div>
     </div>
   );
 };
