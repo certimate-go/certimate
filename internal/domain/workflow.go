@@ -175,8 +175,8 @@ func (c WorkflowNodeConfig) AsBizUpload() WorkflowNodeConfigForBizUpload {
 		Source:                      xmaps.GetOrDefaultString(c, "source", "form"),
 		Certificate:                 xmaps.GetString(c, "certificate"),
 		PrivateKey:                  xmaps.GetString(c, "privateKey"),
-		CertificateURLSkipTLSVerify: c["certificateUrlSkipTlsVerify"] == true,
-		PrivateKeyURLSkipTLSVerify:  c["privateKeyUrlSkipTlsVerify"] == true,
+		CertificateURLSkipTLSVerify: xmaps.GetBool(c, "certificateUrlSkipTlsVerify"),
+		PrivateKeyURLSkipTLSVerify:  xmaps.GetBool(c, "privateKeyUrlSkipTlsVerify"),
 	}
 }
 
