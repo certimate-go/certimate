@@ -19,7 +19,21 @@ func TestConventions(t *testing.T) {
 		`package repository
 		type SSHHostKeyStore struct{}
 		type AccessRepository struct{}
+		type PluginMarketSync struct { ETag string }
+		type PluginMarketCache struct{}
+		type PluginMarketSourceRepository struct{}
+		type PluginRegistrationCacheRepository struct{}
 		type helper struct{}`,
+		`package repository
+		func (*PluginMarketCache) Load() {}
+		func (*PluginMarketSourceRepository) List() {}
+		func (*PluginRegistrationCacheRepository) Save() {}`,
+		`package pluginhost
+		type marketCache interface { Load() }
+		type marketSourceStore interface { List() }
+		type RegistrationCache interface { Save() }
+		type marketSourceRepository interface { List() }
+		type otherCache interface { Load() }`,
 		`package service
 		type accessRepo interface { Get() }
 		type accessRepository interface { Get() }`,
@@ -50,7 +64,11 @@ func TestConventions(t *testing.T) {
 	check(files, func(_ ast.Node, message string) { got = append(got, message) })
 	want := []string{
 		"rename SSHHostKeyStore to SSHHostKeyRepository",
+		"rename PluginMarketCache to PluginMarketCacheRepository",
 		"rename HostKeyStore to HostKeyRepository",
+		"rename marketCache to marketCacheRepository",
+		"rename marketSourceStore to marketSourceRepository",
+		"rename RegistrationCache to RegistrationCacheRepository",
 		"rename accessRepo to accessRepository",
 		"use xmaps.GetBool for boolean configuration values",
 		"use xmaps.GetBool for boolean configuration values",
