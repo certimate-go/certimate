@@ -18,13 +18,14 @@ func init() {
 			return nil, fmt.Errorf("failed to populate provider access config: %w", err)
 		}
 
+		hostKeyRepo := repository.NewSSHHostKeyRepository()
 		jumpServers := make([]dplyimpl.ServerConfig, len(credentials.JumpServers))
 		for i, jumpServer := range credentials.JumpServers {
 			jumpServers[i] = dplyimpl.ServerConfig{
 				SshHost: jumpServer.Host,
 				SshHostKeyCallback: ssh.HostKeyCallback(
 					jumpServer.HostKeyVerification, jumpServer.HostKeyFingerprint,
-					repository.NewSSHHostKeyStore(options.ProviderAccessId, i+1),
+					hostKeyRepo, options.ProviderAccessId, i+1,
 				),
 				SshPort:           jumpServer.Port,
 				SshAuthMethod:     jumpServer.AuthMethod,
@@ -41,7 +42,7 @@ func init() {
 				SshHost: credentials.Host,
 				SshHostKeyCallback: ssh.HostKeyCallback(
 					credentials.HostKeyVerification, credentials.HostKeyFingerprint,
-					repository.NewSSHHostKeyStore(options.ProviderAccessId, 0),
+					hostKeyRepo, options.ProviderAccessId, 0,
 				),
 				SshPort:           credentials.Port,
 				SshAuthMethod:     credentials.AuthMethod,

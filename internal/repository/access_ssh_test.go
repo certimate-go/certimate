@@ -11,7 +11,7 @@ import (
 	_ "github.com/certimate-go/certimate/migrations"
 )
 
-func TestSSHHostKeyStore(t *testing.T) {
+func TestSSHHostKeyRepository(t *testing.T) {
 	pb := core.NewBaseApp(core.BaseAppConfig{DataDir: t.TempDir()})
 	require.NoError(t, pb.Bootstrap())
 	t.Cleanup(func() { pb.ResetBootstrapState() })
@@ -36,20 +36,18 @@ func TestSSHHostKeyStore(t *testing.T) {
 	require.NoError(t, pb.Save(record))
 	require.NoError(t, pb.RunAllMigrations())
 
-	target := &SSHHostKeyStore{pb: pb, accessId: record.Id}
-	jump := &SSHHostKeyStore{pb: pb, accessId: record.Id, jump: 1}
+	repo := &SSHHostKeyRepository{pb: pb}
 	writeErr := errors.New("cannot persist host key")
 	hook := pb.OnRecordUpdate("access").BindFunc(func(*core.RecordEvent) error { return writeErr })
-	_, err = jump.LoadOrStoreHostKey("jump:22", "rejected")
+	_, err = repo.LoadOrStoreHostKey(record.Id, 1, "jump:22", "rejected")
 	require.ErrorIs(t, err, writeErr)
 	pb.OnRecordUpdate("access").Unbind(hook)
-	pin, err := jump.LoadOrStoreHostKey("jump:22", "jump-key")
+	pin, err := repo.LoadOrStoreHostKey(record.Id, 1, "jump:22", "jump-key")
 	require.NoError(t, err)
 	require.Equal(t, "jump-key", pin)
-	_, err = target.LoadOrStoreHostKey("server:22", "wrong-port")
+	_, err = repo.LoadOrStoreHostKey(record.Id, 0, "server:22", "wrong-port")
 	require.Error(t, err)
-	missing := &SSHHostKeyStore{pb: pb, accessId: record.Id, jump: 2}
-	_, err = missing.LoadOrStoreHostKey("jump:22", "unknown-jump")
+	_, err = repo.LoadOrStoreHostKey(record.Id, 2, "jump:22", "unknown-jump")
 	require.Error(t, err)
 
 	type result struct {
@@ -59,7 +57,7 @@ func TestSSHHostKeyStore(t *testing.T) {
 	results := make(chan result, 2)
 	for _, fingerprint := range []string{"first", "second"} {
 		go func() {
-			pin, err := target.LoadOrStoreHostKey("server:2222", fingerprint)
+			pin, err := repo.LoadOrStoreHostKey(record.Id, 0, "server:2222", fingerprint)
 			results <- result{pin, err}
 		}()
 	}

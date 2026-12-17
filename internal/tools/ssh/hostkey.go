@@ -8,12 +8,12 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-// HostKeyStore 在首次连接时原子地保存指纹。已有指纹时返回原值，不覆盖。
-type HostKeyStore interface {
-	LoadOrStoreHostKey(address, fingerprint string) (string, error)
+// HostKeyRepository 在首次连接时原子地保存指纹。已有指纹时返回原值，不覆盖。
+type HostKeyRepository interface {
+	LoadOrStoreHostKey(accessId string, jump int, address, fingerprint string) (string, error)
 }
 
-func HostKeyCallback(mode, fingerprint string, store HostKeyStore) ssh.HostKeyCallback {
+func HostKeyCallback(mode, fingerprint string, repo HostKeyRepository, accessId string, jump int) ssh.HostKeyCallback {
 	pin := strings.TrimSpace(fingerprint)
 	return func(address string, _ net.Addr, key ssh.PublicKey) error {
 		actual := ssh.FingerprintSHA256(key)
@@ -22,10 +22,10 @@ func HostKeyCallback(mode, fingerprint string, store HostKeyStore) ssh.HostKeyCa
 		case "", "strict":
 		case "tofu":
 			if expected == "" {
-				if store == nil {
-					return fmt.Errorf("missing SSH host key store for %s", address)
+				if repo == nil {
+					return fmt.Errorf("missing SSH host key repository for %s", address)
 				}
-				saved, err := store.LoadOrStoreHostKey(address, actual)
+				saved, err := repo.LoadOrStoreHostKey(accessId, jump, address, actual)
 				if err != nil {
 					return err
 				}

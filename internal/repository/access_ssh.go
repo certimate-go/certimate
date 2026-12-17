@@ -12,21 +12,19 @@ import (
 	xmaps "github.com/certimate-go/certimate/pkg/utils/maps"
 )
 
-type SSHHostKeyStore struct {
-	pb       core.App
-	accessId string
-	jump     int
+type SSHHostKeyRepository struct {
+	pb core.App
 }
 
-// NewSSHHostKeyStore 绑定授权中的一台服务器。jump 为 0 表示目标机，跳板机从 1 开始编号。
-func NewSSHHostKeyStore(accessId string, jump int) *SSHHostKeyStore {
-	return &SSHHostKeyStore{pb: app.GetApp(), accessId: accessId, jump: jump}
+func NewSSHHostKeyRepository() *SSHHostKeyRepository {
+	return &SSHHostKeyRepository{pb: app.GetApp()}
 }
 
-func (s *SSHHostKeyStore) LoadOrStoreHostKey(address, fingerprint string) (string, error) {
+// LoadOrStoreHostKey 返回已保存的指纹，首次连接时原子地写入指纹。jump 为 0 表示目标机，跳板机从 1 开始编号。
+func (r *SSHHostKeyRepository) LoadOrStoreHostKey(accessId string, jump int, address, fingerprint string) (string, error) {
 	var stored string
-	err := s.pb.RunInTransaction(func(tx core.App) error {
-		record, err := tx.FindRecordById(domain.CollectionNameAccess, s.accessId)
+	err := r.pb.RunInTransaction(func(tx core.App) error {
+		record, err := tx.FindRecordById(domain.CollectionNameAccess, accessId)
 		if err != nil {
 			return fmt.Errorf("failed to load SSH access: %w", err)
 		}
@@ -38,12 +36,12 @@ func (s *SSHHostKeyStore) LoadOrStoreHostKey(address, fingerprint string) (strin
 			return err
 		}
 		server := config
-		if s.jump != 0 {
+		if jump != 0 {
 			jumps, _ := config["jumpServers"].([]any)
-			if s.jump < 1 || s.jump > len(jumps) {
-				return fmt.Errorf("SSH jump server %d no longer exists", s.jump)
+			if jump < 1 || jump > len(jumps) {
+				return fmt.Errorf("SSH jump server %d no longer exists", jump)
 			}
-			server, _ = jumps[s.jump-1].(map[string]any)
+			server, _ = jumps[jump-1].(map[string]any)
 		}
 		var current domain.SSHServerConfig
 		if err := xmaps.Populate(server, &current); err != nil {
