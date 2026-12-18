@@ -206,11 +206,11 @@ func createSshClientWithConn(config *ServerConfig, conn net.Conn) (*ssh.Client, 
 	}
 
 	addr := resolveAddr(config.Host, config.Port)
-	sshConn, chans, reqs, err := ssh.NewClientConn(conn, addr, &ssh.ClientConfig{
-		User:            config.Username,
-		Auth:            authMethods,
-		HostKeyCallback: config.HostKeyCallback,
-	})
+	clientConfig := &ssh.ClientConfig{User: config.Username, Auth: authMethods}
+	if err := config.configureHostKey(clientConfig); err != nil {
+		return nil, fmt.Errorf("ssh: %s: %w", addr, err)
+	}
+	sshConn, chans, reqs, err := ssh.NewClientConn(conn, addr, clientConfig)
 	if err != nil {
 		return nil, err
 	}

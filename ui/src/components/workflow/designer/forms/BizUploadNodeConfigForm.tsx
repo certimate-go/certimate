@@ -53,6 +53,10 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
     return void 0;
   }, [fieldSource, fieldCertificate]);
 
+  const getSkipTlsVerifyProps = (value?: boolean) => ({
+    checked: value ?? initialValues?.source === UPLOAD_SOURCE_URL,
+  });
+
   const handleSourceChange = (value: string) => {
     if (value === initialValues?.source) {
       formInst.resetFields(["certificate", "privateKey"]);
@@ -116,7 +120,12 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
               />
             </Form.Item>
 
-            <Form.Item name="certificateUrlSkipTlsVerify" valuePropName="checked" hidden={!/^https:\/\//i.test(fieldCertificate ?? "")}>
+            <Form.Item
+              name="certificateUrlSkipTlsVerify"
+              valuePropName="checked"
+              getValueProps={getSkipTlsVerifyProps}
+              hidden={!/^https:\/\//i.test(fieldCertificate ?? "")}
+            >
               <Checkbox>{t("workflow_node.upload.form.certificate_url.skip_tls_verify")}</Checkbox>
             </Form.Item>
 
@@ -127,7 +136,12 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
               />
             </Form.Item>
 
-            <Form.Item name="privateKeyUrlSkipTlsVerify" valuePropName="checked" hidden={!/^https:\/\//i.test(fieldPrivateKey ?? "")}>
+            <Form.Item
+              name="privateKeyUrlSkipTlsVerify"
+              valuePropName="checked"
+              getValueProps={getSkipTlsVerifyProps}
+              hidden={!/^https:\/\//i.test(fieldPrivateKey ?? "")}
+            >
               <Checkbox>{t("workflow_node.upload.form.private_key_url.skip_tls_verify")}</Checkbox>
             </Form.Item>
           </Show>

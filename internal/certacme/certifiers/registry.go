@@ -10,7 +10,6 @@ import (
 type ProviderFactoryFunc func(options *ProviderFactoryOptions) (core.ACMEChallenger, error)
 
 type ProviderFactoryOptions struct {
-	ProviderAccessId       string
 	ProviderAccessConfig   map[string]any
 	ProviderExtendedConfig map[string]any
 	DnsPropagationTimeout  int

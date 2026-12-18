@@ -1456,13 +1456,13 @@
     "ssh_host_key_verification": {
       "label": "Host key verification",
       "strict": "Strict",
-      "tofu": "Trust on first use",
-      "warning": "The first connection cannot verify the server’s identity. Use a trusted network. Once the fingerprint is saved, verification switches to strict mode."
+      "none": "None",
+      "warning": "Without host key verification, Certimate cannot confirm the server’s identity."
     },
-    "ssh_host_key_fingerprint": {
-      "label": "SSH host key fingerprint",
-      "help": "Run the following command in a trusted server console and copy the matching SHA256 fingerprint.",
-      "invalid": "Enter the full SHA256 host key fingerprint"
+    "ssh_host_public_key": {
+      "label": "SSH host public key",
+      "help": "Copy one OpenSSH host public key from a trusted server console. For example, run",
+      "invalid": "Enter a complete OpenSSH host public key on one line"
     },
     "ssh_auth_method": {
       "label": "Authentication method",

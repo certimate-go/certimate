@@ -624,7 +624,7 @@ type SSHServerConfig struct {
 	KeyPassphrase       string `json:"keyPassphrase,omitempty"`
 	KeyCertificate      string `json:"keyCertificate,omitempty"`
 	HostKeyVerification string `json:"hostKeyVerification,omitempty"`
-	HostKeyFingerprint  string `json:"hostKeyFingerprint,omitempty"`
+	HostPublicKey       string `json:"hostPublicKey,omitempty"`
 }
 
 type AccessConfigForSSH struct {

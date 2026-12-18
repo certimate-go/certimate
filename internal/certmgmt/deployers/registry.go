@@ -10,7 +10,6 @@ import (
 type ProviderFactoryFunc func(options *ProviderFactoryOptions) (core.Deployer, error)
 
 type ProviderFactoryOptions struct {
-	ProviderAccessId       string
 	ProviderAccessConfig   map[string]any
 	ProviderExtendedConfig map[string]any
 }
