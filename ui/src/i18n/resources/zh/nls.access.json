@@ -274,7 +274,7 @@
     "axisnow_api_token": {
       "label": "AxisNow API 令牌",
       "placeholder": "请输入 AxisNow API 令牌",
-      "tooltip": "这是什么？请参阅 <a href=\"https://www.axisnow.io/zh/docs/edge/tenant/api-tokens\" target=\"_blank\">https://www.axisnow.io/zh/docs/edge/tenant/api-tokens</a>"
+      "tooltip": "这是什么？请参阅 <a href=\"https://www.axisnow.io/zh/docs/edge/api\" target=\"_blank\">https://www.axisnow.io/zh/docs/edge/api</a>"
     },
     "azure_tenant_id": {
       "label": "Azure 租户 ID",
