@@ -6,6 +6,7 @@ import { App, Button, Checkbox, Divider, Drawer, Flex, Form, Input } from "antd"
 
 import { exportKey as exportACMEAccountKey, rotateKey as rotateACMEAccountKey } from "@/api/acmeaccounts";
 import CopyableInput from "@/components/CopyableInput";
+import HTMLFragment from "@/components/HTMLFragment";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
@@ -238,7 +239,7 @@ const ACMEAccountDetailDrawerContent = ({
           </div>
         }
       >
-        <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.rotation.content") }}></div>
+        <HTMLFragment>{t("acme.accounts.rotation.content")}</HTMLFragment>
 
         {rotationVisible ? (
           <>
@@ -274,7 +275,7 @@ const ACMEAccountDetailDrawerContent = ({
           </div>
         }
       >
-        <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.unregistration.content") }}></div>
+        <HTMLFragment>{t("acme.accounts.unregistration.content")}</HTMLFragment>
 
         {unregistrationVisible ? (
           <>

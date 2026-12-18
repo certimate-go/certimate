@@ -3,6 +3,7 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Tips from "@/components/Tips";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -41,7 +42,7 @@ const AccessConfigFormFieldsProviderZeroSSL = () => {
 
       <Form.Item>
         <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }} />
+          <HTMLFragment>{t("access.form.zerossl_eab.guide")}</HTMLFragment>
         </Tips>
       </Form.Item>
     </>

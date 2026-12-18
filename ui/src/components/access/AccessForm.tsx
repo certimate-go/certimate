@@ -3,6 +3,7 @@ import { Form, type FormInstance, Input, Spin } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import AccessProviderSelect from "@/components/provider/AccessProviderSelect";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_PROVIDERS, ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
@@ -90,7 +91,7 @@ const AccessForm = ({ className, style, disabled, initialValues, fresh, usage, o
       <Form.Item
         name="provider"
         label={t("access.form.provider.label")}
-        extra={usage === "dns-hosting" ? <span dangerouslySetInnerHTML={{ __html: t("access.form.provider.help") }}></span> : null}
+        extra={usage === "dns-hosting" ? <HTMLFragment>{t("access.form.provider.help")}</HTMLFragment> : null}
         rules={[
           formRule,
           {

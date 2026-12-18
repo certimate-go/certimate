@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const AccessConfigFormFieldsProviderACMECA = () => {
@@ -22,7 +24,7 @@ const AccessConfigFormFieldsProviderACMECA = () => {
         initialValue={initialValues.endpoint}
         label={t("access.form.acmeca_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.acmeca_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("access.form.acmeca_endpoint.placeholder")} />
       </Form.Item>

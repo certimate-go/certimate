@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const AccessConfigFormFieldsProviderCloudflare = () => {
@@ -22,7 +24,7 @@ const AccessConfigFormFieldsProviderCloudflare = () => {
         initialValue={initialValues.apiToken}
         label={t("access.form.cloudflare_api_token.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.cloudflare_api_token.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.cloudflare_api_token.tooltip")}</HTMLFragment>}
       >
         <Input.Password autoComplete="new-password" placeholder={t("access.form.cloudflare_api_token.placeholder")} />
       </Form.Item>
@@ -31,9 +33,9 @@ const AccessConfigFormFieldsProviderCloudflare = () => {
         name={[parentNamePath, "apiTokenForZone"]}
         initialValue={initialValues.apiTokenForZone}
         label={t("access.form.cloudflare_api_token_for_zone.label")}
-        extra={<span dangerouslySetInnerHTML={{ __html: t("access.form.cloudflare_api_token_for_zone.help") }}></span>}
+        extra={<HTMLFragment>{t("access.form.cloudflare_api_token_for_zone.help")}</HTMLFragment>}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.cloudflare_api_token_for_zone.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.cloudflare_api_token_for_zone.tooltip")}</HTMLFragment>}
       >
         <Input.Password allowClear autoComplete="new-password" placeholder={t("access.form.cloudflare_api_token_for_zone.placeholder")} />
       </Form.Item>

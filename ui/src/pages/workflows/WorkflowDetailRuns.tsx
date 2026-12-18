@@ -24,6 +24,7 @@ import { cancelRun as cancelWorkflowRun } from "@/api/workflows";
 import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
+import HTMLFragment from "@/components/HTMLFragment";
 import SelectDropButton from "@/components/SelectDropButton";
 import Show from "@/components/Show";
 import SortDropButton from "@/components/SortDropButton";
@@ -180,7 +181,7 @@ const WorkflowDetailRuns = () => {
   const handleRecordCancelClick = (workflowRun: WorkflowRunModel) => {
     modal.confirm({
       title: t("workflow_run.actions.cancel.modal.title"),
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.cancel.modal.content") }} />,
+      content: <HTMLFragment>{t("workflow_run.actions.cancel.modal.content")}</HTMLFragment>,
       onOk: async () => {
         try {
           const resp = await cancelWorkflowRun(workflow.id, workflowRun.id);
@@ -197,8 +198,8 @@ const WorkflowDetailRuns = () => {
 
   const handleRecordDeleteClick = (workflowRun: WorkflowRunModel) => {
     modal.confirm({
-      title: <div className="text-error">{t("workflow_run.actions.delete.modal.title", { name: `#${workflowRun.id}` })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("workflow_run.actions.delete.modal.title", { name: `#${workflowRun.id}` })}</span>,
+      content: <HTMLFragment>{t("workflow_run.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -228,8 +229,8 @@ const WorkflowDetailRuns = () => {
     }
 
     modal.confirm({
-      title: <div className="text-error">{t("workflow_run.actions.batch_delete.modal.title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow_run.actions.batch_delete.modal.content", { count: selectedRuns.length }) }} />,
+      title: <span className="text-error">{t("workflow_run.actions.batch_delete.modal.title")}</span>,
+      content: <HTMLFragment>{t("workflow_run.actions.batch_delete.modal.content", { count: selectedRuns.length })}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />

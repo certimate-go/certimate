@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import { isPortNumber } from "@/utils/validator";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -24,7 +25,7 @@ const BizDeployNodeConfigFieldsProviderAWSCLB = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aws_clb_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_clb_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_clb_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_clb_region.placeholder")} />
       </Form.Item>
@@ -34,7 +35,7 @@ const BizDeployNodeConfigFieldsProviderAWSCLB = () => {
         initialValue={initialValues.loadbalancerName}
         label={t("workflow_node.deploy.form.aws_clb_loadbalancer_name.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_clb_loadbalancer_name.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_clb_loadbalancer_name.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_clb_loadbalancer_name.placeholder")} />
       </Form.Item>
@@ -44,7 +45,7 @@ const BizDeployNodeConfigFieldsProviderAWSCLB = () => {
         initialValue={initialValues.loadbalancerPort}
         label={t("workflow_node.deploy.form.aws_clb_loadbalancer_port.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_clb_loadbalancer_port.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_clb_loadbalancer_port.tooltip")}</HTMLFragment>}
       >
         <Input type="number" min={1} max={65535} placeholder={t("workflow_node.deploy.form.aws_clb_loadbalancer_port.placeholder")} />
       </Form.Item>

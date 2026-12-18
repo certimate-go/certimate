@@ -3,6 +3,7 @@ import { Form, Input, Radio, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Show from "@/components/Show";
 import { isDomain } from "@/utils/validator";
@@ -35,7 +36,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudEO = () => {
         initialValue={initialValues.endpoint}
         label={t("workflow_node.deploy.form.tencentcloud_eo_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_eo_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_eo_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.tencentcloud_eo_endpoint.placeholder")} />
       </Form.Item>
@@ -45,7 +46,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudEO = () => {
         initialValue={initialValues.zoneId}
         label={t("workflow_node.deploy.form.tencentcloud_eo_zone_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_eo_zone_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_eo_zone_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.tencentcloud_eo_zone_id.placeholder")} />
       </Form.Item>
@@ -56,7 +57,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudEO = () => {
         label={t("workflow_node.deploy.form.shared_domain_match_pattern.label")}
         extra={
           fieldDomainMatchPattern === DOMAIN_MATCH_PATTERN_EXACT ? (
-            <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard") }}></span>
+            <HTMLFragment>{t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard")}</HTMLFragment>
           ) : (
             void 0
           )

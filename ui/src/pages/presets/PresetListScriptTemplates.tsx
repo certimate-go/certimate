@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import CodeTextArea from "@/components/CodeTextArea";
 import DrawerForm from "@/components/DrawerForm";
+import HTMLFragment from "@/components/HTMLFragment";
 import Tips from "@/components/Tips";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { useScriptTemplatesStore } from "@/stores/settings";
@@ -63,8 +64,8 @@ const PresetListScriptTemplates = () => {
 
   const handleRecordDeleteClick = (template: PresetTemplate, index: number) => {
     modal.confirm({
-      title: <div className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</span>,
+      content: <HTMLFragment>{t("preset.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -112,7 +113,7 @@ const PresetListScriptTemplates = () => {
   return (
     <>
       <Tips className="my-4">
-        <span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.script.tips") }}></span>
+        <HTMLFragment>{t("preset.props.usage.script.tips")}</HTMLFragment>
       </Tips>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">

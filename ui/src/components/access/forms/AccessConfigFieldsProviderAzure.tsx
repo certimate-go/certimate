@@ -3,6 +3,7 @@ import { AutoComplete, Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import { matchSearchOption } from "@/utils/search";
 import { useFormNestedFieldsContext } from "./_context";
 
@@ -23,7 +24,7 @@ const AccessConfigFormFieldsProviderAzure = () => {
         initialValue={initialValues.tenantId}
         label={t("access.form.azure_tenant_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.azure_tenant_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.azure_tenant_id.tooltip")}</HTMLFragment>}
       >
         <Input autoComplete="new-password" placeholder={t("access.form.azure_tenant_id.placeholder")} />
       </Form.Item>
@@ -33,7 +34,7 @@ const AccessConfigFormFieldsProviderAzure = () => {
         initialValue={initialValues.clientId}
         label={t("access.form.azure_client_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.azure_client_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.azure_client_id.tooltip")}</HTMLFragment>}
       >
         <Input autoComplete="new-password" placeholder={t("access.form.azure_client_id.placeholder")} />
       </Form.Item>
@@ -43,7 +44,7 @@ const AccessConfigFormFieldsProviderAzure = () => {
         initialValue={initialValues.clientSecret}
         label={t("access.form.azure_client_secret.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.azure_client_secret.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.azure_client_secret.tooltip")}</HTMLFragment>}
       >
         <Input.Password autoComplete="new-password" placeholder={t("access.form.azure_client_secret.placeholder")} />
       </Form.Item>
@@ -53,7 +54,7 @@ const AccessConfigFormFieldsProviderAzure = () => {
         initialValue={initialValues.subscriptionId}
         label={t("access.form.azure_subscription_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.azure_subscription_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.azure_subscription_id.tooltip")}</HTMLFragment>}
       >
         <Input allowClear autoComplete="new-password" placeholder={t("access.form.azure_subscription_id.placeholder")} />
       </Form.Item>
@@ -63,7 +64,7 @@ const AccessConfigFormFieldsProviderAzure = () => {
         initialValue={initialValues.resourceGroupName}
         label={t("access.form.azure_resource_group_name.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.azure_resource_group_name.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.azure_resource_group_name.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("access.form.azure_resource_group_name.placeholder")} />
       </Form.Item>
@@ -73,7 +74,7 @@ const AccessConfigFormFieldsProviderAzure = () => {
         initialValue={initialValues.cloudName}
         label={t("access.form.azure_cloud_name.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.azure_cloud_name.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.azure_cloud_name.tooltip")}</HTMLFragment>}
       >
         <AutoComplete
           options={["public", "azureusgovernment", "azurechina"].map((value) => ({ value }))}

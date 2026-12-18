@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizApplyNodeConfigFieldsProviderAWSRoute53 = () => {
@@ -22,7 +24,7 @@ const BizApplyNodeConfigFieldsProviderAWSRoute53 = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.apply.form.aws_route53_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.aws_route53_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.apply.form.aws_route53_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.apply.form.aws_route53_region.placeholder")} />
       </Form.Item>
@@ -33,7 +35,7 @@ const BizApplyNodeConfigFieldsProviderAWSRoute53 = () => {
         label={t("workflow_node.apply.form.aws_route53_hosted_zone_id.label")}
         extra={t("workflow_node.apply.form.aws_route53_hosted_zone_id.help")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.aws_route53_hosted_zone_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.apply.form.aws_route53_hosted_zone_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.apply.form.aws_route53_hosted_zone_id.placeholder")} />
       </Form.Item>

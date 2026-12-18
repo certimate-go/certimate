@@ -3,6 +3,7 @@ import { Form, Input, Radio, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Show from "@/components/Show";
 import { isDomain } from "@/utils/validator";
@@ -35,7 +36,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudEOMakers = () => {
         initialValue={initialValues.endpoint}
         label={t("workflow_node.deploy.form.tencentcloud_eomakers_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_eomakers_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_eomakers_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.tencentcloud_eomakers_endpoint.placeholder")} />
       </Form.Item>
@@ -45,7 +46,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudEOMakers = () => {
         initialValue={initialValues.apiToken}
         label={t("workflow_node.deploy.form.tencentcloud_eomakers_api_token.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_eomakers_api_token.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_eomakers_api_token.tooltip")}</HTMLFragment>}
       >
         <Input.Password autoComplete="new-password" placeholder={t("workflow_node.deploy.form.tencentcloud_eomakers_api_token.placeholder")} />
       </Form.Item>
@@ -55,7 +56,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudEOMakers = () => {
         initialValue={initialValues.projectId}
         label={t("workflow_node.deploy.form.tencentcloud_eomakers_project_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_eomakers_project_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_eomakers_project_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.tencentcloud_eomakers_project_id.placeholder")} />
       </Form.Item>
@@ -66,7 +67,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudEOMakers = () => {
         label={t("workflow_node.deploy.form.shared_domain_match_pattern.label")}
         extra={
           fieldDomainMatchPattern === DOMAIN_MATCH_PATTERN_EXACT ? (
-            <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard") }}></span>
+            <HTMLFragment>{t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard")}</HTMLFragment>
           ) : (
             void 0
           )

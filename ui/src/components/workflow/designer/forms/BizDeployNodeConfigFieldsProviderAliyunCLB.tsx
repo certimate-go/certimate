@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { isDomain, isPortNumber } from "@/utils/validator";
 
@@ -31,7 +32,7 @@ const BizDeployNodeConfigFieldsProviderAliyunCLB = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aliyun_clb_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_clb_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_clb_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aliyun_clb_region.placeholder")} />
       </Form.Item>
@@ -56,7 +57,7 @@ const BizDeployNodeConfigFieldsProviderAliyunCLB = () => {
         initialValue={initialValues.loadbalancerId}
         label={t("workflow_node.deploy.form.aliyun_clb_loadbalancer_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_clb_loadbalancer_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_clb_loadbalancer_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aliyun_clb_loadbalancer_id.placeholder")} />
       </Form.Item>
@@ -67,7 +68,7 @@ const BizDeployNodeConfigFieldsProviderAliyunCLB = () => {
           initialValue={initialValues.listenerPort}
           label={t("workflow_node.deploy.form.aliyun_clb_listener_port.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_clb_listener_port.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_clb_listener_port.tooltip")}</HTMLFragment>}
         >
           <Input type="number" min={1} max={65535} placeholder={t("workflow_node.deploy.form.aliyun_clb_listener_port.placeholder")} />
         </Form.Item>

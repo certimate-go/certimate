@@ -8,6 +8,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { WORKFLOW_TRIGGERS, type WorkflowNodeConfigForStart, type WorkflowSimpleSchedule, defaultNodeConfigForStart } from "@/domain/workflow";
@@ -120,7 +121,7 @@ const StartNodeConfigForm = ({ node, ...props }: StartNodeConfigFormProps) => {
                 t("workflow_node.start.form.trigger_cron.label")
               )
             }
-            tooltip={useSimpleEditor ? undefined : <span dangerouslySetInnerHTML={{ __html: t("workflow_node.start.form.trigger_cron.tooltip") }}></span>}
+            tooltip={useSimpleEditor ? undefined : <HTMLFragment>{t("workflow_node.start.form.trigger_cron.tooltip")}</HTMLFragment>}
             extra={
               <Show when={fieldTriggerCronExpectedExecutions.length > 0}>
                 <div className="mt-2 text-xs/6 text-gray-400">
@@ -163,7 +164,7 @@ const StartNodeConfigForm = ({ node, ...props }: StartNodeConfigFormProps) => {
           <Show when={fieldTrigger === WORKFLOW_TRIGGERS.SCHEDULED}>
             <Form.Item>
               <Tips>
-                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.start.form.trigger_cron.guide") }}></span>
+                <HTMLFragment>{t("workflow_node.start.form.trigger_cron.guide")}</HTMLFragment>
               </Tips>
             </Form.Item>
           </Show>

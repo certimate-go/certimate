@@ -3,6 +3,8 @@ import { Form, Input, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizApplyNodeConfigFieldsProviderSSH = () => {
@@ -22,7 +24,7 @@ const BizApplyNodeConfigFieldsProviderSSH = () => {
         initialValue={initialValues.webRootPath}
         label={t("workflow_node.apply.form.ssh_webroot_path.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.ssh_webroot_path.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.apply.form.ssh_webroot_path.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.apply.form.ssh_webroot_path.placeholder")} />
       </Form.Item>
@@ -32,7 +34,7 @@ const BizApplyNodeConfigFieldsProviderSSH = () => {
         initialValue={initialValues.useSCP}
         label={t("workflow_node.apply.form.ssh_use_scp.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.ssh_use_scp.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.apply.form.ssh_use_scp.tooltip")}</HTMLFragment>}
       >
         <Switch />
       </Form.Item>

@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Show from "@/components/Show";
 import { isDomain } from "@/utils/validator";
@@ -33,7 +34,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudTSE = () => {
         initialValue={initialValues.endpoint}
         label={t("workflow_node.deploy.form.tencentcloud_tse_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_tse_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_tse_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.tencentcloud_tse_endpoint.placeholder")} />
       </Form.Item>
@@ -59,7 +60,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudTSE = () => {
           initialValue={initialValues.gatewayId}
           label={t("workflow_node.deploy.form.tencentcloud_tse_gateway_id.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_tse_gateway_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_tse_gateway_id.tooltip")}</HTMLFragment>}
         >
           <Input placeholder={t("workflow_node.deploy.form.tencentcloud_tse_gateway_id.placeholder")} />
         </Form.Item>
@@ -85,7 +86,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudTSE = () => {
           label={t("workflow_node.deploy.form.tencentcloud_tse_certificate_id.label")}
           extra={t("workflow_node.deploy.form.tencentcloud_tse_certificate_id.help")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_tse_certificate_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_tse_certificate_id.tooltip")}</HTMLFragment>}
         >
           <Input placeholder={t("workflow_node.deploy.form.tencentcloud_tse_certificate_id.placeholder")} />
         </Form.Item>

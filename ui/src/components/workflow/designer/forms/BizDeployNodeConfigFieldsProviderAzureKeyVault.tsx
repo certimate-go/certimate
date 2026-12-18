@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizDeployNodeConfigFieldsProviderAzureKeyVault = () => {
@@ -22,7 +24,7 @@ const BizDeployNodeConfigFieldsProviderAzureKeyVault = () => {
         initialValue={initialValues.keyvaultName}
         label={t("workflow_node.deploy.form.azure_keyvault_name.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.azure_keyvault_name.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.azure_keyvault_name.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.azure_keyvault_name.placeholder")} />
       </Form.Item>

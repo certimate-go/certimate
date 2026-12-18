@@ -3,6 +3,7 @@ import { Form, Input, Select, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import { isHostname, isUrlWithHttpOrHttps } from "@/utils/validator";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -23,7 +24,7 @@ const AccessConfigFieldsProviderS3 = () => {
         name={[parentNamePath, "endpoint"]}
         initialValue={initialValues.endpoint}
         label={t("access.form.s3_endpoint.label")}
-        extra={<span dangerouslySetInnerHTML={{ __html: t("access.form.s3_endpoint.help") }}></span>}
+        extra={<HTMLFragment>{t("access.form.s3_endpoint.help")}</HTMLFragment>}
         rules={[formRule]}
       >
         <Input placeholder={t("access.form.s3_endpoint.placeholder")} />
@@ -51,7 +52,7 @@ const AccessConfigFieldsProviderS3 = () => {
         initialValue={initialValues.usePathStyle}
         label={t("access.form.s3_use_path_style.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.s3_use_path_style.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.s3_use_path_style.tooltip")}</HTMLFragment>}
       >
         <Switch />
       </Form.Item>

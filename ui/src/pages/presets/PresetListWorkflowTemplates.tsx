@@ -7,6 +7,7 @@ import { App, Button, Card, Dropdown, Empty, Input, Modal, Spin, Tag } from "ant
 import { ClientResponseError } from "pocketbase";
 
 import { getWorkflowTemplate, listWorkflowTemplates, removeWorkflowTemplate } from "@/api/workflowtemplates";
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import WorkflowTemplateApplyDrawer from "@/components/workflow/WorkflowTemplateApplyDrawer";
@@ -62,8 +63,8 @@ const PresetListWorkflowTemplates = () => {
 
   const handleDeleteClick = (template: WorkflowTemplateModel) => {
     modal.confirm({
-      title: <div className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</span>,
+      content: <HTMLFragment>{t("preset.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -95,7 +96,7 @@ const PresetListWorkflowTemplates = () => {
   return (
     <>
       <Tips className="mb-4">
-        <span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.workflow.tips") }}></span>
+        <HTMLFragment>{t("preset.props.usage.workflow.tips")}</HTMLFragment>
       </Tips>
 
       <div className="mb-4 flex items-center gap-4">

@@ -3,6 +3,7 @@ import { Form, Input, Radio } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { isDomain } from "@/utils/validator";
 
@@ -32,7 +33,7 @@ const BizDeployNodeConfigFieldsProviderAliyunESASaaS = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aliyun_esa_saas_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_esa_saas_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_esa_saas_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aliyun_esa_saas_region.placeholder")} />
       </Form.Item>
@@ -42,7 +43,7 @@ const BizDeployNodeConfigFieldsProviderAliyunESASaaS = () => {
         initialValue={initialValues.siteId}
         label={t("workflow_node.deploy.form.aliyun_esa_saas_site_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_esa_saas_site_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_esa_saas_site_id.tooltip")}</HTMLFragment>}
       >
         <Input type="number" placeholder={t("workflow_node.deploy.form.aliyun_esa_saas_site_id.placeholder")} />
       </Form.Item>

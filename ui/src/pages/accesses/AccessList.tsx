@@ -14,6 +14,7 @@ import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
+import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import SortDropButton from "@/components/SortDropButton";
@@ -228,8 +229,8 @@ const AccessList = () => {
 
   const handleRecordDeleteClick = async (access: AccessModel) => {
     modal.confirm({
-      title: <div className="text-error">{t("access.actions.delete.modal.title", { name: access.name })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("access.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("access.actions.delete.modal.title", { name: access.name })}</span>,
+      content: <HTMLFragment>{t("access.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -262,8 +263,8 @@ const AccessList = () => {
     }
 
     modal.confirm({
-      title: <div className="text-error">{t("access.actions.batch_delete.modal.title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("access.actions.batch_delete.modal.content", { count: selectedAccesses.length }) }} />,
+      title: <span className="text-error">{t("access.actions.batch_delete.modal.title")}</span>,
+      content: <HTMLFragment>{t("access.actions.batch_delete.modal.content", { count: selectedAccesses.length })}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />

@@ -13,6 +13,7 @@ import ACMEAccountNewDrawer from "@/components/acme/ACMEAccountNewDrawer";
 import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
+import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import SelectDropButton from "@/components/SelectDropButton";
 import Show from "@/components/Show";
@@ -162,8 +163,8 @@ const ACMEAccounts = () => {
 
   const handleRecordDeleteClick = async (account: ACMEAccountModel) => {
     modal.confirm({
-      title: <div className="text-error">{t("acme.accounts.actions.delete.modal.title", { name: account.email })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("acme.accounts.actions.delete.modal.title", { name: account.email })}</span>,
+      content: <HTMLFragment>{t("acme.accounts.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -195,8 +196,8 @@ const ACMEAccounts = () => {
     }
 
     modal.confirm({
-      title: <div className="text-error">{t("acme.accounts.actions.batch_delete.modal.title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("acme.accounts.actions.batch_delete.modal.content", { count: selectedAccounts.length }) }} />,
+      title: <span className="text-error">{t("acme.accounts.actions.batch_delete.modal.title")}</span>,
+      content: <HTMLFragment>{t("acme.accounts.actions.batch_delete.modal.content", { count: selectedAccounts.length })}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />

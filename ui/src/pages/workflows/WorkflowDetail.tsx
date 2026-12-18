@@ -23,6 +23,7 @@ import { z } from "zod";
 
 import { startRun as startWorkflowRun } from "@/api/workflows";
 import Empty from "@/components/Empty";
+import HTMLFragment from "@/components/HTMLFragment";
 import ModalForm from "@/components/ModalForm";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
@@ -93,7 +94,7 @@ const WorkflowDetail = () => {
     if (workflow.hasDraft) {
       modal.confirm({
         title: t("workflow.detail.actions.execute.modal.title"),
-        content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.actions.execute.modal.content") }} />,
+        content: <HTMLFragment>{t("workflow.detail.actions.execute.modal.content")}</HTMLFragment>,
         onOk: () => resolve(void 0),
       });
     } else {
@@ -129,7 +130,7 @@ const WorkflowDetail = () => {
   const handlePublishClick = () => {
     modal.confirm({
       title: t("workflow.detail.actions.publish.modal.title"),
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.actions.publish.modal.content") }} />,
+      content: <HTMLFragment>{t("workflow.detail.actions.publish.modal.content")}</HTMLFragment>,
       onOk: () => {
         handleTabChange("design");
       },
@@ -139,7 +140,7 @@ const WorkflowDetail = () => {
   const handleRollbackClick = () => {
     modal.confirm({
       title: t("workflow.detail.actions.rollback.modal.title"),
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.actions.rollback.modal.content") }} />,
+      content: <HTMLFragment>{t("workflow.detail.actions.rollback.modal.content")}</HTMLFragment>,
       onOk: async () => {
         try {
           await workflowState.rollback();

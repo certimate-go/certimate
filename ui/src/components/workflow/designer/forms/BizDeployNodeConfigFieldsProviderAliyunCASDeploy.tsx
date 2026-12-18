@@ -3,6 +3,7 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Tips from "@/components/Tips";
 
@@ -24,7 +25,7 @@ const BizDeployNodeConfigFieldsProviderAliyunCASDeploy = () => {
     <>
       <Form.Item>
         <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_casdeploy.guide") }} />
+          <HTMLFragment>{t("workflow_node.deploy.form.aliyun_casdeploy.guide")}</HTMLFragment>
         </Tips>
       </Form.Item>
 
@@ -33,7 +34,7 @@ const BizDeployNodeConfigFieldsProviderAliyunCASDeploy = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aliyun_casdeploy_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_casdeploy_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_casdeploy_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aliyun_casdeploy_region.placeholder")} />
       </Form.Item>
@@ -44,7 +45,7 @@ const BizDeployNodeConfigFieldsProviderAliyunCASDeploy = () => {
         label={t("workflow_node.deploy.form.aliyun_casdeploy_resource_ids.label")}
         extra={t("workflow_node.deploy.form.aliyun_casdeploy_resource_ids.help")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_casdeploy_resource_ids.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_casdeploy_resource_ids.tooltip")}</HTMLFragment>}
       >
         <MultipleSplitValueInput
           modalTitle={t("workflow_node.deploy.form.aliyun_casdeploy_resource_ids.multiple_input_modal.title")}
@@ -61,7 +62,7 @@ const BizDeployNodeConfigFieldsProviderAliyunCASDeploy = () => {
         label={t("workflow_node.deploy.form.aliyun_casdeploy_contact_ids.label")}
         extra={t("workflow_node.deploy.form.aliyun_casdeploy_contact_ids.help")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_casdeploy_contact_ids.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_casdeploy_contact_ids.tooltip")}</HTMLFragment>}
       >
         <MultipleSplitValueInput
           modalTitle={t("workflow_node.deploy.form.aliyun_casdeploy_contact_ids.multiple_input_modal.title")}

@@ -3,6 +3,8 @@ import { Form, Input, Select, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizDeployNodeConfigFieldsProviderAWSNLB = () => {
@@ -22,7 +24,7 @@ const BizDeployNodeConfigFieldsProviderAWSNLB = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aws_nlb_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_nlb_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_nlb_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_nlb_region.placeholder")} />
       </Form.Item>
@@ -32,7 +34,7 @@ const BizDeployNodeConfigFieldsProviderAWSNLB = () => {
         initialValue={initialValues.loadbalancerArn}
         label={t("workflow_node.deploy.form.aws_nlb_loadbalancer_arn.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_nlb_loadbalancer_arn.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_nlb_loadbalancer_arn.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_nlb_loadbalancer_arn.placeholder")} />
       </Form.Item>
@@ -42,7 +44,7 @@ const BizDeployNodeConfigFieldsProviderAWSNLB = () => {
         initialValue={initialValues.listenerArn}
         label={t("workflow_node.deploy.form.aws_nlb_listener_arn.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_nlb_listener_arn.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_nlb_listener_arn.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_nlb_listener_arn.placeholder")} />
       </Form.Item>

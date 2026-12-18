@@ -3,6 +3,7 @@ import { Form, Input, Radio } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 
@@ -44,7 +45,7 @@ const AccessConfigFormFieldsProviderAWS = () => {
           initialValue={initialValues.accessKeyId}
           label={t("access.form.aws_access_key_id.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.aws_access_key_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("access.form.aws_access_key_id.tooltip")}</HTMLFragment>}
         >
           <Input autoComplete="new-password" placeholder={t("access.form.aws_access_key_id.placeholder")} />
         </Form.Item>
@@ -54,7 +55,7 @@ const AccessConfigFormFieldsProviderAWS = () => {
           initialValue={initialValues.secretAccessKey}
           label={t("access.form.aws_secret_access_key.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.aws_secret_access_key.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("access.form.aws_secret_access_key.tooltip")}</HTMLFragment>}
         >
           <Input.Password autoComplete="new-password" placeholder={t("access.form.aws_secret_access_key.placeholder")} />
         </Form.Item>
@@ -63,7 +64,7 @@ const AccessConfigFormFieldsProviderAWS = () => {
       <Show when={fieldAuthMethod === AUTH_METHOD_IMDS}>
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.aws_auth_method.option.imds.guide") }} />
+            <HTMLFragment>{t("access.form.aws_auth_method.option.imds.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </Show>

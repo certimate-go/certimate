@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizDeployNodeConfigFieldsProviderTencentCloudSSL = () => {
@@ -22,7 +24,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSL = () => {
         initialValue={initialValues.endpoint}
         label={t("workflow_node.deploy.form.tencentcloud_ssl_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssl_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_ssl_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.tencentcloud_ssl_endpoint.placeholder")} />
       </Form.Item>

@@ -3,6 +3,8 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizDeployNodeConfigFieldsProviderAWSCloudFront = () => {
@@ -22,7 +24,7 @@ const BizDeployNodeConfigFieldsProviderAWSCloudFront = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aws_cloudfront_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_cloudfront_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_cloudfront_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_cloudfront_region.placeholder")} />
       </Form.Item>
@@ -32,7 +34,7 @@ const BizDeployNodeConfigFieldsProviderAWSCloudFront = () => {
         initialValue={initialValues.distributionId}
         label={t("workflow_node.deploy.form.aws_cloudfront_distribution_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_cloudfront_distribution_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_cloudfront_distribution_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_cloudfront_distribution_id.placeholder")} />
       </Form.Item>

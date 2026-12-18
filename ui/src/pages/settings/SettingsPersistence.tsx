@@ -6,6 +6,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type PersistenceSettingsContent } from "@/domain/settings";
@@ -90,7 +91,7 @@ const SettingsPersistenceAlerting = () => {
             <Form.Item
               name="certificatesWarningDaysBeforeExpire"
               label={t("settings.persistence.alerting.form.certificates_warning_days_before_expire.label")}
-              extra={<span dangerouslySetInnerHTML={{ __html: t("settings.persistence.alerting.form.certificates_warning_days_before_expire.help") }}></span>}
+              extra={<HTMLFragment>{t("settings.persistence.alerting.form.certificates_warning_days_before_expire.help")}</HTMLFragment>}
               rules={[formRule]}
             >
               <InputNumber
@@ -159,7 +160,7 @@ const SettingsPersistenceDataRetention = () => {
           <Form.Item
             name="certificatesRetentionMaxDays"
             label={t("settings.persistence.data_retention.form.certificates_retention_max_days.label")}
-            extra={<span dangerouslySetInnerHTML={{ __html: t("settings.persistence.data_retention.form.certificates_retention_max_days.help") }}></span>}
+            extra={<HTMLFragment>{t("settings.persistence.data_retention.form.certificates_retention_max_days.help")}</HTMLFragment>}
             rules={[formRule]}
           >
             <InputNumber
@@ -175,7 +176,7 @@ const SettingsPersistenceDataRetention = () => {
           <Form.Item
             name="workflowRunsRetentionMaxDays"
             label={t("settings.persistence.data_retention.form.workflow_runs_retention_max_days.label")}
-            extra={<span dangerouslySetInnerHTML={{ __html: t("settings.persistence.data_retention.form.workflow_runs_retention_max_days.help") }}></span>}
+            extra={<HTMLFragment>{t("settings.persistence.data_retention.form.workflow_runs_retention_max_days.help")}</HTMLFragment>}
             rules={[formRule]}
           >
             <InputNumber

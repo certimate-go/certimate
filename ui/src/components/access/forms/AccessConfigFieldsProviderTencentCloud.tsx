@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const AccessConfigFormFieldsProviderTencentCloud = () => {
@@ -22,7 +24,7 @@ const AccessConfigFormFieldsProviderTencentCloud = () => {
         initialValue={initialValues.secretId}
         label={t("access.form.tencentcloud_secret_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.tencentcloud_secret_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.tencentcloud_secret_id.tooltip")}</HTMLFragment>}
       >
         <Input autoComplete="new-password" placeholder={t("access.form.tencentcloud_secret_id.placeholder")} />
       </Form.Item>
@@ -32,7 +34,7 @@ const AccessConfigFormFieldsProviderTencentCloud = () => {
         initialValue={initialValues.secretKey}
         label={t("access.form.tencentcloud_secret_key.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.tencentcloud_secret_key.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.tencentcloud_secret_key.tooltip")}</HTMLFragment>}
       >
         <Input.Password autoComplete="new-password" placeholder={t("access.form.tencentcloud_secret_key.placeholder")} />
       </Form.Item>
@@ -42,7 +44,7 @@ const AccessConfigFormFieldsProviderTencentCloud = () => {
         initialValue={initialValues.projectId}
         label={t("access.form.tencentcloud_project_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.tencentcloud_project_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.tencentcloud_project_id.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("access.form.tencentcloud_project_id.placeholder")} />
       </Form.Item>

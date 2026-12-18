@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -30,7 +31,7 @@ const BizDeployNodeConfigFieldsProviderAliyunNLB = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aliyun_nlb_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_nlb_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_nlb_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aliyun_nlb_region.placeholder")} />
       </Form.Item>
@@ -56,7 +57,7 @@ const BizDeployNodeConfigFieldsProviderAliyunNLB = () => {
           initialValue={initialValues.loadbalancerId}
           label={t("workflow_node.deploy.form.aliyun_nlb_loadbalancer_id.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_nlb_loadbalancer_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_nlb_loadbalancer_id.tooltip")}</HTMLFragment>}
         >
           <Input placeholder={t("workflow_node.deploy.form.aliyun_nlb_loadbalancer_id.placeholder")} />
         </Form.Item>
@@ -68,7 +69,7 @@ const BizDeployNodeConfigFieldsProviderAliyunNLB = () => {
           initialValue={initialValues.listenerId}
           label={t("workflow_node.deploy.form.aliyun_nlb_listener_id.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_nlb_listener_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_nlb_listener_id.tooltip")}</HTMLFragment>}
         >
           <Input placeholder={t("workflow_node.deploy.form.aliyun_nlb_listener_id.placeholder")} />
         </Form.Item>

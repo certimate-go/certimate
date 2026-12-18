@@ -6,6 +6,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type SSLProviderSettingsContent } from "@/domain/settings";
@@ -89,9 +90,9 @@ const SettingsACMEOthers = () => {
             <Form.Item
               name="timeout"
               label={t("settings.acme.others.form.timeout.label")}
-              extra={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.help") }}></span>}
+              extra={<HTMLFragment>{t("settings.acme.others.form.timeout.help")}</HTMLFragment>}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("settings.acme.others.form.timeout.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("settings.acme.others.form.timeout.tooltip")}</HTMLFragment>}
             >
               <Input
                 type="number"

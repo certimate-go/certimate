@@ -3,6 +3,7 @@ import { Form, Input, Select, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -29,7 +30,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudGAAP = () => {
         initialValue={initialValues.endpoint}
         label={t("workflow_node.deploy.form.tencentcloud_gaap_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_gaap_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_gaap_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.tencentcloud_gaap_endpoint.placeholder")} />
       </Form.Item>
@@ -54,7 +55,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudGAAP = () => {
         initialValue={initialValues.proxyId}
         label={t("workflow_node.deploy.form.tencentcloud_gaap_proxy_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_gaap_proxy_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_gaap_proxy_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.tencentcloud_gaap_proxy_id.placeholder")} />
       </Form.Item>
@@ -65,7 +66,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudGAAP = () => {
           initialValue={initialValues.listenerId}
           label={t("workflow_node.deploy.form.tencentcloud_gaap_listener_id.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_gaap_listener_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_gaap_listener_id.tooltip")}</HTMLFragment>}
         >
           <Input placeholder={t("workflow_node.deploy.form.tencentcloud_gaap_listener_id.placeholder")} />
         </Form.Item>

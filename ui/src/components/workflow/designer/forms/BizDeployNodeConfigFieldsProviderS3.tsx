@@ -4,6 +4,7 @@ import { Button, Form, Input, Select, Space, Tooltip } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { CERTIFICATE_FORMATS } from "@/domain/certificate";
 
@@ -145,7 +146,7 @@ const BizDeployNodeConfigFieldsProviderS3 = () => {
       <Show when={fieldFileFormat === FORMAT_JKS}>
         <Form.Item
           label={t("workflow_node.deploy.form.shared_jks_alias.label")}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_jks_alias.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.shared_jks_alias.tooltip")}</HTMLFragment>}
         >
           <Space.Compact className="w-full">
             <Form.Item name={[parentNamePath, "jksAlias"]} initialValue={initialValues.jksAlias} rules={[formRule]} noStyle>
@@ -161,7 +162,7 @@ const BizDeployNodeConfigFieldsProviderS3 = () => {
 
         <Form.Item
           label={t("workflow_node.deploy.form.shared_jks_keypass.label")}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_jks_keypass.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.shared_jks_keypass.tooltip")}</HTMLFragment>}
         >
           <Space.Compact className="w-full">
             <Form.Item name={[parentNamePath, "jksKeypass"]} initialValue={initialValues.jksKeypass} rules={[formRule]} noStyle>
@@ -177,7 +178,7 @@ const BizDeployNodeConfigFieldsProviderS3 = () => {
 
         <Form.Item
           label={t("workflow_node.deploy.form.shared_jks_storepass.label")}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_jks_storepass.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.shared_jks_storepass.tooltip")}</HTMLFragment>}
         >
           <Space.Compact className="w-full">
             <Form.Item name={[parentNamePath, "jksStorepass"]} initialValue={initialValues.jksStorepass} rules={[formRule]} noStyle>

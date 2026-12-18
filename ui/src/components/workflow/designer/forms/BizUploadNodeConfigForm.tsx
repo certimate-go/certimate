@@ -5,6 +5,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import FileTextArea from "@/components/FileTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type WorkflowNodeConfigForBizUpload, defaultNodeConfigForBizUpload } from "@/domain/workflow";
@@ -90,7 +91,7 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
           <Show when={fieldSource === UPLOAD_SOURCE_LOCAL}>
             <Form.Item>
               <Tips>
-                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.upload.form.guide") }} />
+                <HTMLFragment>{t("workflow_node.upload.form.guide")}</HTMLFragment>
               </Tips>
             </Form.Item>
 
@@ -106,7 +107,7 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
           <Show when={fieldSource === UPLOAD_SOURCE_URL}>
             <Form.Item>
               <Tips>
-                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.upload.form.guide") }} />
+                <HTMLFragment>{t("workflow_node.upload.form.guide")}</HTMLFragment>
               </Tips>
             </Form.Item>
 

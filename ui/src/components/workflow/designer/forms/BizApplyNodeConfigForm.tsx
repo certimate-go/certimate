@@ -27,6 +27,7 @@ import { z } from "zod";
 import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
 import FileTextArea from "@/components/FileTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import ACMEDns01ProviderSelect from "@/components/provider/ACMEDns01ProviderSelect";
 import ACMEHttp01ProviderSelect from "@/components/provider/ACMEHttp01ProviderSelect";
@@ -339,14 +340,11 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   dependencies={["identifier", "challengeType"]}
                   label={t("workflow_node.apply.form.domains.label")}
                   extra={
-                    <span
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          fieldChallengeType === CHALLENGE_TYPE_HTTP01
-                            ? t("workflow_node.apply.form.domains.help_no_wildcard")
-                            : t("workflow_node.apply.form.domains.help"),
-                      }}
-                    ></span>
+                    <HTMLFragment>
+                      {fieldChallengeType === CHALLENGE_TYPE_HTTP01
+                        ? t("workflow_node.apply.form.domains.help_no_wildcard")
+                        : t("workflow_node.apply.form.domains.help")}
+                    </HTMLFragment>
                   }
                   rules={[formRule]}
                 >
@@ -364,7 +362,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   name="ipaddrs"
                   dependencies={["identifier", "challengeType"]}
                   label={t("workflow_node.apply.form.ipaddrs.label")}
-                  extra={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.ipaddrs.help") }}></span>}
+                  extra={<HTMLFragment>{t("workflow_node.apply.form.ipaddrs.help")}</HTMLFragment>}
                   rules={[formRule]}
                 >
                   <MultipleSplitValueInput
@@ -382,7 +380,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               name="contactEmail"
               label={t("workflow_node.apply.form.contact_email.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.contact_email.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.contact_email.tooltip")}</HTMLFragment>}
             >
               <InternalEmailInput />
             </Form.Item>
@@ -398,7 +396,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               dependencies={["identifier", "domains", "ipaddrs"]}
               label={t("workflow_node.apply.form.challenge_type.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.challenge_type.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.challenge_type.tooltip")}</HTMLFragment>}
             >
               <Radio.Group block onChange={(e) => handleChallengeTypeChange(e.target.value)}>
                 <Radio.Button disabled={fieldIdentifier === IDENTIFIER_IP} value={CHALLENGE_TYPE_DNS01}>
@@ -514,9 +512,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               label={t("workflow_node.apply.form.key_algorithm.label")}
               extra={
                 fieldKeySource === KEY_SOURCE_REUSE ? (
-                  <span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.key_source.option.reuse.help") }}></span>
+                  <HTMLFragment>{t("workflow_node.apply.form.key_source.option.reuse.help")}</HTMLFragment>
                 ) : fieldKeySource === KEY_SOURCE_CUSTOM ? (
-                  <span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.key_source.option.custom.help") }}></span>
+                  <HTMLFragment>{t("workflow_node.apply.form.key_source.option.custom.help")}</HTMLFragment>
                 ) : (
                   void 0
                 )
@@ -606,7 +604,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               label={t("workflow_node.apply.form.validity_lifetime.label")}
               extra={t("workflow_node.apply.form.validity_lifetime.help")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.validity_lifetime.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.validity_lifetime.tooltip")}</HTMLFragment>}
             >
               <InternalValidityLifetimeInput />
             </Form.Item>
@@ -616,7 +614,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               label={t("workflow_node.apply.form.preferred_chain.label")}
               extra={t("workflow_node.apply.form.preferred_chain.help")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.preferred_chain.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.preferred_chain.tooltip")}</HTMLFragment>}
             >
               <AutoComplete
                 allowClear
@@ -648,7 +646,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               label={t("workflow_node.apply.form.acme_profile.label")}
               extra={t("workflow_node.apply.form.acme_profile.help")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.acme_profile.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.acme_profile.tooltip")}</HTMLFragment>}
             >
               <AutoComplete
                 allowClear
@@ -675,7 +673,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               name="disableCommonName"
               label={t("workflow_node.apply.form.disable_cn.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.disable_cn.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.disable_cn.tooltip")}</HTMLFragment>}
             >
               <Switch />
             </Form.Item>
@@ -691,7 +689,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               hidden={fieldIdentifier !== IDENTIFIER_DOMAIN}
               label={t("workflow_node.apply.form.nameservers.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.nameservers.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.nameservers.tooltip")}</HTMLFragment>}
             >
               <MultipleSplitValueInput
                 modalTitle={t("workflow_node.apply.form.nameservers.multiple_input_modal.title")}
@@ -707,7 +705,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.dns_propagation_wait.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.dns_propagation_wait.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.dns_propagation_wait.tooltip")}</HTMLFragment>}
             >
               <Input
                 type="number"
@@ -724,7 +722,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.dns_propagation_timeout.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.dns_propagation_timeout.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.dns_propagation_timeout.tooltip")}</HTMLFragment>}
             >
               <Input
                 type="number"
@@ -751,7 +749,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               label={t("workflow_node.apply.form.dns_ttl.label")}
               extra={t("workflow_node.apply.form.dns_ttl.help")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.dns_ttl.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.dns_ttl.tooltip")}</HTMLFragment>}
             >
               <Input
                 type="number"
@@ -768,7 +766,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               hidden={fieldChallengeType !== CHALLENGE_TYPE_HTTP01}
               label={t("workflow_node.apply.form.http_delay_wait.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.http_delay_wait.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.http_delay_wait.tooltip")}</HTMLFragment>}
             >
               <Input
                 type="number"
@@ -785,7 +783,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.disable_follow_cname.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.disable_follow_cname.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.disable_follow_cname.tooltip")}</HTMLFragment>}
             >
               <Switch />
             </Form.Item>
@@ -794,7 +792,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               name="disableARI"
               label={t("workflow_node.apply.form.disable_ari.label")}
               rules={[formRule]}
-              tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.disable_ari.tooltip") }}></span>}
+              tooltip={<HTMLFragment>{t("workflow_node.apply.form.disable_ari.tooltip")}</HTMLFragment>}
             >
               <Switch />
             </Form.Item>
@@ -884,7 +882,7 @@ const InternalIdentifierPicker = ({ disabled, onSelect }: { disabled?: boolean; 
                   <div className="mt-2 truncate text-sm font-medium">{option.label}</div>
                 </div>
                 <div className="flex-1 text-sm text-foreground-muted">
-                  <blockquote dangerouslySetInnerHTML={{ __html: option.description }}></blockquote>
+                  <HTMLFragment as="blockquote">{option.description}</HTMLFragment>
                 </div>
               </div>
               {value === option.value && <div className="absolute top-0 left-0 size-full bg-primary opacity-20"></div>}

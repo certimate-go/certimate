@@ -21,6 +21,7 @@ import {
   marketConflictSchema,
   updatePlugin,
 } from "@/api/pluginmarket";
+import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import MarketCard from "@/components/plugin/MarketCard";
 import MarketSourcesModal from "@/components/plugin/MarketSourcesModal";
@@ -355,8 +356,8 @@ const PluginList = () => {
     const pt = entry.provider_type;
     const name = entry.display_name || (entry.display_name_key ? t(entry.display_name_key, pt) : pt);
     modal.confirm({
-      title: <div className="text-error">{t("plugin.market.action.delete_modal_title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("plugin.market.action.delete_modal_content", { name }) }} />,
+      title: <span className="text-error">{t("plugin.market.action.delete_modal_title")}</span>,
+      content: <HTMLFragment>{t("plugin.market.action.delete_modal_content", { name })}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />

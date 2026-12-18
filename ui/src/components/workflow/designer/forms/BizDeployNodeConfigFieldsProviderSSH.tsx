@@ -5,6 +5,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import CodeTextArea from "@/components/CodeTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import PresetScriptTemplatesPopselect from "@/components/preset/PresetScriptTemplatesPopselect";
 import Show from "@/components/Show";
 import { CERTIFICATE_FORMATS } from "@/domain/certificate";
@@ -294,7 +295,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
         initialValue={initialValues.useSCP}
         label={t("workflow_node.deploy.form.ssh_use_scp.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.ssh_use_scp.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.ssh_use_scp.tooltip")}</HTMLFragment>}
       >
         <Switch />
       </Form.Item>
@@ -392,7 +393,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
       <Show when={fieldFileFormat === FORMAT_JKS}>
         <Form.Item
           label={t("workflow_node.deploy.form.shared_jks_alias.label")}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_jks_alias.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.shared_jks_alias.tooltip")}</HTMLFragment>}
         >
           <Space.Compact className="w-full">
             <Form.Item name={[parentNamePath, "jksAlias"]} initialValue={initialValues.jksAlias} rules={[formRule]} noStyle>
@@ -408,7 +409,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
 
         <Form.Item
           label={t("workflow_node.deploy.form.shared_jks_keypass.label")}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_jks_keypass.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.shared_jks_keypass.tooltip")}</HTMLFragment>}
         >
           <Space.Compact className="w-full">
             <Form.Item name={[parentNamePath, "jksKeypass"]} initialValue={initialValues.jksKeypass} rules={[formRule]} noStyle>
@@ -424,7 +425,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
 
         <Form.Item
           label={t("workflow_node.deploy.form.shared_jks_storepass.label")}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_jks_storepass.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.shared_jks_storepass.tooltip")}</HTMLFragment>}
         >
           <Space.Compact className="w-full">
             <Form.Item name={[parentNamePath, "jksStorepass"]} initialValue={initialValues.jksStorepass} rules={[formRule]} noStyle>
@@ -477,7 +478,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
       <Form.Item label={t("workflow_node.deploy.form.ssh_post_command.label")}>
         <div className="absolute -top-1.5 right-0 -translate-y-full">
           <Space align="center" separator={<Divider orientation="vertical" />} size={0}>
-            <Popover content={<div dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_script_command.vartips") }} />} mouseEnterDelay={1}>
+            <Popover content={<HTMLFragment>{t("workflow_node.deploy.form.shared_script_command.vartips")}</HTMLFragment>} mouseEnterDelay={1}>
               <Button color="default" size="small" variant="link">
                 <IconBulb size="1.25em" />
               </Button>
@@ -529,7 +530,7 @@ const BizDeployNodeConfigFieldsProviderSSH = () => {
         initialValue={initialValues.useREPL}
         label={t("workflow_node.deploy.form.ssh_use_repl.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.ssh_use_repl.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.ssh_use_repl.tooltip")}</HTMLFragment>}
       >
         <Switch />
       </Form.Item>

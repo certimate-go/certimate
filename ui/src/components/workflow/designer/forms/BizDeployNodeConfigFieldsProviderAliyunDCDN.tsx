@@ -3,6 +3,7 @@ import { AutoComplete, Form, Input, Radio } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { isDomain } from "@/utils/validator";
 
@@ -32,7 +33,7 @@ const BizDeployNodeConfigFieldsProviderAliyunDCDN = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aliyun_dcdn_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_dcdn_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_dcdn_region.tooltip")}</HTMLFragment>}
       >
         <AutoComplete
           allowClear
@@ -47,7 +48,7 @@ const BizDeployNodeConfigFieldsProviderAliyunDCDN = () => {
         label={t("workflow_node.deploy.form.shared_domain_match_pattern.label")}
         extra={
           fieldDomainMatchPattern === DOMAIN_MATCH_PATTERN_EXACT ? (
-            <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard") }}></span>
+            <HTMLFragment>{t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard")}</HTMLFragment>
           ) : (
             void 0
           )

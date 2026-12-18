@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
+import HTMLFragment from "@/components/HTMLFragment";
 import PresetNotifyTemplatesPopselect from "@/components/preset/PresetNotifyTemplatesPopselect";
 import NotificationProviderPicker from "@/components/provider/NotificationProviderPicker";
 import NotificationProviderSelect from "@/components/provider/NotificationProviderSelect";
@@ -140,7 +141,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
 
             <Form.Item>
               <Tips>
-                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.notify.form.template.guide") }} />
+                <HTMLFragment>{t("workflow_node.notify.form.template.guide")}</HTMLFragment>
               </Tips>
             </Form.Item>
           </div>

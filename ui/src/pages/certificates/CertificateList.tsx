@@ -18,6 +18,7 @@ import {
 } from "@/api/collections/certificate";
 import CertificateDetailDrawer from "@/components/certificate/CertificateDetailDrawer";
 import Empty from "@/components/Empty";
+import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import { CERTIFICATE_SOURCES } from "@/domain/certificate";
@@ -383,8 +384,8 @@ const CertificateList = () => {
 
   const handleRecordRevokeClick = (certificate: CertificateListItem) => {
     modal.confirm({
-      title: <div className="text-error">{t("certificate.actions.revoke.modal.title", { name: certificate.subjectAltNames })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("certificate.actions.revoke.modal.content") }} />,
+      title: <span className="text-error">{t("certificate.actions.revoke.modal.title", { name: certificate.subjectAltNames })}</span>,
+      content: <HTMLFragment>{t("certificate.actions.revoke.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconShieldCancel color="var(--color-error)" size="1em" />
@@ -410,8 +411,8 @@ const CertificateList = () => {
 
   const handleRecordDeleteClick = (certificate: CertificateListItem) => {
     modal.confirm({
-      title: <div className="text-error">{t("certificate.actions.delete.modal.title", { name: certificate.subjectAltNames })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("certificate.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("certificate.actions.delete.modal.title", { name: certificate.subjectAltNames })}</span>,
+      content: <HTMLFragment>{t("certificate.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -443,8 +444,8 @@ const CertificateList = () => {
     }
 
     modal.confirm({
-      title: <div className="text-error">{t("certificate.actions.batch_delete.modal.title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("certificate.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <span className="text-error">{t("certificate.actions.batch_delete.modal.title")}</span>,
+      content: <HTMLFragment>{t("certificate.actions.batch_delete.modal.content", { count: records.length })}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />

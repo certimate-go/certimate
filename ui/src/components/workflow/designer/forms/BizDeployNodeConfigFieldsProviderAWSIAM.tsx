@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizDeployNodeConfigFieldsProviderAWSIAM = () => {
@@ -22,7 +24,7 @@ const BizDeployNodeConfigFieldsProviderAWSIAM = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aws_iam_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_iam_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_iam_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_iam_region.placeholder")} />
       </Form.Item>
@@ -32,7 +34,7 @@ const BizDeployNodeConfigFieldsProviderAWSIAM = () => {
         initialValue={initialValues.certificatePath}
         label={t("workflow_node.deploy.form.aws_iam_certificate_path.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_iam_certificate_path.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_iam_certificate_path.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.aws_iam_certificate_path.placeholder")} />
       </Form.Item>

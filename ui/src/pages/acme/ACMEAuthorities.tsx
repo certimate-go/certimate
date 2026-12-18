@@ -8,6 +8,7 @@ import { produce } from "immer";
 import { z } from "zod";
 
 import Empty from "@/components/Empty";
+import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
@@ -39,7 +40,7 @@ const ACMEAuthorities = () => {
       if (isProviderChanged) {
         modal.info({
           title: t("common.text.prompt"),
-          content: <div dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.text.saved_prompt") }} />,
+          content: <HTMLFragment>{t("acme.ca.sslprovider.text.saved_prompt")}</HTMLFragment>,
         });
       }
     } catch (err) {
@@ -309,7 +310,7 @@ const InternalFormProviderLetsEncryptStaging = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("acme.ca.sslprovider.form.letsencryptstaging.guide") }}></span>
+            <HTMLFragment>{t("acme.ca.sslprovider.form.letsencryptstaging.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -327,7 +328,7 @@ const InternalFormProviderActalisSSL = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.actalisssl_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.actalisssl_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -345,7 +346,7 @@ const InternalFormProviderDigiCert = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.digicert_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.digicert_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -363,7 +364,7 @@ const InternalFormProviderGlobalSignAtlas = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.globalsignatlas_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.globalsignatlas_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -381,7 +382,7 @@ const InternalFormProviderGoogleTrustServices = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.googletrustservices_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -399,7 +400,7 @@ const InternalFormProviderLiteSSL = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.litessl_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.litessl_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -437,7 +438,7 @@ const InternalFormProviderSectigo = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.sectigo_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -455,7 +456,7 @@ const InternalFormProviderSSLCom = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.sslcom_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.sslcom_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -473,7 +474,7 @@ const InternalFormProviderZeroSSL = () => {
       <div className="md:max-w-160">
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.zerossl_eab.guide") }}></span>
+            <HTMLFragment>{t("access.form.zerossl_eab.guide")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </div>
@@ -499,7 +500,7 @@ const InternalFormProviderACMECA = () => {
             name="endpoint"
             label={t("access.form.acmeca_endpoint.label")}
             rules={[formRule]}
-            tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_endpoint.tooltip") }}></span>}
+            tooltip={<HTMLFragment>{t("access.form.acmeca_endpoint.tooltip")}</HTMLFragment>}
           >
             <Input placeholder={t("access.form.acmeca_endpoint.placeholder")} />
           </Form.Item>
@@ -513,7 +514,7 @@ const InternalFormProviderACMECA = () => {
             name="eabKid"
             label={t("access.form.acmeca_eab_kid.label")}
             rules={[formRule]}
-            tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_eab_kid.tooltip") }}></span>}
+            tooltip={<HTMLFragment>{t("access.form.acmeca_eab_kid.tooltip")}</HTMLFragment>}
           >
             <Input autoComplete="new-password" placeholder={t("access.form.acmeca_eab_kid.placeholder")} />
           </Form.Item>
@@ -524,7 +525,7 @@ const InternalFormProviderACMECA = () => {
             name="eabHmacKey"
             label={t("access.form.acmeca_eab_hmac_key.label")}
             rules={[formRule]}
-            tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.acmeca_eab_hmac_key.tooltip") }}></span>}
+            tooltip={<HTMLFragment>{t("access.form.acmeca_eab_hmac_key.tooltip")}</HTMLFragment>}
           >
             <Input.Password autoComplete="new-password" placeholder={t("access.form.acmeca_eab_hmac_key.placeholder")} />
           </Form.Item>

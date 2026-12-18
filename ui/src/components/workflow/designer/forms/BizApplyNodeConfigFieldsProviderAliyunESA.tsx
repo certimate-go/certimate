@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizApplyNodeConfigFieldsProviderAliyunESA = () => {
@@ -22,7 +24,7 @@ const BizApplyNodeConfigFieldsProviderAliyunESA = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.apply.form.aliyun_esa_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.aliyun_esa_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.apply.form.aliyun_esa_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.apply.form.aliyun_esa_region.placeholder")} />
       </Form.Item>

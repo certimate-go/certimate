@@ -5,6 +5,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import FileTextArea from "@/components/FileTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { mergeCls } from "@/utils/css";
 import { isHostname, isPortNumber } from "@/utils/validator";
@@ -258,7 +259,7 @@ const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean })
                           name={[index, "keyCertificate"]}
                           hidden={subfieldAuthMethod !== AUTH_METHOD_KEY}
                           label={t("access.form.ssh_key_certificate.label")}
-                          tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.ssh_key_certificate.tooltip") }}></span>}
+                          tooltip={<HTMLFragment>{t("access.form.ssh_key_certificate.tooltip")}</HTMLFragment>}
                           shouldUpdate
                           rules={[formRule]}
                         >

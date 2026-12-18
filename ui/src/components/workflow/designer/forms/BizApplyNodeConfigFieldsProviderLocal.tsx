@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizApplyNodeConfigFieldsProviderLocal = () => {
@@ -22,7 +24,7 @@ const BizApplyNodeConfigFieldsProviderLocal = () => {
         initialValue={initialValues.webRootPath}
         label={t("workflow_node.apply.form.local_webroot_path.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.local_webroot_path.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.apply.form.local_webroot_path.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.apply.form.local_webroot_path.placeholder")} />
       </Form.Item>

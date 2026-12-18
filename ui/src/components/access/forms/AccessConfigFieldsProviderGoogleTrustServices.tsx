@@ -3,6 +3,7 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Tips from "@/components/Tips";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -34,7 +35,7 @@ const AccessConfigFormFieldsProviderGoogleTrustServices = () => {
 
       <Form.Item>
         <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.googletrustservices_eab.guide") }} />
+          <HTMLFragment>{t("access.form.googletrustservices_eab.guide")}</HTMLFragment>
         </Tips>
       </Form.Item>
     </>

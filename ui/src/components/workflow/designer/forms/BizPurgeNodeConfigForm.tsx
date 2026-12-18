@@ -9,6 +9,7 @@ import { z } from "zod";
 import { type ProviderSchemaEnvelope, getProviderSchema } from "@/api/providerschema";
 import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
+import HTMLFragment from "@/components/HTMLFragment";
 import PurgeProviderPicker from "@/components/provider/PurgeProviderPicker";
 import PurgeProviderSelect from "@/components/provider/PurgeProviderSelect";
 import Show from "@/components/Show";
@@ -152,7 +153,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
           <div id="parameters" data-anchor="parameters">
             <Form.Item>
               <Tips>
-                <span dangerouslySetInnerHTML={{ __html: t("workflow_node.purge.form.guide") }} />
+                <HTMLFragment>{t("workflow_node.purge.form.guide")}</HTMLFragment>
               </Tips>
             </Form.Item>
           </div>

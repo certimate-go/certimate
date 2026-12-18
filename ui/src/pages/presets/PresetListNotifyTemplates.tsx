@@ -9,6 +9,7 @@ import { ClientResponseError } from "pocketbase";
 import { z } from "zod";
 
 import DrawerForm from "@/components/DrawerForm";
+import HTMLFragment from "@/components/HTMLFragment";
 import Tips from "@/components/Tips";
 import { useAntdForm } from "@/hooks";
 import { useNotifyTemplatesStore } from "@/stores/settings";
@@ -63,8 +64,8 @@ const PresetListNotifyTemplates = () => {
 
   const handleRecordDeleteClick = (template: PresetTemplate, index: number) => {
     modal.confirm({
-      title: <div className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("preset.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("preset.actions.delete.modal.title", { name: template.name })}</span>,
+      content: <HTMLFragment>{t("preset.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -112,7 +113,7 @@ const PresetListNotifyTemplates = () => {
   return (
     <>
       <Tips className="my-4">
-        <span dangerouslySetInnerHTML={{ __html: t("preset.props.usage.notification.tips") }}></span>
+        <HTMLFragment>{t("preset.props.usage.notification.tips")}</HTMLFragment>
       </Tips>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -305,7 +306,7 @@ const PresetListNotifyTemplateDrawer = ({
 
       <Form.Item>
         <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.notify.form.template.guide") }}></span>
+          <HTMLFragment>{t("workflow_node.notify.form.template.guide")}</HTMLFragment>
         </Tips>
       </Form.Item>
     </DrawerForm>

@@ -3,6 +3,8 @@ import { Form, Input, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizDeployNodeConfigFieldsProviderAliyunESA = () => {
@@ -22,7 +24,7 @@ const BizDeployNodeConfigFieldsProviderAliyunESA = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aliyun_esa_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_esa_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_esa_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aliyun_esa_region.placeholder")} />
       </Form.Item>
@@ -32,7 +34,7 @@ const BizDeployNodeConfigFieldsProviderAliyunESA = () => {
         initialValue={initialValues.siteId}
         label={t("workflow_node.deploy.form.aliyun_esa_site_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_esa_site_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_esa_site_id.tooltip")}</HTMLFragment>}
       >
         <Input type="number" placeholder={t("workflow_node.deploy.form.aliyun_esa_site_id.placeholder")} />
       </Form.Item>

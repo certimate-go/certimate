@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { create as createACMEAccount } from "@/api/acmeaccounts";
 import FileTextArea from "@/components/FileTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
@@ -136,7 +137,7 @@ const ACMEAccountNewDrawer = ({ afterClose, afterDataCreated, data, loading, pop
         <Form {...formProps} form={formInst} disabled={pending} layout="vertical">
           <Form.Item>
             <Tips>
-              <span dangerouslySetInnerHTML={{ __html: t("acme.accounts.form.guide") }}></span>
+              <HTMLFragment>{t("acme.accounts.form.guide")}</HTMLFragment>
             </Tips>
           </Form.Item>
 

@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Tips from "@/components/Tips";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -49,7 +50,7 @@ const AccessConfigFormFieldsProviderSectigo = () => {
 
       <Form.Item>
         <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("access.form.sectigo_eab.guide") }} />
+          <HTMLFragment>{t("access.form.sectigo_eab.guide")}</HTMLFragment>
         </Tips>
       </Form.Item>
     </>

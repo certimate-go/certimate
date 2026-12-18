@@ -3,6 +3,8 @@ import { Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
+
 import { useFormNestedFieldsContext } from "./_context";
 
 const BizApplyNodeConfigFieldsProviderAWSLightsail = () => {
@@ -22,7 +24,7 @@ const BizApplyNodeConfigFieldsProviderAWSLightsail = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.apply.form.aws_lightsail_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.apply.form.aws_lightsail_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.apply.form.aws_lightsail_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.apply.form.aws_lightsail_region.placeholder")} />
       </Form.Item>

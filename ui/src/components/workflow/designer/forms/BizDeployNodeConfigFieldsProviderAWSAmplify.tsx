@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import { isDomain } from "@/utils/validator";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -24,7 +25,7 @@ const BizDeployNodeConfigFieldsProviderAWSAmplily = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aws_amplify_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_amplify_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_amplify_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_amplify_region.placeholder")} />
       </Form.Item>
@@ -34,7 +35,7 @@ const BizDeployNodeConfigFieldsProviderAWSAmplily = () => {
         initialValue={initialValues.appId}
         label={t("workflow_node.deploy.form.aws_amplify_app_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_amplify_app_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_amplify_app_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_amplify_app_id.placeholder")} />
       </Form.Item>

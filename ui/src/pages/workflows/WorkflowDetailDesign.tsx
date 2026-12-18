@@ -6,6 +6,7 @@ import { useDeepCompareEffect } from "ahooks";
 import { Alert, App, Button, Card, Dropdown, Result, Space, theme } from "antd";
 import { debounce } from "radash";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { WorkflowDesigner, type WorkflowDesignerInstance, WorkflowNodeDrawer, WorkflowToolbar } from "@/components/workflow/designer";
 // import WorkflowTemplateSaveModal from "@/components/workflow/WorkflowTemplateSaveModal";
@@ -62,7 +63,7 @@ const WorkflowDetailDesign = () => {
   const handleRollbackClick = () => {
     modal.confirm({
       title: t("workflow.detail.design.actions.rollback.modal.title"),
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.actions.rollback.modal.content") }} />,
+      content: <HTMLFragment>{t("workflow.detail.design.actions.rollback.modal.content")}</HTMLFragment>,
       onOk: async () => {
         try {
           await workflowState.rollback();
@@ -84,7 +85,7 @@ const WorkflowDetailDesign = () => {
 
     modal.confirm({
       title: t("workflow.detail.design.actions.publish.modal.title"),
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.actions.publish.modal.content") }} />,
+      content: <HTMLFragment>{t("workflow.detail.design.actions.publish.modal.content")}</HTMLFragment>,
       onOk: async () => {
         try {
           await workflowState.publish();

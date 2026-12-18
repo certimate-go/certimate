@@ -3,6 +3,7 @@ import { Form, Input, Switch } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Tips from "@/components/Tips";
 
@@ -24,7 +25,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLUpdate = () => {
     <>
       <Form.Item>
         <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate.guide") }} />
+          <HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_sslupdate.guide")}</HTMLFragment>
         </Tips>
       </Form.Item>
 
@@ -33,7 +34,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLUpdate = () => {
         initialValue={initialValues.endpoint}
         label={t("workflow_node.deploy.form.tencentcloud_sslupdate_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_sslupdate_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.tencentcloud_sslupdate_endpoint.placeholder")} />
       </Form.Item>
@@ -43,7 +44,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLUpdate = () => {
         initialValue={initialValues.certificateId}
         label={t("workflow_node.deploy.form.tencentcloud_sslupdate_certificate_id.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate_certificate_id.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_sslupdate_certificate_id.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.tencentcloud_sslupdate_certificate_id.placeholder")} />
       </Form.Item>
@@ -54,7 +55,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLUpdate = () => {
         label={t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_regions.label")}
         extra={t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_regions.help")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_regions.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_regions.tooltip")}</HTMLFragment>}
       >
         <MultipleSplitValueInput
           modalTitle={t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_regions.multiple_input_modal.title")}
@@ -71,7 +72,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLUpdate = () => {
         label={t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_products.label")}
         extra={t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_products.help")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_products.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_products.tooltip")}</HTMLFragment>}
       >
         <MultipleSplitValueInput
           modalTitle={t("workflow_node.deploy.form.tencentcloud_sslupdate_resource_products.multiple_input_modal.title")}
@@ -87,7 +88,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLUpdate = () => {
         initialValue={initialValues.isReplaced}
         label={t("workflow_node.deploy.form.tencentcloud_sslupdate_is_replaced.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_sslupdate_is_replaced.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_sslupdate_is_replaced.tooltip")}</HTMLFragment>}
       >
         <Switch />
       </Form.Item>

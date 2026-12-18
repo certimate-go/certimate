@@ -6,6 +6,7 @@ import { useControllableValue } from "ahooks";
 import { Anchor, type AnchorProps, App, Button, Drawer, Dropdown, Flex, type FormInstance, Space, Tooltip } from "antd";
 import { isEqual } from "radash";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { unwrapErrMsg } from "@/utils/error";
 import { applyTrimmedFormValues } from "@/utils/form";
@@ -157,7 +158,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
     if (changed) {
       modal.confirm({
         title: t("common.text.operation_confirm"),
-        content: <div dangerouslySetInnerHTML={{ __html: t("workflow.detail.design.text.unsaved_changes_confirm") }} />,
+        content: <HTMLFragment>{t("workflow.detail.design.text.unsaved_changes_confirm")}</HTMLFragment>,
         onOk: () => resolve(void 0),
       });
     } else {

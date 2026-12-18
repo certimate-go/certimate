@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import { isDomain } from "@/utils/validator";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -24,7 +25,7 @@ const BizDeployNodeConfigFieldsProviderAWSAPIGateway = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aws_apigateway_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aws_apigateway_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aws_apigateway_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aws_apigateway_region.placeholder")} />
       </Form.Item>

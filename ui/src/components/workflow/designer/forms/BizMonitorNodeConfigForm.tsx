@@ -4,6 +4,7 @@ import { type AnchorProps, Form, type FormInstance, Input, InputNumber } from "a
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Tips from "@/components/Tips";
 import { type WorkflowNodeConfigForBizMonitor, defaultNodeConfigForBizMonitor } from "@/domain/workflow";
 import { useAntdForm } from "@/hooks";
@@ -40,7 +41,7 @@ const BizMonitorNodeConfigForm = ({ node, ...props }: BizMonitorNodeConfigFormPr
         <div id="parameters" data-anchor="parameters">
           <Form.Item>
             <Tips>
-              <span dangerouslySetInnerHTML={{ __html: t("workflow_node.monitor.form.guide") }} />
+              <HTMLFragment>{t("workflow_node.monitor.form.guide")}</HTMLFragment>
             </Tips>
           </Form.Item>
 

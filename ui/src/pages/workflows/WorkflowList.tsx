@@ -15,6 +15,7 @@ import { startRun as startWorkflowRun } from "@/api/workflows";
 import CodeTextArea from "@/components/CodeTextArea";
 import DrawerForm from "@/components/DrawerForm";
 import Empty from "@/components/Empty";
+import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
 import WorkflowCertificateExpirations from "@/components/workflow/WorkflowCertificateExpirations";
@@ -400,8 +401,8 @@ const WorkflowList = () => {
 
   const handleRecordDeleteClick = (workflow: WorkflowModel) => {
     modal.confirm({
-      title: <div className="text-error">{t("workflow.actions.delete.modal.title", { name: workflow.name })}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.actions.delete.modal.content") }} />,
+      title: <span className="text-error">{t("workflow.actions.delete.modal.title", { name: workflow.name })}</span>,
+      content: <HTMLFragment>{t("workflow.actions.delete.modal.content")}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />
@@ -431,8 +432,8 @@ const WorkflowList = () => {
     }
 
     modal.confirm({
-      title: <div className="text-error">{t("workflow.actions.batch_delete.modal.title")}</div>,
-      content: <div dangerouslySetInnerHTML={{ __html: t("workflow.actions.batch_delete.modal.content", { count: records.length }) }} />,
+      title: <span className="text-error">{t("workflow.actions.batch_delete.modal.title")}</span>,
+      content: <HTMLFragment>{t("workflow.actions.batch_delete.modal.content", { count: records.length })}</HTMLFragment>,
       icon: (
         <span className="anticon" role="img">
           <IconTrash color="var(--color-error)" size="1em" />

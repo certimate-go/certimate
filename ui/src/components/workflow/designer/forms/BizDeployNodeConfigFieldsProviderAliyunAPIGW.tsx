@@ -3,6 +3,7 @@ import { Form, Input, Radio, Select } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { isDomain } from "@/utils/validator";
 
@@ -36,7 +37,7 @@ const BizDeployNodeConfigFieldsProviderAliyunAPIGW = () => {
         initialValue={initialValues.region}
         label={t("workflow_node.deploy.form.aliyun_apigw_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_apigw_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_apigw_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.aliyun_apigw_region.placeholder")} />
       </Form.Item>
@@ -62,7 +63,7 @@ const BizDeployNodeConfigFieldsProviderAliyunAPIGW = () => {
           initialValue={initialValues.gatewayId}
           label={t("workflow_node.deploy.form.aliyun_apigw_gateway_id.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_apigw_gateway_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_apigw_gateway_id.tooltip")}</HTMLFragment>}
         >
           <Input placeholder={t("workflow_node.deploy.form.aliyun_apigw_gateway_id.placeholder")} />
         </Form.Item>
@@ -74,7 +75,7 @@ const BizDeployNodeConfigFieldsProviderAliyunAPIGW = () => {
           initialValue={initialValues.groupId}
           label={t("workflow_node.deploy.form.aliyun_apigw_group_id.label")}
           rules={[formRule]}
-          tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.aliyun_apigw_group_id.tooltip") }}></span>}
+          tooltip={<HTMLFragment>{t("workflow_node.deploy.form.aliyun_apigw_group_id.tooltip")}</HTMLFragment>}
         >
           <Input placeholder={t("workflow_node.deploy.form.aliyun_apigw_group_id.placeholder")} />
         </Form.Item>
@@ -86,7 +87,7 @@ const BizDeployNodeConfigFieldsProviderAliyunAPIGW = () => {
         label={t("workflow_node.deploy.form.shared_domain_match_pattern.label")}
         extra={
           fieldDomainMatchPattern === DOMAIN_MATCH_PATTERN_EXACT ? (
-            <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard") }}></span>
+            <HTMLFragment>{t("workflow_node.deploy.form.shared_domain_match_pattern.option.exact.help.wildcard")}</HTMLFragment>
           ) : (
             void 0
           )

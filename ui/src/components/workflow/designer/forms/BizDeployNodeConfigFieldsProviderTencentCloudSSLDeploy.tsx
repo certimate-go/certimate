@@ -3,6 +3,7 @@ import { AutoComplete, Form, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Tips from "@/components/Tips";
 import { matchSearchOption } from "@/utils/search";
@@ -25,7 +26,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLDeploy = () => {
     <>
       <Form.Item>
         <Tips>
-          <span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssldeploy.guide") }} />
+          <HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_ssldeploy.guide")}</HTMLFragment>
         </Tips>
       </Form.Item>
 
@@ -34,7 +35,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLDeploy = () => {
         initialValue={initialValues.endpoint}
         label={t("workflow_node.deploy.form.tencentcloud_ssldeploy_endpoint.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssldeploy_endpoint.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_ssldeploy_endpoint.tooltip")}</HTMLFragment>}
       >
         <Input allowClear placeholder={t("workflow_node.deploy.form.tencentcloud_ssldeploy_endpoint.placeholder")} />
       </Form.Item>
@@ -44,7 +45,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLDeploy = () => {
         initialValue={initialValues.resourceRegion}
         label={t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_region.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_region.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_region.tooltip")}</HTMLFragment>}
       >
         <Input placeholder={t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_region.placeholder")} />
       </Form.Item>
@@ -54,7 +55,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLDeploy = () => {
         initialValue={initialValues.resourceProduct}
         label={t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_product.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_product.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_product.tooltip")}</HTMLFragment>}
       >
         <AutoComplete
           options={["apigateway", "cdn", "clb", "cos", "ddos", "lighthouse", "live", "tcb", "teo", "tke", "tse", "vod", "waf"].map((value) => ({ value }))}
@@ -71,7 +72,7 @@ const BizDeployNodeConfigFieldsProviderTencentCloudSSLDeploy = () => {
         label={t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_ids.label")}
         extra={t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_ids.help")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_ids.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_ids.tooltip")}</HTMLFragment>}
       >
         <MultipleSplitValueInput
           modalTitle={t("workflow_node.deploy.form.tencentcloud_ssldeploy_resource_ids.multiple_input_modal.title")}

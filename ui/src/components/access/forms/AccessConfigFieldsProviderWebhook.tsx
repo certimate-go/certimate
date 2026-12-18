@@ -5,6 +5,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import CodeTextArea from "@/components/CodeTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { isJsonObject } from "@/utils/validator";
@@ -284,7 +285,7 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
         initialValue={initialValues.headers}
         label={t("access.form.webhook_headers.label")}
         rules={[formRule]}
-        tooltip={<span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_headers.tooltip") }}></span>}
+        tooltip={<HTMLFragment>{t("access.form.webhook_headers.tooltip")}</HTMLFragment>}
       >
         <CodeTextArea
           style={{
@@ -336,7 +337,7 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
 
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_data.guide_for_deployment") }}></span>
+            <HTMLFragment>{t("access.form.webhook_data.guide_for_deployment")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </Show>
@@ -361,7 +362,7 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
                   "common",
                 ].map((key) => ({
                   key,
-                  label: <span dangerouslySetInnerHTML={{ __html: t(`access.form.webhook_preset_data.${key}`) }}></span>,
+                  label: <HTMLFragment>{t(`access.form.webhook_preset_data.${key}`)}</HTMLFragment>,
                   onClick: () => handlePresetDataForNotificationClick(key),
                 })),
               }}
@@ -390,7 +391,7 @@ const AccessConfigFormFieldsProviderWebhook = ({ usage = "none" }: AccessConfigF
 
         <Form.Item>
           <Tips>
-            <span dangerouslySetInnerHTML={{ __html: t("access.form.webhook_data.guide_for_notification") }} />
+            <HTMLFragment>{t("access.form.webhook_data.guide_for_notification")}</HTMLFragment>
           </Tips>
         </Form.Item>
       </Show>

@@ -5,6 +5,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import CodeTextArea from "@/components/CodeTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import { isJsonObject } from "@/utils/validator";
 
 import { useFormNestedFieldsContext } from "./_context";
@@ -34,7 +35,7 @@ const BizDeployNodeConfigFieldsProviderWebhook = () => {
     <>
       <Form.Item label={t("workflow_node.deploy.form.webhook_data.label")} extra={t("workflow_node.deploy.form.webhook_data.help")}>
         <div className="absolute -top-1.5 right-0 -translate-y-full">
-          <Popover content={<div dangerouslySetInnerHTML={{ __html: t("workflow_node.deploy.form.webhook_data.vartips") }} />} mouseEnterDelay={1}>
+          <Popover content={<HTMLFragment>{t("workflow_node.deploy.form.webhook_data.vartips")}</HTMLFragment>} mouseEnterDelay={1}>
             <Button color="default" size="small" variant="link">
               <IconBulb size="1.25em" />
             </Button>

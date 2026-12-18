@@ -5,6 +5,7 @@ import { Form, Input, InputNumber, Radio, Select, Switch } from "antd";
 import type { ProviderSchemaEnvelope, SchemaColumn } from "@/api/providerschema";
 import CodeTextArea from "@/components/CodeTextArea";
 import FileTextArea from "@/components/FileTextArea";
+import HTMLFragment from "@/components/HTMLFragment";
 import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import Tips from "@/components/Tips";
 
@@ -32,7 +33,7 @@ const SchemaConfigFields = ({ envelope }: SchemaConfigFieldsProps) => {
     <>
       {envelope.schema.noticeKey && (
         <Form.Item>
-          <Tips>{envelope.schema.noticeHtml ? <span dangerouslySetInnerHTML={{ __html: t(envelope.schema.noticeKey) }} /> : t(envelope.schema.noticeKey)}</Tips>
+          <Tips>{envelope.schema.noticeHtml ? <HTMLFragment>{t(envelope.schema.noticeKey)}</HTMLFragment> : t(envelope.schema.noticeKey)}</Tips>
         </Form.Item>
       )}
       {columns.map((col) => (
@@ -63,12 +64,12 @@ const SchemaConfigFields = ({ envelope }: SchemaConfigFieldsProps) => {
 
 const renderTooltip = (col: SchemaColumn, t: (key: string) => string): ReactNode => {
   if (!col.tooltipKey) return undefined;
-  return col.tooltipHtml ? <span dangerouslySetInnerHTML={{ __html: t(col.tooltipKey) }} /> : t(col.tooltipKey);
+  return col.tooltipHtml ? <HTMLFragment>{t(col.tooltipKey)}</HTMLFragment> : t(col.tooltipKey);
 };
 
 const renderExtra = (col: SchemaColumn, t: (key: string) => string): ReactNode => {
   if (!col.extraKey) return undefined;
-  return col.extraHtml ? <span dangerouslySetInnerHTML={{ __html: t(col.extraKey) }} /> : t(col.extraKey);
+  return col.extraHtml ? <HTMLFragment>{t(col.extraKey)}</HTMLFragment> : t(col.extraKey);
 };
 
 const optionList = (col: SchemaColumn, t: (key: string) => string) =>
