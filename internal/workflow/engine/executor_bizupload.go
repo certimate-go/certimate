@@ -200,13 +200,6 @@ func downloadUploadFile(ctx context.Context, fileURL string, skipTLSVerify bool)
 		if len(via) >= 10 {
 			return fmt.Errorf("stopped after 10 redirects")
 		}
-		if via[len(via)-1].URL.Scheme == "https" && req.URL.Scheme != "https" {
-			return fmt.Errorf("refusing HTTPS downgrade")
-		}
-		origin := via[0].URL
-		if skipTLSVerify && (req.URL.Scheme != origin.Scheme || !strings.EqualFold(req.URL.Host, origin.Host)) {
-			return fmt.Errorf("cannot skip TLS verification for a different origin")
-		}
 		req.Header.Del("Referer")
 		return nil
 	}))

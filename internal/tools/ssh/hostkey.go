@@ -2,45 +2,39 @@ package ssh
 
 import (
 	"fmt"
-	"net"
 	"strings"
 
 	"golang.org/x/crypto/ssh"
 )
 
-// HostKeyRepository 在首次连接时原子地保存指纹。已有指纹时返回原值，不覆盖。
-type HostKeyRepository interface {
-	LoadOrStoreHostKey(accessId string, jump int, address, fingerprint string) (string, error)
-}
+func (config *ServerConfig) configureHostKey(client *ssh.ClientConfig) error {
+	switch config.HostKeyVerification {
+	case "none":
+		client.HostKeyCallback = ssh.InsecureIgnoreHostKey()
+		return nil
+	case "strict", "", "tofu":
+	default:
+		return fmt.Errorf("unsupported host key verification mode %q", config.HostKeyVerification)
+	}
 
-func HostKeyCallback(mode, fingerprint string, repo HostKeyRepository, accessId string, jump int) ssh.HostKeyCallback {
-	pin := strings.TrimSpace(fingerprint)
-	return func(address string, _ net.Addr, key ssh.PublicKey) error {
-		actual := ssh.FingerprintSHA256(key)
-		expected := pin
-		switch mode {
-		case "", "strict":
-		case "tofu":
-			if expected == "" {
-				if repo == nil {
-					return fmt.Errorf("missing SSH host key repository for %s", address)
-				}
-				saved, err := repo.LoadOrStoreHostKey(accessId, jump, address, actual)
-				if err != nil {
-					return err
-				}
-				expected = saved
-			}
-		default:
-			return fmt.Errorf("unsupported SSH host key verification mode %q", mode)
+	if config.HostPublicKey == "" {
+		if config.HostKeyVerification == "strict" {
+			return fmt.Errorf("missing SSH host public key")
 		}
-
-		if expected == "" {
-			return fmt.Errorf("missing SSH host key fingerprint for %s: verify %s independently and configure it in the SSH access settings", address, actual)
-		}
-		if expected != actual {
-			return fmt.Errorf("SSH host key changed for %s: expected %s, received %s. Verify the server identity before updating the fingerprint in the SSH access settings", address, expected, actual)
-		}
+		client.HostKeyCallback = ssh.InsecureIgnoreHostKey()
 		return nil
 	}
+
+	raw := strings.TrimSpace(config.HostPublicKey)
+	key, _, options, _, err := ssh.ParseAuthorizedKey([]byte(raw))
+	if err != nil || len(options) > 0 || strings.ContainsAny(raw, "\r\n") {
+		return fmt.Errorf("invalid SSH host public key: expected one OpenSSH public key")
+	}
+
+	client.HostKeyCallback = ssh.FixedHostKey(key)
+	client.HostKeyAlgorithms = []string{key.Type()}
+	if key.Type() == ssh.KeyAlgoRSA {
+		client.HostKeyAlgorithms = []string{ssh.KeyAlgoRSASHA256, ssh.KeyAlgoRSASHA512, ssh.KeyAlgoRSA}
+	}
+	return nil
 }

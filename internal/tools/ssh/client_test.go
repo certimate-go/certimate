@@ -25,7 +25,7 @@ func hostSigner(t *testing.T) ssh.Signer {
 	return signer
 }
 
-func serveSSH(t *testing.T, host ssh.Signer, wantPassword bool, forward *ServerConfig) ServerConfig {
+func serveSSH(t *testing.T, host ssh.Signer, wantPassword bool, forward *ServerConfig, otherKeys ...ssh.Signer) ServerConfig {
 	t.Helper()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -48,6 +48,9 @@ func serveSSH(t *testing.T, host ssh.Signer, wantPassword bool, forward *ServerC
 			return nil, nil
 		}}
 		config.AddHostKey(host)
+		for _, key := range otherKeys {
+			config.AddHostKey(key)
+		}
 		server, channels, requests, err := ssh.NewServerConn(conn, config)
 		if gotPassword != wantPassword {
 			t.Errorf("server received password = %v, want %v", gotPassword, wantPassword)
@@ -90,18 +93,19 @@ func serveSSH(t *testing.T, host ssh.Signer, wantPassword bool, forward *ServerC
 	})
 	addr := listener.Addr().(*net.TCPAddr)
 	return ServerConfig{
-		Host:            addr.IP.String(),
-		Port:            addr.Port,
-		Username:        "test",
-		Password:        "test",
-		AuthMethod:      AuthMethodTypePassword,
-		HostKeyCallback: ssh.FixedHostKey(host.PublicKey()),
+		Host:                addr.IP.String(),
+		Port:                addr.Port,
+		Username:            "test",
+		Password:            "test",
+		AuthMethod:          AuthMethodTypePassword,
+		HostKeyVerification: "strict",
+		HostPublicKey:       string(ssh.MarshalAuthorizedKey(host.PublicKey())),
 	}
 }
 
 func TestUnverifiedHostCannotReceivePassword(t *testing.T) {
 	server := serveSSH(t, hostSigner(t), false, nil)
-	server.HostKeyCallback = nil
+	server.HostPublicKey = ""
 	client, err := NewClient(&Config{ServerConfig: server})
 	if err == nil {
 		client.Close()
@@ -124,10 +128,10 @@ func TestHostKeyVerificationThroughJumpServer(t *testing.T) {
 			target := serveSSH(t, targetKey, !tt.rejectJump && !tt.rejectTarget, nil)
 			jump := serveSSH(t, jumpKey, !tt.rejectJump, &target)
 			if tt.rejectJump {
-				jump.HostKeyCallback = ssh.FixedHostKey(targetKey.PublicKey())
+				jump.HostPublicKey = target.HostPublicKey
 			}
 			if tt.rejectTarget {
-				target.HostKeyCallback = ssh.FixedHostKey(jumpKey.PublicKey())
+				target.HostPublicKey = jump.HostPublicKey
 			}
 			client, err := NewClient(&Config{ServerConfig: target, JumpServers: []ServerConfig{jump}})
 			if err == nil {

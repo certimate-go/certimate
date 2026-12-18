@@ -6,8 +6,6 @@ import (
 	"log/slog"
 	"strings"
 
-	cryptossh "golang.org/x/crypto/ssh"
-
 	"github.com/certimate-go/certimate/internal/tools/ssh"
 	"github.com/certimate-go/certimate/pkg/core"
 	xcert "github.com/certimate-go/certimate/pkg/utils/cert"
@@ -26,8 +24,10 @@ type ServerConfig struct {
 	// SSH 端口。
 	// 零值时默认值 22。
 	SshPort int32 `json:"sshPort,omitempty"`
-	// 校验 SSH 服务器主机密钥。
-	SshHostKeyCallback cryptossh.HostKeyCallback `json:"-"`
+	// 主机密钥校验方式，可选 "strict"、"none"。
+	SshHostKeyVerification string `json:"sshHostKeyVerification,omitempty"`
+	// OpenSSH 格式的主机公钥。
+	SshHostPublicKey string `json:"sshHostPublicKey,omitempty"`
 	// SSH 认证方式。
 	// 可取值 "none"、"password"、"key"。
 	// 零值时根据有无密码或私钥字段决定。
@@ -258,7 +258,8 @@ func createSshClient(config DeployerConfig) (*ssh.Client, error) {
 	clientCfg := ssh.NewDefaultConfig()
 	clientCfg.Host = config.SshHost
 	clientCfg.Port = int(config.SshPort)
-	clientCfg.HostKeyCallback = config.SshHostKeyCallback
+	clientCfg.HostKeyVerification = config.SshHostKeyVerification
+	clientCfg.HostPublicKey = config.SshHostPublicKey
 	clientCfg.AuthMethod = ssh.AuthMethodType(config.SshAuthMethod)
 	clientCfg.Username = config.SshUsername
 	clientCfg.Password = config.SshPassword
@@ -269,7 +270,8 @@ func createSshClient(config DeployerConfig) (*ssh.Client, error) {
 		jumpServerCfg := ssh.NewServerConfig()
 		jumpServerCfg.Host = jumpServer.SshHost
 		jumpServerCfg.Port = int(jumpServer.SshPort)
-		jumpServerCfg.HostKeyCallback = jumpServer.SshHostKeyCallback
+		jumpServerCfg.HostKeyVerification = jumpServer.SshHostKeyVerification
+		jumpServerCfg.HostPublicKey = jumpServer.SshHostPublicKey
 		jumpServerCfg.AuthMethod = ssh.AuthMethodType(jumpServer.SshAuthMethod)
 		jumpServerCfg.Username = jumpServer.SshUsername
 		jumpServerCfg.Password = jumpServer.SshPassword

@@ -3,8 +3,6 @@ package ssh
 import (
 	"fmt"
 
-	cryptossh "golang.org/x/crypto/ssh"
-
 	"github.com/certimate-go/certimate/internal/tools/ssh"
 	"github.com/certimate-go/certimate/pkg/core"
 	"github.com/certimate-go/certimate/pkg/core/certifier/challengers/http01/ssh/internal"
@@ -16,8 +14,10 @@ type ServerConfig struct {
 	// SSH 端口。
 	// 零值时默认值 22。
 	SshPort int32 `json:"sshPort,omitempty"`
-	// 校验 SSH 服务器主机密钥。
-	SshHostKeyCallback cryptossh.HostKeyCallback `json:"-"`
+	// 主机密钥校验方式，可选 "strict"、"none"。
+	SshHostKeyVerification string `json:"sshHostKeyVerification,omitempty"`
+	// OpenSSH 格式的主机公钥。
+	SshHostPublicKey string `json:"sshHostPublicKey,omitempty"`
 	// SSH 认证方式。
 	// 可取值 "none"、"password"、"key"。
 	// 零值时根据有无密码或私钥字段决定。
@@ -54,7 +54,8 @@ func NewChallenger(config *ChallengerConfig) (core.ACMEChallenger, error) {
 	providerConfig := internal.NewDefaultConfig()
 	providerConfig.Host = config.SshHost
 	providerConfig.Port = int(config.SshPort)
-	providerConfig.HostKeyCallback = config.SshHostKeyCallback
+	providerConfig.HostKeyVerification = config.SshHostKeyVerification
+	providerConfig.HostPublicKey = config.SshHostPublicKey
 	providerConfig.AuthMethod = ssh.AuthMethodType(config.SshAuthMethod)
 	providerConfig.Username = config.SshUsername
 	providerConfig.Password = config.SshPassword
@@ -63,15 +64,16 @@ func NewChallenger(config *ChallengerConfig) (core.ACMEChallenger, error) {
 	providerConfig.KeyCertificate = config.SshKeyCertificate
 	for _, jumpServer := range config.JumpServers {
 		jumpServerCfg := ssh.ServerConfig{
-			Host:            jumpServer.SshHost,
-			Port:            int(jumpServer.SshPort),
-			HostKeyCallback: jumpServer.SshHostKeyCallback,
-			AuthMethod:      ssh.AuthMethodType(jumpServer.SshAuthMethod),
-			Username:        jumpServer.SshUsername,
-			Password:        jumpServer.SshPassword,
-			Key:             jumpServer.SshKey,
-			KeyPassphrase:   jumpServer.SshKeyPassphrase,
-			KeyCertificate:  jumpServer.SshKeyCertificate,
+			Host:                jumpServer.SshHost,
+			Port:                int(jumpServer.SshPort),
+			HostKeyVerification: jumpServer.SshHostKeyVerification,
+			HostPublicKey:       jumpServer.SshHostPublicKey,
+			AuthMethod:          ssh.AuthMethodType(jumpServer.SshAuthMethod),
+			Username:            jumpServer.SshUsername,
+			Password:            jumpServer.SshPassword,
+			Key:                 jumpServer.SshKey,
+			KeyPassphrase:       jumpServer.SshKeyPassphrase,
+			KeyCertificate:      jumpServer.SshKeyCertificate,
 		}
 		providerConfig.JumpServers = append(providerConfig.JumpServers, jumpServerCfg)
 	}

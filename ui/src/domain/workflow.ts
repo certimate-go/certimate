@@ -138,6 +138,8 @@ export type WorkflowNodeConfigForBizUpload = {
 export const defaultNodeConfigForBizUpload = (): Partial<WorkflowNodeConfigForBizUpload> => {
   return {
     source: "form" as const,
+    certificateUrlSkipTlsVerify: false,
+    privateKeyUrlSkipTlsVerify: false,
   };
 };
 

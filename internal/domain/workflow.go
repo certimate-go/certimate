@@ -171,12 +171,18 @@ func (c WorkflowNodeConfig) AsBizApply() WorkflowNodeConfigForBizApply {
 }
 
 func (c WorkflowNodeConfig) AsBizUpload() WorkflowNodeConfigForBizUpload {
+	// 旧节点没有这些字段。仅在字段缺失时沿用旧版跳过校验的行为。
+	skipTLSVerify := func(key string) bool {
+		_, configured := c[key]
+		return xmaps.GetOrDefaultBool(c, key, !configured)
+	}
+
 	return WorkflowNodeConfigForBizUpload{
 		Source:                      xmaps.GetOrDefaultString(c, "source", "form"),
 		Certificate:                 xmaps.GetString(c, "certificate"),
 		PrivateKey:                  xmaps.GetString(c, "privateKey"),
-		CertificateURLSkipTLSVerify: xmaps.GetBool(c, "certificateUrlSkipTlsVerify"),
-		PrivateKeyURLSkipTLSVerify:  xmaps.GetBool(c, "privateKeyUrlSkipTlsVerify"),
+		CertificateURLSkipTLSVerify: skipTLSVerify("certificateUrlSkipTlsVerify"),
+		PrivateKeyURLSkipTLSVerify:  skipTLSVerify("privateKeyUrlSkipTlsVerify"),
 	}
 }
 
@@ -251,8 +257,8 @@ type WorkflowNodeConfigForBizUpload struct {
 	Source                      string `json:"source"`      // 证书来源，可取值 "form"、"local"、"url"（零值时默认值 "form"）
 	Certificate                 string `json:"certificate"` // 证书，根据证书来源决定是 PEM 内容 / 文件路径 / URL
 	PrivateKey                  string `json:"privateKey"`  // 私钥，根据证书来源决定是 PEM 内容 / 文件路径 / URL
-	CertificateURLSkipTLSVerify bool   `json:"certificateUrlSkipTlsVerify,omitempty"`
-	PrivateKeyURLSkipTLSVerify  bool   `json:"privateKeyUrlSkipTlsVerify,omitempty"`
+	CertificateURLSkipTLSVerify bool   `json:"certificateUrlSkipTlsVerify"`
+	PrivateKeyURLSkipTLSVerify  bool   `json:"privateKeyUrlSkipTlsVerify"`
 }
 
 type WorkflowNodeConfigForBizMonitor struct {

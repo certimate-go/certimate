@@ -14,6 +14,7 @@ import { useFormNestedFieldsContext } from "./_context";
 const AUTH_METHOD_NONE = "none" as const;
 const AUTH_METHOD_PASSWORD = "password" as const;
 const AUTH_METHOD_KEY = "key" as const;
+const OPENSSH_PUBLIC_KEY = /^(?:ssh-|ecdsa-|sk-)[\w.@+-]+[ \t]+[A-Za-z0-9+/]+={0,2}(?:[ \t]+.*)?$/;
 
 const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean }) => {
   const { i18n, t } = useTranslation();
@@ -35,8 +36,7 @@ const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean })
     const path = index == null ? [parentNamePath] : [parentNamePath, "jumpServers", index];
     const verification = index == null ? fieldVerification : fieldJumpServers?.[index]?.hostKeyVerification;
     const resetHostKey = () => {
-      formInst.setFieldValue([...path, "hostKeyFingerprint"], "");
-      formInst.setFieldValue([...path, "hostKeyVerification"], "strict");
+      formInst.setFieldValue([...path, "hostPublicKey"], "");
     };
 
     return (
@@ -67,26 +67,26 @@ const AccessConfigFormFieldsProviderSSH = ({ disabled }: { disabled?: boolean })
           name={[prefix, "hostKeyVerification"]}
           initialValue={index == null ? initialValues.hostKeyVerification : undefined}
           label={t("access.form.ssh_host_key_verification.label")}
-          extra={verification === "tofu" && t("access.form.ssh_host_key_verification.warning")}
+          extra={verification === "none" && t("access.form.ssh_host_key_verification.warning")}
           rules={[formRule]}
         >
-          <Radio.Group onChange={() => formInst.setFieldValue([...path, "hostKeyFingerprint"], "")}>
+          <Radio.Group onChange={resetHostKey}>
             <Radio value="strict">{t("access.form.ssh_host_key_verification.strict")}</Radio>
-            <Radio value="tofu">{t("access.form.ssh_host_key_verification.tofu")}</Radio>
+            <Radio value="none">{t("access.form.ssh_host_key_verification.none")}</Radio>
           </Radio.Group>
         </Form.Item>
         <Form.Item
-          name={[prefix, "hostKeyFingerprint"]}
-          label={t("access.form.ssh_host_key_fingerprint.label")}
+          name={[prefix, "hostPublicKey"]}
+          label={t("access.form.ssh_host_public_key.label")}
           extra={
             <>
-              {t("access.form.ssh_host_key_fingerprint.help")} <code>{'for f in /etc/ssh/ssh_host_*_key.pub; do ssh-keygen -lf "$f"; done'}</code>
+              {t("access.form.ssh_host_public_key.help")} <code>cat /etc/ssh/ssh_host_ed25519_key.pub</code>
             </>
           }
-          hidden={verification === "tofu"}
+          hidden={verification === "none"}
           rules={[formRule]}
         >
-          <Input placeholder="SHA256:…" autoComplete="off" />
+          <Input.TextArea autoSize={{ minRows: 1, maxRows: 5 }} placeholder="ssh-ed25519 AAAA…" autoComplete="off" />
         </Form.Item>
       </>
     );
@@ -291,6 +291,21 @@ const getInitialValues = (): Nullish<z.infer<ReturnType<typeof getSchema>>> => {
   };
 };
 
+const normalizeConfig = (config: Record<string, unknown>) => {
+  const normalizeServer = ({ hostKeyFingerprint, ...server }: Record<string, unknown>) => {
+    if (!server.hostKeyVerification || server.hostKeyVerification === "tofu") {
+      server.hostKeyVerification = server.hostPublicKey || hostKeyFingerprint ? "strict" : "none";
+    }
+    return server;
+  };
+
+  const result = normalizeServer(config);
+  if (Array.isArray(result.jumpServers)) {
+    result.jumpServers = result.jumpServers.map(normalizeServer);
+  }
+  return result;
+};
+
 const getSchema = ({ i18n = getI18n() }: { i18n: ReturnType<typeof getI18n> }) => {
   const { t } = i18n;
 
@@ -298,8 +313,8 @@ const getSchema = ({ i18n = getI18n() }: { i18n: ReturnType<typeof getI18n> }) =
     .object({
       host: z.string().refine((v) => isHostname(v), t("common.errmsg.host_invalid")),
       port: z.coerce.number().refine((v) => isPortNumber(v), t("common.errmsg.port_invalid")),
-      hostKeyVerification: z.enum(["strict", "tofu"]),
-      hostKeyFingerprint: z.string().trim().nullish(),
+      hostKeyVerification: z.enum(["strict", "none"]),
+      hostPublicKey: z.string().trim().nullish(),
       authMethod: z.enum([AUTH_METHOD_NONE, AUTH_METHOD_PASSWORD, AUTH_METHOD_KEY]),
       username: z.string().nonempty(),
       password: z.string().nullish(),
@@ -308,11 +323,11 @@ const getSchema = ({ i18n = getI18n() }: { i18n: ReturnType<typeof getI18n> }) =
       keyCertificate: z.string().max(20480).nullish(),
     })
     .superRefine((values, ctx) => {
-      if (values.hostKeyVerification === "strict" && !/^SHA256:[A-Za-z0-9+/]{43}$/.test(values.hostKeyFingerprint ?? "")) {
+      if (values.hostKeyVerification === "strict" && !OPENSSH_PUBLIC_KEY.test(values.hostPublicKey ?? "")) {
         ctx.addIssue({
           code: "custom",
-          message: t("access.form.ssh_host_key_fingerprint.invalid"),
-          path: ["hostKeyFingerprint"],
+          message: t("access.form.ssh_host_public_key.invalid"),
+          path: ["hostPublicKey"],
         });
       }
 
@@ -378,6 +393,7 @@ const getSchema = ({ i18n = getI18n() }: { i18n: ReturnType<typeof getI18n> }) =
 const _default = Object.assign(AccessConfigFormFieldsProviderSSH, {
   getInitialValues,
   getSchema,
+  normalizeConfig,
 });
 
 export default _default;

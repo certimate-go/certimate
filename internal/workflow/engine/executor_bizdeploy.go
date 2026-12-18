@@ -92,7 +92,6 @@ func (ne *bizDeployNodeExecutor) Execute(execCtx *NodeExecutionContext) (*NodeEx
 	deployer := certmgmt.NewClient(certmgmt.WithLogger(ne.logger))
 	deployReq := &certmgmt.DeployCertificateRequest{
 		Provider:               domain.DeploymentProviderType(nodeCfg.Provider),
-		ProviderAccessId:       nodeCfg.ProviderAccessId,
 		ProviderAccessConfig:   providerAccessConfig,
 		ProviderExtendedConfig: nodeCfg.ProviderConfig,
 		CertificatePEM:         inputCertificate.Certificate,

@@ -50,32 +50,10 @@ func WriteString(path string, content string) error {
 	return Write(path, []byte(content))
 }
 
-// WritePrivate 将私密数据写入权限为 0600 的新文件，再替换目标文件。
+// WritePrivate 写入私密数据，新文件权限为 0600，已有文件保留原权限。
 func WritePrivate(path string, data []byte) error {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	if info, err := os.Lstat(path); err == nil {
-		if !info.Mode().IsRegular() {
-			return fmt.Errorf("refusing to replace non-regular file %q", path)
-		}
-	} else if !os.IsNotExist(err) {
-		return err
-	}
-
-	file, err := os.CreateTemp(dir, ".certimate-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(file.Name())
-
-	if _, err := file.Write(data); err != nil {
-		file.Close()
-		return err
-	}
-	if err := file.Close(); err != nil {
-		return err
-	}
-	return os.Rename(file.Name(), path)
+	return os.WriteFile(path, data, 0o600)
 }
