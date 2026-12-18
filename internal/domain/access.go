@@ -142,6 +142,10 @@ type AccessConfigForBeget struct {
 	ApiPassword string `json:"apiPassword"`
 }
 
+type AccessConfigForBitiful struct {
+	ApiToken string `json:"apiToken"`
+}
+
 type AccessConfigForBookMyName struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
