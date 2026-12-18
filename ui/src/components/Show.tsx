@@ -55,10 +55,14 @@ const Show = ({ children, ...props }: ShowProps) => {
         return child.props.children;
       } else if (child.type === ShowDefault) {
         if (fallback) {
-          console.warn("[certimate] multiple Default components found in Show. Only the first will be used.");
+          console.warn("[certimate] ui: `Show` contains multiple `Show.Default` components. Only the first will be used.");
           continue;
         }
         fallback = child.props.children;
+      } else {
+        if (child.type !== ShowCase && child.type !== ShowDefault) {
+          console.warn("[certimate] ui: `Show` contains an invalid child. Only `Show.Case` and `Show.Default` are allowed.");
+        }
       }
     }
   }
@@ -73,6 +77,7 @@ interface ShowCaseProps {
 
 /**
  * 条件渲染的 Case 组件。
+ * 注意，当在 Show 组件内部使用 Show.Case 组件时，不能用其他组件包裹它。
  * @param {ShowCaseProps} param0
  * @returns
  */
@@ -86,6 +91,7 @@ interface ShowDefaultProps {
 
 /**
  * 条件渲染的 Default 组件。
+ * 注意，当在 Show 组件内部使用 Show.Default 组件时，不能用其他组件包裹它。
  * @param {ShowDefaultProps} param0
  * @returns
  */

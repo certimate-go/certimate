@@ -9,6 +9,15 @@ import Show from "@/components/Show";
 import { mergeCls } from "@/utils/css";
 import { type SortDirectionType } from "@/utils/sort";
 
+export type SortItemType = {
+  key?: React.Key;
+  label: React.ReactNode;
+  value: string;
+  disabled?: boolean;
+};
+
+export { type SortDirectionType };
+
 export interface SortDropButtonProps extends Omit<ButtonProps, "defaultValue" | "icon" | "iconPlacement" | "value" | "onChange"> {
   defaultDirection?: SortDirectionType;
   defaultValue?: string;
@@ -23,15 +32,6 @@ export interface SortDropButtonProps extends Omit<ButtonProps, "defaultValue" | 
   onOpenChange?: (open: boolean) => void;
   onValueChange?: (value: string) => void;
 }
-
-export type SortItemType = {
-  key?: React.Key;
-  label: React.ReactNode;
-  value: string;
-  disabled?: boolean;
-};
-
-export { type SortDirectionType };
 
 /**
  * 排序下拉项按钮组件。

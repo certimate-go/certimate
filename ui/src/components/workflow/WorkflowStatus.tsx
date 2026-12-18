@@ -201,6 +201,7 @@ const WorkflowStatusTag = ({ className, style, showIcon = true, value, variant, 
 const _default = Object.assign(WorkflowStatus, {
   Icon: WorkflowStatusIcon,
   Tag: WorkflowStatusTag,
+  useColor: (status: WorkflorRunStatusType) => useStatusColor(status),
 });
 
 export default _default;

@@ -7,7 +7,6 @@ import {
   IconCalendar,
   IconCertificate,
   IconCircleDashed,
-  IconDots,
   IconEraser,
   IconHistory,
   IconPlayerPause,
@@ -16,12 +15,13 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, DatePicker, Dropdown, Pagination, Tag, Tooltip } from "antd";
+import { App, Button, DatePicker, Pagination, Tag } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkflowRun, subscribe as subscribeWorkflowRun } from "@/api/collections/workflowRun";
 import { cancelRun as cancelWorkflowRun } from "@/api/workflows";
+import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import SelectDropButton from "@/components/SelectDropButton";
@@ -506,57 +506,41 @@ const WorkflowDetailRunListItem = ({
         </div>
       </div>
       <div>
-        <div className="hidden md:flex md:items-center">
-          <Tooltip title={t("workflow_run.actions.view.menu")} mouseEnterDelay={1}>
-            <Button
-              className="text-foreground-muted hover:text-foreground"
-              icon={<IconBrowserShare size="1.25em" />}
-              variant="text"
-              onClick={onActionViewClick}
-            />
-          </Tooltip>
-          <Tooltip disabled={isCancelDisabled} title={t("workflow_run.actions.cancel.menu")} mouseEnterDelay={1}>
-            <Button color="yellow" disabled={isCancelDisabled} icon={<IconPlayerPause size="1.25em" />} variant="text" onClick={onActionCancelClick} />
-          </Tooltip>
-          <Tooltip disabled={isDeleteDisabled} title={t("workflow_run.actions.delete.menu")} mouseEnterDelay={1}>
-            <Button color="danger" disabled={isDeleteDisabled} icon={<IconTrash size="1.25em" />} variant="text" onClick={onActionDeleteClick} />
-          </Tooltip>
-        </div>
-        <div className="md:hidden">
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: "view",
-                  label: t("workflow_run.actions.view.menu"),
-                  icon: <IconBrowserShare size="1.25em" />,
-                  onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
-                },
-                {
-                  key: "cancel",
-                  disabled: isCancelDisabled,
-                  icon: <IconPlayerPause color={isCancelDisabled ? void 0 : "var(--color-warning)"} size="1.25em" />,
-                  label: <span style={{ color: isCancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>,
-                  onClick: (e) => onActionCancelClick(e.domEvent as React.MouseEvent),
-                },
-                {
-                  type: "divider",
-                },
-                {
-                  key: "delete",
-                  danger: true,
-                  disabled: isDeleteDisabled,
-                  icon: <IconTrash size="1.25em" />,
-                  label: t("workflow_run.actions.delete.menu"),
-                  onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
-                },
-              ],
-            }}
-            trigger={["click"]}
-          >
-            <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
-          </Dropdown>
-        </div>
+        <ActionButton.Group
+          dropdownButtonProps={{
+            className: "text-foreground-muted hover:text-foreground",
+            variant: "text",
+          }}
+        >
+          <ActionButton
+            className="text-foreground-muted hover:text-foreground"
+            icon={<IconBrowserShare size="1.25em" />}
+            responsive="md"
+            text={t("workflow_run.actions.view.menu")}
+            variant="text"
+            onClick={onActionViewClick}
+          />
+          <ActionButton
+            color="yellow"
+            disabled={isCancelDisabled}
+            icon={<IconPlayerPause color={isCancelDisabled ? void 0 : "var(--color-warning)"} size="1.25em" />}
+            responsive="md"
+            text={<span style={{ color: isCancelDisabled ? void 0 : "var(--color-warning)" }}>{t("workflow_run.actions.cancel.menu")}</span>}
+            tooltip={t("workflow_run.actions.cancel.menu")}
+            variant="text"
+            onClick={onActionCancelClick}
+          />
+          <ActionButton.Divider />
+          <ActionButton
+            color="danger"
+            disabled={isDeleteDisabled}
+            icon={<IconTrash size="1.25em" />}
+            responsive="md"
+            text={t("workflow_run.actions.delete.menu")}
+            variant="text"
+            onClick={onActionDeleteClick}
+          />
+        </ActionButton.Group>
       </div>
     </div>
   );

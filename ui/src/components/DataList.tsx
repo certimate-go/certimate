@@ -11,11 +11,13 @@ export interface DataListProps<T = any> {
   classNames?: {
     root?: string;
     header?: string;
+    item?: string;
   };
   style?: React.CSSProperties;
   styles?: {
     root?: React.CSSProperties;
     header?: React.CSSProperties;
+    item?: React.CSSProperties;
   };
   empty?: React.ReactNode;
   header?:
@@ -202,7 +204,8 @@ const DataList = <T,>({
                 const selected = selectable && selectedRowKeys.includes(getRowKey(rowKey, item, index));
                 return (
                   <DataListItem
-                    style={mergedListItemStyles}
+                    className={classNames.item}
+                    style={{ ...mergedListItemStyles, ...styles.item }}
                     item={item}
                     index={index}
                     selectable={selectable}

@@ -35,7 +35,7 @@ import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDraw
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { APP_DOWNLOAD_URL } from "@/domain/app";
 import { type WorkflowRunModel } from "@/domain/workflowRun";
-import { useAppVersionChecker, useBrowserTheme } from "@/hooks";
+import { useAppVersionChecker, useBrowserResponsive, useBrowserTheme } from "@/hooks";
 import { mergeCls } from "@/utils/css";
 import { unwrapErrMsg } from "@/utils/error";
 
@@ -364,7 +364,7 @@ const WorkflowRunList = () => {
         loading={loading}
         renderItem={(item, index) => <WorkflowRunListItem item={item} index={index} onClick={() => handleRecordDetailClick(item)} />}
         rowKey="id"
-        size="small"
+        size="medium"
       />
 
       <WorkflowRunDetailDrawer {...detailDrawerProps} />
@@ -376,6 +376,8 @@ const WorkflowRunListItem = ({ item, onClick }: { item: WorkflowRunModel; index:
   const navigate = useNavigate();
 
   const { t } = useTranslation();
+
+  const responsive = useBrowserResponsive();
 
   const hasOutputs = useMemo(() => item.outputs && item.outputs.length > 0, [item.outputs]);
   const hasOutputsAsCertificate = useMemo(
@@ -392,27 +394,29 @@ const WorkflowRunListItem = ({ item, onClick }: { item: WorkflowRunModel; index:
   return (
     <div className="cursor-pointer overflow-hidden" onClick={onClick}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <div className="flex w-full flex-auto flex-wrap items-center gap-x-2 gap-y-1 overflow-hidden sm:flex-1 sm:flex-nowrap md:flex-3">
+        <div className="flex w-full flex-auto flex-wrap items-center gap-x-2 gap-y-1 overflow-hidden sm:flex-3 sm:flex-nowrap md:flex-3">
           <WorkflowStatus.Icon className="size-4 sm:size-5" type="filled" value={item.status} />
           <span className="font-mono">{`#${item.id}`}</span>
           <WorkflowStatus.Tag showIcon={false} value={item.status} />
           {hasOutputs && <Tag color="default" icon={hasOutputsAsCertificate ? <IconCertificate size="1.25em" /> : <IconBox size="1.25em" />} />}
         </div>
-        <div className="flex w-full items-center gap-x-2 overflow-hidden sm:flex-1 md:flex-2">
+        <div className="flex w-full items-center gap-x-2 overflow-hidden sm:flex-2 md:flex-2">
           <IconHierarchy3 size="1.25em" stroke="1.5" />
           <div className="flex-1 truncate text-foreground-muted">
             <Show when={!!item.expand?.workflowRef} fallback={<span className="font-mono">{`#${item.workflowRef}`}</span>}>
               <Button className="p-0!" color="default" variant="link" onClick={handleWorkflowRefClick}>
-                {item.expand!.workflowRef!.name}
+                <span className="truncate">{item.expand!.workflowRef!.name}</span>
               </Button>
             </Show>
           </div>
         </div>
         <div className="flex w-full items-center gap-x-2 overflow-hidden sm:flex-1 md:flex-2">
           <IconCalendar size="1.25em" stroke="1.5" />
-          <div className="flex-1 truncate">{dayjs(item.startedAt).format("YYYY-MM-DD HH:mm:ss")}</div>
+          <div className="flex-1 truncate">
+            {responsive.sm && !responsive.md ? dayjs().to(dayjs(item.startedAt)) : dayjs(item.startedAt).format("YYYY-MM-DD HH:mm:ss")}
+          </div>
         </div>
-        <div className="hidden sm:block">
+        <div className="hidden md:block">
           <Tooltip title={t("workflow_run.actions.view.menu")} mouseEnterDelay={1}>
             <Button className="text-foreground-muted hover:text-foreground" icon={<IconBrowserShare size="1.25em" />} variant="text" onClick={onClick} />
           </Tooltip>

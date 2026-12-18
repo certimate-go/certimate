@@ -21,6 +21,14 @@ type BaseSelectDropButtonProps = ReservedAntdButtonProps & {
   onOpenChange?: (open: boolean) => void;
 };
 
+export type SelectItemType = {
+  key?: React.Key;
+  icon?: React.ReactNode;
+  label: React.ReactNode;
+  value: string;
+  disabled?: boolean;
+};
+
 export type SelectDropButtonProps = BaseSelectDropButtonProps &
   (
     | {
@@ -30,14 +38,6 @@ export type SelectDropButtonProps = BaseSelectDropButtonProps &
         children: React.ReactNode;
       }
   );
-
-export type SelectItemType = {
-  key?: React.Key;
-  icon?: React.ReactNode;
-  label: React.ReactNode;
-  value: string;
-  disabled?: boolean;
-};
 
 export type SelectDropButtonAllowClearConfig = {
   clearIcon?: React.ReactNode;
@@ -170,7 +170,6 @@ const SelectDropButton = ({
       }}
       styles={{
         item: { padding: "0.375rem 0.5rem" },
-        itemTitle: { padding: "0.375rem 0.75rem" },
         menu: { padding: "0.5rem 0.25rem" },
       }}
       disabled={disabled}

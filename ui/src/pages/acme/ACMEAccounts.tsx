@@ -1,26 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import {
-  IconBrowserShare,
-  IconCirclePlus,
-  IconDots,
-  IconEraser,
-  IconIdBadge2,
-  IconMail,
-  IconPlus,
-  IconReload,
-  IconRobot,
-  IconTrash,
-} from "@tabler/icons-react";
+import { IconBrowserShare, IconCirclePlus, IconEraser, IconIdBadge2, IconMail, IconPlus, IconReload, IconRobot, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Dropdown, Flex, Input, Pagination, Tooltip } from "antd";
+import { App, Button, Flex, Input, Pagination } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import { get as getACMEAccount, list as listACMEAccounts, remove as removeACMEAccount } from "@/api/collections/acmeaccount";
 import ACMEAccountDetailDrawer from "@/components/acme/ACMEAccountDetailDrawer";
 import ACMEAccountNewDrawer from "@/components/acme/ACMEAccountNewDrawer";
+import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
 import PageHeader from "@/components/PageHeader";
@@ -448,46 +438,30 @@ const ACMEAccountListItem = ({
         </div>
       </div>
       <div>
-        <div className="hidden md:flex md:items-center">
-          <Tooltip title={t("acme.accounts.actions.view.menu")} mouseEnterDelay={1}>
-            <Button
-              className="text-foreground-muted hover:text-foreground"
-              icon={<IconBrowserShare size="1.25em" />}
-              variant="text"
-              onClick={onActionViewClick}
-            />
-          </Tooltip>
-          <Tooltip title={t("acme.accounts.actions.delete.menu")} mouseEnterDelay={1}>
-            <Button color="danger" icon={<IconTrash size="1.25em" />} variant="text" onClick={onActionDeleteClick} />
-          </Tooltip>
-        </div>
-        <div className="md:hidden">
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: "view",
-                  label: t("acme.accounts.actions.view.menu"),
-                  icon: <IconBrowserShare size="1.25em" />,
-                  onClick: (e) => onActionViewClick(e.domEvent as React.MouseEvent),
-                },
-                {
-                  type: "divider",
-                },
-                {
-                  key: "delete",
-                  label: t("acme.accounts.actions.delete.menu"),
-                  danger: true,
-                  icon: <IconTrash size="1.25em" />,
-                  onClick: (e) => onActionDeleteClick(e.domEvent as React.MouseEvent),
-                },
-              ],
-            }}
-            trigger={["click"]}
-          >
-            <Button className="text-foreground-muted hover:text-foreground" icon={<IconDots size="1.25em" />} type="text" />
-          </Dropdown>
-        </div>
+        <ActionButton.Group
+          dropdownButtonProps={{
+            className: "text-foreground-muted hover:text-foreground",
+            variant: "text",
+          }}
+        >
+          <ActionButton
+            className="text-foreground-muted hover:text-foreground"
+            icon={<IconBrowserShare size="1.25em" />}
+            responsive="md"
+            text={t("acme.accounts.actions.view.menu")}
+            variant="text"
+            onClick={onActionViewClick}
+          />
+          <ActionButton.Divider />
+          <ActionButton
+            color="danger"
+            icon={<IconTrash size="1.25em" />}
+            responsive="md"
+            text={t("acme.accounts.actions.delete.menu")}
+            variant="text"
+            onClick={onActionDeleteClick}
+          />
+        </ActionButton.Group>
       </div>
     </div>
   );
