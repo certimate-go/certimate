@@ -4,31 +4,50 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/samber/lo"
 	"golang.org/x/crypto/ssh"
 )
 
+type HostKeyCheckPolicyType string
+
+const (
+	HostKeyCheckPolicyTypeNone   HostKeyCheckPolicyType = "none"
+	HostKeyCheckPolicyTypeStrict HostKeyCheckPolicyType = "strict"
+	HostKeyCheckPolicyTypeTOFU   HostKeyCheckPolicyType = "tofu"
+)
+
 func (config *ServerConfig) configureHostKey(client *ssh.ClientConfig) error {
-	switch config.HostKeyVerification {
-	case "none":
-		client.HostKeyCallback = ssh.InsecureIgnoreHostKey()
-		return nil
-	case "strict", "", "tofu":
-	default:
-		return fmt.Errorf("unsupported host key verification mode %q", config.HostKeyVerification)
-	}
+	hostKeyCheckPolicyType := lo.
+		If(string(config.HostKeyCheckPolicy) != "", config.HostKeyCheckPolicy).
+		ElseIf(config.HostKey != "", HostKeyCheckPolicyTypeStrict).
+		Else(HostKeyCheckPolicyTypeNone)
 
-	if config.HostPublicKey == "" {
-		if config.HostKeyVerification == "strict" {
-			return fmt.Errorf("missing SSH host public key")
+	switch hostKeyCheckPolicyType {
+	case HostKeyCheckPolicyTypeNone:
+		{
+			client.HostKeyCallback = ssh.InsecureIgnoreHostKey()
+			return nil
 		}
-		client.HostKeyCallback = ssh.InsecureIgnoreHostKey()
-		return nil
+
+	case HostKeyCheckPolicyTypeStrict:
+		{
+			if config.HostKey == "" {
+				return fmt.Errorf("missing host key")
+			}
+		}
+
+	// case HostKeyCheckPolicyTypeTOFU:
+
+	default:
+		return fmt.Errorf("unsupported host key check policy: '%q'", config.HostKeyCheckPolicy)
 	}
 
-	raw := strings.TrimSpace(config.HostPublicKey)
+	raw := strings.TrimSpace(config.HostKey)
 	key, _, options, _, err := ssh.ParseAuthorizedKey([]byte(raw))
-	if err != nil || len(options) > 0 || strings.ContainsAny(raw, "\r\n") {
-		return fmt.Errorf("invalid SSH host public key: expected one OpenSSH public key")
+	if err != nil {
+		return fmt.Errorf("invalid host key: %w", err)
+	} else if len(options) > 0 {
+		return fmt.Errorf("invalid host key: accept only one")
 	}
 
 	client.HostKeyCallback = ssh.FixedHostKey(key)

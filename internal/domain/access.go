@@ -38,8 +38,8 @@ type AccessConfigForACMEExternalAccountBinding struct {
 }
 
 type AccessConfigForACMECA struct {
-	AccessConfigForACMEExternalAccountBinding
-	Endpoint string `json:"endpoint"`
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
+	Endpoint                                  string `json:"endpoint"`
 }
 
 type AccessConfigForACMEDNS struct {
@@ -55,7 +55,7 @@ type AccessConfigForACMEHttpReq struct {
 }
 
 type AccessConfigForActalisSSL struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForAkamai struct {
@@ -311,12 +311,12 @@ type AccessConfigForGcore struct {
 }
 
 type AccessConfigForGlobalSectigo struct {
-	AccessConfigForACMEExternalAccountBinding
-	ValidationType string `json:"validationType"`
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
+	ValidationType                            string `json:"validationType"`
 }
 
 type AccessConfigForGlobalSignAtlas struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForGname struct {
@@ -345,7 +345,7 @@ type AccessConfigForGoogleCloud struct {
 }
 
 type AccessConfigForGoogleTrustServices struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForHetzner struct {
@@ -424,7 +424,7 @@ type AccessConfigForLinode struct {
 }
 
 type AccessConfigForLiteSSL struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForLuaDNS struct {
@@ -614,26 +614,26 @@ type AccessConfigForSpaceship struct {
 	ApiSecret string `json:"apiSecret"`
 }
 
-type SSHServerConfig struct {
-	Host                string `json:"host"`
-	Port                int32  `json:"port"`
-	AuthMethod          string `json:"authMethod"`
-	Username            string `json:"username"`
-	Password            string `json:"password,omitempty"`
-	Key                 string `json:"key,omitempty"`
-	KeyPassphrase       string `json:"keyPassphrase,omitempty"`
-	KeyCertificate      string `json:"keyCertificate,omitempty"`
-	HostKeyVerification string `json:"hostKeyVerification,omitempty"`
-	HostPublicKey       string `json:"hostPublicKey,omitempty"`
+type AccessConfigForSSH struct {
+	AccessConfigForSSHServerConfig `json:",inline" mapstructure:",squash"`
+	JumpServers                    []AccessConfigForSSHServerConfig `json:"jumpServers,omitempty"`
 }
 
-type AccessConfigForSSH struct {
-	SSHServerConfig `json:",squash"`
-	JumpServers     []SSHServerConfig `json:"jumpServers,omitempty"`
+type AccessConfigForSSHServerConfig struct {
+	Host               string `json:"host"`
+	Port               int32  `json:"port"`
+	AuthMethod         string `json:"authMethod"`
+	Username           string `json:"username"`
+	Password           string `json:"password,omitempty"`
+	Key                string `json:"key,omitempty"`
+	KeyPassphrase      string `json:"keyPassphrase,omitempty"`
+	KeyCertificate     string `json:"keyCertificate,omitempty"`
+	HostKeyCheckPolicy string `json:"hostKeyCheckPolicy,omitempty"`
+	HostKey            string `json:"hostKey,omitempty"`
 }
 
 type AccessConfigForSSLCom struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForSynologyDSM struct {
@@ -738,5 +738,5 @@ type AccessConfigForZenlayer struct {
 }
 
 type AccessConfigForZeroSSL struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }

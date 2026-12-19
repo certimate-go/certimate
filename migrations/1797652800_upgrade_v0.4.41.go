@@ -9,7 +9,7 @@ import (
 
 func init() {
 	m.Register(func(app core.App) error {
-		tracer := NewTracer("v0.4.33")
+		tracer := NewTracer("v0.4.41")
 		tracer.Printf("go ...")
 
 		// update collection `access`
@@ -35,6 +35,14 @@ func init() {
 				}
 
 				switch provider {
+				case "ssh":
+					{
+						if _, ok := config["hostKeyCheckPolicy"]; !ok {
+							config["hostKeyCheckPolicy"] = "none"
+							record.Set("config", config)
+							changed = true
+						}
+					}
 				case "godaddy":
 					{
 						if _, ok := config["authMethod"]; !ok {

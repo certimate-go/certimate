@@ -1453,17 +1453,6 @@
       "label": "Server port",
       "placeholder": "Please enter server port"
     },
-    "ssh_host_key_verification": {
-      "label": "Host key verification",
-      "strict": "Strict",
-      "none": "None",
-      "warning": "Without host key verification, Certimate cannot confirm the server’s identity."
-    },
-    "ssh_host_public_key": {
-      "label": "SSH host public key",
-      "help": "Copy one OpenSSH host public key from a trusted server console. For example, run",
-      "invalid": "Enter a complete OpenSSH host public key on one line"
-    },
     "ssh_auth_method": {
       "label": "Authentication method",
       "placeholder": "Please select authentication method",
@@ -1500,6 +1489,26 @@
       "placeholder": "Please enter SSH user certificate\r\n\r\nssh-ed25519-cert-v01@openssh.com AAAA...",
       "errmsg": {
         "invalid": "Invalid SSH user certificate"
+      }
+    },
+    "ssh_host_key_check_policy": {
+      "label": "Host key checking policy",
+      "placeholder": "Please select host key checking policy",
+      "option": {
+        "none": {
+          "label": "None (Insecure)"
+        },
+        "strict": {
+          "label": "Strict"
+        }
+      }
+    },
+    "ssh_host_key": {
+      "label": "Host public key",
+      "placeholder": "Please enter host public key\r\n\r\nssh-(rsa|ed25519|ecdsa) AAAA...",
+      "tooltip": "Copy one OpenSSH host public key from a trusted server console. Run the command to get it: <br><code><i>cat /etc/ssh/ssh_host_ed25519_key.pub</i></code>",
+      "errmsg": {
+        "invalid": "Invalid OpenSSH host public key"
       }
     },
     "ssh_jump_servers": {

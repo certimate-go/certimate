@@ -11,7 +11,6 @@ import { useAntdForm } from "@/hooks";
 import { FormNestedFieldsContextProvider } from "./forms/_context";
 import { useProviderFilterByUsage } from "./forms/_hooks";
 import AccessConfigFieldsProvider from "./forms/AccessConfigFieldsProvider";
-import AccessConfigFieldsProviderSSH from "./forms/AccessConfigFieldsProviderSSH";
 
 export type AccessFormModes = "create" | "modify";
 export type AccessFormUsages = "dns" | "hosting" | "dns-hosting" | "ca" | "notification";
@@ -42,10 +41,7 @@ const AccessForm = ({ className, style, disabled, initialValues, mode, usage, on
   const { form: formInst, formProps } = useAntdForm<z.infer<typeof formSchema>>({
     form: props.form,
     name: "accessForm",
-    initialValues:
-      initialValues?.provider === ACCESS_PROVIDERS.SSH && initialValues.config
-        ? { ...initialValues, config: AccessConfigFieldsProviderSSH.normalizeConfig(initialValues.config) }
-        : initialValues,
+    initialValues: initialValues,
   });
 
   const fieldProvider = Form.useWatch("provider", { form: formInst, preserve: true });

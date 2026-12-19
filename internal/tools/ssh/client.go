@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/samber/lo"
 	"golang.org/x/crypto/ssh"
 )
 
@@ -137,79 +136,19 @@ func createSshClientWithConn(config *ServerConfig, conn net.Conn) (*ssh.Client, 
 		return nil, fmt.Errorf("nil conn")
 	}
 
-	authMethodType := lo.
-		If(string(config.AuthMethod) != "", config.AuthMethod).
-		ElseIf(config.Key != "", AuthMethodTypeKey).
-		ElseIf(config.Password != "", AuthMethodTypePassword).
-		Else(AuthMethodTypeNone)
-	authMethods := make([]ssh.AuthMethod, 0)
-	switch authMethodType {
-	case AuthMethodTypeNone:
-		{
-			if config.Username == "" {
-				return nil, fmt.Errorf("missing username")
-			}
-		}
+	addr := resolveAddr(config.Host, config.Port)
+	clientConfig := &ssh.ClientConfig{User: config.Username}
 
-	case AuthMethodTypePassword:
-		{
-			if config.Username == "" {
-				return nil, fmt.Errorf("missing username")
-			}
-			if config.Password == "" {
-				return nil, fmt.Errorf("missing password")
-			}
-
-			password := config.Password
-			authMethods = append(authMethods, ssh.Password(password))
-			authMethods = append(authMethods, ssh.KeyboardInteractive(func(user, instruction string, questions []string, echos []bool) ([]string, error) {
-				answers := make([]string, len(questions))
-				if len(answers) == 0 {
-					return answers, nil
-				}
-
-				for i, question := range questions {
-					question = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(question), ":"))
-					if strings.EqualFold(question, "Password") {
-						answers[i] = password
-						return answers, nil
-					}
-				}
-
-				return nil, fmt.Errorf("unexpected keyboard interactive question '%s'", strings.Join(questions, ", "))
-			}))
-		}
-
-	case AuthMethodTypeKey:
-		{
-			if config.Username == "" {
-				return nil, fmt.Errorf("missing username")
-			}
-			if config.Key == "" {
-				return nil, fmt.Errorf("missing key")
-			}
-
-			key := config.Key
-			keyPassphrase := config.KeyPassphrase
-			keyCertificate := config.KeyCertificate
-
-			signers, err := createSshSigners(key, keyPassphrase, keyCertificate)
-			if err != nil {
-				return nil, err
-			}
-
-			authMethods = append(authMethods, ssh.PublicKeys(signers...))
-		}
-
-	default:
-		return nil, fmt.Errorf("unsupported auth method '%s'", authMethodType)
+	if err := config.configureAuth(clientConfig); err != nil {
+		println(len(clientConfig.Auth))
+		println("*************")
+		return nil, fmt.Errorf("ssh: %s: %w", addr, err)
 	}
 
-	addr := resolveAddr(config.Host, config.Port)
-	clientConfig := &ssh.ClientConfig{User: config.Username, Auth: authMethods}
 	if err := config.configureHostKey(clientConfig); err != nil {
 		return nil, fmt.Errorf("ssh: %s: %w", addr, err)
 	}
+
 	sshConn, chans, reqs, err := ssh.NewClientConn(conn, addr, clientConfig)
 	if err != nil {
 		return nil, err

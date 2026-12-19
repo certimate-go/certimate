@@ -1453,17 +1453,6 @@
       "label": "服务器端口",
       "placeholder": "请输入服务器端口"
     },
-    "ssh_host_key_verification": {
-      "label": "主机密钥验证",
-      "strict": "严格验证",
-      "none": "不验证",
-      "warning": "不验证主机公钥时，无法确认服务器身份。"
-    },
-    "ssh_host_public_key": {
-      "label": "SSH 主机公钥",
-      "help": "请从可信的服务器控制台复制一行 OpenSSH 主机公钥。例如，运行",
-      "invalid": "请输入一行完整的 OpenSSH 主机公钥"
-    },
     "ssh_auth_method": {
       "label": "认证方式",
       "placeholder": "请选择认证方式",
@@ -1500,6 +1489,26 @@
       "placeholder": "请输入 SSH 用户证书\r\n\r\nssh-ed25519-cert-v01@openssh.com AAAA...",
       "errmsg": {
         "invalid": "无效的 SSH 用户证书"
+      }
+    },
+    "ssh_host_key_check_policy": {
+      "label": "主机密钥验证策略",
+      "placeholder": "请选择主机密钥验证策略",
+      "option": {
+        "none": {
+          "label": "无（不安全）"
+        },
+        "strict": {
+          "label": "严格验证"
+        }
+      }
+    },
+    "ssh_host_key": {
+      "label": "主机公钥",
+      "placeholder": "请输入主机公钥内容\r\n\r\nssh-(rsa|ed25519|ecdsa) AAAA...",
+      "tooltip": "请从可信的服务器控制台复制一行 OpenSSH 主机公钥。可通过以下命令获取：<br><code><i>cat /etc/ssh/ssh_host_ed25519_key.pub</i></code>",
+      "errmsg": {
+        "invalid": "无效的 OpenSSH 主机公钥"
       }
     },
     "ssh_jump_servers": {

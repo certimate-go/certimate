@@ -24,10 +24,6 @@ type ServerConfig struct {
 	// SSH 端口。
 	// 零值时默认值 22。
 	SshPort int32 `json:"sshPort,omitempty"`
-	// 主机密钥校验方式，可选 "strict"、"none"。
-	SshHostKeyVerification string `json:"sshHostKeyVerification,omitempty"`
-	// OpenSSH 格式的主机公钥。
-	SshHostPublicKey string `json:"sshHostPublicKey,omitempty"`
 	// SSH 认证方式。
 	// 可取值 "none"、"password"、"key"。
 	// 零值时根据有无密码或私钥字段决定。
@@ -43,6 +39,12 @@ type ServerConfig struct {
 	SshKeyPassphrase string `json:"sshKeyPassphrase,omitempty"`
 	// SSH 登录用户证书。
 	SshKeyCertificate string `json:"sshKeyCertificate,omitempty"`
+	// SSH 主机密钥校验方式。
+	// 可取值 "none"、"strict"。
+	// 零值时根据有无主机公钥决定。
+	SshHostKeyCheckPolicy string `json:"sshHostKeyCheckPolicy,omitempty"`
+	// SSH 主机公钥（OpenSSH 格式）。
+	SshHostKey string `json:"sshHostKey,omitempty"`
 }
 
 type DeployerConfig struct {
@@ -258,26 +260,26 @@ func createSshClient(config DeployerConfig) (*ssh.Client, error) {
 	clientCfg := ssh.NewDefaultConfig()
 	clientCfg.Host = config.SshHost
 	clientCfg.Port = int(config.SshPort)
-	clientCfg.HostKeyVerification = config.SshHostKeyVerification
-	clientCfg.HostPublicKey = config.SshHostPublicKey
 	clientCfg.AuthMethod = ssh.AuthMethodType(config.SshAuthMethod)
 	clientCfg.Username = config.SshUsername
 	clientCfg.Password = config.SshPassword
 	clientCfg.Key = config.SshKey
 	clientCfg.KeyPassphrase = config.SshKeyPassphrase
 	clientCfg.KeyCertificate = config.SshKeyCertificate
+	clientCfg.HostKeyCheckPolicy = ssh.HostKeyCheckPolicyType(config.SshHostKeyCheckPolicy)
+	clientCfg.HostKey = config.SshHostKey
 	for _, jumpServer := range config.JumpServers {
 		jumpServerCfg := ssh.NewServerConfig()
 		jumpServerCfg.Host = jumpServer.SshHost
 		jumpServerCfg.Port = int(jumpServer.SshPort)
-		jumpServerCfg.HostKeyVerification = jumpServer.SshHostKeyVerification
-		jumpServerCfg.HostPublicKey = jumpServer.SshHostPublicKey
 		jumpServerCfg.AuthMethod = ssh.AuthMethodType(jumpServer.SshAuthMethod)
 		jumpServerCfg.Username = jumpServer.SshUsername
 		jumpServerCfg.Password = jumpServer.SshPassword
 		jumpServerCfg.Key = jumpServer.SshKey
 		jumpServerCfg.KeyPassphrase = jumpServer.SshKeyPassphrase
 		jumpServerCfg.KeyCertificate = jumpServer.SshKeyCertificate
+		jumpServerCfg.HostKeyCheckPolicy = ssh.HostKeyCheckPolicyType(jumpServer.SshHostKeyCheckPolicy)
+		jumpServerCfg.HostKey = jumpServer.SshHostKey
 		clientCfg.JumpServers = append(clientCfg.JumpServers, *jumpServerCfg)
 	}
 

@@ -12,12 +12,7 @@ func TestConventions(t *testing.T) {
 	fset := token.NewFileSet()
 	var files []*ast.File
 	for _, src := range []string{
-		`package ssh
-		type HostKeyStore interface { LoadOrStoreHostKey() }
-		type KeyStore interface { Save() }
-		type HostKeyRepository interface { LoadOrStoreHostKey() }`,
 		`package repository
-		type SSHHostKeyStore struct{}
 		type AccessRepository struct{}
 		type PluginMarketSync struct { ETag string }
 		type PluginMarketCache struct{}
@@ -63,9 +58,7 @@ func TestConventions(t *testing.T) {
 	var got []string
 	check(files, func(_ ast.Node, message string) { got = append(got, message) })
 	want := []string{
-		"rename SSHHostKeyStore to SSHHostKeyRepository",
 		"rename PluginMarketCache to PluginMarketCacheRepository",
-		"rename HostKeyStore to HostKeyRepository",
 		"rename marketCache to marketCacheRepository",
 		"rename marketSourceStore to marketSourceRepository",
 		"rename RegistrationCache to RegistrationCacheRepository",
