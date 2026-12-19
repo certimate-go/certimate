@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ACCESS_PROVIDERS, type AccessProviderType } from "@/domain/provider";
 
@@ -24,6 +24,7 @@ import AccessConfigFieldsProviderBaotaPanel from "./AccessConfigFieldsProviderBa
 import AccessConfigFieldsProviderBaotaPanelGo from "./AccessConfigFieldsProviderBaotaPanelGo";
 import AccessConfigFieldsProviderBaotaWAF from "./AccessConfigFieldsProviderBaotaWAF";
 import AccessConfigFieldsProviderBeget from "./AccessConfigFieldsProviderBeget";
+import AccessConfigFieldsProviderBitiful from "./AccessConfigFieldsProviderBitiful";
 import AccessConfigFieldsProviderBookMyName from "./AccessConfigFieldsProviderBookMyName";
 import AccessConfigFieldsProviderBunny from "./AccessConfigFieldsProviderBunny";
 import AccessConfigFieldsProviderBytePlus from "./AccessConfigFieldsProviderBytePlus";
@@ -157,6 +158,7 @@ const providerComponentMap: Partial<Record<AccessProviderType, React.ComponentTy
   [ACCESS_PROVIDERS.BAOTAPANELGO]: AccessConfigFieldsProviderBaotaPanelGo,
   [ACCESS_PROVIDERS.BAOTAWAF]: AccessConfigFieldsProviderBaotaWAF,
   [ACCESS_PROVIDERS.BEGET]: AccessConfigFieldsProviderBeget,
+  [ACCESS_PROVIDERS.BITIFUL]: AccessConfigFieldsProviderBitiful,
   [ACCESS_PROVIDERS.BOOKMYNAME]: AccessConfigFieldsProviderBookMyName,
   [ACCESS_PROVIDERS.BUNNY]: AccessConfigFieldsProviderBunny,
   [ACCESS_PROVIDERS.BYTEPLUS]: AccessConfigFieldsProviderBytePlus,
