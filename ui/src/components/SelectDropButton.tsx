@@ -15,7 +15,7 @@ type BaseSelectDropButtonProps = ReservedAntdButtonProps & {
   defaultValue?: string;
   open?: boolean;
   placeholder?: React.ReactNode;
-  renderLabel?: (props: { option?: SelectItemType; originalNode: React.ReactNode }) => React.ReactNode;
+  renderLabel?: (props: { value?: string; option?: SelectItemType; originalNode: React.ReactNode }) => React.ReactNode;
   value?: string;
   onChange?: (value: string | undefined, option: SelectItemType | undefined) => void;
   onOpenChange?: (open: boolean) => void;
@@ -73,10 +73,13 @@ const SelectDropButton = ({
     trigger: "onOpenChange",
   });
 
-  const [value, setValue] = useControllableValue<string | undefined>(props, {
-    valuePropName: "value",
-    defaultValuePropName: "defaultValue",
-    trigger: "onValueChange",
+  const [value, setValue] = useControllableValue<string | undefined>({
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onChange: (value) => {
+      const option = mergedOptions.find((e) => e.value === value);
+      onChange?.(value, option);
+    },
   });
 
   const mergedOptions = useMemo<SelectItemType[]>(() => {
@@ -103,9 +106,7 @@ const SelectDropButton = ({
   const handleValueChange = useCallback(
     (newValue?: string) => {
       if (newValue === value) return;
-      const newOption = mergedOptions.find((e) => e.value === newValue);
       setValue(newValue);
-      onChange?.(newValue, newOption);
     },
     [mergedOptions, value, onChange]
   );
@@ -212,7 +213,7 @@ const SelectDropButton = ({
             <Show.Case when={selectedOption == null}>{placeholder ?? t("common.components.selectdropbutton.button")}</Show.Case>
             <Show.Case when={value == null}>{placeholder ?? selectedMenuItem!.label ?? t("common.components.selectdropbutton.button")}</Show.Case>
             <Show.Default>
-              {renderLabel ? renderLabel({ option: selectedOption, originalNode: selectedMenuItem?.label }) : selectedMenuItem?.label}
+              {renderLabel ? renderLabel({ value, option: selectedOption, originalNode: selectedMenuItem?.label }) : selectedMenuItem?.label}
             </Show.Default>
           </Show>
         </div>

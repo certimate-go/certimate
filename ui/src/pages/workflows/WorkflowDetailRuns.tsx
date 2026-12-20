@@ -5,6 +5,7 @@ import {
   IconBox,
   IconBrowserShare,
   IconCalendar,
+  IconCalendarDue,
   IconCertificate,
   IconCircleDashed,
   IconEraser,
@@ -15,7 +16,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, DatePicker, Pagination, Tag } from "antd";
+import { App, Button, Input, Pagination, Tag } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -23,6 +24,7 @@ import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkfl
 import { cancelRun as cancelWorkflowRun } from "@/api/workflows";
 import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
+import DateRangeDropButton from "@/components/DateRangeDropButton";
 import Empty from "@/components/Empty";
 import HTMLFragment from "@/components/HTMLFragment";
 import SelectDropButton from "@/components/SelectDropButton";
@@ -52,6 +54,7 @@ const WorkflowDetailRuns = () => {
 
   const [filters, setFilters] = useState<Record<string, unknown>>(() => {
     return {
+      keyword: searchParams.get("keyword"),
       status: searchParams.get("status") || void 0,
       since: searchParams.get("since") || void 0,
       until: searchParams.get("until") || void 0,
@@ -62,6 +65,7 @@ const WorkflowDetailRuns = () => {
     const sorter = decodeSorter(searchParams.get("sortBy"));
     return { field: sorter.value || "created", direction: sorter.direction || "desc" };
   });
+  const [keyword, setKeyword] = useState<string>(() => filters["keyword"] as string);
   const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const [listData, setListData] = useState<WorkflowRunModel[]>([]);
@@ -84,8 +88,20 @@ const WorkflowDetailRuns = () => {
         workflowId: workflow.id,
         page: page,
         perPage: pageSize,
+        keyword: filters["keyword"] as string,
         status: filters["status"] as string,
-        timerange: [filters["since"] as string, filters["until"] as string],
+        timerange: [
+          filters["since"]
+            ? dayjs(filters["since"] as string)
+                .startOf("day")
+                .toDate()
+            : void 0,
+          filters["until"]
+            ? dayjs(filters["until"] as string)
+                .endOf("day")
+                .toDate()
+            : void 0,
+        ],
         sort: encodeSorter(sorters.field, sorters.direction),
       });
     },
@@ -94,6 +110,10 @@ const WorkflowDetailRuns = () => {
       onBefore: () => {
         setSearchParams(
           (prev) => {
+            const filterKeyword = filters["keyword"] as string;
+            if (filterKeyword) prev.set("keyword", filterKeyword);
+            else prev.delete("keyword");
+
             const filterStatus = filters["status"] as string;
             if (filterStatus) prev.set("status", filterStatus);
             else prev.delete("status");
@@ -136,18 +156,24 @@ const WorkflowDetailRuns = () => {
     }
   );
 
+  const handleSearch = (value?: string) => {
+    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
+    setPage(1);
+  };
+
   const handleFilterStatusChange = (value?: string) => {
     setFilters((prev) => ({ ...prev, status: value || void 0 }));
     setPage(1);
   };
 
-  const handleFilterTimeRangeChange = (value: [Dayjs | null, Dayjs | null] | null) => {
+  const handleFilterTimeRangeChange = (value: [Dayjs | null | undefined, Dayjs | null | undefined] | null) => {
     setFilters((prev) => ({ ...prev, since: value?.[0]?.format("YYYY-MM-DD"), until: value?.[1]?.format("YYYY-MM-DD") }));
     setPage(1);
   };
 
   const handleFilterReset = () => {
     setFilters({});
+    setKeyword("");
     setPage(1);
   };
 
@@ -263,26 +289,51 @@ const WorkflowDetailRuns = () => {
     <div className="container">
       <div className="flex flex-wrap items-center gap-2 overflow-hidden sm:flex-nowrap sm:gap-4">
         <div className="w-full flex-1 sm:w-auto md:max-w-160">
-          <DatePicker.RangePicker
-            className="w-full"
+          <Input.Search
             classNames={{
-              root: "h-[40px]",
               input: "text-sm! placeholder:text-sm!",
             }}
             allowClear
-            allowEmpty
             disabled={loading}
-            placeholder={[t("workflow_run.actions.search.filter.since.placeholder"), t("workflow_run.actions.search.filter.until.placeholder")]}
+            placeholder={t("workflow_run.actions.search.input.placeholder")}
             size="large"
-            value={
-              filters["since"] || filters["until"]
-                ? [filters["since"] ? dayjs(filters["since"] as string) : null, filters["until"] ? dayjs(filters["until"] as string) : null]
-                : null
-            }
-            onChange={handleFilterTimeRangeChange}
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onSearch={handleSearch}
           />
         </div>
         <div className="flex w-full items-center gap-x-2 sm:w-auto sm:gap-x-4">
+          <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
+            <DateRangeDropButton
+              className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["since"] && !filters["until"] })}
+              allowClear
+              allowEmpty
+              disabled={loading}
+              maxDate={dayjs()}
+              placeholder={
+                <div className="flex items-center gap-2">
+                  <IconCalendar size="1.25em" />
+                  <span className="flex-1 truncate">{t("workflow_run.actions.search.filter.timerange.placeholder")}</span>
+                </div>
+              }
+              presets={DateRangeDropButton.PRESENTED_PRESETS_DEFAULT}
+              size="large"
+              value={
+                filters["since"] || filters["until"]
+                  ? [filters["since"] ? dayjs(filters["since"] as string) : void 0, filters["until"] ? dayjs(filters["until"] as string) : void 0]
+                  : void 0
+              }
+              renderLabel={({ originalNode }) => {
+                return (
+                  <div className="flex items-center gap-2">
+                    <IconCalendar size="1.25em" />
+                    <span className="flex-1 truncate">{originalNode}</span>
+                  </div>
+                );
+              }}
+              onChange={handleFilterTimeRangeChange}
+            />
+          </div>
           <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
             <SelectDropButton
               className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["status"] })}
@@ -476,7 +527,7 @@ const WorkflowDetailRunListItem = ({
             </div>
             <div className="flex w-full items-center gap-x-4 overflow-hidden sm:hidden">
               <div className="flex items-center gap-x-2 overflow-hidden">
-                <IconCalendar className="text-foreground-muted" size="1.25em" stroke="1.5" />
+                <IconCalendarDue className="text-foreground-muted" size="1.25em" stroke="1.5" />
                 <div className="flex-1 truncate text-foreground-muted">{dayjs().to(dayjs(mergedItem.startedAt))}</div>
               </div>
               <div className="flex items-center gap-x-2 overflow-hidden">
@@ -494,7 +545,7 @@ const WorkflowDetailRunListItem = ({
           </div>
           <div className="hidden gap-x-4 gap-y-1 sm:flex sm:flex-1 sm:flex-wrap md:flex-2">
             <div className="flex w-full items-center gap-x-2 overflow-hidden">
-              <IconCalendar className="text-foreground-muted" size="1.25em" stroke="1.5" />
+              <IconCalendarDue className="text-foreground-muted" size="1.25em" stroke="1.5" />
               <div className="flex-1 truncate text-foreground-muted">{dayjs().to(dayjs(mergedItem.startedAt))}</div>
             </div>
             <div className="flex w-full items-center gap-x-2 overflow-hidden">

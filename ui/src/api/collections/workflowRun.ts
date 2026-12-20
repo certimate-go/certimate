@@ -12,6 +12,7 @@ const _expandFields = ["expand.workflowRef.id", "expand.workflowRef.name", "expa
 
 export const list = async ({
   workflowId,
+  keyword,
   status,
   timerange,
   sort = "-created",
@@ -20,6 +21,7 @@ export const list = async ({
   expand = false,
 }: {
   workflowId?: string;
+  keyword?: string;
   status?: string;
   timerange?: [Date | string | null | undefined, Date | string | null | undefined];
   sort?: string;
@@ -31,8 +33,11 @@ export const list = async ({
   if (workflowId) {
     filters.push(pb.filter("workflowRef={:workflowId}", { workflowId: workflowId }));
   }
+  if (keyword) {
+    filters.push(pb.filter("id={:keyword}", { keyword: keyword }));
+  }
   if (status) {
-    filters.push(pb.filter("status={:status}", { status }));
+    filters.push(pb.filter("status={:status}", { status: status }));
   }
   if (timerange?.[0]) {
     filters.push(pb.filter("startedAt>={:since}", { since: timerange[0] }));

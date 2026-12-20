@@ -6,7 +6,7 @@ import {
   IconAlertHexagon,
   IconBox,
   IconBrowserShare,
-  IconCalendar,
+  IconCalendarDue,
   IconCertificate,
   IconCirclePlus,
   IconClockExclamation,
@@ -411,7 +411,7 @@ const WorkflowRunListItem = ({ item, onClick }: { item: WorkflowRunModel; index:
           </div>
         </div>
         <div className="flex w-full items-center gap-x-2 overflow-hidden sm:flex-1 md:flex-2">
-          <IconCalendar size="1.25em" stroke="1.5" />
+          <IconCalendarDue size="1.25em" stroke="1.5" />
           <div className="flex-1 truncate">
             {responsive.sm && !responsive.md ? dayjs().to(dayjs(item.startedAt)) : dayjs(item.startedAt).format("YYYY-MM-DD HH:mm:ss")}
           </div>

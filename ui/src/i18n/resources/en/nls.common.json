@@ -52,6 +52,16 @@
     "datalist": {
       "header.selection": "{{selected}} of {{total}} selected"
     },
+    "daterangedropbutton": {
+      "button": "Date range",
+      "option": {
+        "preset_last_7d": "Last 7 days",
+        "preset_last_30d": "Last 30 days",
+        "preset_last_90d": "Last 90 days",
+        "preset_last_180d": "Last 180 days",
+        "custom": "Customize range"
+      }
+    },
     "filetextarea": {
       "button": "Import from file"
     },

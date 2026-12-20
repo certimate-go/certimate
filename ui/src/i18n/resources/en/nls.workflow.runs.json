@@ -7,9 +7,9 @@
   },
 
   "actions": {
+    "search.input.placeholder": "Search by run ID ...",
+    "search.filter.timerange.placeholder": "All time",
     "search.filter.status.placeholder": "All statuses",
-    "search.filter.since.placeholder": "Run time range since ...",
-    "search.filter.until.placeholder": "Run time range until ...",
     "search.sorter.status.label": "$t(workflow_run.props.status)",
     "search.sorter.started_at.label": "Started at",
     "search.sorter.created_at.label": "$t(common.text.created_at)",

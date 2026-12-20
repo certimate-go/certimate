@@ -7,9 +7,9 @@
   },
 
   "actions": {
+    "search.input.placeholder": "按运行 ID 搜索……",
+    "search.filter.timerange.placeholder": "所有时间",
     "search.filter.status.placeholder": "所有状态",
-    "search.filter.since.placeholder": "运行起始时间",
-    "search.filter.until.placeholder": "运行截止时间",
     "search.sorter.status.label": "运行状态",
     "search.sorter.started_at.label": "运行时间",
     "search.sorter.created_at.label": "$t(common.text.created_at)",

@@ -52,6 +52,16 @@
     "datalist": {
       "header.selection": "{{selected}} / {{total}} 已选择"
     },
+    "daterangedropbutton": {
+      "button": "日期范围",
+      "option": {
+        "preset_last_7d": "最近 7 天",
+        "preset_last_30d": "最近 30 天",
+        "preset_last_90d": "最近 90 天",
+        "preset_last_180d": "最近 180 天",
+        "custom": "自定义范围"
+      }
+    },
     "filetextarea": {
       "button": "从文件导入"
     },
