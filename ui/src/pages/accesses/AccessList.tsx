@@ -504,7 +504,7 @@ const AccessListItem = ({
           <ActionButton
             className="text-foreground-muted hover:text-foreground"
             icon={<IconBoxMultiple size="1.25em" />}
-            responsive="md"
+            responsive={false}
             text={t("access.actions.duplicate.menu")}
             variant="text"
             onClick={onActionDuplicateClick}

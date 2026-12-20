@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from "react";
+import { Children as ReactChildren, isValidElement, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { IconCheck, IconChevronDown, IconCircleXFilled } from "@tabler/icons-react";
 import { useControllableValue, useHover } from "ahooks";
@@ -94,7 +94,28 @@ const SelectDropButton = ({
       });
     }
 
-    return []; // TODO: support children as options
+    return ReactChildren.toArray(props.children)
+      .map<SelectItemType | undefined>((child) => {
+        if (!isValidElement(child)) {
+          return;
+        }
+
+        if (child.type === SelectDropOption) {
+          const optionProps = child.props as SelectDropOptionProps;
+
+          return {
+            key: child.key ?? optionProps.value,
+            disabled: optionProps.disabled,
+            icon: optionProps.icon,
+            label: optionProps.children,
+            value: optionProps.value,
+          };
+        }
+
+        console.warn("[certimate] ui: `SelectDropButton` contains an invalid child. Only `SelectDropButton.Option` are allowed.");
+        return;
+      })
+      .filter((entry): entry is SelectItemType => entry != null);
   }, [props]);
 
   const allowClearConfigObj = useMemo(() => (typeof allowClear === "boolean" ? {} : allowClear || {}), [allowClear]);

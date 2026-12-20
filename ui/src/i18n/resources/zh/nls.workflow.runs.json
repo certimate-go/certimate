@@ -53,8 +53,8 @@
   },
 
   "base": {
-    "description": "{{trigger}}触发于 {{datetime}}",
-    "description_with_time_cost": "{{trigger}}触发于 {{datetime}}，总计用时 {{timeCost}}。",
+    "description": "{{trigger}}触发于 {{datetime}}，{{status}}。",
+    "description_with_time_cost": "{{trigger}}触发于 {{datetime}}，总计用时 {{timeCost}}，{{status}}。",
     "trigger": {
       "scheduled": "定时",
       "manual": "手动"

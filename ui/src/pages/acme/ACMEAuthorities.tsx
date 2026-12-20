@@ -7,10 +7,10 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import CardBlock from "@/components/CardBlock";
 import Empty from "@/components/Empty";
 import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
-import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type CAProviderType, CA_PROVIDERS, caProvidersMap } from "@/domain/provider";
@@ -107,8 +107,8 @@ const InternalSettings = () => {
   };
 
   return (
-    <PageSection>
-      <PageSection.Card title={t("acme.ca.sslprovider.title")} description={t("acme.ca.sslprovider.subtitle")} loading={loading}>
+    <section>
+      <CardBlock title={t("acme.ca.sslprovider.title")} description={t("acme.ca.sslprovider.subtitle")} loading={loading}>
         <div className="flex flex-col gap-4">
           {caProvidersMap
             .values()
@@ -194,8 +194,8 @@ const InternalSettings = () => {
               />
             ))}
         </div>
-      </PageSection.Card>
-    </PageSection>
+      </CardBlock>
+    </section>
   );
 };
 

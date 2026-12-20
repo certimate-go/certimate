@@ -6,8 +6,8 @@ import { createSchemaFieldRule } from "antd-zod";
 import { produce } from "immer";
 import { z } from "zod";
 
+import CardBlock from "@/components/CardBlock";
 import HTMLFragment from "@/components/HTMLFragment";
-import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type SSLProviderSettingsContent } from "@/domain/settings";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
@@ -83,8 +83,8 @@ const SettingsACMEOthers = () => {
   };
 
   return (
-    <PageSection>
-      <PageSection.Card title={t("settings.acme.others.title")}>
+    <section>
+      <CardBlock title={t("settings.acme.others.title")}>
         <Show when={!loading} fallback={<Skeleton active />}>
           <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical" onValuesChange={handleFormChange}>
             <Form.Item
@@ -111,8 +111,8 @@ const SettingsACMEOthers = () => {
             </Form.Item>
           </Form>
         </Show>
-      </PageSection.Card>
-    </PageSection>
+      </CardBlock>
+    </section>
   );
 };
 

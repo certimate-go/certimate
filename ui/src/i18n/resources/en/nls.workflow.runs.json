@@ -53,8 +53,8 @@
   },
 
   "base": {
-    "description": "Triggered {{trigger}} at {{datetime}}",
-    "description_with_time_cost": "Triggered {{trigger}} at {{datetime}}. Time cost: {{timeCost}}.",
+    "description": "Triggered {{trigger}} at {{datetime}}. Status: {{status}}.",
+    "description_with_time_cost": "Triggered {{trigger}} at {{datetime}}. Time cost: {{timeCost}}. Status: {{status}}.",
     "trigger": {
       "scheduled": "scheduledly",
       "manual": "manually"

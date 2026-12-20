@@ -455,7 +455,12 @@ const WorkflowDetailRuns = () => {
         />
       </div>
 
-      <WorkflowRunDetailDrawer {...detailDrawerProps} />
+      <WorkflowRunDetailDrawer
+        {...detailDrawerProps}
+        afterDataUpdated={(data) => {
+          setListData((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
+        }}
+      />
     </div>
   );
 };

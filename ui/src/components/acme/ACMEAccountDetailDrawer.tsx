@@ -5,9 +5,9 @@ import { useControllableValue } from "ahooks";
 import { App, Button, Checkbox, Divider, Drawer, Flex, Form, Input } from "antd";
 
 import { exportKey as exportACMEAccountKey, rotateKey as rotateACMEAccountKey } from "@/api/acmeaccounts";
+import CardBlock from "@/components/CardBlock";
 import CopyableInput from "@/components/CopyableInput";
 import HTMLFragment from "@/components/HTMLFragment";
-import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { caProvidersMap } from "@/domain/provider";
@@ -55,7 +55,7 @@ const ACMEAccountDetailDrawer = ({ afterClose, afterDataUpdated, data, loading, 
         onClose={() => setOpen(false)}
       >
         <Show when={!!data}>
-          <ACMEAccountDetailDrawerContent data={data!} afterDataUpdated={afterDataUpdated} />
+          <ACMEAccountDetailDrawerContent afterDataUpdated={afterDataUpdated} data={data!} />
         </Show>
       </Drawer>
     </>
@@ -225,7 +225,7 @@ const ACMEAccountDetailDrawerContent = ({
         </Form.Item>
       </Form>
 
-      <PageSection.Card
+      <CardBlock
         className="mt-6"
         styles={{
           header: { padding: "0.5rem 1rem" },
@@ -261,11 +261,11 @@ const ACMEAccountDetailDrawerContent = ({
             {t("acme.accounts.rotation.button")}
           </Button>
         )}
-      </PageSection.Card>
+      </CardBlock>
 
       {/*
       // TODO: 注销账号，同时删除
-      <PageSection.Card
+      <CardBlock
         className="mt-6"
         status="error"
         title={
@@ -297,7 +297,7 @@ const ACMEAccountDetailDrawerContent = ({
             {t("acme.accounts.unregistration.button")}
           </Button>
         )}
-      </PageSection.Card> */}
+      </CardBlock> */}
     </>
   );
 };

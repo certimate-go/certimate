@@ -6,7 +6,7 @@ import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import { authWithPassword, getAuthStore, save as saveAdmin } from "@/api/collections/admin";
-import PageSection from "@/components/PageSection";
+import CardBlock from "@/components/CardBlock";
 import { useAntdForm } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
 
@@ -74,8 +74,8 @@ const SettingsSecurityUsername = () => {
   };
 
   return (
-    <PageSection>
-      <PageSection.Card title={t("settings.security.username.title")} description={t("settings.security.username.subtitle")}>
+    <section>
+      <CardBlock title={t("settings.security.username.title")} description={t("settings.security.username.subtitle")}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
           {formVisible ? (
             <>
@@ -106,8 +106,8 @@ const SettingsSecurityUsername = () => {
             </>
           )}
         </Form>
-      </PageSection.Card>
-    </PageSection>
+      </CardBlock>
+    </section>
   );
 };
 
@@ -176,8 +176,8 @@ const SettingsSecurityPassword = () => {
   };
 
   return (
-    <PageSection>
-      <PageSection.Card title={t("settings.security.password.title")} description={t("settings.security.password.subtitle")}>
+    <section>
+      <CardBlock title={t("settings.security.password.title")} description={t("settings.security.password.subtitle")}>
         <Form className="md:max-w-160" {...formProps} form={formInst} disabled={formPending} layout="vertical">
           {formVisible ? (
             <>
@@ -212,8 +212,8 @@ const SettingsSecurityPassword = () => {
             </>
           )}
         </Form>
-      </PageSection.Card>
-    </PageSection>
+      </CardBlock>
+    </section>
   );
 };
 

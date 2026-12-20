@@ -7,9 +7,9 @@ import dayjs from "dayjs";
 
 import { listCronJobs, listLogs } from "@/api/collections/system";
 import { getStats as getWorkflowStats } from "@/api/workflows";
+import CardBlock from "@/components/CardBlock";
 import DataList from "@/components/DataList";
 import LogsViewer from "@/components/LogsViewer";
-import PageSection from "@/components/PageSection";
 import Show from "@/components/Show";
 import { usePaginationParams } from "@/hooks";
 import { getNextCronExecutions } from "@/utils/cron";
@@ -72,11 +72,8 @@ const SettingsDiagnosticsLogs = () => {
   };
 
   return (
-    <PageSection>
-      <PageSection.Card
-        title={t("settings.diagnostics.logs.title")}
-        extra={<Button icon={<IconReload size="1.25em" />} type="text" onClick={handleReloadClick} />}
-      >
+    <section>
+      <CardBlock title={t("settings.diagnostics.logs.title")} extra={<Button icon={<IconReload size="1.25em" />} type="text" onClick={handleReloadClick} />}>
         <Card className="size-full overflow-hidden bg-stone-950 text-stone-200" styles={{ body: { padding: "0.25rem" } }}>
           <div className="relative">
             <Show>
@@ -131,8 +128,8 @@ const SettingsDiagnosticsLogs = () => {
             </Show>
           </div>
         </Card>
-      </PageSection.Card>
-    </PageSection>
+      </CardBlock>
+    </section>
   );
 };
 
@@ -192,11 +189,8 @@ const SettingsDiagnosticsCrons = () => {
   };
 
   return (
-    <PageSection>
-      <PageSection.Card
-        title={t("settings.diagnostics.crons.title")}
-        extra={<Button icon={<IconReload size="1.25em" />} type="text" onClick={handleReloadClick} />}
-      >
+    <section>
+      <CardBlock title={t("settings.diagnostics.crons.title")} extra={<Button icon={<IconReload size="1.25em" />} type="text" onClick={handleReloadClick} />}>
         <div className="space-y-4">
           <div>
             <DataList<CronJob>
@@ -230,8 +224,8 @@ const SettingsDiagnosticsCrons = () => {
             <Pagination className="justify-end" current={page} pageSize={pageSize} total={listTotal} onChange={handlePaginationChange} />
           </Show>
         </div>
-      </PageSection.Card>
-    </PageSection>
+      </CardBlock>
+    </section>
   );
 };
 
@@ -262,8 +256,8 @@ const SettingsDiagnosticsWorkflowDispatcher = () => {
   );
 
   return (
-    <PageSection>
-      <PageSection.Card title={t("settings.diagnostics.workflow_dispatcher.title")}>
+    <section>
+      <CardBlock title={t("settings.diagnostics.workflow_dispatcher.title")}>
         <div className="flex w-full flex-wrap items-stretch justify-center gap-4 sm:flex-nowrap">
           <Card className="w-full sm:flex-1 md:w-1/3" loading={loading && !statistics}>
             <Statistic title={t("settings.diagnostics.workflow_dispatcher.statistics.concurrency")} value={statistics?.concurrency ?? "-"} />
@@ -305,8 +299,8 @@ const SettingsDiagnosticsWorkflowDispatcher = () => {
             </Card>
           </Tooltip>
         </div>
-      </PageSection.Card>
-    </PageSection>
+      </CardBlock>
+    </section>
   );
 };
 

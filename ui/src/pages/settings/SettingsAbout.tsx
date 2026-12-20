@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { IconBook, IconBrandGithub, IconBrandTelegram, IconCoin, IconMessageChatbot } from "@tabler/icons-react";
 import { Badge, Button, Card, Tooltip } from "antd";
 
-import PageSection from "@/components/PageSection";
 import { APP_DOCUMENT_URL, APP_DOWNLOAD_URL, APP_REPO_URL, APP_VERSION } from "@/domain/app";
 import { useAppVersionChecker } from "@/hooks";
 
@@ -37,7 +36,7 @@ const SettingsAbout = () => {
 
   return (
     <div className="space-y-6 overflow-hidden">
-      <PageSection>
+      <section>
         <Card>
           <h2 className="text-center text-2xl font-semibold">Certimate</h2>
           <div className="mt-6 mb-4">
@@ -61,9 +60,9 @@ const SettingsAbout = () => {
             </Tooltip>
           </div>
         </Card>
-      </PageSection>
+      </section>
 
-      <PageSection>
+      <section>
         <Card style={{ background: "transparent" }} size="small">
           <div className="flex items-center gap-4 px-4">
             <span className="relative -top-2.5">
@@ -80,7 +79,7 @@ const SettingsAbout = () => {
             </div>
           </div>
         </Card>
-      </PageSection>
+      </section>
     </div>
   );
 };
