@@ -1337,6 +1337,19 @@
       "baotawaf_console": {
         "guide": "需要堡塔云 WAF v5.7 或更高版本。"
       },
+      "bitiful_deploy_target": {
+        "option": {
+          "certificate": {
+            "label": "替换指定证书"
+          }
+        }
+      },
+      "bitiful_certificate_name": {
+        "label": "缤纷云证书名称",
+        "placeholder": "请输入缤纷云证书名称",
+        "help": "提示：仅支持替换已上传的自定义证书，新证书加密算法须与原证书一致且包含所有正在使用该证书的域名。",
+        "tooltip": "这是什么？请参阅 <a href=\"https://console.bitiful.com/certificates\" target=\"_blank\">https://console.bitiful.com/certificates</a>"
+      },
       "bunny_cdn_pull_zone_id": {
         "label": "Bunny CDN 拉取区域 ID",
         "placeholder": "请输入 Bunny CDN 拉取区域 ID",

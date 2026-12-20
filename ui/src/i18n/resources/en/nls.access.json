@@ -359,6 +359,11 @@
       "placeholder": "Please enter Beget API password",
       "tooltip": "For more information, see <a href=\"https://cp.beget.com/settings/security/api\" target=\"_blank\">https://cp.beget.com/settings/security/api</a>"
     },
+    "bitiful_api_token": {
+      "label": "Bitiful API token",
+      "placeholder": "Please enter Bitiful API token",
+      "tooltip": "For more information, see <a href=\"https://docs.bitiful.com/console/api-token\" target=\"_blank\">https://docs.bitiful.com/console/api-token</a>"
+    },
     "bookmyname_username": {
       "label": "BookMyName username",
       "placeholder": "Please enter BookMyName username"

@@ -359,6 +359,11 @@
       "placeholder": "请输入 Beget API 密码",
       "tooltip": "这是什么？请参阅 <a href=\"https://cp.beget.com/settings/security/api\" target=\"_blank\">https://cp.beget.com/settings/security/api</a>"
     },
+    "bitiful_api_token": {
+      "label": "缤纷云 API Token",
+      "placeholder": "请输入缤纷云 API Token",
+      "tooltip": "这是什么？请参阅 <a href=\"https://docs.bitiful.com/console/api-token\" target=\"_blank\">https://docs.bitiful.com/console/api-token</a>"
+    },
     "bookmyname_username": {
       "label": "BookMyName 用户名",
       "placeholder": "请输入 BookMyName 用户名"

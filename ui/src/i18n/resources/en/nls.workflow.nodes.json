@@ -1338,6 +1338,19 @@
       "baotawaf_console": {
         "guide": "Requires aaWAF v5.7 or higher."
       },
+      "bitiful_deploy_target": {
+        "option": {
+          "certificate": {
+            "label": "Certificate"
+          }
+        }
+      },
+      "bitiful_certificate_name": {
+        "label": "Bitiful certificate name",
+        "placeholder": "Please enter Bitiful certificate name",
+        "help": "Notes: An existing custom certificate can only be replaced. The new certificate must use the same encryption algorithm and cover all domains currently using it.",
+        "tooltip": "What is this? See <a href=\"https://console.bitiful.com/certificates\" target=\"_blank\">https://console.bitiful.com/certificates</a>"
+      },
       "bunny_cdn_pull_zone_id": {
         "label": "Bunny CDN pull zone ID",
         "placeholder": "Please enter Bunny CDN pull zone ID",
