@@ -18,6 +18,7 @@ func init() {
 
 		provider, err := dplyimpl.NewDeployer(&dplyimpl.DeployerConfig{
 			ApiToken:        credentials.ApiToken,
+			DeployTarget:    xmaps.GetString(options.ProviderExtendedConfig, "deployTarget"),
 			CertificateName: xmaps.GetString(options.ProviderExtendedConfig, "certificateName"),
 		})
 		return provider, err

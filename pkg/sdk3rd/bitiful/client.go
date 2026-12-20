@@ -5,15 +5,12 @@ package bitiful
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/go-resty/resty/v2"
 
 	"github.com/certimate-go/certimate/internal/app"
 )
-
-const defaultEndpoint = "https://api.bitiful.com"
 
 type Client struct {
 	rc *resty.Client
@@ -29,13 +26,8 @@ func NewClient(optFns ...OptionsFunc) (*Client, error) {
 		return nil, fmt.Errorf("sdkerr: unset apiToken")
 	}
 
-	baseURL := strings.TrimRight(opts.Endpoint, "/")
-	if baseURL == "" {
-		baseURL = defaultEndpoint
-	}
-
 	httper := resty.New().
-		SetBaseURL(baseURL).
+		SetBaseURL("https://api.bitiful.com").
 		SetHeader("Accept", "application/json").
 		SetHeader("Authorization", opts.ApiToken).
 		SetHeader("Content-Type", "application/json").
