@@ -2,6 +2,6 @@ package app
 
 const (
 	AppName      = "Certimate"
-	AppVersion   = "0.4.41"
+	AppVersion   = "0.4.42"
 	AppUserAgent = AppName + "/" + AppVersion
 )
