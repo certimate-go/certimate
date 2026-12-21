@@ -19,6 +19,7 @@ func Populate(dict map[string]any, output any) error {
 		Result:           output,
 		WeaklyTypedInput: true,
 		TagName:          "json",
+		SquashTagOption:  "inline",
 	}
 
 	decoder, err := mapstructure.NewDecoder(config)
