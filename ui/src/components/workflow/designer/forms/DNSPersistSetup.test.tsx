@@ -6,12 +6,12 @@ import { createSchemaFieldRule } from "antd-zod";
 import "reflect-metadata";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { checkDNSPersist, prepareDNSPersist } from "@/api/acmeAccounts";
+import { checkDNSPersist, prepareDNSPersist } from "@/api/acmeaccounts";
 
 import BizApplyNodeConfigForm from "./BizApplyNodeConfigForm";
 import DNSPersistSetup from "./DNSPersistSetup";
 
-vi.mock("@/api/acmeAccounts", () => ({ prepareDNSPersist: vi.fn(), checkDNSPersist: vi.fn() }));
+vi.mock("@/api/acmeaccounts", () => ({ prepareDNSPersist: vi.fn(), checkDNSPersist: vi.fn() }));
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof ReactI18Next>()),
   useTranslation: () => ({ t: (key: string) => key }),

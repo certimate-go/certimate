@@ -36,18 +36,12 @@ const (
 
 var errHostKeyVerification = errors.New("SSH host key verification failed")
 
-type checker struct {
-	newHostKeyRepository func() xssh.HostKeyRepository
-}
+type checker struct{}
 
 var _ Provider = (*checker)(nil)
 
 func New() Provider {
 	return &checker{}
-}
-
-func NewWithHostKeyRepository(factory func() xssh.HostKeyRepository) Provider {
-	return &checker{newHostKeyRepository: factory}
 }
 
 func (c *checker) ProviderType() string {
@@ -59,21 +53,13 @@ func (c *checker) Scope() []string {
 }
 
 func (c *checker) Check(ctx context.Context, config map[string]any) (*CheckResult, error) {
-	return c.CheckStored(ctx, "", config)
-}
-
-func (c *checker) CheckStored(ctx context.Context, accessId string, config map[string]any) (*CheckResult, error) {
 	if _, ok := ctx.Deadline(); !ok {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, core.AccessCheckDefaultBudget)
 		defer cancel()
 	}
 
-	var repo xssh.HostKeyRepository
-	if accessId != "" && c.newHostKeyRepository != nil {
-		repo = c.newHostKeyRepository()
-	}
-	cfg, err := parseConfig(config, repo, accessId)
+	cfg, err := parseConfig(config)
 	if err != nil {
 		return nil, err
 	}
@@ -141,11 +127,10 @@ type checkConfig struct {
 }
 
 type endpointConfig struct {
-	domain.SSHServerConfig
-	verify ssh.HostKeyCallback
+	domain.AccessConfigForSSHServerConfig
 }
 
-func parseConfig(config map[string]any, repo xssh.HostKeyRepository, accessId string) (*checkConfig, error) {
+func parseConfig(config map[string]any) (*checkConfig, error) {
 	if len(config) == 0 {
 		return nil, fmt.Errorf("%w: config is empty", core.ErrAccessCheckConfigInvalid)
 	}
@@ -160,14 +145,14 @@ func parseConfig(config map[string]any, repo xssh.HostKeyRepository, accessId st
 		return nil, fmt.Errorf("%w: config fields are malformed", core.ErrAccessCheckConfigInvalid)
 	}
 
-	target, err := toEndpointConfig(wire.SSHServerConfig, repo, accessId, 0)
+	target, err := toEndpointConfig(wire.AccessConfigForSSHServerConfig)
 	if err != nil {
 		return nil, err
 	}
 
 	cfg := &checkConfig{Target: *target}
 	for i := range wire.JumpServers {
-		jump, err := toEndpointConfig(wire.JumpServers[i], repo, accessId, i+1)
+		jump, err := toEndpointConfig(wire.JumpServers[i])
 		if err != nil {
 			return nil, fmt.Errorf("%w: jump server [%d]: %s", core.ErrAccessCheckConfigInvalid, i+1, err.Error())
 		}
@@ -177,11 +162,8 @@ func parseConfig(config map[string]any, repo xssh.HostKeyRepository, accessId st
 	return cfg, nil
 }
 
-func toEndpointConfig(server domain.SSHServerConfig, repo xssh.HostKeyRepository, accessId string, jump int) (*endpointConfig, error) {
-	e := &endpointConfig{
-		SSHServerConfig: server,
-		verify:          xssh.HostKeyCallback(server.HostKeyVerification, server.HostKeyFingerprint, repo, accessId, jump),
-	}
+func toEndpointConfig(server domain.AccessConfigForSSHServerConfig) (*endpointConfig, error) {
+	e := &endpointConfig{AccessConfigForSSHServerConfig: server}
 	e.Host = strings.TrimSpace(e.Host)
 	if e.Host == "" {
 		return nil, fmt.Errorf("%w: host is required", core.ErrAccessCheckConfigInvalid)
@@ -290,16 +272,19 @@ func dialChain(ctx context.Context, chain []endpointConfig, auths [][]ssh.AuthMe
 }
 
 func newClientOnConn(ep *endpointConfig, conn net.Conn, authMethods []ssh.AuthMethod) (*ssh.Client, error) {
-	sshConn, chans, reqs, err := ssh.NewClientConn(conn, ep.addr(), &ssh.ClientConfig{
-		User: ep.Username,
-		Auth: authMethods,
-		HostKeyCallback: func(addr string, remote net.Addr, key ssh.PublicKey) error {
-			if err := ep.verify(addr, remote, key); err != nil {
-				return fmt.Errorf("%w: %w", errHostKeyVerification, err)
-			}
-			return nil
-		},
-	})
+	client := &ssh.ClientConfig{User: ep.Username, Auth: authMethods}
+	server := xssh.ServerConfig{HostKeyCheckPolicy: xssh.HostKeyCheckPolicyType(ep.HostKeyCheckPolicy), HostKey: ep.HostKey}
+	if err := server.ConfigureHostKey(client); err != nil {
+		return nil, fmt.Errorf("%w: %w", errHostKeyVerification, err)
+	}
+	verify := client.HostKeyCallback
+	client.HostKeyCallback = func(addr string, remote net.Addr, key ssh.PublicKey) error {
+		if err := verify(addr, remote, key); err != nil {
+			return fmt.Errorf("%w: %w", errHostKeyVerification, err)
+		}
+		return nil
+	}
+	sshConn, chans, reqs, err := ssh.NewClientConn(conn, ep.addr(), client)
 	if err != nil {
 		return nil, err
 	}

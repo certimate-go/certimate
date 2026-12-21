@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
-	"errors"
 	"net"
 	"strings"
 	"testing"
@@ -14,21 +13,15 @@ import (
 
 	"github.com/certimate-go/certimate/internal/domain"
 	"github.com/certimate-go/certimate/internal/domain/dtos"
-	xssh "github.com/certimate-go/certimate/internal/tools/ssh"
 	sshimpl "github.com/certimate-go/certimate/pkg/core/accesschecker/providers/ssh"
 )
 
 type sshTestRepository struct {
-	config      map[string]any
-	loadOrStore func(string, int, string, string) (string, error)
+	config map[string]any
 }
 
 func (r *sshTestRepository) GetById(context.Context, string) (*domain.Access, error) {
 	return &domain.Access{Provider: string(domain.AccessProviderTypeSSH), Config: r.config}, nil
-}
-
-func (r *sshTestRepository) LoadOrStoreHostKey(id string, jump int, addr, fingerprint string) (string, error) {
-	return r.loadOrStore(id, jump, addr, fingerprint)
 }
 
 func TestSSHHostKeyBeforeAuthentication(t *testing.T) {
@@ -40,20 +33,28 @@ func TestSSHHostKeyBeforeAuthentication(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pin := ssh.FingerprintSHA256(signer.PublicKey())
+	key := string(ssh.MarshalAuthorizedKey(signer.PublicKey()))
+	other, _, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherKey, err := ssh.NewPublicKey(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrongKey := string(ssh.MarshalAuthorizedKey(otherKey))
 	for _, tc := range []struct {
-		name, mode, fingerprint          string
-		stored, jump, wantRepo, wantAuth bool
-		repoError                        error
+		name, mode, key        string
+		stored, jump, wantAuth bool
 	}{
-		{name: "matching draft", mode: "strict", fingerprint: pin, wantAuth: true},
-		{name: "missing pin", mode: "strict"},
-		{name: "changed target", fingerprint: "other", stored: true},
-		{name: "changed jump", mode: "strict", fingerprint: "other", jump: true},
-		{name: "unknown verification", mode: "invalid", fingerprint: pin},
-		{name: "draft cannot enroll", mode: "tofu"},
-		{name: "saved first use", mode: "tofu", stored: true, wantRepo: true, wantAuth: true},
-		{name: "jump persistence failed", mode: "tofu", stored: true, jump: true, wantRepo: true, repoError: errors.New("private error")},
+		{name: "matching draft", mode: "strict", key: key, wantAuth: true},
+		{name: "matching saved key", stored: true, key: key, wantAuth: true},
+		{name: "explicit none", mode: "none", wantAuth: true},
+		{name: "missing key", mode: "strict"},
+		{name: "invalid key", mode: "strict", key: "invalid"},
+		{name: "changed target", key: wrongKey, stored: true},
+		{name: "changed jump", mode: "strict", key: wrongKey, jump: true},
+		{name: "unknown policy", mode: "invalid", key: key},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			listener, err := net.Listen("tcp", "127.0.0.1:0")
@@ -85,29 +86,15 @@ func TestSSHHostKeyBeforeAuthentication(t *testing.T) {
 			config := map[string]any{
 				"host": "127.0.0.1", "port": listener.Addr().(*net.TCPAddr).Port,
 				"username": "test", "password": "private password", "accessId": "untrusted",
-				"hostKeyVerification": tc.mode, "hostKeyFingerprint": tc.fingerprint,
+				"hostKeyCheckPolicy": tc.mode, "hostKey": tc.key,
 			}
-			wantJump := 0
 			if tc.jump {
-				wantJump = 1
 				config = map[string]any{"host": "target.invalid", "username": "test", "jumpServers": []any{config}}
 			}
 
-			called := false
-			repo := &sshTestRepository{config: config, loadOrStore: func(id string, jump int, addr, fingerprint string) (string, error) {
-				called = true
-				if id != "saved" || jump != wantJump || addr != listener.Addr().String() || fingerprint != pin {
-					t.Errorf("unexpected pin request: %s %d %s %s", id, jump, addr, fingerprint)
-				}
-				return fingerprint, tc.repoError
-			}}
+			repo := &sshTestRepository{config: config}
 			registry := NewRegistry()
-			checker := sshimpl.NewWithHostKeyRepository(func() xssh.HostKeyRepository {
-				if !tc.stored {
-					t.Error("draft requested access to saved host keys")
-				}
-				return repo
-			})
+			checker := sshimpl.New()
 			if err := registry.Register(&Registration{Source: SourceCore, Checker: checker}); err != nil {
 				t.Fatal(err)
 			}
@@ -121,8 +108,8 @@ func TestSSHHostKeyBeforeAuthentication(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if gotPassword != tc.wantAuth || called != tc.wantRepo {
-				t.Fatalf("server got password = %t, repository called = %t", gotPassword, called)
+			if gotPassword != tc.wantAuth {
+				t.Fatalf("server got password = %t", gotPassword)
 			}
 			if tc.wantAuth {
 				if result.Status != dtos.AccessTestStatusPassed {

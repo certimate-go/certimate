@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import { App, type FormInstance } from "antd";
 
 import { type AccessTestCapabilities, type AccessTestRequest, type AccessTestResult, fetchAccessTestCapabilities, testAccess } from "@/api/accesses";
-import { get as getAccess } from "@/api/collections/access";
-import { ACCESS_PROVIDERS } from "@/domain/provider";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
 import { applyTrimmedFormValues } from "@/utils/form";
@@ -100,16 +98,6 @@ const useAccessConnectionTest = ({ enabled = true, formInst, mode, provider, rec
       if (seq !== seqRef.current || rev !== revRef.current) {
         return;
       }
-      // A stored SSH test can pin a jump server even if authentication or a later hop fails.
-      if (request.source === "stored" && provider === ACCESS_PROVIDERS.SSH && usesTrustOnFirstUse(formValues?.config)) {
-        const access = await getAccess(request.accessId);
-        if (seq !== seqRef.current || rev !== revRef.current) {
-          return;
-        }
-        if (access.provider === provider && access.config) {
-          formInst.setFieldValue("config", access.config);
-        }
-      }
       setResult(data);
     } catch (err) {
       if (seq !== seqRef.current || rev !== revRef.current) {
@@ -135,8 +123,5 @@ const useAccessConnectionTest = ({ enabled = true, formInst, mode, provider, rec
     run,
   };
 };
-
-const usesTrustOnFirstUse = (config?: Record<string, unknown>) =>
-  config?.hostKeyVerification === "tofu" || (Array.isArray(config?.jumpServers) && config.jumpServers.some((server) => server?.hostKeyVerification === "tofu"));
 
 export default useAccessConnectionTest;

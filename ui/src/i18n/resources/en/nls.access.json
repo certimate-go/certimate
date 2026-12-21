@@ -62,7 +62,7 @@
     "reason": {
       "auth_rejected": "Authentication was rejected. Check the credentials.",
       "connect_failed": "Could not reach the service. Check the endpoint and network settings.",
-      "ssh_host_key_failed": "SSH host key verification failed. Verify the server fingerprint independently. To trust on first use, save the access configuration before testing.",
+      "ssh_host_key_failed": "SSH host key verification failed. Check the OpenSSH host public key for the server and any jump servers.",
       "tls_failed": "TLS/SSL verification failed. Check the certificate settings.",
       "timeout": "The test timed out before a conclusion was reached.",
       "canceled": "The test was canceled.",
@@ -597,7 +597,7 @@
       "tooltip": "For more information, see <a href=\"https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/\" target=\"_blank\">https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/</a>"
     },
     "litessl_eab": {
-      "guide": "Learn more about using EAB key in LiteSSL: <br><a href=\"https://freessl.cn/automation/eab-manager\" target=\"_blank\">https://freessl.cn/automation/eab-manager</a>"
+      "guide": "Learn more about using EAB key in LiteSSL: <br><a href=\"https://litessl.com/en/console/acme-accounts\" target=\"_blank\">https://litessl.com/en/console/acme-accounts</a>"
     },
     "luadns_username": {
       "label": "LuaDNS username",
@@ -862,17 +862,6 @@
       "label": "Server port",
       "placeholder": "Please enter server port"
     },
-    "ssh_host_key_verification": {
-      "label": "Host key verification",
-      "strict": "Strict",
-      "tofu": "Trust on first use",
-      "warning": "The first connection cannot verify the server’s identity. Use a trusted network. Once the fingerprint is saved, verification switches to strict mode."
-    },
-    "ssh_host_key_fingerprint": {
-      "label": "SSH host key fingerprint",
-      "help": "Run the following command in a trusted server console and copy the matching SHA256 fingerprint.",
-      "invalid": "Enter the full SHA256 host key fingerprint"
-    },
     "ssh_auth_method": {
       "label": "Authentication method",
       "placeholder": "Please select authentication method",
@@ -909,6 +898,26 @@
       "placeholder": "Please enter SSH user certificate\r\n\r\nssh-ed25519-cert-v01@openssh.com AAAA...",
       "errmsg": {
         "invalid": "Invalid SSH user certificate"
+      }
+    },
+    "ssh_host_key_check_policy": {
+      "label": "Host key checking policy",
+      "placeholder": "Please select host key checking policy",
+      "option": {
+        "none": {
+          "label": "None (Insecure)"
+        },
+        "strict": {
+          "label": "Strict"
+        }
+      }
+    },
+    "ssh_host_key": {
+      "label": "Host public key",
+      "placeholder": "Please enter host public key\r\n\r\nssh-(rsa|ed25519|ecdsa) AAAA...",
+      "tooltip": "Copy one OpenSSH host public key from a trusted server console. Run the command to get it: <br><code><i>cat /etc/ssh/ssh_host_ed25519_key.pub</i></code>",
+      "errmsg": {
+        "invalid": "Invalid OpenSSH host public key"
       }
     },
     "ssh_jump_servers": {

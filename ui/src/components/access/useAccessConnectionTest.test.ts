@@ -3,13 +3,10 @@ import { type FormInstance } from "antd";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { fetchAccessTestCapabilities, testAccess } from "@/api/accesses";
-import { get as getAccess } from "@/api/collections/access";
-import { type AccessModel } from "@/domain/access";
 
 import useAccessConnectionTest from "./useAccessConnectionTest";
 
 vi.mock("@/api/accesses", () => ({ fetchAccessTestCapabilities: vi.fn(), testAccess: vi.fn() }));
-vi.mock("@/api/collections/access", () => ({ get: vi.fn() }));
 vi.mock("@/stores/pluginCatalog", () => ({ usePluginCatalogStore: () => 1 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
@@ -34,38 +31,29 @@ const createTest = async (config: Record<string, unknown>, mode: "create" | "upd
   return { result, formInst };
 };
 
-const pinned = { hostKeyVerification: "strict", hostKeyFingerprint: "SHA256:verified" };
-const tofu = { hostKeyVerification: "tofu" };
+const pinned = { hostKeyCheckPolicy: "strict", hostKey: "ssh-ed25519 test" };
 
-it("refreshes a pinned jump server even when the target check fails", async () => {
-  const { result, formInst } = await createTest({ ...pinned, jumpServers: [tofu] });
-  const config = { ...pinned, jumpServers: [pinned] };
-  vi.mocked(getAccess).mockResolvedValue({ provider: "ssh", config } as AccessModel);
+it("checks saved SSH credentials without modifying the form", async () => {
+  const { result, formInst } = await createTest({ ...pinned, jumpServers: [pinned] });
   await act(() => result.current.run());
   expect(testAccess).toHaveBeenCalledWith({ source: "stored", accessId: "stored-id" });
-  expect(getAccess).toHaveBeenCalledWith("stored-id");
-  expect(formInst.setFieldValue).toHaveBeenCalledWith("config", config);
+  expect(formInst.setFieldValue).not.toHaveBeenCalled();
   expect(result.current.result?.reasonCode).toBe("ssh_host_key_failed");
 });
 
-it("does not overwrite a stale form when the refresh completes", async () => {
-  const { result, formInst } = await createTest(tofu);
-  vi.mocked(getAccess).mockImplementation(async () => {
-    result.current.notifyConnectionConfigChanged();
-    return { provider: "ssh", config: pinned } as AccessModel;
-  });
+it("checks the draft public key after the form changes", async () => {
+  const { result } = await createTest(pinned);
+  act(() => result.current.notifyConnectionConfigChanged());
   await act(() => result.current.run());
-  expect(getAccess).toHaveBeenCalledOnce();
-  expect(formInst.setFieldValue).not.toHaveBeenCalled();
-  expect(result.current.result).toBeUndefined();
+  expect(testAccess).toHaveBeenCalledWith({ source: "draft", provider: "ssh", config: pinned });
 });
 
-it.each([
-  ["create", tofu],
-  ["update", pinned],
-] as const)("skips the refresh for %s without stored first use", async (mode, config) => {
-  const { result, formInst } = await createTest(config, mode);
+it("ignores a result when the configuration changes during the check", async () => {
+  const { result } = await createTest(pinned, "create");
+  vi.mocked(testAccess).mockImplementation(async () => {
+    result.current.notifyConnectionConfigChanged();
+    return { status: "failed", reasonCode: "ssh_host_key_failed", items: [], diagnostics: [] };
+  });
   await act(() => result.current.run());
-  expect(getAccess).not.toHaveBeenCalled();
-  expect(formInst.setFieldValue).not.toHaveBeenCalled();
+  expect(result.current.result).toBeUndefined();
 });

@@ -2,45 +2,59 @@ package ssh
 
 import (
 	"fmt"
-	"net"
 	"strings"
 
+	"github.com/samber/lo"
 	"golang.org/x/crypto/ssh"
 )
 
-// HostKeyRepository 在首次连接时原子地保存指纹。已有指纹时返回原值，不覆盖。
-type HostKeyRepository interface {
-	LoadOrStoreHostKey(accessId string, jump int, address, fingerprint string) (string, error)
-}
+type HostKeyCheckPolicyType string
 
-func HostKeyCallback(mode, fingerprint string, repo HostKeyRepository, accessId string, jump int) ssh.HostKeyCallback {
-	pin := strings.TrimSpace(fingerprint)
-	return func(address string, _ net.Addr, key ssh.PublicKey) error {
-		actual := ssh.FingerprintSHA256(key)
-		expected := pin
-		switch mode {
-		case "", "strict":
-		case "tofu":
-			if expected == "" {
-				if repo == nil {
-					return fmt.Errorf("missing SSH host key repository for %s", address)
-				}
-				saved, err := repo.LoadOrStoreHostKey(accessId, jump, address, actual)
-				if err != nil {
-					return err
-				}
-				expected = saved
+const (
+	HostKeyCheckPolicyTypeNone   HostKeyCheckPolicyType = "none"
+	HostKeyCheckPolicyTypeStrict HostKeyCheckPolicyType = "strict"
+	HostKeyCheckPolicyTypeTOFU   HostKeyCheckPolicyType = "tofu"
+)
+
+// ConfigureHostKey applies the same host key policy to connections and access checks.
+func (config *ServerConfig) ConfigureHostKey(client *ssh.ClientConfig) error {
+	hostKeyCheckPolicyType := lo.
+		If(string(config.HostKeyCheckPolicy) != "", config.HostKeyCheckPolicy).
+		ElseIf(config.HostKey != "", HostKeyCheckPolicyTypeStrict).
+		Else(HostKeyCheckPolicyTypeNone)
+
+	switch hostKeyCheckPolicyType {
+	case HostKeyCheckPolicyTypeNone:
+		{
+			client.HostKeyCallback = ssh.InsecureIgnoreHostKey()
+			return nil
+		}
+
+	case HostKeyCheckPolicyTypeStrict:
+		{
+			if config.HostKey == "" {
+				return fmt.Errorf("missing host key")
 			}
-		default:
-			return fmt.Errorf("unsupported SSH host key verification mode %q", mode)
 		}
 
-		if expected == "" {
-			return fmt.Errorf("missing SSH host key fingerprint for %s: verify %s independently and configure it in the SSH access settings", address, actual)
-		}
-		if expected != actual {
-			return fmt.Errorf("SSH host key changed for %s: expected %s, received %s. Verify the server identity before updating the fingerprint in the SSH access settings", address, expected, actual)
-		}
-		return nil
+	// case HostKeyCheckPolicyTypeTOFU:
+
+	default:
+		return fmt.Errorf("unsupported host key check policy: '%q'", config.HostKeyCheckPolicy)
 	}
+
+	raw := strings.TrimSpace(config.HostKey)
+	key, _, options, _, err := ssh.ParseAuthorizedKey([]byte(raw))
+	if err != nil {
+		return fmt.Errorf("invalid host key: %w", err)
+	} else if len(options) > 0 {
+		return fmt.Errorf("invalid host key: accept only one")
+	}
+
+	client.HostKeyCallback = ssh.FixedHostKey(key)
+	client.HostKeyAlgorithms = []string{key.Type()}
+	if key.Type() == ssh.KeyAlgoRSA {
+		client.HostKeyAlgorithms = []string{ssh.KeyAlgoRSASHA256, ssh.KeyAlgoRSASHA512, ssh.KeyAlgoRSA}
+	}
+	return nil
 }

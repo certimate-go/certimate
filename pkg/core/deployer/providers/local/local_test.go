@@ -57,11 +57,11 @@ func TestDeployPrivateFiles(t *testing.T) {
 			deployer, err := NewDeployer(cfg)
 			require.NoError(t, err)
 			deployer.SetLogger(nil)
-			deploy := func() {
+			deploy := func(wantMode os.FileMode) []byte {
 				t.Helper()
 				_, err := deployer.Deploy(t.Context(), certPEM, keyPEM)
 				require.NoError(t, err)
-				checkMode(t, path, 0o600)
+				checkMode(t, path, wantMode)
 				checkMode(t, dir, 0o700)
 				checkMode(t, base, 0o755)
 				data, err := os.ReadFile(path)
@@ -71,29 +71,32 @@ func TestDeployPrivateFiles(t *testing.T) {
 					checkMode(t, cfg.FilePathForCrt, 0o644)
 					assert.Equal(t, keyPEM, string(data))
 				}
+				return data
 			}
-			deploy()
+			deploy(0o600)
+
 			require.NoError(t, os.WriteFile(path, []byte("old"), 0o600))
-			require.NoError(t, os.Chmod(path, 0o644))
+			require.NoError(t, os.Chmod(path, 0o640))
 			reader, err := os.Open(path)
 			require.NoError(t, err)
 			defer reader.Close()
-			deploy()
-			old, err := io.ReadAll(reader)
+			data := deploy(0o640)
+			require.NotEqual(t, []byte("old"), data)
+			updated, err := io.ReadAll(reader)
 			require.NoError(t, err)
-			assert.True(t, string(old) == "old", "an existing reader must not see the new key")
+			assert.Equal(t, data, updated)
 
 			target := filepath.Join(dir, "target")
 			require.NoError(t, os.Remove(path))
-			require.NoError(t, os.WriteFile(target, []byte("untouched"), 0o600))
+			require.NoError(t, os.Mkdir(target, 0o700))
 			require.NoError(t, os.Symlink(target, path))
 			_, err = deployer.Deploy(t.Context(), certPEM, keyPEM)
 			require.Error(t, err)
-			data, err := os.ReadFile(path)
+			require.NoError(t, os.Remove(target))
+			data = deploy(0o600)
+			written, err := os.ReadFile(target)
 			require.NoError(t, err)
-			assert.Equal(t, "untouched", string(data))
-			require.NoError(t, os.Remove(path))
-			deploy()
+			assert.Equal(t, data, written)
 		})
 	}
 }

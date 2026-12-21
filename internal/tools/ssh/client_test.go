@@ -90,18 +90,19 @@ func serveSSH(t *testing.T, host ssh.Signer, wantPassword bool, forward *ServerC
 	})
 	addr := listener.Addr().(*net.TCPAddr)
 	return ServerConfig{
-		Host:            addr.IP.String(),
-		Port:            addr.Port,
-		Username:        "test",
-		Password:        "test",
-		AuthMethod:      AuthMethodTypePassword,
-		HostKeyCallback: ssh.FixedHostKey(host.PublicKey()),
+		Host:               addr.IP.String(),
+		Port:               addr.Port,
+		Username:           "test",
+		Password:           "test",
+		AuthMethod:         AuthMethodTypePassword,
+		HostKeyCheckPolicy: HostKeyCheckPolicyTypeStrict,
+		HostKey:            string(ssh.MarshalAuthorizedKey(host.PublicKey())),
 	}
 }
 
 func TestUnverifiedHostCannotReceivePassword(t *testing.T) {
 	server := serveSSH(t, hostSigner(t), false, nil)
-	server.HostKeyCallback = nil
+	server.HostKey = ""
 	client, err := NewClient(&Config{ServerConfig: server})
 	if err == nil {
 		client.Close()
@@ -124,10 +125,10 @@ func TestHostKeyVerificationThroughJumpServer(t *testing.T) {
 			target := serveSSH(t, targetKey, !tt.rejectJump && !tt.rejectTarget, nil)
 			jump := serveSSH(t, jumpKey, !tt.rejectJump, &target)
 			if tt.rejectJump {
-				jump.HostKeyCallback = ssh.FixedHostKey(targetKey.PublicKey())
+				jump.HostKey = string(ssh.MarshalAuthorizedKey(targetKey.PublicKey()))
 			}
 			if tt.rejectTarget {
-				target.HostKeyCallback = ssh.FixedHostKey(jumpKey.PublicKey())
+				target.HostKey = string(ssh.MarshalAuthorizedKey(jumpKey.PublicKey()))
 			}
 			client, err := NewClient(&Config{ServerConfig: target, JumpServers: []ServerConfig{jump}})
 			if err == nil {

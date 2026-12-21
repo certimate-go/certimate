@@ -62,7 +62,7 @@
     "reason": {
       "auth_rejected": "认证被拒绝，请检查凭据。",
       "connect_failed": "无法连通服务，请检查接入点与网络设置。",
-      "ssh_host_key_failed": "SSH 主机密钥校验失败，请通过可信渠道核实服务器指纹。若选择首次连接时信任，请先保存授权再测试。",
+      "ssh_host_key_failed": "SSH 主机密钥校验失败，请核对目标服务器和跳板机的 OpenSSH 主机公钥。",
       "tls_failed": "TLS/SSL 校验失败，请检查证书相关设置。",
       "timeout": "测试超时，未能得出结论。",
       "canceled": "测试已取消。",
@@ -606,7 +606,7 @@
       "tooltip": "这是什么？请参阅 <a href=\"https://app.luadns.com/api_keys\" target=\"_blank\">https://app.luadns.com/api_keys</a>"
     },
     "litessl_eab": {
-      "guide": "点击下方链接了解如何获取 LiteSSL EAB：<br><a href=\"https://freessl.cn/automation/eab-manager\" target=\"_blank\">https://freessl.cn/automation/eab-manager</a>"
+      "guide": "点击下方链接了解如何获取 LiteSSL EAB：<br><a href=\"https://litessl.com/en/console/acme-accounts\" target=\"_blank\">https://litessl.com/en/console/acme-accounts</a>"
     },
     "namecheap_username": {
       "label": "Namecheap 用户名",
@@ -862,17 +862,6 @@
       "label": "服务器端口",
       "placeholder": "请输入服务器端口"
     },
-    "ssh_host_key_verification": {
-      "label": "主机密钥验证",
-      "strict": "严格验证",
-      "tofu": "首次连接时信任",
-      "warning": "首次连接时无法确认服务器身份。请确保首次连接的网络可信。记录指纹后将自动切换到严格验证。"
-    },
-    "ssh_host_key_fingerprint": {
-      "label": "SSH 主机密钥指纹",
-      "help": "请在可信的服务器控制台运行以下命令，复制对应的 SHA256 指纹。",
-      "invalid": "请输入完整的 SHA256 主机密钥指纹"
-    },
     "ssh_auth_method": {
       "label": "认证方式",
       "placeholder": "请选择认证方式",
@@ -909,6 +898,26 @@
       "placeholder": "请输入 SSH 用户证书\r\n\r\nssh-ed25519-cert-v01@openssh.com AAAA...",
       "errmsg": {
         "invalid": "无效的 SSH 用户证书"
+      }
+    },
+    "ssh_host_key_check_policy": {
+      "label": "主机密钥验证策略",
+      "placeholder": "请选择主机密钥验证策略",
+      "option": {
+        "none": {
+          "label": "无（不安全）"
+        },
+        "strict": {
+          "label": "严格验证"
+        }
+      }
+    },
+    "ssh_host_key": {
+      "label": "主机公钥",
+      "placeholder": "请输入主机公钥内容\r\n\r\nssh-(rsa|ed25519|ecdsa) AAAA...",
+      "tooltip": "请从可信的服务器控制台复制一行 OpenSSH 主机公钥。可通过以下命令获取：<br><code><i>cat /etc/ssh/ssh_host_ed25519_key.pub</i></code>",
+      "errmsg": {
+        "invalid": "无效的 OpenSSH 主机公钥"
       }
     },
     "ssh_jump_servers": {

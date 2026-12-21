@@ -21,12 +21,12 @@ type AccessConfigForACMEExternalAccountBinding struct {
 }
 
 type AccessConfigForACMECA struct {
-	AccessConfigForACMEExternalAccountBinding
-	Endpoint string `json:"endpoint"`
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
+	Endpoint                                  string `json:"endpoint"`
 }
 
 type AccessConfigForActalisSSL struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForAliyun struct {
@@ -75,20 +75,20 @@ type AccessConfigForFTP struct {
 }
 
 type AccessConfigForGlobalSectigo struct {
-	AccessConfigForACMEExternalAccountBinding
-	ValidationType string `json:"validationType"`
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
+	ValidationType                            string `json:"validationType"`
 }
 
 type AccessConfigForGlobalSignAtlas struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForGoogleTrustServices struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForLiteSSL struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForS3 struct {
@@ -100,26 +100,26 @@ type AccessConfigForS3 struct {
 	AllowInsecureConnections bool   `json:"allowInsecureConnections,omitempty"`
 }
 
-type SSHServerConfig struct {
-	Host                string `json:"host"`
-	Port                int32  `json:"port"`
-	AuthMethod          string `json:"authMethod"`
-	Username            string `json:"username"`
-	Password            string `json:"password,omitempty"`
-	Key                 string `json:"key,omitempty"`
-	KeyPassphrase       string `json:"keyPassphrase,omitempty"`
-	KeyCertificate      string `json:"keyCertificate,omitempty"`
-	HostKeyVerification string `json:"hostKeyVerification,omitempty"`
-	HostKeyFingerprint  string `json:"hostKeyFingerprint,omitempty"`
+type AccessConfigForSSH struct {
+	AccessConfigForSSHServerConfig `json:",inline" mapstructure:",squash"`
+	JumpServers                    []AccessConfigForSSHServerConfig `json:"jumpServers,omitempty"`
 }
 
-type AccessConfigForSSH struct {
-	SSHServerConfig `json:",squash"`
-	JumpServers     []SSHServerConfig `json:"jumpServers,omitempty"`
+type AccessConfigForSSHServerConfig struct {
+	Host               string `json:"host"`
+	Port               int32  `json:"port"`
+	AuthMethod         string `json:"authMethod"`
+	Username           string `json:"username"`
+	Password           string `json:"password,omitempty"`
+	Key                string `json:"key,omitempty"`
+	KeyPassphrase      string `json:"keyPassphrase,omitempty"`
+	KeyCertificate     string `json:"keyCertificate,omitempty"`
+	HostKeyCheckPolicy string `json:"hostKeyCheckPolicy,omitempty"`
+	HostKey            string `json:"hostKey,omitempty"`
 }
 
 type AccessConfigForSSLCom struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }
 
 type AccessConfigForTencentCloud struct {
@@ -137,5 +137,5 @@ type AccessConfigForWebhook struct {
 }
 
 type AccessConfigForZeroSSL struct {
-	AccessConfigForACMEExternalAccountBinding
+	AccessConfigForACMEExternalAccountBinding `json:",inline" mapstructure:",squash"`
 }

@@ -5,10 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/microcosm-cc/bluemonday"
-
 	"github.com/certimate-go/certimate/internal/tools/smtp"
 	"github.com/certimate-go/certimate/pkg/core"
+	xhtml "github.com/certimate-go/certimate/pkg/utils/html"
 )
 
 type (
@@ -89,8 +88,8 @@ func (n *Notifier) Notify(ctx context.Context, subject string, message string) (
 	case "", MESSAGE_FORMAT_PLAIN:
 		msg.SetBodyString(smtp.MIMETypeTextPlain, message)
 	case MESSAGE_FORMAT_HTML:
-		msg.SetBodyString(smtp.MIMETypeTextHTML, bluemonday.UGCPolicy().Sanitize(message))
-		msg.AddAlternativeString(smtp.MIMETypeTextPlain, bluemonday.StrictPolicy().Sanitize(message))
+		msg.SetBodyString(smtp.MIMETypeTextPlain, xhtml.ToPlainText(message))
+		msg.AddAlternativeString(smtp.MIMETypeTextHTML, xhtml.Sanitize(message))
 	default:
 		return nil, fmt.Errorf("unsupported message format: '%s'", n.config.MessageFormat)
 	}
