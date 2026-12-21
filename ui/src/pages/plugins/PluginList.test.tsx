@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { App } from "antd";
@@ -6,7 +5,6 @@ import { ClientResponseError } from "pocketbase";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import * as MarketAPI from "@/api/pluginmarket";
-import PluginMarketSearch from "@/components/plugin/PluginMarketSearch";
 import PluginList from "./PluginList";
 
 vi.mock("@/api/pluginmarket", async (importOriginal) => ({
@@ -307,39 +305,27 @@ it("selects the highlighted suggestion on Enter without overwriting it with keyw
 
 it("ignores delayed suggestions after a keyword submit and keeps search usable after suggestion failure", async () => {
   let resolveSuggestion: (value: MarketAPI.MarketPage) => void = () => {};
-  vi.mocked(MarketAPI.fetchMarketListing).mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        resolveSuggestion = resolve;
-      })
-  );
-  const onSearch = vi.fn();
-  const SearchFixture = () => {
-    const [draft, setDraft] = useState("");
-    return (
-      <PluginMarketSearch
-        draft={draft}
-        filters={{ status: "all", capability: "all", source: "", locale: "en" }}
-        onDraftChange={setDraft}
-        onSearch={onSearch}
-        onSelect={vi.fn()}
-      />
-    );
-  };
-  render(<SearchFixture />);
+  vi.mocked(MarketAPI.fetchMarketListing).mockImplementation(async ({ perPage, keyword }) => {
+    if (perPage !== 10) return listing;
+    if (keyword === "other") throw new Error("unavailable");
+    return new Promise((resolve) => {
+      resolveSuggestion = resolve;
+    });
+  });
+  const { router } = renderPluginList();
+  await screen.findByText(custom.repository);
   fireEvent.focus(searchInput());
   fireEvent.change(searchInput(), { target: { value: "sam" } });
-  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenCalledWith(expect.objectContaining({ perPage: 10, keyword: "sam" })));
   pressKey("Enter", 13);
-  expect(onSearch).toHaveBeenLastCalledWith("sam");
+  await waitFor(() => expect(router.state.location.search).toBe("?keyword=sam"));
   await act(async () => resolveSuggestion(listing));
   expect(screen.queryByText("sample · fixture/plugins")).toBeNull();
 
-  vi.mocked(MarketAPI.fetchMarketListing).mockRejectedValueOnce(new Error("unavailable"));
   fireEvent.change(searchInput(), { target: { value: "other" } });
-  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenCalledWith(expect.objectContaining({ perPage: 10, keyword: "other" })));
   pressKey("Enter", 13);
-  expect(onSearch).toHaveBeenLastCalledWith("other");
+  await waitFor(() => expect(router.state.location.search).toBe("?keyword=other"));
 });
 
 it("lists purge plugins and filters the market by the purge capability", async () => {
@@ -352,7 +338,8 @@ it("lists purge plugins and filters the market by the purge capability", async (
   await screen.findByText("baiducloud-cert-purger");
   expect(screen.getByText("purge")).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("button", { name: /plugin.market.filter.label/u }));
+  fireEvent.focus(searchInput());
+  fireEvent.click(await screen.findByText("plugin.market.filter.capability"));
   await screen.findByText("plugin.market.capability.purge");
   fireEvent.click(screen.getByText("plugin.market.capability.purge"));
   await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenCalledWith(expect.objectContaining({ capability: "purge", providerType: undefined })));
@@ -367,4 +354,47 @@ it("keeps showing suggestions when whitespace around the keyword changes", async
     fireEvent.change(searchInput(), { target: { value } });
     await screen.findByText("sample · fixture/plugins");
   }
+});
+
+it("uses the draft filters for suggestions and restores the previous query on back", async () => {
+  mockSearchListing();
+  const { router } = renderPluginList("/plugins?status=installed&page=2&perPage=15&keyword=old");
+  await screen.findByText(custom.repository);
+  fireEvent.focus(searchInput());
+  fireEvent.change(searchInput(), { target: { value: "status:not_installed type:DNS source:fixture/plugins sam" } });
+  await screen.findByText("sample · fixture/plugins");
+  const query = { page: 1, keyword: "sam", status: "not_installed", capability: "dns", source: "custom" };
+  expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ ...query, perPage: 10 }));
+  expect(router.state.location.search).toBe("?status=installed&page=2&perPage=15&keyword=old");
+
+  pressKey("Enter", 13);
+  await waitFor(() => expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ ...query, perPage: 15 })));
+  expect(searchInput()).toHaveValue("sam");
+  expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({
+    status: "not_installed",
+    capability: "dns",
+    source: "custom",
+    keyword: "sam",
+    perPage: "15",
+  });
+
+  await act(() => router.navigate(-1));
+  expect(searchInput()).toHaveValue("old");
+  expect(screen.getByText("plugin.market.filter.installed")).toBeInTheDocument();
+  expect(screen.queryByText("plugin.market.capability.dns")).toBeNull();
+});
+
+it("selects a market from its repository and clears all filters without a keyword", async () => {
+  mockSearchListing();
+  const { router } = renderPluginList("/plugins?capability=dns");
+  await screen.findByText(custom.repository);
+  fireEvent.focus(searchInput());
+  fireEvent.click(await screen.findByText("plugin.market.sources.filter"));
+  expect(searchInput()).toHaveValue("source:");
+  fireEvent.click(await screen.findByRole("option", { name: custom.repository }));
+  await waitFor(() => expect(router.state.location.search).toBe("?capability=dns&source=custom"));
+  expect(searchInput()).toHaveValue("");
+  fireEvent.click(screen.getByRole("button", { name: "common.components.filtersearch.reset" }));
+  await waitFor(() => expect(router.state.location.search).toBe(""));
+  expect(MarketAPI.fetchMarketListing).toHaveBeenLastCalledWith(expect.objectContaining({ capability: "all", source: "", keyword: "" }));
 });

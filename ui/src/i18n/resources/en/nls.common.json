@@ -62,6 +62,10 @@
         "custom": "Customize range"
       }
     },
+    "filtersearch": {
+      "reset": "Clear search and filters",
+      "clear": "Clear filter: {{filter}}"
+    },
     "filetextarea": {
       "button": "Import from file"
     },

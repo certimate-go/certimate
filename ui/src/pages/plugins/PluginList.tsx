@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { IconCheck, IconChevronDown, IconDots, IconFilter, IconReload, IconServer, IconSettings, IconTrash, IconX } from "@tabler/icons-react";
-import { Alert, App, Button, Card, Dropdown, Empty, Pagination, Select, Skeleton, Tag, Typography, theme } from "antd";
+import { IconCircleCheck, IconDots, IconPackages, IconReload, IconServer, IconSettings, IconTrash, IconWorld } from "@tabler/icons-react";
+import { Alert, App, Button, Card, Dropdown, Empty, Pagination, Skeleton, Typography, theme } from "antd";
 import { ClientResponseError } from "pocketbase";
 
 import {
@@ -11,6 +11,7 @@ import {
   type MarketEntry,
   type MarketFilter,
   type MarketPage,
+  type MarketQuery,
   type PluginTarget,
   accessDependencyErrorSchema,
   deletePlugin,
@@ -21,12 +22,13 @@ import {
   marketConflictSchema,
   updatePlugin,
 } from "@/api/pluginmarket";
+import FilterSearch, { type FilterSearchValue } from "@/components/FilterSearch";
 import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import MarketCard from "@/components/plugin/MarketCard";
 import MarketSourcesModal from "@/components/plugin/MarketSourcesModal";
 import OfficialMarketMirrorModal from "@/components/plugin/OfficialMarketMirrorModal";
-import PluginMarketSearch from "@/components/plugin/PluginMarketSearch";
+import PluginSearchSuggestion from "@/components/plugin/PluginSearchSuggestion";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 
 const POLL_MS = 1000;
@@ -36,7 +38,14 @@ const marketGridClassName = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,28
 const pluginTarget = (entry: MarketEntry): PluginTarget => ({ providerType: entry.provider_type, source: entry.source.id });
 const cardKey = ({ source, providerType }: PluginTarget) => `${source}/${providerType}`;
 
-type MarketSearch = { kind: "keyword"; keyword: string } | { kind: "plugin"; target: PluginTarget };
+const statuses = ["installed", "not_installed"] satisfies MarketFilter[];
+const capabilities = ["deploy", "dns", "notify", "purge"] satisfies MarketCapabilityFilter[];
+const marketFilters = ({ status, type, source }: FilterSearchValue["filters"]): Pick<MarketQuery, "status" | "capability" | "source"> => ({
+  status: statuses.find((value) => value === status) ?? "all",
+  capability: capabilities.find((value) => value === type) ?? "all",
+  source: source ?? "",
+});
+
 type MarketSearchParams = Partial<
   Record<"page" | "perPage" | "status" | "capability" | "source" | "keyword" | "providerType" | "providerSource", string | null>
 >;
@@ -48,21 +57,15 @@ const PluginList = () => {
   const catalogReload = usePluginCatalogStore((s) => s.reload);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const statusOptions: { value: MarketFilter; label: string }[] = [
-    { value: "all", label: t("plugin.market.filter.all") },
-    { value: "installed", label: t("plugin.market.filter.installed") },
-    { value: "not_installed", label: t("plugin.market.filter.not_installed") },
-  ];
-  const capabilityOptions: { value: MarketCapabilityFilter; label: string }[] = [
-    { value: "all", label: t("plugin.market.filter.all") },
-    { value: "deploy", label: t("plugin.market.capability.deploy") },
-    { value: "dns", label: t("plugin.market.capability.dns") },
-    { value: "notify", label: t("plugin.market.capability.notify") },
-    { value: "purge", label: t("plugin.market.capability.purge") },
-  ];
-  const statusFilter = statusOptions.find(({ value }) => value === searchParams.get("status"))?.value ?? "all";
-  const capabilityFilter = capabilityOptions.find(({ value }) => value === searchParams.get("capability"))?.value ?? "all";
-  const sourceFilter = searchParams.get("source") ?? "";
+  const {
+    status: statusFilter,
+    capability: capabilityFilter,
+    source: sourceFilter,
+  } = marketFilters({
+    status: searchParams.get("status") ?? undefined,
+    type: searchParams.get("capability") ?? undefined,
+    source: searchParams.get("source") ?? undefined,
+  });
   const providerTypeParam = searchParams.get("providerType") ?? "";
   const providerSource = searchParams.get("providerSource");
   const providerType = providerSource !== null && /^[a-z0-9][a-z0-9_.-]*$/.test(providerTypeParam) ? providerTypeParam : undefined;
@@ -73,13 +76,6 @@ const PluginList = () => {
   const page = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1;
   const perPage = Number.isSafeInteger(perPageParam) && perPageParam > 0 ? Math.min(perPageParam, 60) : 30;
 
-  const searchKey = JSON.stringify([statusFilter, capabilityFilter, sourceFilter, providerType, providerSource, keyword]);
-  const [search, setSearch] = useState({ key: searchKey, draft: committedSearch });
-  if (search.key !== searchKey) {
-    setSearch({ key: searchKey, draft: committedSearch });
-  }
-  const searchDraft = search.draft;
-
   const [listing, setListing] = useState<MarketPage>();
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -87,7 +83,6 @@ const PluginList = () => {
   const [operating, setOperating] = useState<Record<string, boolean>>({});
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [jobs, setJobs] = useState<Record<string, InstallJobStatus>>({});
   const [speeds, setSpeeds] = useState<Record<string, number>>({});
   const [pollingErrors, setPollingErrors] = useState<Record<string, string>>({});
@@ -110,14 +105,33 @@ const PluginList = () => {
     [searchParams, setSearchParams]
   );
 
-  const applySearch = (search: MarketSearch, filters: MarketSearchParams = {}) => {
+  const applySearch = ({ keyword, filters }: FilterSearchValue, target?: PluginTarget) => {
+    const { status, capability, source } = marketFilters(filters);
     updateSearchParams({
-      ...filters,
       page: null,
-      keyword: search.kind === "keyword" ? search.keyword || null : null,
-      providerType: search.kind === "plugin" ? search.target.providerType : null,
-      providerSource: search.kind === "plugin" ? search.target.source : null,
+      status: status === "all" ? null : status,
+      capability: capability === "all" ? null : capability,
+      source: source || null,
+      keyword: target ? null : keyword || null,
+      providerType: target?.providerType ?? null,
+      providerSource: target?.source ?? null,
     });
+  };
+
+  const suggestPlugins = async ({ keyword, filters }: FilterSearchValue) => {
+    const result = await fetchMarketListing({
+      page: 1,
+      perPage: 10,
+      keyword,
+      ...marketFilters(filters),
+      locale: i18n.language,
+      refresh: false,
+    });
+    return result.items.map((entry) => ({
+      key: cardKey(pluginTarget(entry)),
+      label: <PluginSearchSuggestion entry={entry} />,
+      data: pluginTarget(entry),
+    }));
   };
 
   const loadListing = useCallback(
@@ -375,17 +389,6 @@ const PluginList = () => {
     else void submitJob(entry, "install");
   };
 
-  const changeStatus = (value: MarketFilter) => {
-    applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { status: value === "all" ? null : value });
-  };
-  const changeCapability = (value: MarketCapabilityFilter) => {
-    applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { capability: value === "all" ? null : value });
-  };
-  const activeFilters = [
-    { value: statusFilter, options: statusOptions, clear: () => changeStatus("all"), label: t("plugin.market.filter.status") },
-    { value: capabilityFilter, options: capabilityOptions, clear: () => changeCapability("all"), label: t("plugin.market.filter.capability") },
-  ].filter(({ value }) => value !== "all");
-
   return (
     <div className="px-6 py-4">
       <div className="container">
@@ -419,67 +422,39 @@ const PluginList = () => {
       </div>
 
       <div className="container">
-        <div className="flex flex-wrap items-center gap-2 md:gap-4">
-          <PluginMarketSearch
-            draft={searchDraft}
-            filters={{ status: statusFilter, capability: capabilityFilter, source: sourceFilter, locale: i18n.language }}
-            onDraftChange={(value) => setSearch((current) => ({ ...current, draft: value }))}
-            onSearch={(value) => applySearch({ kind: "keyword", keyword: value })}
-            onSelect={(target) => applySearch({ kind: "plugin", target })}
-          />
-          <div className="flex w-full items-center gap-2 sm:w-auto">
-            <Dropdown
-              autoFocus
-              placement="bottomLeft"
-              trigger={["click"]}
-              open={filtersOpen}
-              onOpenChange={setFiltersOpen}
-              menu={{
-                selectable: true,
-                multiple: true,
-                selectedKeys: [`status-${statusFilter}`, `capability-${capabilityFilter}`],
-                items: [
-                  {
-                    type: "group",
-                    label: t("plugin.market.filter.status"),
-                    children: statusOptions.map(({ value, label }) => ({
-                      key: `status-${value}`,
-                      label,
-                      icon: <IconCheck size={14} className={value === statusFilter ? undefined : "invisible"} />,
-                      onClick: () => changeStatus(value),
-                    })),
-                  },
-                  {
-                    type: "group",
-                    label: t("plugin.market.filter.capability"),
-                    children: capabilityOptions.map(({ value, label }) => ({
-                      key: `capability-${value}`,
-                      label,
-                      icon: <IconCheck size={14} className={value === capabilityFilter ? undefined : "invisible"} />,
-                      onClick: () => changeCapability(value),
-                    })),
-                  },
-                ],
-              }}
-            >
-              <Button className="text-sm" icon={<IconFilter size="1.25em" />} size="large" aria-haspopup="menu" aria-expanded={filtersOpen}>
-                {t("plugin.market.filter.label")}
-                <IconChevronDown size={14} />
-              </Button>
-            </Dropdown>
-            <Select
-              size="large"
-              className="min-w-0 flex-1 sm:w-48 sm:flex-none"
-              aria-label={t("plugin.market.sources.filter")}
-              value={sourceFilter}
-              options={[
-                { value: "", label: t("plugin.market.sources.all") },
-                ...(listing?.sources ?? []).map((source) => ({ value: source.id, label: source.repository })),
-              ]}
-              onChange={(value) => applySearch({ kind: "keyword", keyword: searchDraft.trim() }, { source: value || null })}
-            />
-          </div>
-        </div>
+        <FilterSearch
+          placeholder={t("plugin.market.action.search_placeholder")}
+          fields={[
+            {
+              key: "status",
+              label: t("plugin.market.filter.status"),
+              icon: <IconCircleCheck size={17} />,
+              options: statuses.map((value) => ({ value, label: t(`plugin.market.filter.${value}`), hint: value })),
+            },
+            {
+              key: "type",
+              label: t("plugin.market.filter.capability"),
+              icon: <IconPackages size={17} />,
+              options: capabilities.map((value) => ({ value, label: t(`plugin.market.capability.${value}`), hint: value })),
+            },
+            {
+              key: "source",
+              label: t("plugin.market.sources.filter"),
+              icon: <IconWorld size={17} />,
+              options: (listing?.sources ?? []).map(({ id, repository }) => ({ value: id, label: repository })),
+            },
+          ]}
+          value={{
+            keyword: committedSearch,
+            filters: {
+              status: statusFilter === "all" ? undefined : statusFilter,
+              type: capabilityFilter === "all" ? undefined : capabilityFilter,
+              source: sourceFilter || undefined,
+            },
+          }}
+          suggest={suggestPlugins}
+          onSearch={applySearch}
+        />
         {mirrorOpen && (
           <OfficialMarketMirrorModal
             onClose={() => setMirrorOpen(false)}
@@ -524,27 +499,11 @@ const PluginList = () => {
             }}
           />
         )}
-        {(activeFilters.length > 0 || listing?.syncedAt) && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            {activeFilters.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {activeFilters.map(({ value, options, clear, label }) => (
-                  <Tag
-                    key={label}
-                    closeIcon={<IconX size={12} aria-label={t("plugin.market.filter.clear", { filter: label })} />}
-                    onClose={clear}
-                    className="m-0"
-                  >
-                    {options.find((option) => option.value === value)?.label}
-                  </Tag>
-                ))}
-              </div>
-            )}
-            {listing?.syncedAt && (
-              <Typography.Text type="secondary" className="text-xs sm:ml-auto">
-                {t("plugin.market.synced_at", { time: new Date(listing.syncedAt).toLocaleString(i18n.language) })}
-              </Typography.Text>
-            )}
+        {listing?.syncedAt && (
+          <div className="mt-3 text-end">
+            <Typography.Text type="secondary" className="text-xs">
+              {t("plugin.market.synced_at", { time: new Date(listing.syncedAt).toLocaleString(i18n.language) })}
+            </Typography.Text>
           </div>
         )}
 

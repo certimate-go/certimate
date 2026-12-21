@@ -62,6 +62,10 @@
         "custom": "自定义范围"
       }
     },
+    "filtersearch": {
+      "reset": "清空搜索和筛选",
+      "clear": "清除筛选：{{filter}}"
+    },
     "filetextarea": {
       "button": "从文件导入"
     },

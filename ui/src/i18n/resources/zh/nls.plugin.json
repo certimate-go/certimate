@@ -22,7 +22,6 @@
     "sources": {
       "manage": "管理插件市场",
       "filter": "市场来源",
-      "all": "全部市场",
       "repository": "GitHub 仓库地址",
       "convention": "请使用公开仓库，并在 main 分支的根目录提供 index.json。添加市场不会安装插件。",
       "add": "添加市场",
@@ -76,11 +75,8 @@
       "delete_modal_content": "将从本机移除插件 {{name}}。依赖该插件的授权配置和工作流在重新安装前将无法正常工作。"
     },
     "filter": {
-      "label": "筛选",
       "status": "安装状态",
       "capability": "插件类型",
-      "clear": "清除筛选：{{filter}}",
-      "all": "全部",
       "installed": "已安装",
       "not_installed": "未安装"
     },

@@ -22,7 +22,6 @@
     "sources": {
       "manage": "Manage markets",
       "filter": "Market source",
-      "all": "All markets",
       "repository": "GitHub repository URL",
       "convention": "Use a public repository with index.json at the root of the main branch. Adding a market does not install plugins.",
       "add": "Add market",
@@ -76,11 +75,8 @@
       "delete_modal_content": "This removes the plugin {{name}} from this server. Any access or workflow using it will stop working until it is reinstalled."
     },
     "filter": {
-      "label": "Filters",
       "status": "Installation status",
       "capability": "Plugin type",
-      "clear": "Clear filter: {{filter}}",
-      "all": "All",
       "installed": "Installed",
       "not_installed": "Not installed"
     },
