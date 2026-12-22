@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { IconBoxMultiple, IconCirclePlus, IconEdit, IconEraser, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
-import { useMount, useRequest } from "ahooks";
-import { App, Avatar, Button, Flex, Input, Pagination, Segmented, Tag } from "antd";
+import { useRequest } from "ahooks";
+import { App, Avatar, Button, Flex, Pagination, Tag } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
@@ -14,23 +14,33 @@ import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
+import FilterSearch from "@/components/FilterSearch";
 import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
+import RecordSearchSuggestion from "@/components/RecordSearchSuggestion";
 import Show from "@/components/Show";
 import SortDropButton from "@/components/SortDropButton";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
-import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
+import { useListSearch, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
-import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
 
 type AccessUsages = NonNullable<AccessEditDrawerProps["usage"]>;
 
+const recordUsage = (reserve: AccessModel["reserve"]): AccessUsages => (reserve === "notif" ? "notification" : reserve === "ca" ? "ca" : "dns-hosting");
+
+const matchesAccess = (access: AccessModel, keyword: string, usage?: string) => {
+  if (keyword && access.id !== keyword && !access.name.includes(keyword)) return false;
+  if (!usage) return true;
+  if (usage === "dns" || usage === "hosting") return !access.reserve && getAccessProvider(access.provider)?.usages.includes(usage);
+  if (usage === "ca") return access.reserve === "ca" && getAccessProvider(access.provider)?.usages.includes(ACCESS_USAGES.CA);
+  return recordUsage(access.reserve) === usage;
+};
+
 const AccessList = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const { t } = useTranslation();
 
@@ -38,31 +48,23 @@ const AccessList = () => {
 
   const catalogVersion = usePluginCatalogStore((state) => state.version);
 
-  const { fetchAccesses, deleteAccess } = useAccessesStore(useZustandShallowSelector(["loadedAtOnce", "fetchAccesses", "deleteAccess"]));
-  useMount(() => {
-    fetchAccesses().catch((err) => {
-      if (err instanceof ClientResponseError && err.isAbort) {
-        return;
-      }
+  const { fetchAccesses, deleteAccess } = useAccessesStore(useZustandShallowSelector(["fetchAccesses", "deleteAccess"]));
 
-      console.error(err);
-      notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-    });
-  });
-
-  const [filters, setFilters] = useState<Record<string, unknown>>(() => {
-    return {
-      usage: searchParams.get("usage") || ("dns-hosting" satisfies AccessUsages),
-      keyword: searchParams.get("keyword"),
-    };
-  });
-  const filtersHasValue = Object.keys(filters).some((key) => !!filters[key]);
-  const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
-    const sorter = decodeSorter(searchParams.get("sortBy"));
-    return { field: sorter.value || "created", direction: sorter.direction || "desc" };
-  });
-  const [keyword, setKeyword] = useState<string>(() => filters["keyword"] as string);
-  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
+  const { searchProps, filtersHasValue, handleFilterReset, sorters, handleSorterChange, page, pageSize, handlePaginationChange } = useListSearch([
+    {
+      key: "usage",
+      label: t("access.props.usage.label"),
+      icon: <IconPlugConnected size={17} />,
+      options: [
+        { value: "dns-hosting", label: t("access.props.usage.dns_hosting") },
+        { value: "dns", label: t("access.props.provider.usage.dns") },
+        { value: "hosting", label: t("access.props.provider.usage.hosting") },
+        { value: "notification", label: t("access.props.usage.notification") },
+        { value: "ca", label: t("access.props.usage.ca") },
+      ].map((option) => ({ ...option, hint: option.value })),
+    },
+  ]);
+  const { keyword, filters } = searchProps.value;
 
   const [listData, setListData] = useState<AccessModel[]>([]);
   const [listTotal, setListTotal] = useState<number>(0);
@@ -84,29 +86,7 @@ const AccessList = () => {
       const startIdx = (page - 1) * pageSize;
       const endIdx = startIdx + pageSize;
       const items = list
-        .filter((e) => {
-          const keyword = (filters["keyword"] as string | undefined)?.trim();
-          if (keyword) {
-            return e.id === keyword || e.name.includes(keyword);
-          }
-
-          return true;
-        })
-        .filter((e) => {
-          const provider = getAccessProvider(e.provider);
-          switch (filters["usage"] as AccessUsages) {
-            case "dns":
-              return !e.reserve && provider?.usages?.includes(ACCESS_USAGES.DNS);
-            case "hosting":
-              return !e.reserve && provider?.usages?.includes(ACCESS_USAGES.HOSTING);
-            case "dns-hosting":
-              return !e.reserve;
-            case "ca":
-              return e.reserve === "ca" && provider?.usages?.includes(ACCESS_USAGES.CA);
-            case "notification":
-              return e.reserve === "notif";
-          }
-        })
+        .filter((access) => matchesAccess(access, keyword, filters.usage))
         .sort((a, b) => {
           if (!sorters.field) return 0;
 
@@ -122,30 +102,7 @@ const AccessList = () => {
       });
     },
     {
-      refreshDeps: [filters, sorters, page, pageSize, catalogVersion],
-      onBefore: () => {
-        setSearchParams(
-          (prev) => {
-            const filterUsage = filters["usage"] as string;
-            if (filterUsage) prev.set("usage", filterUsage);
-            else prev.delete("usage");
-
-            const filterKeyword = filters["keyword"] as string;
-            if (filterKeyword) prev.set("keyword", filterKeyword);
-            else prev.delete("keyword");
-
-            const sorter = encodeSorter(sorters.field, sorters.direction);
-            if (sorter) prev.set("sortBy", sorter);
-            else prev.delete("sortBy");
-
-            prev.set("page", page.toString());
-            prev.set("perPage", pageSize.toString());
-
-            return prev;
-          },
-          { replace: true }
-        );
-      },
+      refreshDeps: [keyword, filters.usage, sorters.field, sorters.direction, page, pageSize, catalogVersion],
       onSuccess: (res) => {
         setListData(res.items);
         setListTotal(res.totalItems);
@@ -156,41 +113,14 @@ const AccessList = () => {
           return;
         }
 
+        setListData([]);
+        setListTotal(0);
+        setListSelectedRowKeys([]);
         console.error(err);
         notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-
-        throw err;
       },
     }
   );
-
-  const handleSearch = (value: string) => {
-    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
-    setPage(1);
-  };
-
-  const handleFilterUsageChange = (value?: string) => {
-    setFilters((prev) => ({ ...prev, usage: value }));
-    setPage(1);
-  };
-
-  const handleFilterReset = () => {
-    setFilters((prev) => ({ usage: prev["usage"] }));
-    setKeyword("");
-    setPage(1);
-  };
-
-  const handleSorterChange = (value: string, direction: SortDirectionType) => {
-    setSorters({ field: value, direction });
-    setPage(1);
-  };
-
-  const handlePaginationChange = (page: number, pageSize: number) => {
-    if (loading) return;
-
-    setPage(page);
-    setPageSize(pageSize);
-  };
 
   const handleReloadClick = () => {
     if (loading) return;
@@ -202,7 +132,7 @@ const AccessList = () => {
   const { drawerProps: editDrawerProps, ...editDrawer } = AccessEditDrawer.useDrawer();
 
   const handleRecordCreateClick = () => {
-    navigate(`/accesses/new?usage=${filters["usage"]}`);
+    navigate(`/accesses/new?usage=${filters.usage ?? "dns-hosting"}`);
   };
 
   const handleRecordDuplicateClick = (access: AccessModel) => {
@@ -305,7 +235,7 @@ const AccessList = () => {
             ),
             secondary: (
               <>
-                <Button icon={<IconReload size="1.25em" />} loading={loading} size="large" onClick={handleReloadClick} />
+                <Button aria-label={t("common.button.reload")} icon={<IconReload size="1.25em" />} loading={loading} size="large" onClick={handleReloadClick} />
               </>
             ),
           }}
@@ -313,40 +243,17 @@ const AccessList = () => {
       </div>
 
       <div className="container">
-        <div className="flex flex-wrap items-center gap-4 overflow-hidden sm:flex-nowrap sm:gap-2">
-          <div className="w-full flex-1 sm:w-auto md:max-w-160">
-            <Input.Search
-              classNames={{
-                input: "text-sm! placeholder:text-sm!",
-              }}
-              allowClear
-              disabled={loading}
-              placeholder={t("access.actions.search.input.placeholder")}
-              size="large"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              onSearch={handleSearch}
-            />
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <Segmented<AccessUsages>
-            className="w-full shadow-sm sm:w-auto"
-            classNames={{
-              item: "sm:px-2 w-full sm:w-auto",
-              label: "text-sm! leading-[36px]",
-            }}
-            options={[
-              { value: "dns-hosting", label: t("access.props.usage.dns_hosting") },
-              { value: "notification", label: t("access.props.usage.notification") },
-              { value: "ca", label: t("access.props.usage.ca") },
-            ]}
-            size="large"
-            value={filters["usage"] as AccessUsages}
-            onChange={handleFilterUsageChange}
-          />
-        </div>
+        <FilterSearch
+          {...searchProps}
+          placeholder={t("access.actions.search.input.placeholder")}
+          suggest={async (query) => {
+            const accesses = await fetchAccesses(false);
+            return accesses
+              .filter((access) => matchesAccess(access, query.keyword, query.filters.usage))
+              .slice(0, 10)
+              .map(({ id, name }) => ({ key: id, label: <RecordSearchSuggestion name={name} id={id} />, data: id }));
+          }}
+        />
 
         <div className="relative mt-4">
           <DataList<AccessModel>
@@ -355,8 +262,8 @@ const AccessList = () => {
             empty={
               <Empty
                 className="py-24"
-                title={loadError ? t("common.text.nodata_failed") : t("access.text.nodata")}
-                description={loadError ? unwrapErrMsg(loadError) : t("access.text.nodata_description")}
+                title={loadError ? t("common.text.nodata_failed") : t(filtersHasValue ? "access.text.no_matches" : "access.text.nodata")}
+                description={loadError ? unwrapErrMsg(loadError) : filtersHasValue ? undefined : t("access.text.nodata_description")}
                 icon={<IconPlugConnected size={24} />}
                 extra={
                   loadError ? (
@@ -426,7 +333,6 @@ const AccessList = () => {
             showSizeChanger
             total={listTotal}
             onChange={handlePaginationChange}
-            onShowSizeChange={handlePaginationChange}
           />
         </div>
 
@@ -436,14 +342,14 @@ const AccessList = () => {
             setListData((prev) => [data, ...prev]);
             refreshData();
           }}
-          usage={filters["usage"] as AccessUsages}
+          usage={recordUsage(newDrawerProps.data?.reserve)}
         />
         <AccessEditDrawer
           {...editDrawerProps}
           afterDataUpdated={(data) => {
             setListData((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
           }}
-          usage={filters["usage"] as AccessUsages}
+          usage={recordUsage(editDrawerProps.data?.reserve)}
         />
       </div>
     </div>

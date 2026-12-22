@@ -2,6 +2,7 @@
   "$ns": "access",
 
   "text": {
+    "no_matches": "没有符合筛选条件的授权凭据",
     "nodata": "暂无授权",
     "nodata_description": "当前未找到授权信息。请先创建。"
   },
@@ -100,6 +101,7 @@
       "builtin": "内置"
     },
     "usage": {
+      "label": "用途",
       "dns_hosting": "提供商",
       "ca": "证书颁发机构",
       "notification": "通知渠道"

@@ -7,7 +7,8 @@ export interface FilterSearchField {
   key: string;
   label: string;
   icon?: ReactNode;
-  options: { label: string; value: string; hint?: string }[];
+  // 由外部控件或链接指定的条件只展示可移除的标签。
+  options?: { label: string; value: string; hint?: string }[];
 }
 
 export interface FilterSearchValue {
@@ -44,7 +45,7 @@ const parseQuery = (text: string, fields: FilterSearchField[], current: FilterSe
     const key = word.slice(0, separator).toLowerCase();
     const input = word.slice(separator + 1).toLowerCase();
     const field = fields.find((item) => item.key === key);
-    const option = field?.options.find(({ value, label }) => value.toLowerCase() === input || label.toLowerCase() === input);
+    const option = field?.options?.find(({ value, label }) => value.toLowerCase() === input || label.toLowerCase() === input);
     if (option) filters[key] = option.value;
     else words.push(word);
   }
@@ -66,7 +67,7 @@ const FilterSearch = <T,>({ fields, placeholder, value, onSearch, suggest }: Fil
   }
   const { draft } = input;
   const word = draft.split(/\s+/).at(-1) ?? "";
-  const field = fields.find(({ key }) => word.toLowerCase().startsWith(key + ":"));
+  const field = fields.find(({ key, options }) => options && word.toLowerCase().startsWith(key + ":"));
   const beforeWord = draft.slice(0, draft.length - word.length);
   const query = parseQuery(field && word.length === field.key.length + 1 ? beforeWord : draft, fields, value.filters);
   const fragment = field ? word.slice(field.key.length + 1) : menu === "typing" ? word : "";
@@ -105,15 +106,17 @@ const FilterSearch = <T,>({ fields, placeholder, value, onSearch, suggest }: Fil
   };
 
   const options: Option[] = [];
-  if (field) {
+  if (field?.options) {
     for (const { label, value: id, hint } of field.options) {
       if (!matches(label) && !matches(id)) continue;
       options.push({
         value: "option:" + id,
         label: (
-          <div className="flex items-center gap-2">
-            <span className="truncate">{label}</span>
-            {value.filters[field.key] === id && <IconCheck className="text-primary" size={16} />}
+          <div className="flex flex-wrap items-center gap-x-2">
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate">{label}</span>
+              {value.filters[field.key] === id && <IconCheck className="shrink-0 text-primary" size={16} />}
+            </span>
             {hint && <span className="ml-auto font-mono text-xs text-foreground-muted">{hint}</span>}
           </div>
         ),
@@ -124,8 +127,8 @@ const FilterSearch = <T,>({ fields, placeholder, value, onSearch, suggest }: Fil
       });
     }
   } else {
-    for (const { key, label, icon } of fields) {
-      if (!matches(key) && !matches(label)) continue;
+    for (const { key, label, icon, options: choices } of fields) {
+      if (!choices || (!matches(key) && !matches(label))) continue;
       options.push({
         value: "field:" + key,
         label: (
@@ -192,22 +195,25 @@ const FilterSearch = <T,>({ fields, placeholder, value, onSearch, suggest }: Fil
           input: "min-w-28! flex-1! text-sm! placeholder:text-sm!",
           button: { root: "h-auto!" },
         }}
-        prefix={active.map(({ key, label, options }) => (
-          <Tag
-            key={key}
-            className="mr-1.5 max-w-full"
-            closable={{ "aria-label": t("common.components.filtersearch.clear", { filter: label }) }}
-            onClose={(event) => {
-              event.preventDefault();
-              remove(key);
-            }}
-          >
-            <span className="truncate">
-              <span className="text-foreground-muted">{label}: </span>
-              {options.find((option) => option.value === value.filters[key])?.label ?? value.filters[key]}
-            </span>
-          </Tag>
-        ))}
+        prefix={active.map(({ key, label, options }) => {
+          const displayValue = options?.find((option) => option.value === value.filters[key])?.label ?? value.filters[key];
+          return (
+            <Tag
+              key={key}
+              className="mr-1.5 inline-flex! max-w-[calc(100%-0.375rem)] min-w-0 items-center [&>.ant-tag-close-icon]:shrink-0"
+              closable={{ "aria-label": t("common.components.filtersearch.clear", { filter: label }) }}
+              onClose={(event) => {
+                event.preventDefault();
+                remove(key);
+              }}
+            >
+              <span className="truncate" title={displayValue}>
+                <span className="text-foreground-muted">{label}: </span>
+                {displayValue}
+              </span>
+            </Tag>
+          );
+        })}
         onFocus={() => setMenu("fields")}
         onClick={() => {
           if (!menu || !options.length) setMenu("fields");

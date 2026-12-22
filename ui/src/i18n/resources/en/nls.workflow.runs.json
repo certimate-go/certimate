@@ -2,14 +2,15 @@
   "$ns": "workflow_run",
 
   "text": {
+    "no_matches": "No matching runs",
     "nodata": "This workflow has no runs yet",
     "nodata_description": "It looks like you don't have any runs. Get started by running this workflow."
   },
 
   "actions": {
     "search.input.placeholder": "Search by run ID ...",
-    "search.filter.timerange.placeholder": "All time",
-    "search.filter.status.placeholder": "All statuses",
+    "search.since": "Since",
+    "search.until": "Until",
     "search.sorter.status.label": "$t(workflow_run.props.status)",
     "search.sorter.started_at.label": "Started at",
     "search.sorter.created_at.label": "$t(common.text.created_at)",

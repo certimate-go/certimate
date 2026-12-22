@@ -1,9 +1,21 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { IconBoxMultiple, IconCirclePlus, IconDots, IconEdit, IconHierarchy3, IconPlayerPlay, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  IconBoxMultiple,
+  IconCircleCheck,
+  IconCirclePlus,
+  IconDots,
+  IconEdit,
+  IconEraser,
+  IconHierarchy3,
+  IconPlayerPlay,
+  IconPlus,
+  IconReload,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useControllableValue, useMount, useRequest } from "ahooks";
-import { App, Button, Dropdown, Form, Input, Pagination, Segmented, Skeleton, Switch, Table, type TableProps, theme } from "antd";
+import { App, Button, Dropdown, Form, Input, Pagination, Skeleton, Switch, Table, type TableProps, theme } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
@@ -15,19 +27,22 @@ import { startRun as startWorkflowRun } from "@/api/workflows";
 import CodeTextArea from "@/components/CodeTextArea";
 import DrawerForm from "@/components/DrawerForm";
 import Empty from "@/components/Empty";
+import FilterSearch from "@/components/FilterSearch";
 import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
+import RecordSearchSuggestion from "@/components/RecordSearchSuggestion";
 import Show from "@/components/Show";
 import WorkflowCertificateExpirations from "@/components/workflow/WorkflowCertificateExpirations";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS, type WorkflowModel, duplicateNodes, serializeGraph } from "@/domain/workflow";
-import { useAntdForm, usePaginationParams, useZustandShallowSelector } from "@/hooks";
+import { useAntdForm, useListSearch, useZustandShallowSelector } from "@/hooks";
 import { usePersistenceSettingsStore } from "@/stores/settings";
 import { unwrapErrMsg } from "@/utils/error";
 
+const isEnabled = (state?: string) => (state === "enabled" ? true : state === "disabled" ? false : undefined);
+
 const WorkflowList = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const { t } = useTranslation();
 
@@ -40,16 +55,18 @@ const WorkflowList = () => {
   );
   useMount(() => loadPersistenceSettings(false));
 
-  const [filters, setFilters] = useState<Record<string, unknown>>(() => {
-    return {
-      keyword: searchParams.get("keyword"),
-      state: searchParams.get("state"),
-    };
-  });
+  const { searchProps, page, pageSize, handlePaginationChange, filtersHasValue, handleFilterReset } = useListSearch([
+    {
+      key: "state",
+      label: t("workflow.props.state.filter.label"),
+      icon: <IconCircleCheck size={17} />,
+      options: ["enabled", "disabled"].map((value) => ({ value, label: t(`workflow.props.state.filter.${value}`), hint: value })),
+    },
+  ]);
+  const { keyword, filters } = searchProps.value;
   const [sorter, setSorter] = useState<ArrayElement<Parameters<NonNullable<TableProps<WorkflowModel>["onChange"]>>[2]>>(() => {
     return {};
   });
-  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
 
   const [tableData, setTableData] = useState<WorkflowModel[]>([]);
   const [tableTotal, setTableTotal] = useState<number>(0);
@@ -116,7 +133,6 @@ const WorkflowList = () => {
     {
       key: "state",
       title: t("workflow.props.state"),
-      defaultFilteredValue: searchParams.has("state") ? [searchParams.get("state") as string] : void 0,
       render: (_, record) => {
         return (
           <Switch
@@ -268,8 +284,8 @@ const WorkflowList = () => {
       sort = sort && (sorterOrder === "ascend" ? `${sort}` : sorterOrder === "descend" ? `-${sort}` : void 0);
 
       return listWorkflows({
-        keyword: filters["keyword"] as string,
-        enabled: (filters["state"] as string) === "enabled" ? true : (filters["state"] as string) === "disabled" ? false : void 0,
+        keyword,
+        enabled: isEnabled(filters.state),
         sort: sort,
         page: page,
         perPage: pageSize,
@@ -277,30 +293,7 @@ const WorkflowList = () => {
       });
     },
     {
-      refreshDeps: [filters, sorter, page, pageSize],
-      onBefore: () => {
-        setSearchParams(
-          (prev) => {
-            if (filters["keyword"]) {
-              prev.set("keyword", filters["keyword"] as string);
-            } else {
-              prev.delete("keyword");
-            }
-
-            if (filters["state"]) {
-              prev.set("state", filters["state"] as string);
-            } else {
-              prev.delete("state");
-            }
-
-            prev.set("page", page.toString());
-            prev.set("perPage", pageSize.toString());
-
-            return prev;
-          },
-          { replace: true }
-        );
-      },
+      refreshDeps: [keyword, filters.state, sorter, page, pageSize],
       onSuccess: (res) => {
         setTableData(res.items);
         setTableTotal(res.totalItems);
@@ -312,26 +305,17 @@ const WorkflowList = () => {
           return;
         }
 
+        setTableData([]);
+        setTableTotal(0);
+        setTableSelectedRowKeys([]);
         console.error(err);
         notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-
-        throw err;
       },
     }
   );
 
   const [duplicateDrawerOpen, setDuplicateDrawerOpen] = useState(false);
   const [duplicateDrawerData, setDuplicateDrawerData] = useState<Nullish<WorkflowModel>>();
-
-  const handleSearch = (value: string) => {
-    setFilters((prev) => ({ ...prev, keyword: value.trim() }));
-    setPage(1);
-  };
-
-  const handlePaginationChange = (page: number, pageSize: number) => {
-    setPage(page);
-    setPageSize(pageSize);
-  };
 
   const handleReloadClick = () => {
     if (loading || certificateExpirationsLoading) return;
@@ -499,35 +483,14 @@ const WorkflowList = () => {
       </div>
 
       <div className="container">
-        <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4">
-          <div>
-            <Segmented
-              options={[
-                { label: <span className="text-sm">{t("workflow.props.state.filter.all")}</span>, value: "" },
-                { label: <span className="text-sm">{t("workflow.props.state.filter.enabled")}</span>, value: "enabled" },
-                { label: <span className="text-sm">{t("workflow.props.state.filter.disabled")}</span>, value: "disabled" },
-              ]}
-              size="large"
-              value={(filters["state"] as string) || ""}
-              onChange={(value) => {
-                setPage(1);
-                setFilters((prev) => ({ ...prev, state: value }));
-              }}
-            />
-          </div>
-          <div className="w-full sm:w-auto sm:flex-1">
-            <Input.Search
-              classNames={{
-                input: "text-sm! placeholder:text-sm!",
-              }}
-              allowClear
-              defaultValue={filters["keyword"] as string}
-              placeholder={t("workflow.actions.search.input.placeholder")}
-              size="large"
-              onSearch={handleSearch}
-            />
-          </div>
-        </div>
+        <FilterSearch
+          {...searchProps}
+          placeholder={t("workflow.actions.search.input.placeholder")}
+          suggest={async (query) => {
+            const { items } = await listWorkflows({ keyword: query.keyword, enabled: isEnabled(query.filters.state), perPage: 10 });
+            return items.map(({ id, name }) => ({ key: id, label: <RecordSearchSuggestion name={name} id={id} />, data: id }));
+          }}
+        />
 
         <div className="relative mt-4">
           <Table<WorkflowModel>
@@ -538,13 +501,17 @@ const WorkflowList = () => {
               emptyText: (
                 <Empty
                   className="py-24"
-                  title={loadError ? t("common.text.nodata_failed") : t("workflow.text.nodata")}
-                  description={loadError ? unwrapErrMsg(loadError) : t("workflow.text.nodata_description")}
+                  title={loadError ? t("common.text.nodata_failed") : t(filtersHasValue ? "workflow.text.no_matches" : "workflow.text.nodata")}
+                  description={loadError ? unwrapErrMsg(loadError) : filtersHasValue ? undefined : t("workflow.text.nodata_description")}
                   icon={<IconHierarchy3 size={24} />}
                   extra={
                     loadError ? (
                       <Button className="text-inherit" icon={<IconReload size="1.25em" />} onClick={handleReloadClick}>
                         {t("common.button.reload")}
+                      </Button>
+                    ) : filtersHasValue ? (
+                      <Button icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
+                        {t("common.button.reset_filters")}
                       </Button>
                     ) : (
                       <Button icon={<IconCirclePlus size="1.25em" />} type="primary" onClick={handleRecordCreateClick}>
@@ -578,7 +545,6 @@ const WorkflowList = () => {
             showSizeChanger
             total={tableTotal}
             onChange={handlePaginationChange}
-            onShowSizeChange={handlePaginationChange}
           />
 
           <Show when={tableSelectedRowKeys.length > 0}>

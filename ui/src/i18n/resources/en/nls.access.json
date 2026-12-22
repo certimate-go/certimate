@@ -2,6 +2,7 @@
   "$ns": "access",
 
   "text": {
+    "no_matches": "No matching credentials",
     "nodata": "No credentials",
     "nodata_description": "It looks like you don't have any credentials. Get started by adding one."
   },
@@ -100,6 +101,7 @@
       "builtin": "Built-in"
     },
     "usage": {
+      "label": "Usage",
       "dns_hosting": "Provider",
       "ca": "Certificate authority",
       "notification": "Notification channel"

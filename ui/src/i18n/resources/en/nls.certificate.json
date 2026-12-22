@@ -100,8 +100,7 @@
       "expired": "Expired",
       "period": "Valid from {{start}} to {{end}}",
       "filter": {
-        "label": "Filter by certificate expiry",
-        "all": "All",
+        "label": "Expiry",
         "expiring_soon": "Expiring soon",
         "expiring_without_replacement": "Expiring, no replacement",
         "expired": "Expired"

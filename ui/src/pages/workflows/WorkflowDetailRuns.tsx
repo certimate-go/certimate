@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
 import {
   IconBox,
   IconBrowserShare,
@@ -16,8 +15,8 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Input, Pagination, Tag } from "antd";
-import dayjs, { type Dayjs } from "dayjs";
+import { App, Button, Pagination, Tag } from "antd";
+import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
 import { get as getWorkflowRun, list as listWorkflowRuns, remove as removeWorkflowRun, subscribe as subscribeWorkflowRun } from "@/api/collections/workflowRun";
@@ -26,47 +25,41 @@ import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import DateRangeDropButton from "@/components/DateRangeDropButton";
 import Empty from "@/components/Empty";
+import FilterSearch from "@/components/FilterSearch";
 import HTMLFragment from "@/components/HTMLFragment";
-import SelectDropButton from "@/components/SelectDropButton";
 import Show from "@/components/Show";
 import SortDropButton from "@/components/SortDropButton";
 import WorkflowRunDetailDrawer from "@/components/workflow/WorkflowRunDetailDrawer";
 import WorkflowStatus from "@/components/workflow/WorkflowStatus";
 import { WORKFLOW_TRIGGERS } from "@/domain/workflow";
 import { WORKFLOW_RUN_STATUSES, type WorkflowRunModel } from "@/domain/workflowRun";
-import { usePaginationParams, useZustandShallowSelector } from "@/hooks";
-import { mergeCls } from "@/utils/css";
+import { useListSearch, useZustandShallowSelector } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
-import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
+import { encodeSorter } from "@/utils/sort";
 
 import useWorkflowStore from "./useWorkflowStore";
 
 const UNSTABLE_RUN_STATUSES = [WORKFLOW_RUN_STATUSES.PENDING, WORKFLOW_RUN_STATUSES.PROCESSING] as string[];
 
 const WorkflowDetailRuns = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-
   const { t } = useTranslation();
 
   const { modal, notification } = App.useApp();
 
   const { workflow } = useWorkflowStore(useZustandShallowSelector(["workflow"]));
 
-  const [filters, setFilters] = useState<Record<string, unknown>>(() => {
-    return {
-      keyword: searchParams.get("keyword"),
-      status: searchParams.get("status") || void 0,
-      since: searchParams.get("since") || void 0,
-      until: searchParams.get("until") || void 0,
-    };
-  });
-  const filtersHasValue = Object.keys(filters).some((key) => !!filters[key]);
-  const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
-    const sorter = decodeSorter(searchParams.get("sortBy"));
-    return { field: sorter.value || "created", direction: sorter.direction || "desc" };
-  });
-  const [keyword, setKeyword] = useState<string>(() => filters["keyword"] as string);
-  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
+  const { searchProps, filtersHasValue, handleFilterReset, sorters, handleSorterChange, page, pageSize, handlePaginationChange } = useListSearch([
+    {
+      key: "status",
+      label: t("workflow_run.props.status"),
+      icon: <IconCircleDashed size={17} />,
+      options: Object.values(WORKFLOW_RUN_STATUSES).map((value) => ({ value, label: t(`workflow_run.props.status.${value}`), hint: value })),
+    },
+    { key: "since", label: t("workflow_run.actions.search.since") },
+    { key: "until", label: t("workflow_run.actions.search.until") },
+  ]);
+  const { keyword, filters } = searchProps.value;
+  const sort = encodeSorter(sorters.field, sorters.direction);
 
   const [listData, setListData] = useState<WorkflowRunModel[]>([]);
   const [listTotal, setListTotal] = useState<number>(0);
@@ -88,56 +81,17 @@ const WorkflowDetailRuns = () => {
         workflowId: workflow.id,
         page: page,
         perPage: pageSize,
-        keyword: filters["keyword"] as string,
-        status: filters["status"] as string,
+        keyword,
+        status: filters.status,
         timerange: [
-          filters["since"]
-            ? dayjs(filters["since"] as string)
-                .startOf("day")
-                .toDate()
-            : void 0,
-          filters["until"]
-            ? dayjs(filters["until"] as string)
-                .endOf("day")
-                .toDate()
-            : void 0,
+          filters.since ? dayjs(filters.since).startOf("day").toDate() : undefined,
+          filters.until ? dayjs(filters.until).endOf("day").toDate() : undefined,
         ],
-        sort: encodeSorter(sorters.field, sorters.direction),
+        sort,
       });
     },
     {
-      refreshDeps: [workflow.id, filters, sorters, page, pageSize],
-      onBefore: () => {
-        setSearchParams(
-          (prev) => {
-            const filterKeyword = filters["keyword"] as string;
-            if (filterKeyword) prev.set("keyword", filterKeyword);
-            else prev.delete("keyword");
-
-            const filterStatus = filters["status"] as string;
-            if (filterStatus) prev.set("status", filterStatus);
-            else prev.delete("status");
-
-            const filterSince = filters["since"] as string;
-            if (filterSince) prev.set("since", filterSince);
-            else prev.delete("since");
-
-            const filterUntil = filters["until"] as string;
-            if (filterUntil) prev.set("until", filterUntil);
-            else prev.delete("until");
-
-            const sorter = encodeSorter(sorters.field, sorters.direction);
-            if (sorter) prev.set("sortBy", sorter);
-            else prev.delete("sortBy");
-
-            prev.set("page", page.toString());
-            prev.set("perPage", pageSize.toString());
-
-            return prev;
-          },
-          { replace: true }
-        );
-      },
+      refreshDeps: [workflow.id, keyword, filters.status, filters.since, filters.until, sort, page, pageSize],
       onSuccess: (res) => {
         setListData(res.items);
         setListTotal(res.totalItems);
@@ -148,46 +102,14 @@ const WorkflowDetailRuns = () => {
           return;
         }
 
+        setListData([]);
+        setListTotal(0);
+        setListSelectedRowKeys([]);
         console.error(err);
         notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-
-        throw err;
       },
     }
   );
-
-  const handleSearch = (value?: string) => {
-    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
-    setPage(1);
-  };
-
-  const handleFilterStatusChange = (value?: string) => {
-    setFilters((prev) => ({ ...prev, status: value || void 0 }));
-    setPage(1);
-  };
-
-  const handleFilterTimeRangeChange = (value: [Dayjs | null | undefined, Dayjs | null | undefined] | null) => {
-    setFilters((prev) => ({ ...prev, since: value?.[0]?.format("YYYY-MM-DD"), until: value?.[1]?.format("YYYY-MM-DD") }));
-    setPage(1);
-  };
-
-  const handleFilterReset = () => {
-    setFilters({});
-    setKeyword("");
-    setPage(1);
-  };
-
-  const handleSorterChange = (value: string, direction: SortDirectionType) => {
-    setSorters({ field: value, direction });
-    setPage(1);
-  };
-
-  const handlePaginationChange = (page: number, pageSize: number) => {
-    if (loading) return;
-
-    setPage(page);
-    setPageSize(pageSize);
-  };
 
   const handleReloadClick = () => {
     if (loading) return;
@@ -287,93 +209,27 @@ const WorkflowDetailRuns = () => {
 
   return (
     <div className="container">
-      <div className="flex flex-wrap items-center gap-2 overflow-hidden sm:flex-nowrap sm:gap-4">
-        <div className="w-full flex-1 sm:w-auto md:max-w-160">
-          <Input.Search
-            classNames={{
-              input: "text-sm! placeholder:text-sm!",
-            }}
-            allowClear
-            disabled={loading}
-            placeholder={t("workflow_run.actions.search.input.placeholder")}
-            size="large"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onSearch={handleSearch}
-          />
-        </div>
-        <div className="flex w-full items-center gap-x-2 sm:w-auto sm:gap-x-4">
-          <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
-            <DateRangeDropButton
-              className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["since"] && !filters["until"] })}
-              allowClear
-              allowEmpty
-              disabled={loading}
-              maxDate={dayjs()}
-              placeholder={
-                <div className="flex items-center gap-2">
-                  <IconCalendar size="1.25em" />
-                  <span className="flex-1 truncate">{t("workflow_run.actions.search.filter.timerange.placeholder")}</span>
-                </div>
-              }
-              presets={DateRangeDropButton.PRESENTED_PRESETS_DEFAULT}
-              size="large"
-              value={
-                filters["since"] || filters["until"]
-                  ? [filters["since"] ? dayjs(filters["since"] as string) : void 0, filters["until"] ? dayjs(filters["until"] as string) : void 0]
-                  : void 0
-              }
-              renderLabel={({ originalNode }) => {
-                return (
-                  <div className="flex items-center gap-2">
-                    <IconCalendar size="1.25em" />
-                    <span className="flex-1 truncate">{originalNode}</span>
-                  </div>
-                );
-              }}
-              onChange={handleFilterTimeRangeChange}
-            />
-          </div>
-          <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
-            <SelectDropButton
-              className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["status"] })}
-              allowClear
-              disabled={loading}
-              options={[
-                {
-                  value: "",
-                  icon: <IconCircleDashed className="block size-full" />,
-                  label: t("workflow_run.props.status.any"),
-                },
-                ...Object.values(WORKFLOW_RUN_STATUSES).map((e) => ({
-                  value: e,
-                  icon: <WorkflowStatus.Icon className="block size-full" animated={false} value={e} />,
-                  label: t(`workflow_run.props.status.${e.toLowerCase()}`),
-                })),
-              ]}
-              placeholder={
-                <div className="flex items-center gap-2">
-                  <IconCircleDashed size="1.25em" />
-                  <span className="flex-1 truncate">{t("workflow_run.actions.search.filter.status.placeholder")}</span>
-                </div>
-              }
-              size="large"
-              value={filters["status"] as string}
-              onChange={handleFilterStatusChange}
-            />
-          </div>
-          {filtersHasValue && (
-            <div>
-              <Button
-                className="text-foreground-muted hover:text-foreground"
-                disabled={loading}
-                icon={<IconEraser size="1.25em" />}
-                size="large"
-                onClick={handleFilterReset}
-              />
-            </div>
-          )}
-        </div>
+      <div className="flex items-center gap-2">
+        <FilterSearch {...searchProps} placeholder={t("workflow_run.actions.search.input.placeholder")} />
+        <DateRangeDropButton
+          aria-label={t("common.components.daterangedropbutton.button")}
+          className="shrink-0"
+          allowEmpty
+          maxDate={dayjs()}
+          placeholder={<IconCalendar size="1.25em" />}
+          presets={DateRangeDropButton.PRESENTED_PRESETS_DEFAULT}
+          size="large"
+          value={
+            filters.since || filters.until ? [filters.since ? dayjs(filters.since) : undefined, filters.until ? dayjs(filters.until) : undefined] : undefined
+          }
+          renderLabel={() => <IconCalendar size="1.25em" />}
+          onChange={(range) =>
+            searchProps.onSearch({
+              keyword,
+              filters: { ...filters, since: range?.[0]?.format("YYYY-MM-DD"), until: range?.[1]?.format("YYYY-MM-DD") },
+            })
+          }
+        />
       </div>
 
       <div className="relative mt-4">
@@ -383,8 +239,8 @@ const WorkflowDetailRuns = () => {
           empty={
             <Empty
               className="py-24"
-              title={loadError ? t("common.text.nodata_failed") : t("workflow_run.text.nodata")}
-              description={loadError ? unwrapErrMsg(loadError) : t("workflow_run.text.nodata_description")}
+              title={loadError ? t("common.text.nodata_failed") : t(filtersHasValue ? "workflow_run.text.no_matches" : "workflow_run.text.nodata")}
+              description={loadError ? unwrapErrMsg(loadError) : filtersHasValue ? undefined : t("workflow_run.text.nodata_description")}
               icon={<IconHistory size={24} />}
               extra={
                 loadError ? (
@@ -451,7 +307,6 @@ const WorkflowDetailRuns = () => {
           showSizeChanger
           total={listTotal}
           onChange={handlePaginationChange}
-          onShowSizeChange={handlePaginationChange}
         />
       </div>
 

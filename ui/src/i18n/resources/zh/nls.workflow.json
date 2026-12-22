@@ -2,6 +2,7 @@
   "$ns": "workflow",
 
   "text": {
+    "no_matches": "没有符合筛选条件的工作流",
     "nodata": "暂无工作流",
     "nodata_description": "当前未找到工作流。请先创建。",
     "unpublished_warning": "请先完成流程编排并发布更改",
@@ -51,7 +52,7 @@
     "state": {
       "": "是否启用",
       "filter": {
-        "all": "全部",
+        "label": "启用状态",
         "enabled": "启用",
         "disabled": "未启用"
       }

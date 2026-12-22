@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
 import { IconBrowserShare, IconCirclePlus, IconEraser, IconIdBadge2, IconMail, IconPlus, IconReload, IconRobot, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Button, Flex, Input, Pagination } from "antd";
+import { App, Button, Flex, Pagination } from "antd";
 import dayjs from "dayjs";
 import { ClientResponseError } from "pocketbase";
 
@@ -13,38 +12,33 @@ import ACMEAccountNewDrawer from "@/components/acme/ACMEAccountNewDrawer";
 import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
+import FilterSearch from "@/components/FilterSearch";
 import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
-import SelectDropButton from "@/components/SelectDropButton";
+import RecordSearchSuggestion from "@/components/RecordSearchSuggestion";
 import Show from "@/components/Show";
 import SortDropButton from "@/components/SortDropButton";
 import { type ACMEAccountModel } from "@/domain/acmeaccount";
 import { caProvidersMap } from "@/domain/provider";
-import { usePaginationParams } from "@/hooks";
-import { mergeCls } from "@/utils/css";
+import { useListSearch } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
-import { type SortDirectionType, decodeSorter, encodeSorter } from "@/utils/sort";
+import { encodeSorter } from "@/utils/sort";
 
 const ACMEAccounts = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-
   const { t } = useTranslation();
 
   const { modal, notification } = App.useApp();
 
-  const [filters, setFilters] = useState<Record<string, unknown>>(() => {
-    return {
-      keyword: searchParams.get("keyword"),
-      ca: searchParams.get("ca") || void 0,
-    };
-  });
-  const filtersHasValue = Object.keys(filters).some((key) => !!filters[key]);
-  const [sorters, setSorters] = useState<{ field: string; direction: SortDirectionType }>(() => {
-    const sorter = decodeSorter(searchParams.get("sortBy"));
-    return { field: sorter.value || "created", direction: sorter.direction || "desc" };
-  });
-  const [keyword, setKeyword] = useState<string>(() => filters["keyword"] as string);
-  const { page, pageSize, setPage, setPageSize } = usePaginationParams({ syncUrl: true });
+  const { searchProps, filtersHasValue, handleFilterReset, sorters, handleSorterChange, page, pageSize, handlePaginationChange } = useListSearch([
+    {
+      key: "ca",
+      label: t("acme.accounts.props.ca"),
+      icon: <IconIdBadge2 size={17} />,
+      options: Array.from(caProvidersMap.values(), ({ type, name }) => ({ value: type, label: t(name), hint: type })),
+    },
+  ]);
+  const { keyword, filters } = searchProps.value;
+  const sort = encodeSorter(sorters.field, sorters.direction);
 
   const [listData, setListData] = useState<ACMEAccountModel[]>([]);
   const [listTotal, setListTotal] = useState<number>(0);
@@ -65,36 +59,13 @@ const ACMEAccounts = () => {
       return listACMEAccounts({
         page,
         perPage: pageSize,
-        keyword: filters["keyword"] as string,
-        ca: filters["ca"] as string,
-        sort: encodeSorter(sorters.field, sorters.direction),
+        keyword,
+        ca: filters.ca,
+        sort,
       });
     },
     {
-      refreshDeps: [filters, sorters, page, pageSize],
-      onBefore: () => {
-        setSearchParams(
-          (prev) => {
-            const filterKeyword = filters["keyword"] as string;
-            if (filterKeyword) prev.set("keyword", filterKeyword);
-            else prev.delete("keyword");
-
-            const filterCA = filters["ca"] as string;
-            if (filterCA) prev.set("ca", filterCA);
-            else prev.delete("ca");
-
-            const sorter = encodeSorter(sorters.field, sorters.direction);
-            if (sorter) prev.set("sortBy", sorter);
-            else prev.delete("sortBy");
-
-            prev.set("page", page.toString());
-            prev.set("perPage", pageSize.toString());
-
-            return prev;
-          },
-          { replace: true }
-        );
-      },
+      refreshDeps: [keyword, filters.ca, sort, page, pageSize],
       onSuccess: (res) => {
         setListData(res.items);
         setListTotal(res.totalItems);
@@ -105,41 +76,14 @@ const ACMEAccounts = () => {
           return;
         }
 
+        setListData([]);
+        setListTotal(0);
+        setListSelectedRowKeys([]);
         console.error(err);
         notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
-
-        throw err;
       },
     }
   );
-
-  const handleSearch = (value?: string) => {
-    setFilters((prev) => ({ ...prev, keyword: value?.trim() }));
-    setPage(1);
-  };
-
-  const handleFilterCAChange = (value?: string) => {
-    setFilters((prev) => ({ ...prev, ca: value || void 0 }));
-    setPage(1);
-  };
-
-  const handleFilterReset = () => {
-    setFilters({});
-    setKeyword("");
-    setPage(1);
-  };
-
-  const handleSorterChange = (value: string, direction: SortDirectionType) => {
-    setSorters({ field: value, direction });
-    setPage(1);
-  };
-
-  const handlePaginationChange = (nextPage: number, nextPageSize: number) => {
-    if (loading) return;
-
-    setPage(nextPage);
-    setPageSize(nextPageSize);
-  };
 
   const handleReloadClick = () => {
     if (loading) return;
@@ -151,7 +95,7 @@ const ACMEAccounts = () => {
   const { drawerProps: detailDrawerProps, ...detailDrawer } = ACMEAccountDetailDrawer.useDrawer();
 
   const handleRecordCreateClick = () => {
-    newDrawer.open({ data: { ca: filters["ca"] as string } });
+    newDrawer.open({ data: { ca: filters.ca } });
   };
 
   const handleRecordDetailClick = async (account: ACMEAccountModel) => {
@@ -238,7 +182,7 @@ const ACMEAccounts = () => {
             ),
             secondary: (
               <>
-                <Button icon={<IconReload size="1.25em" />} loading={loading} size="large" onClick={handleReloadClick} />
+                <Button aria-label={t("common.button.reload")} icon={<IconReload size="1.25em" />} loading={loading} size="large" onClick={handleReloadClick} />
               </>
             ),
           }}
@@ -246,63 +190,18 @@ const ACMEAccounts = () => {
       </div>
 
       <div className="container">
-        <div className="flex flex-wrap items-center gap-2 overflow-hidden sm:flex-nowrap sm:gap-4">
-          <div className="w-full flex-1 sm:w-auto md:max-w-160">
-            <Input.Search
-              classNames={{
-                input: "text-sm! placeholder:text-sm!",
-              }}
-              allowClear
-              disabled={loading}
-              placeholder={t("acme.accounts.actions.search.input.placeholder")}
-              size="large"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              onSearch={handleSearch}
-            />
-          </div>
-          <div className="flex w-full items-center gap-4 sm:w-auto">
-            <div className="max-w-full min-w-32 flex-1 sm:max-w-48 sm:flex-auto md:max-w-60">
-              <SelectDropButton
-                className={mergeCls("w-full text-sm", { ["text-foreground-muted"]: !filters["ca"] })}
-                allowClear
-                disabled={loading}
-                options={[
-                  {
-                    value: "",
-                    icon: <IconIdBadge2 className="block size-full" />,
-                    label: t("acme.accounts.props.ca.any"),
-                  },
-                  ...Array.from(caProvidersMap.values()).map((e) => ({
-                    value: e.type,
-                    icon: <img className="block size-full" src={caProvidersMap.get(e.type)!.icon} />,
-                    label: t(e.name),
-                  })),
-                ]}
-                placeholder={
-                  <div className="flex items-center gap-2 overflow-hidden">
-                    <IconIdBadge2 size="1.25em" />
-                    <span className="flex-1 truncate">{t("acme.accounts.actions.search.filter.ca.placeholder")}</span>
-                  </div>
-                }
-                size="large"
-                value={filters["ca"] as string}
-                onChange={handleFilterCAChange}
-              />
-            </div>
-            {filtersHasValue && (
-              <div>
-                <Button
-                  className="text-foreground-muted hover:text-foreground"
-                  disabled={loading}
-                  icon={<IconEraser size="1.25em" />}
-                  size="large"
-                  onClick={handleFilterReset}
-                />
-              </div>
-            )}
-          </div>
-        </div>
+        <FilterSearch
+          {...searchProps}
+          placeholder={t("acme.accounts.actions.search.input.placeholder")}
+          suggest={async (query) => {
+            const { items } = await listACMEAccounts({ keyword: query.keyword, ca: query.filters.ca, perPage: 10 });
+            return items.map(({ id, email, acmeAcctUrl }) => ({
+              key: id,
+              label: <RecordSearchSuggestion name={email || acmeAcctUrl} id={id} />,
+              data: id,
+            }));
+          }}
+        />
 
         <div className="relative mt-4">
           <DataList<ACMEAccountModel>
@@ -311,8 +210,8 @@ const ACMEAccounts = () => {
             empty={
               <Empty
                 className="py-24"
-                title={loadError ? t("common.text.nodata_failed") : t("acme.accounts.text.nodata")}
-                description={loadError ? unwrapErrMsg(loadError) : t("acme.accounts.text.nodata_description")}
+                title={loadError ? t("common.text.nodata_failed") : t(filtersHasValue ? "acme.accounts.text.no_matches" : "acme.accounts.text.nodata")}
+                description={loadError ? unwrapErrMsg(loadError) : filtersHasValue ? undefined : t("acme.accounts.text.nodata_description")}
                 icon={<IconRobot size={24} />}
                 extra={
                   loadError ? (
@@ -380,7 +279,6 @@ const ACMEAccounts = () => {
             showSizeChanger
             total={listTotal}
             onChange={handlePaginationChange}
-            onShowSizeChange={handlePaginationChange}
           />
         </div>
       </div>

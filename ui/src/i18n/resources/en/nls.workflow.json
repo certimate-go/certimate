@@ -2,6 +2,7 @@
   "$ns": "workflow",
 
   "text": {
+    "no_matches": "No matching workflows",
     "nodata": "No workflows",
     "nodata_description": "It looks like you don't have any workflows. Get started by adding one.",
     "unpublished_warning": "Please complete the orchestration and publish the changes first",
@@ -52,7 +53,7 @@
     "state": {
       "": "Active",
       "filter": {
-        "all": "All",
+        "label": "State",
         "enabled": "Active",
         "disabled": "Inactive"
       }

@@ -99,8 +99,7 @@
       "expired": "已过期",
       "period": "{{start}} 至 {{end}}",
       "filter": {
-        "label": "证书到期筛选",
-        "all": "全部",
+        "label": "到期状态",
         "expiring_soon": "即将过期",
         "expiring_without_replacement": "临期且暂无新版",
         "expired": "已过期"

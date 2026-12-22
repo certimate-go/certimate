@@ -33,12 +33,12 @@
     "heading": "ACME Accounts",
     "subheading": "Manage the account private keys used for automated certificate issuance via the ACME v2 API (RFC 8555).",
     "text": {
+      "no_matches": "No matching accounts",
       "nodata": "No accounts",
       "nodata_description": "It looks like you don't have any accounts. An account will be created when requesting certificates, or you can import an existing one."
     },
     "actions": {
       "search.input.placeholder": "Search by account ID, email or URI ...",
-      "search.filter.ca.placeholder": "All certificate authorities",
       "search.sorter.created_at.label": "$t(common.text.created_at)",
       "search.sorter.updated_at.label": "$t(common.text.updated_at)",
       "create.button": "Import account",

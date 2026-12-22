@@ -2,14 +2,15 @@
   "$ns": "workflow_run",
 
   "text": {
+    "no_matches": "没有符合筛选条件的运行记录",
     "nodata": "暂无工作流运行",
     "nodata_description": "当前未找到任何运行历史。请先运行此工作流。"
   },
 
   "actions": {
     "search.input.placeholder": "按运行 ID 搜索……",
-    "search.filter.timerange.placeholder": "所有时间",
-    "search.filter.status.placeholder": "所有状态",
+    "search.since": "起始日期",
+    "search.until": "截止日期",
     "search.sorter.status.label": "运行状态",
     "search.sorter.started_at.label": "运行时间",
     "search.sorter.created_at.label": "$t(common.text.created_at)",
