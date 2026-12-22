@@ -52,8 +52,8 @@ An open-source and free self-hosted SSL certificates ACME tool, automates the fu
 - Supports requesting single/multiple/wildcard domain certificates, IP address certificates, with options for RSA or ECC key.
 - Supports DNS-01 challenge and HTTP-01 challenge both.
 - Supports various certificate formats such as PEM, PFX, JKS.
-- Supports more than 70+ domain registrars (e.g., AWS, Cloudflare, GoDaddy, Alibaba Cloud, Tencent Cloud, etc. [Check out full providers](https://docs.certimate.me/en-US/docs/reference/providers#supported-dns-providers)).
-- Supports more than 160+ deployment destinations (e.g., Kubernetes, CDN, WAF, load balancers, etc. [Check out full providers](https://docs.certimate.me/en-US/docs/reference/providers#supported-hosting-providers)).
+- Supports [250+ DNS-01 providers](https://docs.certimate.me/en-US/docs/0.5/reference/providers/#supported-dns-providers). Eight are built in, including Cloudflare and Amazon Route 53. [Official plugins](https://docs.certimate.me/en-US/docs/0.5/reference/official-plugins/#dns) add 240+ more, including GoDaddy and AnyNS.
+- Supports [180+ certificate deployment targets](https://docs.certimate.me/en-US/docs/0.5/reference/providers/#supported-hosting-providers). The 49 built-in targets include SSH hosts and Amazon CloudFront. [Official plugins](https://docs.certimate.me/en-US/docs/0.5/reference/official-plugins/#deploy) add 130+ more, including Kubernetes Secrets and PingWAF.
 - Supports multiple notification channels including email, Discord, Slack, Telegram, DingTalk, Feishu, WeCom, and more.
 - Supports multiple ACME CAs including Let's Encrypt, Actalis, Google Trust Services, SSL.com, ZeroSSL, and more.
 - More features waiting to be discovered.
