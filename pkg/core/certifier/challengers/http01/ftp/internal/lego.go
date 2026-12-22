@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"path/filepath"
 
 	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/http01"
@@ -63,7 +62,7 @@ func (p *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth strin
 
 	challengePath := xfilepath.Join(p.config.WebRootPath, http01.ChallengePath(token))
 	challengeDir := xfilepath.Dir(challengePath)
-	challengeFile := filepath.Base(challengePath)
+	challengeFile := xfilepath.Base(challengePath)
 	if err := client.MkdirAll(ctx, challengeDir); err != nil {
 		return fmt.Errorf("ftp: failed to create the \".well-known\" directory: %w", err)
 	}
@@ -93,7 +92,7 @@ func (p *HTTPProvider) CleanUp(ctx context.Context, domain, token, keyAuth strin
 
 	challengePath := xfilepath.Join(p.config.WebRootPath, http01.ChallengePath(token))
 	challengeDir := xfilepath.Dir(challengePath)
-	challengeFile := filepath.Base(challengePath)
+	challengeFile := xfilepath.Base(challengePath)
 	if err := client.ChangeDir(ctx, challengeDir); err != nil {
 		return fmt.Errorf("ftp: failed to change to the \".well-known\" directory: %w", err)
 	}
