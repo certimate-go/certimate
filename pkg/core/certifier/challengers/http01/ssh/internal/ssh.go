@@ -10,7 +10,7 @@ import (
 	"github.com/go-acme/lego/v5/log"
 
 	"github.com/certimate-go/certimate/internal/tools/ssh"
-	xfilepath "github.com/certimate-go/certimate/pkg/utils/filepath"
+	"github.com/certimate-go/certimate/pkg/utils/remotepath"
 	xssh "github.com/certimate-go/certimate/pkg/utils/ssh"
 )
 
@@ -62,7 +62,7 @@ func (p *HTTPProvider) Present(ctx context.Context, domain, token, keyAuth strin
 		log.Info("ssh: ssh closed")
 	}()
 
-	challengePath := xfilepath.Join(p.config.WebRootPath, http01.ChallengePath(token))
+	challengePath := remotepath.Join(p.config.WebRootPath, http01.ChallengePath(token))
 	if err := xssh.WriteRemoteString(client.RawClient(), challengePath, keyAuth, p.config.UseSCP); err != nil {
 		return fmt.Errorf("ssh: failed to write file for HTTP challenge: %w", err)
 	}
@@ -85,7 +85,7 @@ func (p *HTTPProvider) CleanUp(ctx context.Context, domain, token, keyAuth strin
 	}()
 
 	// 删除质询文件
-	challengePath := xfilepath.Join(p.config.WebRootPath, http01.ChallengePath(token))
+	challengePath := remotepath.Join(p.config.WebRootPath, http01.ChallengePath(token))
 	if err := xssh.RemoveRemote(client.RawClient(), challengePath, p.config.UseSCP); err != nil {
 		return fmt.Errorf("ssh: failed to remove file after HTTP challenge: %w", err)
 	}

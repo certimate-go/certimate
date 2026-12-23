@@ -1,16 +1,14 @@
 package ssh
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"os"
 
 	"github.com/pkg/sftp"
-	"github.com/povsister/scp"
 	"golang.org/x/crypto/ssh"
 
-	xfilepath "github.com/certimate-go/certimate/pkg/utils/filepath"
+	"github.com/certimate-go/certimate/pkg/utils/remotepath"
 )
 
 // 将数据写入指定远程路径的文件。
@@ -26,6 +24,10 @@ import (
 // 出参:
 //   - 错误。
 func WriteRemote(sshCli *ssh.Client, path string, data []byte, useSCP bool) error {
+	path, err := remoteFilePath(path)
+	if err != nil {
+		return err
+	}
 	if useSCP {
 		return writeRemoteWithSCP(sshCli, path, data)
 	}
@@ -38,17 +40,13 @@ func WriteRemote(sshCli *ssh.Client, path string, data []byte, useSCP bool) erro
 // 入参:
 //   - sshCli: SSH 客户端。
 //   - path: 文件远程路径。
-//   - data: 文件数据字节数组。
+//   - content: 文件内容。
 //   - useSCP: 是否使用 SCP 进行传输，否则使用 SFTP。
 //
 // 出参:
 //   - 错误。
 func WriteRemoteString(sshCli *ssh.Client, path string, content string, useSCP bool) error {
-	if useSCP {
-		return writeRemoteStringWithSCP(sshCli, path, content)
-	}
-
-	return writeRemoteStringWithSFTP(sshCli, path, content)
+	return WriteRemote(sshCli, path, []byte(content), useSCP)
 }
 
 // 删除指定远程路径的文件。
@@ -65,30 +63,20 @@ func RemoveRemote(sshCli *ssh.Client, path string, useSCP bool) error {
 		return errors.ErrUnsupported
 	}
 
+	path, err := remoteFilePath(path)
+	if err != nil {
+		return err
+	}
 	return removeRemoteWithSFTP(sshCli, path)
 }
 
-func writeRemoteStringWithSCP(sshCli *ssh.Client, path string, content string) error {
-	return writeRemoteWithSCP(sshCli, path, []byte(content))
-}
-
-func writeRemoteStringWithSFTP(sshCli *ssh.Client, path string, content string) error {
-	return writeRemoteWithSFTP(sshCli, path, []byte(content))
-}
-
-func writeRemoteWithSCP(sshCli *ssh.Client, path string, data []byte) error {
-	scpCli, err := scp.NewClientFromExistingSSH(sshCli, &scp.ClientOption{})
-	if err != nil {
-		return fmt.Errorf("failed to create scp client: %w", err)
+// 清理前先检查文件名，避免将以分隔符、. 或 .. 结尾的目录误作文件。
+func remoteFilePath(path string) (string, error) {
+	_, name := remotepath.Split(path)
+	if name == "" || name == "." || name == ".." {
+		return "", fmt.Errorf("missing file name in %q", path)
 	}
-
-	reader := bytes.NewReader(data)
-	err = scpCli.CopyToRemote(reader, path, &scp.FileTransferOption{})
-	if err != nil {
-		return fmt.Errorf("failed to write to remote file: %w", err)
-	}
-
-	return nil
+	return remotepath.ToSlash(remotepath.Clean(path)), nil
 }
 
 func writeRemoteWithSFTP(sshCli *ssh.Client, path string, data []byte) error {
@@ -98,7 +86,7 @@ func writeRemoteWithSFTP(sshCli *ssh.Client, path string, data []byte) error {
 	}
 	defer sftpCli.Close()
 
-	if err := sftpCli.MkdirAll(xfilepath.Dir(path)); err != nil {
+	if err := ensureSFTPDir(sftpCli, remotepath.Dir(path)); err != nil {
 		return fmt.Errorf("failed to create remote directory: %w", err)
 	}
 
@@ -116,16 +104,46 @@ func writeRemoteWithSFTP(sshCli *ssh.Client, path string, data []byte) error {
 	return nil
 }
 
+// SFTP 的 MkdirAll 不识别盘符和 UNC 共享名，可能把卷本身创建成普通目录。
+// 对这类路径只创建卷内缺失的目录，并保留服务端对卷根的解释。
+func ensureSFTPDir(client *sftp.Client, dir string) error {
+	if remotepath.VolumeName(dir) == "" {
+		return client.MkdirAll(dir)
+	}
+
+	var missing []string
+	for {
+		info, err := client.Stat(dir)
+		if err == nil {
+			if !info.IsDir() {
+				return fmt.Errorf("%q is not a directory", dir)
+			}
+			break
+		}
+		parent := remotepath.Dir(dir)
+		if parent == dir || !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("stat %q: %w", dir, err)
+		}
+		missing = append(missing, dir)
+		dir = parent
+	}
+
+	for i := len(missing) - 1; i >= 0; i-- {
+		if err := client.Mkdir(missing[i]); err != nil {
+			if info, statErr := client.Stat(missing[i]); statErr != nil || !info.IsDir() {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func removeRemoteWithSFTP(sshCli *ssh.Client, path string) error {
 	sftpCli, err := sftp.NewClient(sshCli)
 	if err != nil {
 		return fmt.Errorf("failed to create sftp client: %w", err)
 	}
 	defer sftpCli.Close()
-
-	if err := sftpCli.MkdirAll(xfilepath.Dir(path)); err != nil {
-		return fmt.Errorf("failed to create remote directory: %w", err)
-	}
 
 	if err := sftpCli.Remove(path); err != nil {
 		return fmt.Errorf("failed to remove remote file: %w", err)
