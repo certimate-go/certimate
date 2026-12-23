@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"path/filepath"
 
 	"github.com/certimate-go/certimate/internal/tools/ftp"
 	"github.com/certimate-go/certimate/pkg/core"
@@ -102,52 +101,28 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 	case FILE_FORMAT_PEM:
 		{
 			if d.config.FilePathForKey != "" {
-				if err := ftpClient.MkdirAll(ctx, filepath.Dir(d.config.FilePathForKey)); err != nil {
-					return nil, fmt.Errorf("failed to upload private key file: %w", err)
-				}
-				if err := ftpClient.ChangeDir(ctx, filepath.Dir(d.config.FilePathForKey)); err != nil {
-					return nil, fmt.Errorf("failed to upload private key file: %w", err)
-				}
-				if err := ftpClient.StoreString(ctx, filepath.Base(d.config.FilePathForKey), privkeyPEM); err != nil {
+				if err := ftpClient.StoreString(ctx, d.config.FilePathForKey, privkeyPEM); err != nil {
 					return nil, fmt.Errorf("failed to upload private key file: %w", err)
 				}
 				d.logger.Info("ssl private key file uploaded", slog.String("path", d.config.FilePathForKey))
 			}
 
 			if d.config.FilePathForCrt != "" {
-				if err := ftpClient.MkdirAll(ctx, filepath.Dir(d.config.FilePathForCrt)); err != nil {
-					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
-				}
-				if err := ftpClient.ChangeDir(ctx, filepath.Dir(d.config.FilePathForCrt)); err != nil {
-					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
-				}
-				if err := ftpClient.StoreString(ctx, filepath.Base(d.config.FilePathForCrt), certPEM); err != nil {
+				if err := ftpClient.StoreString(ctx, d.config.FilePathForCrt, certPEM); err != nil {
 					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
 				}
 				d.logger.Info("ssl certificate file uploaded", slog.String("path", d.config.FilePathForCrt))
 			}
 
 			if d.config.FilePathForCrtOnlyServer != "" {
-				if err := ftpClient.MkdirAll(ctx, filepath.Dir(d.config.FilePathForCrtOnlyServer)); err != nil {
-					return nil, fmt.Errorf("failed to upload server certificate file: %w", err)
-				}
-				if err := ftpClient.ChangeDir(ctx, filepath.Dir(d.config.FilePathForCrtOnlyServer)); err != nil {
-					return nil, fmt.Errorf("failed to upload server certificate file: %w", err)
-				}
-				if err := ftpClient.StoreString(ctx, filepath.Base(d.config.FilePathForCrtOnlyServer), serverCertPEM); err != nil {
+				if err := ftpClient.StoreString(ctx, d.config.FilePathForCrtOnlyServer, serverCertPEM); err != nil {
 					return nil, fmt.Errorf("failed to upload server certificate file: %w", err)
 				}
 				d.logger.Info("ssl server certificate file uploaded", slog.String("path", d.config.FilePathForCrtOnlyServer))
 			}
 
 			if d.config.FilePathForCrtOnlyIntermedia != "" {
-				if err := ftpClient.MkdirAll(ctx, filepath.Dir(d.config.FilePathForCrtOnlyIntermedia)); err != nil {
-					return nil, fmt.Errorf("failed to upload intermedia certificate file: %w", err)
-				}
-				if err := ftpClient.ChangeDir(ctx, filepath.Dir(d.config.FilePathForCrtOnlyIntermedia)); err != nil {
-					return nil, fmt.Errorf("failed to upload intermedia certificate file: %w", err)
-				}
-				if err := ftpClient.StoreString(ctx, filepath.Base(d.config.FilePathForCrtOnlyIntermedia), issuerCertPEM); err != nil {
+				if err := ftpClient.StoreString(ctx, d.config.FilePathForCrtOnlyIntermedia, issuerCertPEM); err != nil {
 					return nil, fmt.Errorf("failed to upload intermedia certificate file: %w", err)
 				}
 				d.logger.Info("ssl intermedia certificate file uploaded", slog.String("path", d.config.FilePathForCrtOnlyIntermedia))
@@ -172,13 +147,7 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 			d.logger.Info("ssl certificate transformed to pfx")
 
 			if d.config.FilePathForCrt != "" {
-				if err := ftpClient.MkdirAll(ctx, filepath.Dir(d.config.FilePathForCrt)); err != nil {
-					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
-				}
-				if err := ftpClient.ChangeDir(ctx, filepath.Dir(d.config.FilePathForCrt)); err != nil {
-					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
-				}
-				if err := ftpClient.StoreBytes(ctx, filepath.Base(d.config.FilePathForCrt), pfxData); err != nil {
+				if err := ftpClient.StoreBytes(ctx, d.config.FilePathForCrt, pfxData); err != nil {
 					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
 				}
 				d.logger.Info("ssl certificate file uploaded", slog.String("path", d.config.FilePathForCrt))
@@ -204,13 +173,7 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 			d.logger.Info("ssl certificate transformed to jks")
 
 			if d.config.FilePathForCrt != "" {
-				if err := ftpClient.MkdirAll(ctx, filepath.Dir(d.config.FilePathForCrt)); err != nil {
-					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
-				}
-				if err := ftpClient.ChangeDir(ctx, filepath.Dir(d.config.FilePathForCrt)); err != nil {
-					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
-				}
-				if err := ftpClient.StoreBytes(ctx, filepath.Base(d.config.FilePathForCrt), jksData); err != nil {
+				if err := ftpClient.StoreBytes(ctx, d.config.FilePathForCrt, jksData); err != nil {
 					return nil, fmt.Errorf("failed to upload certificate file: %w", err)
 				}
 				d.logger.Info("ssl certificate file uploaded", slog.String("path", d.config.FilePathForCrt))

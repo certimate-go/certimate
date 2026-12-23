@@ -3,15 +3,17 @@ package ftp
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
 
 	"github.com/jlaffaye/ftp"
+
+	"github.com/certimate-go/certimate/pkg/utils/remotepath"
 )
 
 type Client struct {
@@ -42,8 +44,7 @@ func (c *Client) ChangeDir(ctx context.Context, path string) error {
 		c.wdMu.Lock()
 		defer c.wdMu.Unlock()
 
-		path = filepath.ToSlash(path)
-		err := c.cli.ChangeDir(path)
+		err := c.cli.ChangeDir(remotepath.Clean(path))
 		return struct{}{}, err
 	})
 	if err != nil {
@@ -69,28 +70,7 @@ func (c *Client) CurrentDir(ctx context.Context) (string, error) {
 
 func (c *Client) Delete(ctx context.Context, path string) error {
 	_, err := wrapFuncCtx(ctx, func() (struct{}, error) {
-		path = filepath.Clean(path)
-		filename := filepath.Base(path)
-		if filename != path {
-			c.wdMu.Lock()
-			defer c.wdMu.Unlock()
-
-			currentDir, err := c.cli.CurrentDir()
-			if err != nil {
-				return struct{}{}, err
-			}
-
-			targetDir := filepath.Dir(path)
-			if targetDir != currentDir {
-				if err := c.cli.ChangeDir(targetDir); err != nil {
-					return struct{}{}, err
-				}
-				defer c.cli.ChangeDir(currentDir)
-			}
-		}
-
-		err := c.cli.Delete(filename)
-		return struct{}{}, err
+		return struct{}{}, c.withFile(path, false, c.cli.Delete)
 	})
 	if err != nil {
 		return fmt.Errorf("ftp: failed to delete file: %w", err)
@@ -104,7 +84,7 @@ func (c *Client) Mkdir(ctx context.Context, path string) error {
 		c.wdMu.Lock()
 		defer c.wdMu.Unlock()
 
-		err := c.cli.MakeDir(path)
+		err := c.cli.MakeDir(remotepath.Clean(path))
 		return struct{}{}, err
 	})
 	if err != nil {
@@ -120,45 +100,7 @@ func (c *Client) MkdirAll(ctx context.Context, path string) error {
 	}
 
 	_, err := wrapFuncCtx(ctx, func() (struct{}, error) {
-		c.wdMu.Lock()
-		defer c.wdMu.Unlock()
-
-		currentDir, err := c.cli.CurrentDir()
-		if err != nil {
-			return struct{}{}, err
-		}
-
-		path = filepath.ToSlash(filepath.Clean(path))
-		if path == "/" || currentDir == path {
-			return struct{}{}, nil
-		}
-
-		defer c.cli.ChangeDir(currentDir)
-
-		dirs := strings.Split(path, "/")
-		for i, dir := range dirs {
-			if i == 0 && filepath.IsAbs(path) {
-				if err := c.cli.ChangeDir("/"); err != nil {
-					return struct{}{}, err
-				}
-			}
-
-			if dir == "" || dir == "." {
-				continue
-			}
-
-			if err := c.cli.ChangeDir(dir); err != nil {
-				if err := c.cli.MakeDir(dir); err != nil {
-					return struct{}{}, err
-				}
-
-				if err := c.cli.ChangeDir(dir); err != nil {
-					return struct{}{}, err
-				}
-			}
-		}
-
-		return struct{}{}, nil
+		return struct{}{}, c.withDir(remotepath.Clean(path), true, func() error { return nil })
 	})
 	if err != nil {
 		return fmt.Errorf("ftp: failed to create directory: %w", err)
@@ -167,61 +109,96 @@ func (c *Client) MkdirAll(ctx context.Context, path string) error {
 	return nil
 }
 
-func (c *Client) Retrieve(ctx context.Context, path string) (*File, error) {
-	file, err := wrapFuncCtx(ctx, func() (*File, error) {
-		path = filepath.Clean(path)
-		filename := filepath.Base(path)
-		if filename != path {
-			c.wdMu.Lock()
-			defer c.wdMu.Unlock()
+func (c *Client) withFile(path string, createDir bool, fn func(string) error) error {
+	dir, name := remotepath.Split(path)
+	if name == "" || name == "." || name == ".." {
+		return fmt.Errorf("ftp: missing file name in %q", path)
+	}
+	return c.withDir(remotepath.Clean(dir), createDir, func() error { return fn(name) })
+}
 
-			currentDir, err := c.cli.CurrentDir()
-			if err != nil {
-				return nil, err
-			}
+// withDir 在同一个工作目录中完成操作，并恢复原目录，避免相对路径受前一次上传影响。
+func (c *Client) withDir(dir string, create bool, fn func() error) (err error) {
+	c.wdMu.Lock()
+	defer c.wdMu.Unlock()
 
-			targetDir := filepath.Dir(path)
-			if targetDir != currentDir {
-				if err := c.cli.ChangeDir(targetDir); err != nil {
-					return nil, err
-				}
-				defer c.cli.ChangeDir(currentDir)
-			}
+	if dir == "." {
+		return fn()
+	}
+	wd, err := c.cli.CurrentDir()
+	if err != nil {
+		return err
+	}
+	if wd == dir {
+		return fn()
+	}
+	defer func() {
+		if restoreErr := c.cli.ChangeDir(wd); restoreErr != nil {
+			err = errors.Join(err, fmt.Errorf("ftp: failed to restore working directory: %w", restoreErr))
+		}
+	}()
+
+	if err := c.enterDir(dir, create); err != nil {
+		return err
+	}
+	return fn()
+}
+
+// 先让服务器解析完整目录。若目录尚不存在，从最近可访问的父目录逐级进入。
+// 盘符根、UNC 共享根和 .. 只能切换，不能创建。
+func (c *Client) enterDir(dir string, create bool) error {
+	var pending []string
+	for dir != "." {
+		err := c.cli.ChangeDir(dir)
+		if err == nil {
+			break
 		}
 
-		return c.cli.Retr(filename)
+		parent, name := remotepath.Dir(dir), remotepath.Base(dir)
+		if parent == dir || name == ".." {
+			return fmt.Errorf("ftp: cannot enter %q: %w", dir, err)
+		}
+		pending = append(pending, name)
+		dir = parent
+	}
+
+	for i := len(pending) - 1; i >= 0; i-- {
+		name := pending[i]
+		if err := c.cli.ChangeDir(name); err != nil {
+			if !create {
+				return err
+			}
+			// 其他任务可能已在 CWD 和 MKD 之间创建该目录。
+			mkdirErr := c.cli.MakeDir(name)
+			if err := c.cli.ChangeDir(name); err != nil {
+				return fmt.Errorf("ftp: cannot enter %q: %w", name, errors.Join(mkdirErr, err))
+			}
+		}
+	}
+	return nil
+}
+
+func (c *Client) Retrieve(ctx context.Context, path string) (*File, error) {
+	file, err := wrapFuncCtx(ctx, func() (*File, error) {
+		c.wdMu.Lock()
+		defer c.wdMu.Unlock()
+
+		// RETR 的传输要在调用方关闭文件后才结束，传输期间不能用 CWD 恢复目录。
+		return c.cli.Retr(remotepath.Clean(path))
 	})
 	if err != nil {
 		return nil, fmt.Errorf("ftp: failed to retrieve file: %w", err)
 	}
 
-	return file, err
+	return file, nil
 }
 
+// Store 自动创建目标目录，并在该目录下仅以文件名上传。
 func (c *Client) Store(ctx context.Context, path string, reader io.Reader, offset uint64) error {
 	_, err := wrapFuncCtx(ctx, func() (struct{}, error) {
-		path = filepath.Clean(path)
-		filename := filepath.Base(path)
-		if filename != path {
-			c.wdMu.Lock()
-			defer c.wdMu.Unlock()
-
-			currentDir, err := c.cli.CurrentDir()
-			if err != nil {
-				return struct{}{}, err
-			}
-
-			targetDir := filepath.Dir(path)
-			if targetDir != currentDir {
-				if err := c.cli.ChangeDir(targetDir); err != nil {
-					return struct{}{}, err
-				}
-				defer c.cli.ChangeDir(currentDir)
-			}
-		}
-
-		err := c.cli.StorFrom(filename, reader, offset)
-		return struct{}{}, err
+		return struct{}{}, c.withFile(path, true, func(name string) error {
+			return c.cli.StorFrom(name, reader, offset)
+		})
 	})
 	if err != nil {
 		return fmt.Errorf("ftp: failed to store file: %w", err)
