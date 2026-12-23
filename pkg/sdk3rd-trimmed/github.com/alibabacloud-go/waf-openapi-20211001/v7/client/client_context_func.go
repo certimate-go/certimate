@@ -341,57 +341,51 @@ func (client *Client) ModifyDefaultHttpsWithContext(ctx context.Context, request
 	return _result, _err
 }
 
-func (client *Client) ModifyDomainWithContext(ctx context.Context, tmpReq *ModifyDomainRequest, runtime *dara.RuntimeOptions) (_result *ModifyDomainResponse, _err error) {
+func (client *Client) ModifyDomainCertWithContext(ctx context.Context, request *ModifyDomainCertRequest, runtime *dara.RuntimeOptions) (_result *ModifyDomainCertResponse, _err error) {
 	if dara.BoolValue(client.EnableValidate) == true {
-		_err = tmpReq.Validate()
+		_err = request.Validate()
 		if _err != nil {
 			return _result, _err
 		}
 	}
-	request := &ModifyDomainShrinkRequest{}
-	openapiutil.Convert(tmpReq, request)
-	if !dara.IsNil(tmpReq.Listen) {
-		request.ListenShrink = openapiutil.ArrayToStringWithSpecifiedStyle(tmpReq.Listen, dara.String("Listen"), dara.String("json"))
-	}
-
-	if !dara.IsNil(tmpReq.Redirect) {
-		request.RedirectShrink = openapiutil.ArrayToStringWithSpecifiedStyle(tmpReq.Redirect, dara.String("Redirect"), dara.String("json"))
-	}
-
 	query := map[string]interface{}{}
-	if !dara.IsNil(request.AccessType) {
-		query["AccessType"] = request.AccessType
+	if !dara.IsNil(request.CertId) {
+		query["CertId"] = request.CertId
+	}
+
+	if !dara.IsNil(request.CipherSuite) {
+		query["CipherSuite"] = request.CipherSuite
+	}
+
+	if !dara.IsNil(request.CustomCiphers) {
+		query["CustomCiphers"] = request.CustomCiphers
 	}
 
 	if !dara.IsNil(request.Domain) {
 		query["Domain"] = request.Domain
 	}
 
-	if !dara.IsNil(request.DomainId) {
-		query["DomainId"] = request.DomainId
+	if !dara.IsNil(request.EnableTLSv3) {
+		query["EnableTLSv3"] = request.EnableTLSv3
 	}
 
 	if !dara.IsNil(request.InstanceId) {
 		query["InstanceId"] = request.InstanceId
 	}
 
-	if !dara.IsNil(request.ListenShrink) {
-		query["Listen"] = request.ListenShrink
-	}
-
-	if !dara.IsNil(request.RedirectShrink) {
-		query["Redirect"] = request.RedirectShrink
-	}
-
 	if !dara.IsNil(request.RegionId) {
 		query["RegionId"] = request.RegionId
+	}
+
+	if !dara.IsNil(request.TLSVersion) {
+		query["TLSVersion"] = request.TLSVersion
 	}
 
 	req := &openapiutil.OpenApiRequest{
 		Query: openapiutil.Query(query),
 	}
 	params := &openapiutil.Params{
-		Action:      dara.String("ModifyDomain"),
+		Action:      dara.String("ModifyDomainCert"),
 		Version:     dara.String("2021-10-01"),
 		Protocol:    dara.String("HTTPS"),
 		Pathname:    dara.String("/"),
@@ -401,7 +395,7 @@ func (client *Client) ModifyDomainWithContext(ctx context.Context, tmpReq *Modif
 		ReqBodyType: dara.String("formData"),
 		BodyType:    dara.String("json"),
 	}
-	_result = &ModifyDomainResponse{}
+	_result = &ModifyDomainCertResponse{}
 	_body, _err := client.CallApiWithCtx(ctx, params, req, runtime)
 	if _err != nil {
 		return _result, _err

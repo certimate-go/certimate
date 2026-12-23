@@ -18,15 +18,7 @@ type DescribeDefaultHttpsResponse = client.DescribeDefaultHttpsResponse
 
 type DescribeDomainDetailRequest = client.DescribeDomainDetailRequest
 
-type DescribeDomainDetailResponseBodyRedirectRequestHeaders = client.DescribeDomainDetailResponseBodyRedirectRequestHeaders
-
 type DescribeDomainDetailResponse = client.DescribeDomainDetailResponse
-
-type DescribeDomainDetailResponseBody = client.DescribeDomainDetailResponseBody
-
-type DescribeDomainDetailResponseBodyRedirectBackends = client.DescribeDomainDetailResponseBodyRedirectBackends
-
-type DescribeDomainDetailResponseBodyRedirectBackupBackends = client.DescribeDomainDetailResponseBodyRedirectBackupBackends
 
 type DescribeResourceInstanceCertsRequest = client.DescribeResourceInstanceCertsRequest
 
@@ -44,14 +36,6 @@ type ModifyDefaultHttpsRequest = client.ModifyDefaultHttpsRequest
 
 type ModifyDefaultHttpsResponse = client.ModifyDefaultHttpsResponse
 
-type ModifyDomainRequest = client.ModifyDomainRequest
+type ModifyDomainCertRequest = client.ModifyDomainCertRequest
 
-type ModifyDomainRequestListen = client.ModifyDomainRequestListen
-
-type ModifyDomainRequestRedirect = client.ModifyDomainRequestRedirect
-
-type ModifyDomainRequestRedirectRequestHeaders = client.ModifyDomainRequestRedirectRequestHeaders
-
-type ModifyDomainResponse = client.ModifyDomainResponse
-
-type ModifyDomainShrinkRequest = client.ModifyDomainShrinkRequest
+type ModifyDomainCertResponse = client.ModifyDomainCertResponse

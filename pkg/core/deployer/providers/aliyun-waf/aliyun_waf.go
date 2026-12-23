@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"strings"
 	"time"
 
@@ -373,20 +374,31 @@ func (d *Deployer) deployToWAF3WithCNAME(ctx context.Context, cloudCertId string
 			return fmt.Errorf("failed to execute sdk request 'waf.DescribeDomainDetail': %w", err)
 		}
 
-		// 修改 CNAME 接入资源
-		// REF: https://help.aliyun.com/zh/waf/web-application-firewall-3-0/developer-reference/api-waf-openapi-2021-10-01-modifydomain
-		modifyDomainReq := &aliwaf.ModifyDomainRequest{
-			RegionId:   tea.String(d.config.Region),
-			InstanceId: tea.String(d.config.InstanceId),
-			Domain:     tea.String(d.config.Domain),
-			Listen:     &aliwaf.ModifyDomainRequestListen{CertId: tea.String(cloudCertId)},
-			Redirect:   &aliwaf.ModifyDomainRequestRedirect{Loadbalance: tea.String("iphash")},
+		if describeDomainDetailResp.Body == nil || describeDomainDetailResp.Body.Listen == nil {
+			return fmt.Errorf("could not get listener settings for waf domain '%s'", d.config.Domain)
 		}
-		modifyDomainReq = _assign(modifyDomainReq, describeDomainDetailResp.Body)
-		modifyDomainResp, err := d.sdkClient.ModifyDomainWithContext(ctx, modifyDomainReq, &dara.RuntimeOptions{})
-		d.logger.Debug("sdk request 'waf.ModifyDomain'", slog.Any("request", modifyDomainReq), slog.Any("response", modifyDomainResp))
+
+		// 仅更新证书并保留原 TLS 设置。多端口共用源站时，ModifyDomain 会因回源地址重复而失败。
+		// REF: https://help.aliyun.com/zh/waf/web-application-firewall-3-0/developer-reference/api-waf-openapi-2021-10-01-modifydomaincert
+		listen := describeDomainDetailResp.Body.Listen
+		modifyDomainCertReq := &aliwaf.ModifyDomainCertRequest{
+			RegionId:    tea.String(d.config.Region),
+			InstanceId:  tea.String(d.config.InstanceId),
+			Domain:      tea.String(d.config.Domain),
+			CertId:      tea.String(cloudCertId),
+			TLSVersion:  listen.TLSVersion,
+			EnableTLSv3: listen.EnableTLSv3,
+		}
+		if listen.CipherSuite != nil {
+			modifyDomainCertReq.CipherSuite = tea.String(strconv.FormatInt(*listen.CipherSuite, 10))
+			if *listen.CipherSuite == 99 {
+				modifyDomainCertReq.CustomCiphers = listen.CustomCiphers
+			}
+		}
+		modifyDomainCertResp, err := d.sdkClient.ModifyDomainCertWithContext(ctx, modifyDomainCertReq, &dara.RuntimeOptions{})
+		d.logger.Debug("sdk request 'waf.ModifyDomainCert'", slog.Any("request", modifyDomainCertReq), slog.Any("response", modifyDomainCertResp))
 		if err != nil {
-			return fmt.Errorf("failed to execute sdk request 'waf.ModifyDomain': %w", err)
+			return fmt.Errorf("failed to execute sdk request 'waf.ModifyDomainCert': %w", err)
 		}
 	}
 
@@ -415,167 +427,4 @@ func createSDKClient(accessKeyId, accessKeySecret, region string) (*aliwaf.Clien
 	}
 
 	return client, nil
-}
-
-func _assign(source *aliwaf.ModifyDomainRequest, target *aliwaf.DescribeDomainDetailResponseBody) *aliwaf.ModifyDomainRequest {
-	// `ModifyDomain` 中不传的字段表示使用默认值、而非保留原值，
-	// 因此这里需要把原配置中的参数重新赋值回去。
-
-	if target == nil {
-		return source
-	}
-
-	if target.Listen != nil {
-		if source.Listen == nil {
-			source.Listen = &aliwaf.ModifyDomainRequestListen{}
-		}
-
-		if target.Listen.CipherSuite != nil {
-			source.Listen.CipherSuite = tea.Int32(int32(*target.Listen.CipherSuite))
-		}
-
-		if target.Listen.CustomCiphers != nil {
-			source.Listen.CustomCiphers = target.Listen.CustomCiphers
-		}
-
-		if target.Listen.EnableTLSv3 != nil {
-			source.Listen.EnableTLSv3 = target.Listen.EnableTLSv3
-		}
-
-		if target.Listen.ExclusiveIp != nil {
-			source.Listen.ExclusiveIp = target.Listen.ExclusiveIp
-		}
-
-		if target.Listen.FocusHttps != nil {
-			source.Listen.FocusHttps = target.Listen.FocusHttps
-		}
-
-		if target.Listen.Http2Enabled != nil {
-			source.Listen.Http2Enabled = target.Listen.Http2Enabled
-		}
-
-		if target.Listen.HttpPorts != nil {
-			source.Listen.HttpPorts = lo.Map(target.Listen.HttpPorts, func(v *int64, _ int) *int32 {
-				if v == nil {
-					return nil
-				}
-				return tea.Int32(int32(*v))
-			})
-		}
-
-		if target.Listen.HttpsPorts != nil {
-			source.Listen.HttpsPorts = lo.Map(target.Listen.HttpsPorts, func(v *int64, _ int) *int32 {
-				if v == nil {
-					return nil
-				}
-				return tea.Int32(int32(*v))
-			})
-		}
-
-		if target.Listen.IPv6Enabled != nil {
-			source.Listen.IPv6Enabled = target.Listen.IPv6Enabled
-		}
-
-		if target.Listen.ProtectionResource != nil {
-			source.Listen.ProtectionResource = target.Listen.ProtectionResource
-		}
-
-		if target.Listen.TLSVersion != nil {
-			source.Listen.TLSVersion = target.Listen.TLSVersion
-		}
-
-		if target.Listen.XffHeaderMode != nil {
-			source.Listen.XffHeaderMode = tea.Int32(int32(*target.Listen.XffHeaderMode))
-		}
-
-		if target.Listen.XffHeaders != nil {
-			source.Listen.XffHeaders = target.Listen.XffHeaders
-		}
-	}
-
-	if target.Redirect != nil {
-		if source.Redirect == nil {
-			source.Redirect = &aliwaf.ModifyDomainRequestRedirect{}
-		}
-
-		if target.Redirect.Backends != nil {
-			source.Redirect.Backends = lo.Map(target.Redirect.Backends, func(v *aliwaf.DescribeDomainDetailResponseBodyRedirectBackends, _ int) *string {
-				if v == nil {
-					return nil
-				}
-				return v.Backend
-			})
-		}
-
-		if target.Redirect.BackupBackends != nil {
-			source.Redirect.BackupBackends = lo.Map(target.Redirect.BackupBackends, func(v *aliwaf.DescribeDomainDetailResponseBodyRedirectBackupBackends, _ int) *string {
-				if v == nil {
-					return nil
-				}
-				return v.Backend
-			})
-		}
-
-		if target.Redirect.ConnectTimeout != nil {
-			source.Redirect.ConnectTimeout = target.Redirect.ConnectTimeout
-		}
-
-		if target.Redirect.FocusHttpBackend != nil {
-			source.Redirect.FocusHttpBackend = target.Redirect.FocusHttpBackend
-		}
-
-		if target.Redirect.Keepalive != nil {
-			source.Redirect.Keepalive = target.Redirect.Keepalive
-		}
-
-		if target.Redirect.KeepaliveRequests != nil {
-			source.Redirect.KeepaliveRequests = target.Redirect.KeepaliveRequests
-		}
-
-		if target.Redirect.KeepaliveTimeout != nil {
-			source.Redirect.KeepaliveTimeout = target.Redirect.KeepaliveTimeout
-		}
-
-		if target.Redirect.Loadbalance != nil {
-			source.Redirect.Loadbalance = target.Redirect.Loadbalance
-		}
-
-		if target.Redirect.ReadTimeout != nil {
-			source.Redirect.ReadTimeout = target.Redirect.ReadTimeout
-		}
-
-		if target.Redirect.RequestHeaders != nil {
-			source.Redirect.RequestHeaders = lo.Map(target.Redirect.RequestHeaders, func(v *aliwaf.DescribeDomainDetailResponseBodyRedirectRequestHeaders, _ int) *aliwaf.ModifyDomainRequestRedirectRequestHeaders {
-				if v == nil {
-					return nil
-				}
-				return &aliwaf.ModifyDomainRequestRedirectRequestHeaders{
-					Key:   v.Key,
-					Value: v.Value,
-				}
-			})
-		}
-
-		if target.Redirect.Retry != nil {
-			source.Redirect.Retry = target.Redirect.Retry
-		}
-
-		if target.Redirect.SniEnabled != nil {
-			source.Redirect.SniEnabled = target.Redirect.SniEnabled
-		}
-
-		if target.Redirect.SniHost != nil {
-			source.Redirect.SniHost = target.Redirect.SniHost
-		}
-
-		if target.Redirect.WriteTimeout != nil {
-			source.Redirect.WriteTimeout = target.Redirect.WriteTimeout
-		}
-
-		if target.Redirect.XffProto != nil {
-			source.Redirect.XffProto = target.Redirect.XffProto
-		}
-	}
-
-	return source
 }
