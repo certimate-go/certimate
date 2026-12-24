@@ -92,7 +92,7 @@
   "props": {
     "name": "名称",
     "provider": {
-      "usage": {
+      "kind": {
         "dns": "DNS 提供商",
         "hosting": "主机提供商",
         "ca": "证书颁发机构",

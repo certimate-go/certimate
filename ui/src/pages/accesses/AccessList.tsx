@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { IconBoxMultiple, IconCirclePlus, IconEdit, IconEraser, IconPlugConnected, IconPlus, IconReload, IconTrash } from "@tabler/icons-react";
 import { useRequest } from "ahooks";
-import { App, Avatar, Button, Flex, Pagination, Tag } from "antd";
+import { App, AutoComplete, Avatar, Button, Flex, Input, Pagination, Segmented, Select, Tag } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
 import { ClientResponseError } from "pocketbase";
@@ -14,7 +14,6 @@ import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import ActionButton from "@/components/ActionButton";
 import DataList, { type DataListRowSelection } from "@/components/DataList";
 import Empty from "@/components/Empty";
-import FilterSearch from "@/components/FilterSearch";
 import HTMLFragment from "@/components/HTMLFragment";
 import PageHeader from "@/components/PageHeader";
 import RecordSearchSuggestion from "@/components/RecordSearchSuggestion";
@@ -22,7 +21,7 @@ import Show from "@/components/Show";
 import SortDropButton from "@/components/SortDropButton";
 import { type AccessModel } from "@/domain/access";
 import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
-import { useListSearch, useZustandShallowSelector } from "@/hooks";
+import { useBrowserResponsive, useListSearch, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
@@ -31,10 +30,8 @@ type AccessUsages = NonNullable<AccessEditDrawerProps["usage"]>;
 
 const recordUsage = (reserve: AccessModel["reserve"]): AccessUsages => (reserve === "notif" ? "notification" : reserve === "ca" ? "ca" : "dns-hosting");
 
-const matchesAccess = (access: AccessModel, keyword: string, usage?: string) => {
+const matchesAccess = (access: AccessModel, keyword: string, usage: string) => {
   if (keyword && access.id !== keyword && !access.name.includes(keyword)) return false;
-  if (!usage) return true;
-  if (usage === "dns" || usage === "hosting") return !access.reserve && getAccessProvider(access.provider)?.usages.includes(usage);
   if (usage === "ca") return access.reserve === "ca" && getAccessProvider(access.provider)?.usages.includes(ACCESS_USAGES.CA);
   return recordUsage(access.reserve) === usage;
 };
@@ -48,23 +45,40 @@ const AccessList = () => {
 
   const catalogVersion = usePluginCatalogStore((state) => state.version);
 
-  const { fetchAccesses, deleteAccess } = useAccessesStore(useZustandShallowSelector(["fetchAccesses", "deleteAccess"]));
+  const { accesses, fetchAccesses, deleteAccess } = useAccessesStore(useZustandShallowSelector(["accesses", "fetchAccesses", "deleteAccess"]));
 
-  const { searchProps, filtersHasValue, handleFilterReset, sorters, handleSorterChange, page, pageSize, handlePaginationChange } = useListSearch([
-    {
-      key: "usage",
-      label: t("access.props.usage.label"),
-      icon: <IconPlugConnected size={17} />,
-      options: [
-        { value: "dns-hosting", label: t("access.props.usage.dns_hosting") },
-        { value: "dns", label: t("access.props.provider.usage.dns") },
-        { value: "hosting", label: t("access.props.provider.usage.hosting") },
-        { value: "notification", label: t("access.props.usage.notification") },
-        { value: "ca", label: t("access.props.usage.ca") },
-      ].map((option) => ({ ...option, hint: option.value })),
-    },
+  const responsive = useBrowserResponsive();
+  const usageOptions = [
+    { value: "dns-hosting", label: t("access.props.usage.dns_hosting") },
+    { value: "ca", label: t("access.props.usage.ca") },
+    { value: "notification", label: t("access.props.usage.notification") },
+  ] satisfies { value: AccessUsages; label: string }[];
+  const { searchProps, sorters, handleSorterChange, page, pageSize, handlePaginationChange } = useListSearch([
+    { key: "usage", label: t("access.props.usage.label"), options: usageOptions },
   ]);
   const { keyword, filters } = searchProps.value;
+  // 用途决定新建授权时可选的提供商，清空关键词时仍需保留。
+  const usage = filters.usage ?? "dns-hosting";
+  const [draft, setDraft] = useState<{ keyword: string; usage: string; value: string }>();
+  if (draft && (draft.keyword !== keyword || draft.usage !== usage)) setDraft(undefined);
+
+  const handleSearch = (value: string, nextUsage = usage) => {
+    setDraft(undefined);
+    searchProps.onSearch({ keyword: value.trim(), filters: { usage: nextUsage } });
+  };
+  const usageProps = {
+    "aria-label": t("access.props.usage.label"),
+    options: usageOptions,
+    value: usage,
+    onChange: (value: string) => handleSearch(keyword, value),
+  };
+  const suggestionKeyword = draft?.value.trim();
+  const suggestions = suggestionKeyword
+    ? accesses
+        .filter((access) => matchesAccess(access, suggestionKeyword, usage))
+        .slice(0, 10)
+        .map(({ id, name }) => ({ value: id, label: <RecordSearchSuggestion name={name} id={id} /> }))
+    : [];
 
   const [listData, setListData] = useState<AccessModel[]>([]);
   const [listTotal, setListTotal] = useState<number>(0);
@@ -86,7 +100,7 @@ const AccessList = () => {
       const startIdx = (page - 1) * pageSize;
       const endIdx = startIdx + pageSize;
       const items = list
-        .filter((access) => matchesAccess(access, keyword, filters.usage))
+        .filter((access) => matchesAccess(access, keyword, usage))
         .sort((a, b) => {
           if (!sorters.field) return 0;
 
@@ -102,7 +116,7 @@ const AccessList = () => {
       });
     },
     {
-      refreshDeps: [keyword, filters.usage, sorters.field, sorters.direction, page, pageSize, catalogVersion],
+      refreshDeps: [keyword, usage, sorters.field, sorters.direction, page, pageSize, catalogVersion],
       onSuccess: (res) => {
         setListData(res.items);
         setListTotal(res.totalItems);
@@ -132,7 +146,7 @@ const AccessList = () => {
   const { drawerProps: editDrawerProps, ...editDrawer } = AccessEditDrawer.useDrawer();
 
   const handleRecordCreateClick = () => {
-    navigate(`/accesses/new?usage=${filters.usage ?? "dns-hosting"}`);
+    navigate(`/accesses/new?usage=${usage}`);
   };
 
   const handleRecordDuplicateClick = (access: AccessModel) => {
@@ -243,17 +257,37 @@ const AccessList = () => {
       </div>
 
       <div className="container">
-        <FilterSearch
-          {...searchProps}
-          placeholder={t("access.actions.search.input.placeholder")}
-          suggest={async (query) => {
-            const accesses = await fetchAccesses(false);
-            return accesses
-              .filter((access) => matchesAccess(access, query.keyword, query.filters.usage))
-              .slice(0, 10)
-              .map(({ id, name }) => ({ key: id, label: <RecordSearchSuggestion name={name} id={id} />, data: id }));
-          }}
-        />
+        <AutoComplete
+          className="w-full md:max-w-160"
+          defaultActiveFirstOption={false}
+          options={suggestions}
+          showSearch={{ filterOption: false, onSearch: (value) => setDraft({ keyword, usage, value }) }}
+          value={draft?.value ?? keyword}
+          onSelect={(id) => handleSearch(id)}
+        >
+          <Input.Search
+            allowClear
+            aria-label={t("access.actions.search.input.placeholder")}
+            classNames={{ input: "text-sm! placeholder:text-sm!" }}
+            placeholder={t("access.actions.search.input.placeholder")}
+            size="large"
+            onSearch={(value, event) => {
+              if (event && "key" in event && event.currentTarget instanceof HTMLInputElement) {
+                const active = event.currentTarget.getAttribute("aria-activedescendant");
+                if (active && document.getElementById(active)) return;
+              }
+              handleSearch(value);
+            }}
+          />
+        </AutoComplete>
+
+        <div className="mt-4">
+          {responsive.md ? (
+            <Segmented {...usageProps} className="shadow-sm" classNames={{ label: "text-sm! leading-[36px]" }} size="large" />
+          ) : (
+            <Select {...usageProps} className="w-full" size="large" />
+          )}
+        </div>
 
         <div className="relative mt-4">
           <DataList<AccessModel>
@@ -262,8 +296,8 @@ const AccessList = () => {
             empty={
               <Empty
                 className="py-24"
-                title={loadError ? t("common.text.nodata_failed") : t(filtersHasValue ? "access.text.no_matches" : "access.text.nodata")}
-                description={loadError ? unwrapErrMsg(loadError) : filtersHasValue ? undefined : t("access.text.nodata_description")}
+                title={loadError ? t("common.text.nodata_failed") : t(keyword ? "access.text.no_matches" : "access.text.nodata")}
+                description={loadError ? unwrapErrMsg(loadError) : keyword ? undefined : t("access.text.nodata_description")}
                 icon={<IconPlugConnected size={24} />}
                 extra={
                   loadError ? (
@@ -272,8 +306,8 @@ const AccessList = () => {
                     </Button>
                   ) : (
                     <Flex align="center" justify="center" gap="small">
-                      {filtersHasValue && (
-                        <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={handleFilterReset}>
+                      {keyword && (
+                        <Button className="text-inherit" icon={<IconEraser size="1.25em" />} onClick={() => handleSearch("")}>
                           {t("common.button.reset_filters")}
                         </Button>
                       )}
