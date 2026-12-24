@@ -53,7 +53,10 @@ const Node = (_: NodeProps) => {
         ...nodeRender.node.getNodeRegistry<NodeRegistry>().meta?.style,
       }}
       onMouseEnter={nodeRender.onMouseEnter}
-      onMouseLeave={nodeRender.onMouseLeave}
+      onMouseLeave={(e) => {
+        // 从菜单删除节点时，鼠标离开事件可能晚于节点销毁。此时 FlowGram 的延迟回调已无法读取父节点。
+        if (!nodeRender.node.disposed) nodeRender.onMouseLeave(e);
+      }}
       onMouseDown={(e) => {
         nodeRender.startDrag(e);
         e.stopPropagation();

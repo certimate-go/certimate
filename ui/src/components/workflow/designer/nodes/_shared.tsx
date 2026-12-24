@@ -10,7 +10,7 @@ import {
   useWatchFormValueIn,
 } from "@flowgram.ai/fixed-layout-editor";
 import { IconBoxMultiple, IconDotsVertical, IconGripVertical, IconWriting, IconX } from "@tabler/icons-react";
-import { Button, type ButtonProps, Card, Dropdown, Input, type InputRef, Popover, theme } from "antd";
+import { Button, Card, Dropdown, Input, type InputRef, Popover, theme } from "antd";
 
 import { bindingsFor } from "@/domain/workflowTemplate";
 import { mergeCls } from "@/utils/css";
@@ -146,14 +146,7 @@ const InternalNodeCard = ({
   );
 };
 
-const InternalNodeMenuButton = ({
-  className,
-  style,
-  onMenuSelect,
-  ...props
-}: ButtonProps & {
-  onMenuSelect?: (key: "rename" | "duplicate" | "remove") => void;
-}) => {
+const InternalNodeMenuButton = ({ onRename }: { onRename: () => void }) => {
   const { t } = useTranslation();
 
   const ctx = useClientContext();
@@ -197,10 +190,6 @@ const InternalNodeMenuButton = ({
     };
   }, []);
 
-  const handleClickRename = () => {
-    onMenuSelect?.("rename");
-  };
-
   const handleClickDuplicate = () => {
     if (menuDuplicateDisabled) {
       return;
@@ -223,8 +212,6 @@ const InternalNodeMenuButton = ({
           scrollToCenter: true,
         });
       }, 1);
-
-      onMenuSelect?.("duplicate");
     }
   };
 
@@ -234,18 +221,10 @@ const InternalNodeMenuButton = ({
     }
 
     nodeRender.deleteNode();
-
-    onMenuSelect?.("remove");
   };
 
-  return playground.config.readonlyOrDisabled ? null : (
+  return (
     <Dropdown
-      styles={{
-        root: {
-          zIndex: 10 /* 确保要比 Minimap 组件层级要高，防止被遮挡而点击不到 */,
-        },
-      }}
-      arrow={false}
       destroyOnHidden
       menu={{
         items: [
@@ -253,7 +232,7 @@ const InternalNodeMenuButton = ({
             key: "rename",
             label: nodeRender.isBlockOrderIcon ? t("workflow.detail.design.editor.rename_branch") : t("workflow.detail.design.editor.rename_node"),
             icon: <IconWriting size="1.25em" />,
-            onClick: handleClickRename,
+            onClick: onRename,
           },
           {
             key: "duplicate",
@@ -274,22 +253,18 @@ const InternalNodeMenuButton = ({
             onClick: handleClickRemove,
           },
         ],
-        onClick: (e) => {
-          e.domEvent.stopPropagation();
-        },
+        onMouseDown: (e) => e.stopPropagation(),
+        onClick: (e) => e.domEvent.stopPropagation(),
       }}
       trigger={["click"]}
     >
       <Button
-        className={className}
-        style={style}
-        icon={<IconDotsVertical color="grey" size="1.25em" />}
+        aria-label={t("common.button.more")}
+        className="text-foreground-muted hover:text-foreground"
+        icon={<IconDotsVertical size="1.25em" />}
         type="text"
-        {...props}
-        onClick={(e) => {
-          e.stopPropagation();
-          props.onClick?.(e);
-        }}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
       />
     </Dropdown>
   );
@@ -334,23 +309,9 @@ export const BaseNode = ({ className, style, children, description }: BaseNodePr
 
   return (
     <Popover
-      classNames={{ root: "shadow-md" }}
       styles={{ container: { padding: 0 } }}
       arrow={false}
-      content={
-        inputVisible ? null : (
-          <InternalNodeMenuButton
-            variant="text"
-            onMenuSelect={(key) => {
-              switch (key) {
-                case "rename":
-                  showInput();
-                  break;
-              }
-            }}
-          />
-        )
-      }
+      content={inputVisible || playground.config.readonlyOrDisabled ? null : <InternalNodeMenuButton onRename={showInput} />}
       placement="rightTop"
     >
       <div
@@ -410,23 +371,9 @@ export const BranchNode = ({ className, style, children, description }: BranchNo
 
   return (
     <Popover
-      classNames={{ root: "shadow-md" }}
       styles={{ container: { padding: 0 } }}
       arrow={false}
-      content={
-        inputVisible ? null : (
-          <InternalNodeMenuButton
-            variant="text"
-            onMenuSelect={(key) => {
-              switch (key) {
-                case "rename":
-                  showInput();
-                  break;
-              }
-            }}
-          />
-        )
-      }
+      content={inputVisible || playground.config.readonlyOrDisabled ? null : <InternalNodeMenuButton onRename={showInput} />}
       placement="rightTop"
     >
       <div
