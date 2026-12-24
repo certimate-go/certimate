@@ -7,6 +7,7 @@ import (
 
 	"github.com/certimate-go/certimate/internal/accesscheck"
 	"github.com/certimate-go/certimate/internal/acmeaccount"
+	"github.com/certimate-go/certimate/internal/app"
 	"github.com/certimate-go/certimate/internal/certificate"
 	"github.com/certimate-go/certimate/internal/installer"
 	"github.com/certimate-go/certimate/internal/notify"
@@ -45,8 +46,8 @@ func BindRouter(router *router.Router[*core.RequestEvent]) {
 	providerSchemaSvc = providerschema.NewProviderSchemaService(providerSchemaRepo)
 	acmeAccountSvc := acmeaccount.NewService(acmeAccountRepo)
 	accessCheckSvc := accesscheck.NewService(accessRepo)
-	workflowTemplateRepo := repository.NewWorkflowTemplateRepository()
-	workflowTemplateSvc := workflowtemplate.NewWorkflowTemplateService(workflowTemplateRepo, workflowRepo, accessRepo, providerSchemaSvc)
+	workflowTemplateSvc := workflowtemplate.NewWorkflowTemplateService(app.GetApp(), workflowRepo, accessRepo, providerSchemaSvc)
+	workflowTemplateSvc.RegisterHooks()
 
 	groupWithoutAuth := router.Group("/api")
 	handlers.NewInstallerHandler(groupWithoutAuth, installerSvc)

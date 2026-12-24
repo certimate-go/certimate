@@ -1,18 +1,22 @@
 import { useTranslation } from "react-i18next";
-import { Form, type FormInstance, Input, Spin } from "antd";
+import { Form, type FormInstance, Input } from "antd";
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
 import HTMLFragment from "@/components/HTMLFragment";
 import AccessProviderSelect from "@/components/provider/AccessProviderSelect";
+import SchemaConfigFields from "@/components/provider/schema/SchemaConfigFields";
+import { schemaReadyRule, useProviderSchema } from "@/components/provider/schema/useProviderSchema";
+import Tips from "@/components/Tips";
 import { type AccessModel } from "@/domain/access";
-import { ACCESS_PROVIDERS, ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
+import { ACCESS_USAGES, getAccessProvider } from "@/domain/provider";
 import { useAntdForm } from "@/hooks";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 
 import { FormNestedFieldsContextProvider } from "./forms/_context";
 import { useProviderFilterByUsage } from "./forms/_hooks";
-import AccessConfigFieldsProvider from "./forms/AccessConfigFieldsProvider";
+import { webhookBody } from "./forms/webhookBody";
+import WebhookPresets from "./forms/WebhookPresets";
 
 export type AccessFormUsages = "dns" | "hosting" | "dns-hosting" | "ca" | "notification";
 
@@ -48,28 +52,11 @@ const AccessForm = ({ className, style, disabled, initialValues, fresh, usage, o
   const fieldProvider = Form.useWatch<string>("provider", { form: formInst, preserve: true });
   const availableProvider = usePluginCatalogStore(() => (fieldProvider ? getAccessProvider(fieldProvider) : undefined));
   const provider = availableProvider?.type === fieldProvider ? availableProvider : undefined;
-  const needsSchema = provider?.source === "plugin";
   const savedAlias = !fresh && fieldProvider === initialValues?.provider && availableProvider != null;
   const pluginMissing = fieldProvider && !provider && !savedAlias;
 
-  const { fields, schemaStatus } = AccessConfigFieldsProvider.useComponent(provider?.type, {
-    initProps: (provider) => {
-      let props: object = { disabled: disabled };
-
-      switch (provider) {
-        case ACCESS_PROVIDERS.WEBHOOK:
-          {
-            props = {
-              ...props,
-              usage: usage === "notification" ? "notification" : usage === "hosting" || usage === "dns-hosting" ? "deployment" : "none",
-            };
-          }
-          break;
-      }
-
-      return props;
-    },
-  });
+  const schema = useProviderSchema(availableProvider?.type, "access");
+  const webhookUsage = usage === "notification" ? "notification" : usage === "hosting" || usage === "dns-hosting" ? "deployment" : "none";
 
   return (
     <Form
@@ -94,13 +81,11 @@ const AccessForm = ({ className, style, disabled, initialValues, fresh, usage, o
         extra={usage === "dns-hosting" ? <HTMLFragment>{t("access.form.provider.help")}</HTMLFragment> : null}
         rules={[
           formRule,
+          schemaReadyRule(availableProvider?.type, schema, t),
           {
             validator: async () => {
               if (pluginMissing) {
                 throw new Error(t("plugin.market.status.not_installed"));
-              }
-              if (needsSchema && schemaStatus !== "ready") {
-                throw new Error(t(schemaStatus === "loading" ? "common.text.loading" : "common.text.nodata_failed"));
               }
             },
           },
@@ -118,8 +103,24 @@ const AccessForm = ({ className, style, disabled, initialValues, fresh, usage, o
       </Form.Item>
 
       <FormNestedFieldsContextProvider value={{ parentNamePath: "config" }}>
-        {needsSchema && schemaStatus === "loading" && <Spin aria-label={t("common.text.loading")} size="small" />}
-        {fields}
+        {availableProvider && (
+          <SchemaConfigFields
+            key={availableProvider.type}
+            envelope={schema}
+            widgets={{
+              webhookBody: {
+                hidden: webhookUsage === "none",
+                initialValue: webhookBody(webhookUsage),
+                actions: () => !disabled && <WebhookPresets usage={webhookUsage} />,
+                guide: (
+                  <Tips>
+                    <HTMLFragment>{t("access.form.webhook_data.guide_for_" + webhookUsage)}</HTMLFragment>
+                  </Tips>
+                ),
+              },
+            }}
+          />
+        )}
       </FormNestedFieldsContextProvider>
     </Form>
   );

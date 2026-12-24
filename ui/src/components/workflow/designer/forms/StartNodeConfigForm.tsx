@@ -17,6 +17,7 @@ import { cronToSimpleSchedule, getNextCronExecutions, simpleScheduleToCron, vali
 
 import { NodeFormContextProvider } from "./_context";
 import SimplifiedScheduleInput from "./SimplifiedScheduleInput";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 export interface StartNodeConfigFormProps {
@@ -102,7 +103,9 @@ const StartNodeConfigForm = ({ node, ...props }: StartNodeConfigFormProps) => {
             </Radio.Group>
           </Form.Item>
 
-          <Form.Item
+          <TemplateFormItem
+            parameterField="triggerCron"
+            parameterTitle={t("workflow_node.start.form.trigger_cron.label")}
             hidden={fieldTrigger !== WORKFLOW_TRIGGERS.SCHEDULED}
             label={
               useSimpleEditor ? (
@@ -159,7 +162,7 @@ const StartNodeConfigForm = ({ node, ...props }: StartNodeConfigFormProps) => {
                 <SimplifiedScheduleInput value={simpleSchedule} onChange={handleSimpleScheduleChange} />
               </div>
             </Show>
-          </Form.Item>
+          </TemplateFormItem>
 
           <Show when={fieldTrigger === WORKFLOW_TRIGGERS.SCHEDULED}>
             <Form.Item>

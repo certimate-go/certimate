@@ -8,6 +8,7 @@ import { type WorkflowNodeConfigForDelay, defaultNodeConfigForDelay } from "@/do
 import { useAntdForm } from "@/hooks";
 
 import { NodeFormContextProvider } from "./_context";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 export interface DelayNodeConfigFormProps {
@@ -36,7 +37,7 @@ const DelayNodeConfigForm = ({ node, ...props }: DelayNodeConfigFormProps) => {
     <NodeFormContextProvider value={{ node }}>
       <Form {...formProps} clearOnDestroy={true} form={formInst} layout="vertical" preserve={false} scrollToFirstError>
         <div id="parameters" data-anchor="parameters">
-          <Form.Item name="wait" label={t("workflow_node.delay.form.wait.label")} rules={[formRule]}>
+          <TemplateFormItem name="wait" label={t("workflow_node.delay.form.wait.label")} rules={[formRule]}>
             <InputNumber
               style={{ width: "100%" }}
               min={0}
@@ -44,7 +45,7 @@ const DelayNodeConfigForm = ({ node, ...props }: DelayNodeConfigFormProps) => {
               placeholder={t("workflow_node.delay.form.wait.placeholder")}
               suffix={t("workflow_node.delay.form.wait.unit")}
             />
-          </Form.Item>
+          </TemplateFormItem>
         </div>
       </Form>
     </NodeFormContextProvider>

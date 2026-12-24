@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate /*, useSearchParams*/ } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { IconArrowRight, IconSquarePlus2, IconUpload } from "@tabler/icons-react";
-// import { useMount } from "ahooks";
-import { App, Button, Card, Spin /*, Tag*/, Upload } from "antd";
-// import { ClientResponseError } from "pocketbase";
+import { useMount } from "ahooks";
+import { App, Button, Card, Spin, Upload } from "antd";
+import { ClientResponseError } from "pocketbase";
 
-// import { getWorkflowTemplate, listWorkflowTemplates } from "@/api/workflowtemplates";
 import { save as saveWorkflow } from "@/api/collections/workflow";
+import { listWorkflowTemplates } from "@/api/collections/workflowTemplate";
 import PageHeader from "@/components/PageHeader";
 import Show from "@/components/Show";
-// import WorkflowTemplateApplyDrawer from "@/components/workflow/WorkflowTemplateApplyDrawer";
+import WorkflowTemplateApplyDrawer from "@/components/workflow/WorkflowTemplateApplyDrawer";
 import {
   WORKFLOW_NODE_TYPES,
   type WorkflowGraph,
@@ -21,7 +21,7 @@ import {
   newNode,
   validateGraph,
 } from "@/domain/workflow";
-// import { WORKFLOW_TEMPLATE_PARAM_KINDS, type WorkflowTemplateModel, sortWorkflowTemplateParams } from "@/domain/workflowTemplate";
+import { type WorkflowTemplateModel } from "@/domain/workflowTemplate";
 import { unwrapErrMsg } from "@/utils/error";
 import { readFileAsText } from "@/utils/file";
 import { withBasePath } from "@/utils/url";
@@ -33,7 +33,6 @@ type TemplateKeys = typeof TEMPLATE_KEY_BLANK | typeof TEMPLATE_KEY_CERTTEST | t
 
 const WorkflowNew = () => {
   const navigate = useNavigate();
-  // const [searchParams, setSearchParams] = useSearchParams();
 
   const { i18n, t } = useTranslation();
 
@@ -56,33 +55,16 @@ const WorkflowNew = () => {
   const [templateSelectKey, setTemplateSelectKey] = useState<TemplateKeys>();
   const [templatePending, setTemplatePending] = useState(false);
 
-  // const [customTemplates, setCustomTemplates] = useState<WorkflowTemplateModel[]>();
-  // const [applyDrawerTemplate, setApplyDrawerTemplate] = useState<WorkflowTemplateModel>();
-
-  // useMount(() => {
-  //   listWorkflowTemplates()
-  //     .then((res) => {
-  //       setCustomTemplates(res);
-
-  //       const templateId = searchParams.get("template");
-  //       if (templateId) {
-  //         setSearchParams((prev) => {
-  //           prev.delete("template");
-  //           return prev;
-  //         });
-  //         getWorkflowTemplate(templateId).then(setApplyDrawerTemplate);
-  //       }
-  //     })
-  //     .catch((err) => {
-  //       if (err instanceof ClientResponseError && err.isAbort) {
-  //         return;
-  //       }
-
-  //       console.error(err);
-  //       setCustomTemplates([]);
-  //     });
-  // });
-
+  const [customTemplates, setCustomTemplates] = useState<WorkflowTemplateModel[]>([]);
+  const [applyDrawerTemplate, setApplyDrawerTemplate] = useState<WorkflowTemplateModel>();
+  useMount(() => {
+    listWorkflowTemplates()
+      .then(setCustomTemplates)
+      .catch((err) => {
+        if (err instanceof ClientResponseError && err.isAbort) return;
+        notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+      });
+  });
   const renderTemplateCard = ({ key, name, description, image }: { key: TemplateKeys; name: string; description: string; image: string }) => {
     return (
       <Card
@@ -110,41 +92,19 @@ const WorkflowNew = () => {
     );
   };
 
-  // const renderCustomTemplateCard = (template: WorkflowTemplateModel) => {
-  //   const params = sortWorkflowTemplateParams(template.params ?? []);
-  //   const summary = params
-  //     .map((param) =>
-  //       param.kind === WORKFLOW_TEMPLATE_PARAM_KINDS.DOMAINS ? t("workflow.template.apply.tag.domains") : t("workflow.template.apply.tag.deployment")
-  //     )
-  //     .join(" · ");
-
-  //   return (
-  //     <Card key={template.id} className="group/card size-full" hoverable onClick={() => setApplyDrawerTemplate(template)}>
-  //       <div className="flex w-full items-center gap-4">
-  //         <Card.Meta
-  //           className="grow"
-  //           title={
-  //             <div className="flex w-full items-center justify-between gap-4 overflow-hidden transition-colors group-hover/card:text-primary">
-  //               <div className="flex-1 truncate">{template.name}</div>
-  //               <IconArrowRight className="opacity-0 transition-opacity group-hover/card:opacity-100" size="1.25em" />
-  //             </div>
-  //           }
-  //           description={
-  //             <div className="flex flex-col gap-1">
-  //               <div className="line-clamp-2 min-h-8">{template.description}</div>
-  //               {summary && (
-  //                 <Tag className="w-fit" color="default">
-  //                   {summary}
-  //                 </Tag>
-  //               )}
-  //             </div>
-  //           }
-  //         />
-  //       </div>
-  //     </Card>
-  //   );
-  // };
-
+  const renderCustomTemplateCard = (template: WorkflowTemplateModel) => (
+    <Card key={template.id} className="size-full" hoverable onClick={() => setApplyDrawerTemplate(template)}>
+      <Card.Meta
+        title={template.name}
+        description={
+          <>
+            <div className="line-clamp-2">{template.description}</div>
+            <div className="mt-2 text-xs">{t("workflow.template.editor.count", { count: template.params.length })}</div>
+          </>
+        }
+      />
+    </Card>
+  );
   const handleTemplateClick = async (key: TemplateKeys) => {
     if (templatePending) return;
 
@@ -391,8 +351,6 @@ const WorkflowNew = () => {
           </div>
         </div>
 
-        {/*
-          // TODO: 暂时隐藏工作流模板入口
         <div className="mt-8">
           <h2 className="text-base">{t("workflow.new.custom_templates.title")}</h2>
           <p className="text-sm text-foreground-muted">{t("workflow.new.custom_templates.subtitle")}</p>
@@ -413,7 +371,7 @@ const WorkflowNew = () => {
               {customTemplates?.map((tpl) => renderCustomTemplateCard(tpl))}
             </div>
           </Show>
-        </div> */}
+        </div>
 
         <div className="mt-6">
           <h2 className="text-base">{t("workflow.new.templates.title")}</h2>
@@ -424,16 +382,15 @@ const WorkflowNew = () => {
         </div>
       </div>
 
-      {/* <WorkflowTemplateApplyDrawer
-        open={!!applyDrawerTemplate}
-        template={applyDrawerTemplate}
-        onInstantiated={(workflowId) => navigate(`/workflows/${workflowId}`, { replace: true })}
-        onOpenChange={(open) => {
-          if (!open) setApplyDrawerTemplate(void 0);
-        }}
-      /> */}
+      {applyDrawerTemplate && (
+        <WorkflowTemplateApplyDrawer
+          template={applyDrawerTemplate}
+          original={applyDrawerTemplate}
+          onInstantiated={(id) => navigate(`/workflows/${id}`, { replace: true })}
+          onClose={() => setApplyDrawerTemplate(undefined)}
+        />
+      )}
     </div>
   );
 };
-
 export default WorkflowNew;

@@ -127,7 +127,7 @@ func isCoreOwnedAccessType(accessType string) bool {
 	if domain.IsBuiltInAccessProviderType(domain.AccessProviderType(accessType)) {
 		return true
 	}
-	if schema, err := providerschema.Registries.Get(accessType); err == nil && schema.Category == providerschema.CategoryAccess {
+	if providerschema.Registries.Has(accessType, providerschema.CategoryAccess) {
 		return true
 	}
 	return false
@@ -234,6 +234,9 @@ func buildRegistration(manager *plugin.Manager, dp, runtimeDP *plugin.Discovered
 		env.SchemaVersion = providerschema.SchemaVersion
 		env.Provider = name
 		env.Category = category
+		if env.Schema.Columns == nil {
+			env.Schema.Columns = []providerschema.Column{}
+		}
 		envelopes = append(envelopes, env)
 		return nil
 	}

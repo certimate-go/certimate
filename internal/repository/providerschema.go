@@ -14,24 +14,16 @@ func NewProviderSchemaRepository() *ProviderSchemaRepository {
 	return &ProviderSchemaRepository{}
 }
 
-func (r *ProviderSchemaRepository) Get(_ context.Context, providerType string) (*providerschema.Schema, error) {
-	if !providerschema.Registries.Has(providerType) {
+func (r *ProviderSchemaRepository) Get(_ context.Context, providerType string, categories ...providerschema.Category) (*providerschema.Schema, error) {
+	schema, err := providerschema.Registries.Get(providerType, categories...)
+	if err != nil {
 		return nil, domain.NewError(domain.ErrRecordNotFound.Code, fmt.Sprintf("schema for provider %q not found", providerType))
 	}
-	return providerschema.Registries.Get(providerType)
+	return schema, nil
 }
 
 func (r *ProviderSchemaRepository) List(_ context.Context) ([]*providerschema.Schema, error) {
-	keys := providerschema.Registries.List()
-	out := make([]*providerschema.Schema, 0, len(keys))
-	for _, k := range keys {
-		s, err := providerschema.Registries.Get(k)
-		if err != nil {
-			continue
-		}
-		out = append(out, s)
-	}
-	return out, nil
+	return providerschema.Registries.List(), nil
 }
 
 func (r *ProviderSchemaRepository) GetEnvelope(_ context.Context, providerType string, categories ...providerschema.Category) (*providerschema.Envelope, bool, error) {

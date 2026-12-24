@@ -32,10 +32,11 @@ import MultipleSplitValueInput from "@/components/MultipleSplitValueInput";
 import ACMEDns01ProviderSelect from "@/components/provider/ACMEDns01ProviderSelect";
 import ACMEHttp01ProviderSelect from "@/components/provider/ACMEHttp01ProviderSelect";
 import CAProviderSelect from "@/components/provider/CAProviderSelect";
+import { schemaReadyRule, useProviderSchema } from "@/components/provider/schema/useProviderSchema";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
 import { CA_PROVIDERS, acmeHttp01ProvidersMap, caProvidersMap, getACMEDns01Provider, matchesACMEDns01Access } from "@/domain/provider";
-import { type WorkflowNodeConfigForBizApply, defaultNodeConfigForBizApply } from "@/domain/workflow";
+import { WORKFLOW_KEY_ALGORITHMS, type WorkflowNodeConfigForBizApply, defaultNodeConfigForBizApply } from "@/domain/workflow";
 import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 import { useContactEmailsStore } from "@/stores/settings";
@@ -45,8 +46,9 @@ import { isDomain, isHostname, isIPv4, isIPv6 } from "@/utils/validator";
 import { getPrivateKeyAlgorithm as getPKIXPrivateKeyAlgorithm, validatePEMPrivateKey } from "@/utils/x509";
 
 import { FormNestedFieldsContextProvider, NodeFormContextProvider } from "./_context";
-import BizApplyNodeConfigFieldsProvider from "./BizApplyNodeConfigFieldsProvider";
 import DNSPersistSetup from "./DNSPersistSetup";
+import SchemaConfigFields from "./SchemaConfigFields";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 const MULTIPLE_INPUT_SEPARATOR = ";";
@@ -107,7 +109,13 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
   const fieldCAProviderAccessId = Form.useWatch("caProviderAccessId", { form: formInst, preserve: true });
   const fieldDisableARI = Form.useWatch("disableARI", { form: formInst, preserve: true });
 
-  const renderNestedFieldProviderComponent = BizApplyNodeConfigFieldsProvider.useComponent(fieldChallengeType, fieldProvider, {});
+  const schemaProvider =
+    fieldChallengeType === CHALLENGE_TYPE_DNSPERSIST01
+      ? undefined
+      : fieldChallengeType === CHALLENGE_TYPE_DNS01 && fieldProvider
+        ? (getACMEDns01Provider(fieldProvider)?.type ?? fieldProvider)
+        : fieldProvider;
+  const providerSchema = useProviderSchema(schemaProvider, "apply");
 
   const resetFieldIfInvalid = (field: keyof FormSchema) => {
     const fieldSchema = formSchema.pick({ [field]: true } as Record<keyof FormSchema, true>);
@@ -335,7 +343,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
 
             <Show>
               <Show.Case when={fieldIdentifier === IDENTIFIER_DOMAIN}>
-                <Form.Item
+                <TemplateFormItem
                   name="domains"
                   dependencies={["identifier", "challengeType"]}
                   label={t("workflow_node.apply.form.domains.label")}
@@ -355,10 +363,10 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                     separator={MULTIPLE_INPUT_SEPARATOR}
                     splitOptions={{ removeEmpty: true, trimSpace: true }}
                   />
-                </Form.Item>
+                </TemplateFormItem>
               </Show.Case>
               <Show.Case when={fieldIdentifier === IDENTIFIER_IP}>
-                <Form.Item
+                <TemplateFormItem
                   name="ipaddrs"
                   dependencies={["identifier", "challengeType"]}
                   label={t("workflow_node.apply.form.ipaddrs.label")}
@@ -372,18 +380,18 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                     separator={MULTIPLE_INPUT_SEPARATOR}
                     splitOptions={{ removeEmpty: true, trimSpace: true }}
                   />
-                </Form.Item>
+                </TemplateFormItem>
               </Show.Case>
             </Show>
 
-            <Form.Item
+            <TemplateFormItem
               name="contactEmail"
               label={t("workflow_node.apply.form.contact_email.label")}
               rules={[formRule]}
               tooltip={<HTMLFragment>{t("workflow_node.apply.form.contact_email.tooltip")}</HTMLFragment>}
             >
               <InternalEmailInput />
-            </Form.Item>
+            </TemplateFormItem>
           </div>
 
           <div id="challenge" data-anchor="challenge">
@@ -409,7 +417,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               </Radio.Group>
             </Form.Item>
 
-            <Form.Item
+            <TemplateFormItem
               name="provider"
               hidden={fieldChallengeType === CHALLENGE_TYPE_DNSPERSIST01}
               dependencies={["challengeType"]}
@@ -420,7 +428,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                     ? t("workflow_node.apply.form.provider_http01.label")
                     : t("workflow_node.apply.form.provider.label")
               }
-              rules={[formRule]}
+              rules={[formRule, schemaReadyRule(schemaProvider, providerSchema, t)]}
             >
               {fieldChallengeType === CHALLENGE_TYPE_DNS01 ? (
                 <ACMEDns01ProviderSelect
@@ -441,9 +449,10 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               ) : (
                 <Select disabled placeholder={t("workflow_node.apply.form.provider.placeholder")} />
               )}
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
+              parameterField="providerAccessId"
               className="relative"
               hidden={!showProviderAccess}
               label={
@@ -483,10 +492,10 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   onFilter={accessOptionFilter}
                 />
               </Form.Item>
-            </Form.Item>
+            </TemplateFormItem>
 
             <FormNestedFieldsContextProvider value={{ parentNamePath: "providerConfig" }}>
-              {renderNestedFieldProviderComponent && <>{renderNestedFieldProviderComponent}</>}
+              {schemaProvider && <SchemaConfigFields key={schemaProvider} envelope={providerSchema} />}
             </FormNestedFieldsContextProvider>
 
             <Form.Item name="dnsPersistAccountId" hidden={fieldChallengeType !== CHALLENGE_TYPE_DNSPERSIST01} rules={[formRule]}>
@@ -507,7 +516,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               </Radio.Group>
             </Form.Item>
 
-            <Form.Item
+            <TemplateFormItem
               name="keyAlgorithm"
               label={t("workflow_node.apply.form.key_algorithm.label")}
               extra={
@@ -522,22 +531,22 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               rules={[formRule]}
             >
               <Select
-                options={["RSA2048", "RSA3072", "RSA4096", "RSA8192", "EC256", "EC384"].map((algorithm) => ({
+                options={WORKFLOW_KEY_ALGORITHMS.map((algorithm) => ({
                   label:
                     algorithm === "EC256" || algorithm === "RSA2048" ? t("workflow_node.apply.form.key_algorithm.not_recommended", { algorithm }) : algorithm,
                   value: algorithm,
                 }))}
                 placeholder={t("workflow_node.apply.form.key_algorithm.placeholder")}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
             <Show when={fieldKeySource === KEY_SOURCE_CUSTOM}>
-              <Form.Item name="keyContent" label={t("workflow_node.apply.form.key_content.label")} rules={[formRule]}>
+              <TemplateFormItem name="keyContent" label={t("workflow_node.apply.form.key_content.label")} rules={[formRule]}>
                 <FileTextArea autoSize={{ minRows: 3, maxRows: 10 }} placeholder={t("workflow_node.apply.form.key_content.placeholder")} />
-              </Form.Item>
+              </TemplateFormItem>
             </Show>
 
-            <Form.Item className="relative" label={t("workflow_node.apply.form.ca_provider.label")}>
+            <TemplateFormItem parameterField="caProvider" className="relative" label={t("workflow_node.apply.form.ca_provider.label")}>
               <div className="absolute -top-1.5 right-0 -translate-y-full">
                 <Show when={!fieldCAProvider}>
                   <Link className="ant-typography" to="/acme/ca" target="_blank">
@@ -559,9 +568,10 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   onClear={handleCAProviderSelect}
                 />
               </Form.Item>
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
+              parameterField="caProviderAccessId"
               label={t("workflow_node.apply.form.ca_provider_access.label")}
               hidden={!showCAProviderAccess}
               extra={
@@ -597,9 +607,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   onFilter={accessOptionFilterForCA}
                 />
               </Form.Item>
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="validityLifetime"
               label={t("workflow_node.apply.form.validity_lifetime.label")}
               extra={t("workflow_node.apply.form.validity_lifetime.help")}
@@ -607,9 +617,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               tooltip={<HTMLFragment>{t("workflow_node.apply.form.validity_lifetime.tooltip")}</HTMLFragment>}
             >
               <InternalValidityLifetimeInput />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="preferredChain"
               label={t("workflow_node.apply.form.preferred_chain.label")}
               extra={t("workflow_node.apply.form.preferred_chain.help")}
@@ -639,9 +649,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
                 }}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="acmeProfile"
               label={t("workflow_node.apply.form.acme_profile.label")}
               extra={t("workflow_node.apply.form.acme_profile.help")}
@@ -667,16 +677,16 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                   filterOption: (inputValue, option) => matchSearchOption(inputValue, option!),
                 }}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="disableCommonName"
               label={t("workflow_node.apply.form.disable_cn.label")}
               rules={[formRule]}
               tooltip={<HTMLFragment>{t("workflow_node.apply.form.disable_cn.tooltip")}</HTMLFragment>}
             >
               <Switch />
-            </Form.Item>
+            </TemplateFormItem>
           </div>
 
           <div id="advanced" data-anchor="advanced">
@@ -684,7 +694,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.apply.form_anchor.advanced.title")}</span>
             </Divider>
 
-            <Form.Item
+            <TemplateFormItem
               name="nameservers"
               hidden={fieldIdentifier !== IDENTIFIER_DOMAIN}
               label={t("workflow_node.apply.form.nameservers.label")}
@@ -698,9 +708,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                 separator={MULTIPLE_INPUT_SEPARATOR}
                 splitOptions={{ removeEmpty: true, trimSpace: true }}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="dnsPropagationWait"
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.dns_propagation_wait.label")}
@@ -715,9 +725,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                 placeholder={t("workflow_node.apply.form.dns_propagation_wait.placeholder")}
                 suffix={t("workflow_node.apply.form.dns_propagation_wait.unit")}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="dnsPropagationTimeout"
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.dns_propagation_timeout.label")}
@@ -732,18 +742,18 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                 placeholder={t("workflow_node.apply.form.dns_propagation_timeout.placeholder")}
                 suffix={t("workflow_node.apply.form.dns_propagation_timeout.unit")}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="dnsPropagationPollingInterval"
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.dns_propagation_polling_interval.label")}
               rules={[formRule]}
             >
               <Input type="number" allowClear min={1} max={3600} suffix={t("workflow_node.apply.form.dns_propagation_polling_interval.unit")} />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="dnsTTL"
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.dns_ttl.label")}
@@ -759,9 +769,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                 placeholder={t("workflow_node.apply.form.dns_ttl.placeholder")}
                 suffix={t("workflow_node.apply.form.dns_ttl.unit")}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="httpDelayWait"
               hidden={fieldChallengeType !== CHALLENGE_TYPE_HTTP01}
               label={t("workflow_node.apply.form.http_delay_wait.label")}
@@ -776,9 +786,9 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                 placeholder={t("workflow_node.apply.form.http_delay_wait.placeholder")}
                 suffix={t("workflow_node.apply.form.http_delay_wait.unit")}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="disableFollowCNAME"
               hidden={fieldChallengeType !== CHALLENGE_TYPE_DNS01}
               label={t("workflow_node.apply.form.disable_follow_cname.label")}
@@ -786,16 +796,16 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               tooltip={<HTMLFragment>{t("workflow_node.apply.form.disable_follow_cname.tooltip")}</HTMLFragment>}
             >
               <Switch />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
               name="disableARI"
               label={t("workflow_node.apply.form.disable_ari.label")}
               rules={[formRule]}
               tooltip={<HTMLFragment>{t("workflow_node.apply.form.disable_ari.tooltip")}</HTMLFragment>}
             >
               <Switch />
-            </Form.Item>
+            </TemplateFormItem>
           </div>
 
           <div id="strategy" data-anchor="strategy">
@@ -803,13 +813,14 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.apply.form_anchor.strategy.title")}</span>
             </Divider>
 
-            <Form.Item
+            <TemplateFormItem
+              parameterField="skipBeforeExpiryDays"
               label={t("workflow_node.apply.form.skip_before_expiry_days.label")}
               extra={
                 <>
                   <div>{t("workflow_node.apply.form.skip_before_expiry_days.help")}</div>
                   {!fieldDisableARI && (
-                    <Alert className="mt-2" closable={false} message={t("workflow_node.apply.form.skip_before_expiry_days.ari_notice")} showIcon type="info" />
+                    <Alert className="mt-2" closable={false} title={t("workflow_node.apply.form.skip_before_expiry_days.ari_notice")} showIcon type="info" />
                   )}
                 </>
               }
@@ -827,7 +838,7 @@ const BizApplyNodeConfigForm = ({ node, ...props }: BizApplyNodeConfigFormProps)
                 </Form.Item>
               </span>
               <span className="ms-2 inline-block">{t("workflow_node.apply.form.skip_before_expiry_days.suffix")}</span>
-            </Form.Item>
+            </TemplateFormItem>
           </div>
         </div>
       </Form>

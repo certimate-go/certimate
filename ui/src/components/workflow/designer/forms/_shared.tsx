@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type FlowNodeEntity, useClientContext, useRefresh } from "@flowgram.ai/fixed-layout-editor";
 import { IconChevronDown, IconEye, IconEyeOff, IconX } from "@tabler/icons-react";
@@ -8,9 +8,13 @@ import { isEqual } from "radash";
 
 import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
+import type { WorkflowNode } from "@/domain/workflow";
+import { bindingsFor, coversField } from "@/domain/workflowTemplate";
 import { unwrapErrMsg } from "@/utils/error";
 import { applyTrimmedFormValues } from "@/utils/form";
 
+import { TemplateContext } from "./_context";
+import { TemplateParameters } from "./TemplateParameters";
 import { type NodeRegistry } from "../nodes/typings";
 
 export interface NodeConfigDrawerProps {
@@ -45,13 +49,34 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
 
   const [formPending, setFormPending] = useState(false);
 
+  const template = useContext(TemplateContext);
+  const [params, setParams] = useState(template?.params ?? []);
+  const activeFields = useRef(new Set<string>());
+  const seenFields = useRef(new Set<string>());
+  const register = useCallback((field: string) => {
+    activeFields.current.add(field);
+    seenFields.current.add(field);
+    return () => {
+      activeFields.current.delete(field);
+    };
+  }, []);
   const submitForm = async () => {
     let formValues: Record<string, unknown>;
 
     setFormPending(true);
     try {
       applyTrimmedFormValues(formInst);
-      formValues = { ...formInst.getFieldsValue(true), ...(await formInst.validateFields()) };
+      if (template) {
+        const bound = bindingsFor(params, node.id);
+        const fixed = formInst
+          .getFieldsError()
+          .map((item) => item.name)
+          .filter((path) => !bound.some((b) => coversField(b.field, path.join("."))));
+        await formInst.validateFields(fixed);
+        formValues = formInst.getFieldsValue(true);
+      } else {
+        formValues = { ...formInst.getFieldsValue(true), ...(await formInst.validateFields()) };
+      }
     } catch (err) {
       message.warning(t("common.errmsg.form_invalid"));
 
@@ -61,7 +86,18 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
 
     try {
       node.form!.setValueIn("config", formValues);
-      node.form!.validate();
+      if (template) {
+        // Retire fields hidden by changing a provider or mode. Never drop a
+        // schema field that has not finished loading.
+        const current = params
+          .map((p) => ({
+            ...p,
+            bindings: p.bindings.filter((b) => b.nodeId !== node.id || !seenFields.current.has(b.field) || activeFields.current.has(b.field)),
+          }))
+          .filter((p) => p.bindings.length);
+        template.setParams(current);
+        setParams(current);
+      } else node.form!.validate();
     } catch (err) {
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
 
@@ -152,7 +188,7 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
     };
     const oldValues = picker(node?.toJSON()?.data?.config ?? {});
     const newValues = picker(formInst.getFieldsValue(true));
-    const changed = !isEqual(oldValues, {}) && !isEqual(oldValues, newValues);
+    const changed = (!isEqual(oldValues, {}) && !isEqual(oldValues, newValues)) || (!!template && !isEqual(params, template.params));
 
     const { promise, resolve } = Promise.withResolvers();
     if (changed) {
@@ -267,7 +303,13 @@ export const NodeConfigDrawer = ({ children, afterClose, anchor, footer = true, 
       onClose={handleClose}
     >
       <div ref={containerRef} style={{ height: "100%", overflowX: "hidden", overflowY: "auto" }}>
-        {children}
+        {template ? (
+          <TemplateParameters node={node.toJSON() as WorkflowNode} form={formInst} params={params} setParams={setParams} register={register}>
+            {children}
+          </TemplateParameters>
+        ) : (
+          children
+        )}
       </div>
     </Drawer>
   );

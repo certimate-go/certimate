@@ -116,7 +116,7 @@
     "custom_templates": {
       "title": "自定义模板",
       "subtitle": "由你自己保存的参数化工作流模板。",
-      "empty": "还没有自定义模板。在工作流编辑器中选择“保存为模板”，即可创建。",
+      "empty": "还没有工作流模板。你可以直接新建，也可以从现有工作流保存为模板。",
       "manage": "管理模板"
     }
   },
@@ -232,7 +232,7 @@
 
   "template": {
     "apply": {
-      "title": "使用模板创建工作流",
+      "title": "使用「{{name}}」创建工作流",
       "title_loading": "使用模板创建工作流",
       "button": {
         "create": "创建工作流"
@@ -242,10 +242,6 @@
         "footer_notice": "创建后进入草稿，不会自动运行。",
         "no_params": "该模板未定义创建参数，将直接复制模板内容。",
         "config_unavailable": "该部署提供商的配置表单暂不可用，请确认对应的内置组件或插件已启用。"
-      },
-      "tag": {
-        "domains": "证书域名",
-        "deployment": "部署目标"
       },
       "form": {
         "name": {
@@ -279,13 +275,7 @@
         }
       },
       "errmsg": {
-        "required": "该项为必填项",
-        "invalid_domain": "域名格式不正确",
-        "access_required": "请选择提供商授权",
-        "access_not_found": "所选授权已被删除，请重新选择",
-        "access_provider_mismatch": "所选授权与部署提供商不匹配，请重新选择",
-        "provider_unavailable": "模板需要的部署提供商当前不可用，请确认插件已启用后重试",
-        "config_invalid": "部署配置无效：{{message}}"
+        "required": "该项为必填项"
       },
       "revision_conflict": {
         "title": "模板内容已变化",
@@ -293,26 +283,8 @@
       }
     },
     "save": {
-      "title": "保存为模板",
-      "title_update": "更新已有模板",
-      "button": {
-        "save": "保存",
-        "update": "更新模板"
-      },
       "text": {
-        "saved": "模板已保存",
-        "updated": "模板已更新",
-        "footer_notice": "模板仅保存流程与参数定义，不影响当前工作流。",
-        "no_apply_nodes": "流程中没有可参数化的证书申请节点。",
-        "no_deploy_nodes": "流程中没有可参数化的部署节点。",
-        "expose_domains": "创建时可填写域名"
-      },
-      "domains_title": {
-        "default": "证书域名"
-      },
-      "section": {
-        "apply_nodes": "证书申请节点",
-        "deploy_nodes": "部署节点"
+        "saved": "模板已保存"
       },
       "form": {
         "name": {
@@ -325,36 +297,37 @@
         "description": {
           "label": "模板描述",
           "placeholder": "请输入模板描述"
-        },
-        "target": {
-          "label": "选择要更新的模板",
-          "placeholder": "请选择模板"
-        },
-        "domains_title": {
-          "label": "域名参数标题",
-          "placeholder": "请输入参数标题",
-          "errmsg": {
-            "invalid": "请输入参数标题"
-          }
-        },
-        "domains_description": {
-          "label": "域名参数说明",
-          "placeholder": "选填，展示给创建者"
-        },
-        "deploy_title": {
-          "placeholder": "请输入参数标题"
         }
-      },
-      "preview": {
-        "title": "创建表单预览",
-        "apply_nodes": "将写入 {{count}} 个申请节点",
-        "deploy_provider": "部署类型由模板固定：{{provider}}",
-        "empty": "未选择任何参数。所有配置将沿用模板值。"
-      },
-      "revision_conflict": {
-        "title": "模板内容已变化",
-        "description": "该模板已被其他会话更新。已刷新到最新修订号，请确认后再提交。"
       }
+    },
+    "editor": {
+      "new": "新建工作流模板",
+      "instructions": "在节点中点击「设为参数」，创建工作流时再填写该字段。其余设置沿用模板中的值。",
+      "provider": "创建工作流时一起选择提供商、授权和相关配置。",
+      "independent": "新建参数",
+      "share": "复用「{{name}}」",
+      "title": "请输入参数名称",
+      "description": "参数说明（选填）",
+      "required": "必填",
+      "count": "{{count}} 个参数",
+      "discard": "放弃本次模板编辑？",
+      "bind": "设为参数",
+      "bind_field": "将「{{field}}」设为参数",
+      "edit_field": "编辑「{{field}}」的参数「{{name}}」",
+      "at_creation": "创建时填写",
+      "list": "模板参数",
+      "settings": "参数设置",
+      "parameter_name": "参数名称",
+      "default_value": "默认值（选填）",
+      "fixed": "改回固定值",
+      "split": "拆为独立参数",
+      "incompatible": "当前配置无法共用「{{name}}」。请在对应节点点击参数标签，选择「拆为独立参数」。",
+      "shared_hint": "此参数由 {{count}} 个字段共用，修改会同步到所有引用。",
+      "order": "点击名称编辑参数。用箭头调整创建工作流时的填写顺序。",
+      "up": "上移「{{name}}」",
+      "down": "下移「{{name}}」",
+      "replace": "改为创建时选择提供商？",
+      "replace_hint": "此节点的授权和提供商配置将随提供商一起填写，现有的单独绑定将被移除。其他节点不受影响。"
     }
   }
 }

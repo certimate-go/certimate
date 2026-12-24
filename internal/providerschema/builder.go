@@ -1,6 +1,9 @@
 package providerschema
 
-import "fmt"
+import (
+	"fmt"
+	"regexp"
+)
 
 type FieldOption func(*Field)
 
@@ -104,6 +107,10 @@ func RequiredWhen(field string) *visibilityBuilder {
 	return &visibilityBuilder{field: field, kind: condRequired}
 }
 
+func (b *visibilityBuilder) Present() FieldOption {
+	return b.apply(Condition{Field: b.field, Op: OpPresent})
+}
+
 func (b *visibilityBuilder) Equals(value string) FieldOption {
 	return b.apply(Condition{Field: b.field, Op: OpEquals, Values: []string{value}})
 }
@@ -176,16 +183,16 @@ func ValidateWhen(field string) *validateBuilder {
 	return &validateBuilder{cond: Condition{Field: field}}
 }
 
-type builder struct {
+type Builder struct {
 	schema Schema
 	err    error
 }
 
-func New(provider string, category Category) *builder {
-	return &builder{schema: Schema{Provider: provider, Category: category}}
+func New(provider string, category Category) *Builder {
+	return &Builder{schema: Schema{Provider: provider, Category: category}}
 }
 
-func (b *builder) Field(name string, vt ValueType, opts ...FieldOption) *builder {
+func (b *Builder) Field(name string, vt ValueType, opts ...FieldOption) *Builder {
 	if b.err != nil {
 		return b
 	}
@@ -197,7 +204,7 @@ func (b *builder) Field(name string, vt ValueType, opts ...FieldOption) *builder
 	return b
 }
 
-func (b *builder) Build() (*Schema, error) {
+func (b *Builder) Build() (*Schema, error) {
 	if b.err != nil {
 		return nil, b.err
 	}
@@ -248,6 +255,11 @@ func validateField(f *Field, declared map[string]struct{}) error {
 		}
 	}
 
+	if f.Target != "" {
+		if _, ok := declared[f.Target]; !ok {
+			return fmt.Errorf("providerschema: field %q has unknown target %q", f.Name, f.Target)
+		}
+	}
 	if f.hasDefault {
 		if err := validateDefault(f); err != nil {
 			return err
@@ -259,14 +271,27 @@ func validateField(f *Field, declared map[string]struct{}) error {
 			return err
 		}
 	}
+	for _, c := range f.ExtraWhen {
+		if err := validateCondition(c, f.Name, "extraWhen", declared); err != nil {
+			return err
+		}
+	}
 	for _, c := range f.RequiredWhen {
 		if err := validateCondition(c, f.Name, "requiredWhen", declared); err != nil {
 			return err
 		}
 	}
 	for _, r := range f.ValidateWhen {
-		if err := validateCondition(r.Condition, f.Name, "validateWhen", declared); err != nil {
-			return err
+		if r.Field != "" || r.Op != "" {
+			if err := validateCondition(r.Condition, f.Name, "validateWhen", declared); err != nil {
+				return err
+			}
+		}
+		if r.Name == ValidatorRegex {
+			pattern, _ := r.Params["pattern"].(string)
+			if _, err := regexp.Compile(pattern); err != nil || pattern == "" {
+				return fmt.Errorf("providerschema: invalid regex for %q", f.Name)
+			}
 		}
 		if _, ok := validValidators[r.Name]; !ok {
 			return fmt.Errorf("providerschema: field %q validateWhen uses unknown validator %q", f.Name, r.Name)
@@ -278,6 +303,9 @@ func validateField(f *Field, declared map[string]struct{}) error {
 func validateCondition(c Condition, owner, clause string, declared map[string]struct{}) error {
 	if _, ok := declared[c.Field]; !ok {
 		return fmt.Errorf("providerschema: field %q %s references undeclared discriminator %q", owner, clause, c.Field)
+	}
+	if c.Op == OpPresent {
+		return nil
 	}
 	if len(c.Values) == 0 {
 		return fmt.Errorf("providerschema: field %q %s on %q has no values", owner, clause, c.Field)
@@ -327,4 +355,52 @@ func optionContains(opts []Option, value string) bool {
 		}
 	}
 	return false
+}
+
+func (b *Builder) MustRegister() {
+	s, err := b.Build()
+	if err != nil {
+		panic(fmt.Errorf("providerschema: %s/%s: %w", b.schema.Category, b.schema.Provider, err))
+	}
+	Registries.MustRegister(s.Provider, s)
+}
+
+func (b *Builder) Notice(key string) *Builder {
+	b.schema.NoticeKey = key
+	b.schema.NoticeHtml = true
+	return b
+}
+
+func Validate(name Validator, params ...ValidatorParam) FieldOption {
+	return func(f *Field) {
+		f.ValidateWhen = append(f.ValidateWhen, ValidationRule{Name: name, Params: validatorParams(params)})
+	}
+}
+func AllowClear() FieldOption              { return func(f *Field) { f.AllowClear = true } }
+func MaxLength(n int) FieldOption          { return func(f *Field) { f.MaxLength = n } }
+func InputType(t string) FieldOption       { return func(f *Field) { f.InputType = t } }
+func NumericValue(t string) FieldOption    { return func(f *Field) { f.NumericValue = t } }
+func UnitKey(key string) FieldOption       { return func(f *Field) { f.UnitKey = key } }
+func Language(language string) FieldOption { return func(f *Field) { f.Language = language } }
+func Multiple(separator, title, placeholder string) FieldOption {
+	return func(f *Field) { f.Separator = separator; f.ModalTitleKey = title; f.ModalPlaceholderKey = placeholder }
+}
+func ExtraWhen(field, value string) FieldOption {
+	return func(f *Field) {
+		f.ExtraWhen = append(f.ExtraWhen, Condition{Field: field, Op: OpEquals, Values: []string{value}})
+	}
+}
+func Widget(name string) FieldOption { return func(f *Field) { f.Widget = name } }
+func Target(name string) FieldOption { return func(f *Field) { f.Target = name } }
+func DefaultOnMissing(value any) FieldOption {
+	return func(f *Field) { Default(value)(f); f.DefaultOnMissing = true }
+}
+
+// Repeat the preceding fields as a nested list without including the list itself.
+func (b *Builder) Repeat(name, label string) *Builder {
+	items := make([]Field, len(b.schema.Fields))
+	for i := range b.schema.Fields {
+		items[i] = emitColumn(&b.schema.Fields[i])
+	}
+	return b.Field(name, ValueTypeList, LabelKey(label), func(f *Field) { f.Items = items })
 }

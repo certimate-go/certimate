@@ -11,6 +11,7 @@ import { useAntdForm } from "@/hooks";
 import { isDomain, isHostname, isPortNumber } from "@/utils/validator";
 
 import { NodeFormContextProvider } from "./_context";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 export interface BizMonitorNodeConfigFormProps {
@@ -47,25 +48,30 @@ const BizMonitorNodeConfigForm = ({ node, ...props }: BizMonitorNodeConfigFormPr
 
           <div className="flex space-x-2">
             <div className="w-2/3">
-              <Form.Item name="host" label={t("workflow_node.monitor.form.host.label")} rules={[formRule]}>
+              <TemplateFormItem name="host" label={t("workflow_node.monitor.form.host.label")} rules={[formRule]}>
                 <Input placeholder={t("workflow_node.monitor.form.host.placeholder")} />
-              </Form.Item>
+              </TemplateFormItem>
             </div>
 
             <div className="w-1/3">
-              <Form.Item name="port" label={t("workflow_node.monitor.form.port.label")} rules={[formRule]}>
+              <TemplateFormItem name="port" label={t("workflow_node.monitor.form.port.label")} rules={[formRule]}>
                 <InputNumber style={{ width: "100%" }} min={1} max={65535} placeholder={t("workflow_node.monitor.form.port.placeholder")} />
-              </Form.Item>
+              </TemplateFormItem>
             </div>
           </div>
 
-          <Form.Item name="domain" label={t("workflow_node.monitor.form.domain.label")} extra={t("workflow_node.monitor.form.domain.help")} rules={[formRule]}>
+          <TemplateFormItem
+            name="domain"
+            label={t("workflow_node.monitor.form.domain.label")}
+            extra={t("workflow_node.monitor.form.domain.help")}
+            rules={[formRule]}
+          >
             <Input placeholder={t("workflow_node.monitor.form.domain.placeholder")} />
-          </Form.Item>
+          </TemplateFormItem>
 
-          <Form.Item name="requestPath" label={t("workflow_node.monitor.form.request_path.label")} rules={[formRule]}>
+          <TemplateFormItem name="requestPath" label={t("workflow_node.monitor.form.request_path.label")} rules={[formRule]}>
             <Input placeholder={t("workflow_node.monitor.form.request_path.placeholder")} />
-          </Form.Item>
+          </TemplateFormItem>
         </div>
       </Form>
     </NodeFormContextProvider>

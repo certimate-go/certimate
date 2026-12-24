@@ -45,8 +45,7 @@ const PresetList = () => {
           options={[
             { value: "notification", label: t("preset.props.usage.notification") },
             { value: "script", label: t("preset.props.usage.script") },
-            // TODO: 暂时隐藏工作流模板入口
-            // { value: "workflow", label: t("preset.props.usage.workflow") },
+            { value: "workflow", label: t("preset.props.usage.workflow") },
           ]}
           size="large"
           value={tabValue}

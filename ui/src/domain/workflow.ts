@@ -103,6 +103,8 @@ export const defaultNodeConfigForBranchBlock = (): Partial<WorkflowNodeConfigFor
   return {};
 };
 
+export const WORKFLOW_KEY_ALGORITHMS = ["RSA2048", "RSA3072", "RSA4096", "RSA8192", "EC256", "EC384"] as const;
+
 export type WorkflowNodeConfigForBizApply = {
   identifier: "domain" | "ip";
   domains: string;

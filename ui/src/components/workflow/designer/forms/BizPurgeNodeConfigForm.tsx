@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useContext, useEffect } from "react";
 import { getI18n, useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
 import { IconPlus } from "@tabler/icons-react";
@@ -6,12 +6,12 @@ import { type AnchorProps, Button, Divider, Form, type FormInstance, InputNumber
 import { createSchemaFieldRule } from "antd-zod";
 import { z } from "zod";
 
-import { type ProviderSchemaEnvelope, getProviderSchema } from "@/api/providerschema";
 import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
 import HTMLFragment from "@/components/HTMLFragment";
 import PurgeProviderPicker from "@/components/provider/PurgeProviderPicker";
 import PurgeProviderSelect from "@/components/provider/PurgeProviderSelect";
+import { schemaReadyRule, useProviderSchema } from "@/components/provider/schema/useProviderSchema";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type AccessModel } from "@/domain/access";
@@ -21,8 +21,9 @@ import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 
-import { FormNestedFieldsContextProvider, NodeFormContextProvider } from "./_context";
-import BizPurgeNodeConfigFieldsProvider from "./BizPurgeNodeConfigFieldsProvider";
+import { FormNestedFieldsContextProvider, NodeFormContextProvider, TemplateContext } from "./_context";
+import SchemaConfigFields from "./SchemaConfigFields";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 export interface BizPurgeNodeConfigFormProps {
@@ -55,28 +56,9 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
     initialValues: initialValues ?? getInitialValues(),
   });
 
+  const template = useContext(TemplateContext);
   const fieldProvider = Form.useWatch("provider", { form: formInst, preserve: true });
   const fieldProviderAccessId = Form.useWatch("providerAccessId", { form: formInst, preserve: true });
-
-  const [providerSchemaUnavailable, setProviderSchemaUnavailable] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!fieldProvider || getPurgeProvider(fieldProvider)?.source !== "plugin") {
-      setProviderSchemaUnavailable(false);
-      return;
-    }
-
-    setProviderSchemaUnavailable(true);
-    void getProviderSchema(normalizePurgeProviderType(fieldProvider), "purge").then((envelope: ProviderSchemaEnvelope | null) => {
-      if (!cancelled) {
-        setProviderSchemaUnavailable(envelope == null);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [fieldProvider, pluginCatalogVersion]);
 
   useEffect(() => {
     if (!fieldProvider) {
@@ -89,7 +71,8 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
     }
   }, [fieldProvider, pluginCatalogVersion]);
 
-  const renderNestedFieldProviderComponent = BizPurgeNodeConfigFieldsProvider.useComponent(fieldProvider, {});
+  const schemaProvider = fieldProvider && normalizePurgeProviderType(fieldProvider);
+  const providerSchema = useProviderSchema(schemaProvider, "purge");
 
   const showProviderAccess = (() => {
     // 内置的清除提供商无需显示授权信息字段
@@ -140,7 +123,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
   return (
     <NodeFormContextProvider value={{ node }}>
       <Form {...formProps} clearOnDestroy={true} form={formInst} layout="vertical" preserve={false} scrollToFirstError>
-        <Show when={!fieldProvider}>
+        <Show when={!template && !fieldProvider}>
           <PurgeProviderPicker
             placeholder={t("workflow_node.purge.form.provider.search.placeholder")}
             showAvailability
@@ -149,7 +132,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
           />
         </Show>
 
-        <div style={{ display: fieldProvider ? "block" : "none" }}>
+        <div style={{ display: template || fieldProvider ? "block" : "none" }}>
           <div id="parameters" data-anchor="parameters">
             <Form.Item>
               <Tips>
@@ -163,23 +146,28 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.purge.form_anchor.purging.title")}</span>
             </Divider>
 
-            <Form.Item
+            <TemplateFormItem
               name="provider"
               label={t("workflow_node.purge.form.provider.label")}
-              rules={[formRule, purgeSchemaUnavailableRule(t)("workflow_node.purge.form.unavailable")(providerSchemaUnavailable)]}
+              rules={[formRule, schemaReadyRule(schemaProvider, providerSchema, t)]}
             >
               <PurgeProviderSelect
                 allowClear
-                disabled={!!initialValues?.provider}
+                disabled={!template && !!initialValues?.provider}
                 placeholder={t("workflow_node.purge.form.provider.placeholder")}
                 showAvailability
                 showSearch
                 onSelect={handleProviderSelect}
                 onClear={handleProviderSelect}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item className="relative" hidden={!showProviderAccess} label={t("workflow_node.purge.form.provider_access.label")}>
+            <TemplateFormItem
+              parameterField="providerAccessId"
+              className="relative"
+              hidden={!showProviderAccess}
+              label={t("workflow_node.purge.form.provider_access.label")}
+            >
               <div className="absolute -top-1.5 right-0 -translate-y-full">
                 <AccessNewDrawer
                   afterDataCreated={(data) => {
@@ -205,10 +193,10 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
                   onFilter={accessOptionFilter}
                 />
               </Form.Item>
-            </Form.Item>
+            </TemplateFormItem>
 
             <FormNestedFieldsContextProvider value={{ parentNamePath: "providerConfig" }}>
-              {renderNestedFieldProviderComponent && <>{renderNestedFieldProviderComponent}</>}
+              {schemaProvider && <SchemaConfigFields key={schemaProvider} envelope={providerSchema} />}
             </FormNestedFieldsContextProvider>
           </div>
 
@@ -217,7 +205,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.purge.form_anchor.strategy.title")}</span>
             </Divider>
 
-            <Form.Item label={t("workflow_node.purge.form.expired_days.label")}>
+            <TemplateFormItem parameterField="expiredDays" label={t("workflow_node.purge.form.expired_days.label")}>
               <span className="me-2 inline-block">{t("workflow_node.purge.form.expired_days.prefix")}</span>
               <span className="inline-block">
                 <Form.Item name="expiredDays" noStyle rules={[formRule]}>
@@ -231,7 +219,7 @@ const BizPurgeNodeConfigForm = ({ node, ...props }: BizPurgeNodeConfigFormProps)
                 </Form.Item>
               </span>
               <span className="ms-2 inline-block">{t("workflow_node.purge.form.expired_days.suffix")}</span>
-            </Form.Item>
+            </TemplateFormItem>
           </div>
         </div>
       </Form>
@@ -254,13 +242,6 @@ const getInitialValues = (): Nullish<z.infer<ReturnType<typeof getSchema>>> => {
     ...(defaultNodeConfigForBizPurge() as Nullish<z.infer<ReturnType<typeof getSchema>>>),
   };
 };
-
-export const purgeSchemaUnavailableRule =
-  (t: (key: string) => string) =>
-  (messageKey: string) =>
-  (unavailable: boolean): { validator: () => Promise<void> } => ({
-    validator: () => (unavailable ? Promise.reject(new Error(t(messageKey))) : Promise.resolve()),
-  });
 
 const getSchema = ({ i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }) => {
   const { t } = i18n;
@@ -295,7 +276,6 @@ const getSchema = ({ i18n = getI18n() }: { i18n?: ReturnType<typeof getI18n> }) 
 const _default = Object.assign(BizPurgeNodeConfigForm, {
   getAnchorItems,
   getSchema,
-  purgeSchemaUnavailableRule,
 });
 
 export default _default;

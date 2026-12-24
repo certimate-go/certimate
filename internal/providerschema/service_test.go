@@ -13,7 +13,7 @@ type fakeRepo struct {
 	err     error
 }
 
-func (f *fakeRepo) Get(_ context.Context, providerType string) (*Schema, error) {
+func (f *fakeRepo) Get(_ context.Context, providerType string, categories ...Category) (*Schema, error) {
 	if f.err != nil {
 		return nil, f.err
 	}

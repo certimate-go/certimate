@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlowLayoutDefault } from "@flowgram.ai/fixed-layout-editor";
-import { /*IconDeviceFloppy,*/ IconDots /*, IconFileDatabase*/, IconRestore, IconSend2 } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconDots, IconRestore, IconSend2 } from "@tabler/icons-react";
 import { useDeepCompareEffect } from "ahooks";
 import { Alert, App, Button, Card, Dropdown, Result, Space, theme } from "antd";
 import { debounce } from "radash";
@@ -9,8 +9,8 @@ import { debounce } from "radash";
 import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import { WorkflowDesigner, type WorkflowDesignerInstance, WorkflowNodeDrawer, WorkflowToolbar } from "@/components/workflow/designer";
-// import WorkflowTemplateSaveModal from "@/components/workflow/WorkflowTemplateSaveModal";
-// import { type WorkflowGraph } from "@/domain/workflow";
+import WorkflowTemplateEditor from "@/components/workflow/WorkflowTemplateEditor";
+import { type WorkflowGraph } from "@/domain/workflow";
 import { useAppSettings, useZustandShallowSelector } from "@/hooks";
 import { unwrapErrMsg } from "@/utils/error";
 
@@ -99,28 +99,7 @@ const WorkflowDetailDesign = () => {
     });
   };
 
-  // const [templateSaveModalOpen, setTemplateSaveModalOpen] = useState(false);
-  // const [templateSaveModalMode, setTemplateSaveModalMode] = useState<"create" | "update">("create");
-
-  // const getDesignerGraphSnapshot = (): WorkflowGraph | undefined => {
-  //   if (designerRef.current == null || designerRef.current.document.disposed) return workflow.graphDraft;
-  //   try {
-  //     return designerRef.current.document.toJSON();
-  //   } catch (err) {
-  //     console.error(err);
-  //     return workflow.graphDraft;
-  //   }
-  // };
-
-  // const handleSaveAsTemplateClick = () => {
-  //   setTemplateSaveModalMode("create");
-  //   setTemplateSaveModalOpen(true);
-  // };
-
-  // const handleUpdateTemplateClick = () => {
-  //   setTemplateSaveModalMode("update");
-  //   setTemplateSaveModalOpen(true);
-  // };
+  const [templateSource, setTemplateSource] = useState<WorkflowGraph>();
 
   return (
     <div className="size-full">
@@ -145,6 +124,9 @@ const WorkflowDetailDesign = () => {
           <div className="absolute top-4 z-10 w-full px-4">
             <div className="container">
               <div className="flex items-center justify-end gap-2 overflow-hidden sm:gap-4">
+                <Button icon={<IconDeviceFloppy size="1em" />} onClick={() => setTemplateSource(designerRef.current?.document.toJSON() as WorkflowGraph)}>
+                  {t("workflow.detail.design.actions.save_as_template.button")}
+                </Button>
                 <Show when={workflow.hasDraft!}>
                   <div className="flex-1 overflow-hidden">
                     <Alert
@@ -175,22 +157,6 @@ const WorkflowDetailDesign = () => {
                             icon: <IconRestore size="1.25em" />,
                             onClick: handleRollbackClick,
                           },
-                          // TODO: 暂时隐藏工作流模板入口
-                          // {
-                          //   type: "divider",
-                          // },
-                          // {
-                          //   key: "saveAsTemplate",
-                          //   label: t("workflow.detail.design.actions.save_as_template.button"),
-                          //   icon: <IconDeviceFloppy size="1.25em" />,
-                          //   onClick: handleSaveAsTemplateClick,
-                          // },
-                          // {
-                          //   key: "updateTemplate",
-                          //   label: t("workflow.detail.design.actions.update_template.button"),
-                          //   icon: <IconFileDatabase size="1.25em" />,
-                          //   onClick: handleUpdateTemplateClick,
-                          // },
                         ],
                       }}
                       trigger={["click"]}
@@ -226,12 +192,7 @@ const WorkflowDetailDesign = () => {
         </WorkflowDesigner>
       </Card>
 
-      {/* <WorkflowTemplateSaveModal
-        getGraph={getDesignerGraphSnapshot}
-        mode={templateSaveModalMode}
-        open={templateSaveModalOpen}
-        onOpenChange={setTemplateSaveModalOpen}
-      /> */}
+      {templateSource && <WorkflowTemplateEditor source={templateSource} onClose={() => setTemplateSource(undefined)} />}
     </div>
   );
 };

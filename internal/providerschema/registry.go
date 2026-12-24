@@ -6,82 +6,83 @@ import (
 	"sync"
 )
 
-type Registry[T comparable] interface {
-	Register(name T, schema *Schema) error
-	MustRegister(name T, schema *Schema)
-	Get(name T) (*Schema, error)
-	Has(name T) bool
-	List() []T
-	Unregister(T)
-}
-
-type registry[T comparable] struct {
+// A provider can expose independent forms for credentials, issuance and deployment.
+type registry struct {
 	mu      sync.RWMutex
-	schemas map[T]*Schema
+	schemas map[envelopeKey]*Schema
 }
 
-func (r *registry[T]) Register(name T, schema *Schema) error {
+func newRegistry() *registry {
+	return &registry{schemas: make(map[envelopeKey]*Schema)}
+}
+
+var Registries = newRegistry()
+
+func (r *registry) Register(name string, schema *Schema) error {
+	if schema == nil || schema.Provider != name {
+		return fmt.Errorf("providerschema: missing or mismatched schema for %q", name)
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if schema == nil {
-		return fmt.Errorf("providerschema: schema must not be nil")
+	key := envelopeKey{name, schema.Category}
+	if _, exists := r.schemas[key]; exists {
+		return fmt.Errorf("providerschema: schema for %s/%s already registered", schema.Category, name)
 	}
-	if _, exists := r.schemas[name]; exists {
-		return fmt.Errorf("providerschema: schema for %v already registered", name)
-	}
-	r.schemas[name] = schema
+	r.schemas[key] = schema
 	return nil
 }
 
-func (r *registry[T]) MustRegister(name T, schema *Schema) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if _, exists := r.schemas[name]; exists {
-		panic(fmt.Sprintf("providerschema: schema for %v already registered", name))
+func (r *registry) MustRegister(name string, schema *Schema) {
+	if err := r.Register(name, schema); err != nil {
+		panic(err)
 	}
-	r.schemas[name] = schema
 }
 
-func (r *registry[T]) Get(name T) (*Schema, error) {
+func lookup[T any](entries map[envelopeKey]*T, name string, categories []Category) (*T, bool) {
+	if len(categories) > 0 && categories[0] != "" {
+		entry, ok := entries[envelopeKey{name, categories[0]}]
+		return entry, ok
+	}
+	// Preserve the category-less lookup order used by older API callers.
+	for _, category := range []Category{CategoryDeploy, CategoryAccess, CategoryApply, CategoryNotify, CategoryPurge, ""} {
+		if entry, ok := entries[envelopeKey{name, category}]; ok {
+			return entry, true
+		}
+	}
+	return nil, false
+}
+
+func (r *registry) Get(name string, categories ...Category) (*Schema, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	if schema, exists := r.schemas[name]; exists {
+	if schema, ok := lookup(r.schemas, name, categories); ok {
 		return schema, nil
 	}
-	return nil, fmt.Errorf("providerschema: schema for %v not registered", name)
+	return nil, fmt.Errorf("providerschema: schema for %q not registered", name)
 }
 
-func (r *registry[T]) Has(name T) bool {
+func (r *registry) Has(name string, categories ...Category) bool {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	_, exists := r.schemas[name]
-	return exists
+	_, ok := lookup(r.schemas, name, categories)
+	return ok
 }
 
-func (r *registry[T]) List() []T {
+func (r *registry) List() []*Schema {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	keys := make([]T, 0, len(r.schemas))
-	for k := range r.schemas {
-		keys = append(keys, k)
+	out := make([]*Schema, 0, len(r.schemas))
+	for _, schema := range r.schemas {
+		out = append(out, schema)
 	}
-	sort.Slice(keys, func(i, j int) bool {
-		return fmt.Sprint(keys[i]) < fmt.Sprint(keys[j])
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Provider == out[j].Provider {
+			return out[i].Category < out[j].Category
+		}
+		return out[i].Provider < out[j].Provider
 	})
-	return keys
+	return out
 }
-
-func (r *registry[T]) Unregister(name T) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	delete(r.schemas, name)
-}
-
-func newRegistry[T comparable]() Registry[T] {
-	return &registry[T]{schemas: make(map[T]*Schema)}
-}
-
-var Registries = newRegistry[string]()
 
 type EnvelopeRegistry interface {
 	RegisterEnvelope(string, *Envelope) error
@@ -120,16 +121,7 @@ func (r *envelopeRegistry) RegisterEnvelope(name string, env *Envelope) error {
 func (r *envelopeRegistry) GetEnvelope(name string, categories ...Category) (*Envelope, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	if len(categories) > 0 && categories[0] != "" {
-		env, ok := r.envelopes[envelopeKey{name, categories[0]}]
-		return env, ok
-	}
-	for _, category := range []Category{CategoryDeploy, CategoryAccess, CategoryApply, CategoryNotify, CategoryPurge, ""} {
-		if env, ok := r.envelopes[envelopeKey{name, category}]; ok {
-			return env, true
-		}
-	}
-	return nil, false
+	return lookup(r.envelopes, name, categories)
 }
 
 func (r *envelopeRegistry) ListEnvelopes() []*Envelope {

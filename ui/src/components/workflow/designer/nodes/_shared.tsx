@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Field,
@@ -12,12 +12,14 @@ import {
 import { IconBoxMultiple, IconDotsVertical, IconGripVertical, IconWriting, IconX } from "@tabler/icons-react";
 import { Button, type ButtonProps, Card, Dropdown, Input, type InputRef, Popover, theme } from "antd";
 
+import { bindingsFor } from "@/domain/workflowTemplate";
 import { mergeCls } from "@/utils/css";
 
 import { type NodeJSON, type NodeRegistry } from "./typings";
 import { duplicateNodeJSON } from "../_util";
 import { useNodeRenderContext } from "../NodeRenderContext";
 import { isNodeTypeRegistered } from "./NodeRegistries";
+import { TemplateContext } from "../forms/_context";
 
 const useInternalRenamingInput = ({ nodeRender }: { nodeRender: NodeRenderReturnType }) => {
   const inputRef = useRef<InputRef>(null);
@@ -301,12 +303,16 @@ export interface BaseNodeProps {
 }
 
 export const BaseNode = ({ className, style, children, description }: BaseNodeProps) => {
+  const { t } = useTranslation();
+  const template = useContext(TemplateContext);
   const { token: themeToken } = theme.useToken();
 
   const ctx = useClientContext();
   const { playground } = ctx;
 
   const nodeRender = useNodeRenderContext();
+  const bound = template && bindingsFor(template.params, nodeRender.node.id);
+  const summary = bound?.length ? t("workflow.template.editor.count", { count: bound.length }) + " · " + bound.map((b) => b.param.title).join(", ") : "";
   const nodeRegistry = nodeRender.node.getNodeRegistry<NodeRegistry>();
 
   const NodeIcon = nodeRegistry.meta?.icon;
@@ -365,9 +371,9 @@ export const BaseNode = ({ className, style, children, description }: BaseNodePr
                 <div className="truncate">
                   <Field<string> name="name">{({ field: { value } }) => <>{value || "\u00A0"}</>}</Field>
                 </div>
-                {description != null && (
+                {(summary || description != null) && (
                   <div className="truncate text-xs" style={{ color: themeToken.colorTextTertiary }}>
-                    {description}
+                    {summary || description}
                   </div>
                 )}
               </div>

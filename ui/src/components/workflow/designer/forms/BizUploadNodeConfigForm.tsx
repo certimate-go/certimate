@@ -13,6 +13,7 @@ import { useAntdForm } from "@/hooks";
 import { getCertificateSubjectAltNames as getX509SubjectAltNames, validatePEMCertificate, validatePEMPrivateKey } from "@/utils/x509";
 
 import { NodeFormContextProvider } from "./_context";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 export interface BizUploadNodeConfigFormProps {
@@ -83,13 +84,13 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
               <Input placeholder={t("workflow_node.upload.form.name.placeholder")} readOnly value={fieldName} variant="filled" />
             </Form.Item>
 
-            <Form.Item name="certificate" label={t("workflow_node.upload.form.certificate_pem.label")} rules={[formRule]}>
+            <TemplateFormItem name="certificate" label={t("workflow_node.upload.form.certificate_pem.label")} rules={[formRule]}>
               <FileTextArea autoSize={{ minRows: 3, maxRows: 10 }} placeholder={t("workflow_node.upload.form.certificate_pem.placeholder")} />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item name="privateKey" label={t("workflow_node.upload.form.private_key_pem.label")} rules={[formRule]}>
+            <TemplateFormItem name="privateKey" label={t("workflow_node.upload.form.private_key_pem.label")} rules={[formRule]}>
               <FileTextArea autoSize={{ minRows: 3, maxRows: 10 }} placeholder={t("workflow_node.upload.form.private_key_pem.placeholder")} />
-            </Form.Item>
+            </TemplateFormItem>
           </Show>
 
           <Show when={fieldSource === UPLOAD_SOURCE_LOCAL}>
@@ -99,13 +100,13 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
               </Tips>
             </Form.Item>
 
-            <Form.Item name="certificate" label={t("workflow_node.upload.form.certificate_path.label")} rules={[formRule]}>
+            <TemplateFormItem name="certificate" label={t("workflow_node.upload.form.certificate_path.label")} rules={[formRule]}>
               <Input placeholder={t("workflow_node.upload.form.certificate_path.placeholder")} />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item name="privateKey" label={t("workflow_node.upload.form.private_key_path.label")} rules={[formRule]}>
+            <TemplateFormItem name="privateKey" label={t("workflow_node.upload.form.private_key_path.label")} rules={[formRule]}>
               <Input placeholder={t("workflow_node.upload.form.private_key_path.placeholder")} />
-            </Form.Item>
+            </TemplateFormItem>
           </Show>
 
           <Show when={fieldSource === UPLOAD_SOURCE_URL}>
@@ -115,37 +116,39 @@ const BizUploadNodeConfigForm = ({ node, ...props }: BizUploadNodeConfigFormProp
               </Tips>
             </Form.Item>
 
-            <Form.Item name="certificate" label={t("workflow_node.upload.form.certificate_url.label")} rules={[formRule]}>
+            <TemplateFormItem name="certificate" label={t("workflow_node.upload.form.certificate_url.label")} rules={[formRule]}>
               <Input
                 placeholder={t("workflow_node.upload.form.certificate_url.placeholder")}
                 onChange={() => formInst.setFieldValue("certificateUrlSkipTlsVerify", false)}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
+              parameterTitle={t("workflow_node.upload.form.certificate_url.skip_tls_verify")}
               name="certificateUrlSkipTlsVerify"
               valuePropName="checked"
               getValueProps={getSkipTlsVerifyProps}
               hidden={!/^https:\/\//i.test(fieldCertificate ?? "")}
             >
               <Checkbox>{t("workflow_node.upload.form.certificate_url.skip_tls_verify")}</Checkbox>
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item name="privateKey" label={t("workflow_node.upload.form.private_key_url.label")} rules={[formRule]}>
+            <TemplateFormItem name="privateKey" label={t("workflow_node.upload.form.private_key_url.label")} rules={[formRule]}>
               <Input
                 placeholder={t("workflow_node.upload.form.private_key_url.placeholder")}
                 onChange={() => formInst.setFieldValue("privateKeyUrlSkipTlsVerify", false)}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item
+            <TemplateFormItem
+              parameterTitle={t("workflow_node.upload.form.private_key_url.skip_tls_verify")}
               name="privateKeyUrlSkipTlsVerify"
               valuePropName="checked"
               getValueProps={getSkipTlsVerifyProps}
               hidden={!/^https:\/\//i.test(fieldPrivateKey ?? "")}
             >
               <Checkbox>{t("workflow_node.upload.form.private_key_url.skip_tls_verify")}</Checkbox>
-            </Form.Item>
+            </TemplateFormItem>
           </Show>
         </div>
       </Form>

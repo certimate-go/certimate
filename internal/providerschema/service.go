@@ -17,7 +17,7 @@ func (s *ProviderSchemaService) GetByProviderType(ctx context.Context, providerT
 	if env, ok, _ := s.repo.GetEnvelope(ctx, providerType, categories...); ok && env != nil {
 		return env, nil
 	}
-	schema, err := s.repo.Get(ctx, providerType)
+	schema, err := s.repo.Get(ctx, providerType, categories...)
 	if err != nil {
 		return nil, err
 	}

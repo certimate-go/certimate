@@ -1,25 +1,22 @@
 package workflowtemplate
 
 import (
+	"encoding/json"
 	"fmt"
+	"math"
+	"regexp"
 	"strconv"
 	"strings"
+	"unicode/utf16"
 
 	"github.com/certimate-go/certimate/internal/providerschema"
-)
-
-const (
-	ParamErrCodeRequired               = "required"
-	ParamErrCodeInvalidDomain          = "invalidDomain"
-	ParamErrCodeAccessRequired         = "accessRequired"
-	ParamErrCodeAccessNotFound         = "accessNotFound"
-	ParamErrCodeAccessProviderMismatch = "accessProviderMismatch"
-	ParamErrCodeProviderUnavailable    = "providerUnavailable"
-	ParamErrCodeConfigInvalid          = "configInvalid"
-	ParamErrCodeBrokenTemplate         = "brokenTemplate"
+	xhttp "github.com/certimate-go/certimate/pkg/utils/http"
 )
 
 func findColumn(envelope *providerschema.Envelope, name string) *providerschema.Column {
+	if envelope == nil {
+		return nil
+	}
 	for i := range envelope.Schema.Columns {
 		if envelope.Schema.Columns[i].Name == name {
 			return &envelope.Schema.Columns[i]
@@ -29,6 +26,12 @@ func findColumn(envelope *providerschema.Envelope, name string) *providerschema.
 }
 
 func matchCondition(cond providerschema.Condition, getValue func(string) any) bool {
+	if cond.Field == "" {
+		return true
+	}
+	if cond.Op == providerschema.OpPresent {
+		return !isEmptyValue(getValue(cond.Field))
+	}
 	value := fmt.Sprintf("%v", getValue(cond.Field))
 	for _, v := range cond.Values {
 		if v == value {
@@ -62,7 +65,7 @@ func isEmptyValue(v any) bool {
 	}
 }
 
-func validateProviderConfig(envelope *providerschema.Envelope, config map[string]any) error {
+func validateProviderConfig(envelope *providerschema.Envelope, config map[string]any, pending boundFields) error {
 	defaults := make(map[string]any)
 	for i := range envelope.Schema.Columns {
 		col := &envelope.Schema.Columns[i]
@@ -83,19 +86,19 @@ func validateProviderConfig(envelope *providerschema.Envelope, config map[string
 
 		visible := true
 		for _, cond := range col.VisibleWhen {
-			if !matchCondition(cond, getValue) {
+			if pending["providerConfig."+cond.Field] || !matchCondition(cond, getValue) {
 				visible = false
 				break
 			}
 		}
-		if !visible {
+		if !visible || pending["providerConfig."+col.Name] {
 			continue
 		}
 
 		required := col.Required
 		if !required {
 			for _, cond := range col.RequiredWhen {
-				if matchCondition(cond, getValue) {
+				if !pending["providerConfig."+cond.Field] && matchCondition(cond, getValue) {
 					required = true
 					break
 				}
@@ -133,10 +136,23 @@ func runValidator(name providerschema.Validator, params map[string]any, value an
 	case "positiveInteger":
 		n, err := strconv.ParseFloat(s, 64)
 		return err == nil && n > 0 && n == float64(int64(n))
+	case "email":
+		return validateEmail(s) == nil
+	case "headers":
+		_, err := xhttp.ParseHeaders(s)
+		return err == nil
 	case "domain":
 		allowWildcard := false
 		if v, ok := params["allowWildcard"].(bool); ok {
 			allowWildcard = v
+		}
+		if sep, _ := params["separator"].(string); sep != "" {
+			for _, v := range strings.Split(s, sep) {
+				if !isValidDomainName(v, allowWildcard) {
+					return false
+				}
+			}
+			return true
 		}
 		return isValidDomainName(s, allowWildcard)
 	case "hostname_or_url":
@@ -157,18 +173,23 @@ func runValidator(name providerschema.Validator, params map[string]any, value an
 	case "url_https":
 		return strings.HasPrefix(s, "https://")
 	case "json_object":
-		trimmed := strings.TrimSpace(s)
-		return strings.HasPrefix(trimmed, "{") && strings.HasSuffix(trimmed, "}")
+		var obj map[string]any
+		return json.Unmarshal([]byte(s), &obj) == nil && obj != nil
 	case "cron":
 		return len(strings.Fields(s)) >= 5
 	case "regex":
-		return true
+		pattern, ok := params["pattern"].(string)
+		matched, err := regexp.MatchString(pattern, s)
+		return ok && err == nil && matched
 	default:
 		return true
 	}
 }
 
 func checkValueType(col *providerschema.Column, value any) error {
+	if str, ok := value.(string); ok && col.MaxLength > 0 && len(utf16.Encode([]rune(str))) > col.MaxLength {
+		return fmt.Errorf("the field %q exceeds its maximum length", col.Name)
+	}
 	switch col.ValueType {
 	case providerschema.ValueTypeSwitch:
 		if _, ok := value.(bool); !ok {
@@ -179,8 +200,11 @@ func checkValueType(col *providerschema.Column, value any) error {
 
 	case providerschema.ValueTypeNumber:
 		n, err := toFloat64(value)
-		if err != nil {
+		if err != nil || math.IsInf(n, 0) || math.IsNaN(n) {
 			return fmt.Errorf("the field %q must be a number", col.Name)
+		}
+		if col.NumericValue == "integer" && n != math.Trunc(n) {
+			return fmt.Errorf("the field %q must be an integer", col.Name)
 		}
 		if col.NumericValue == "positiveInteger" && (n <= 0 || n != float64(int64(n))) {
 			return fmt.Errorf("the field %q must be a positive integer", col.Name)
@@ -193,7 +217,10 @@ func checkValueType(col *providerschema.Column, value any) error {
 		}
 
 	case providerschema.ValueTypeSelect, providerschema.ValueTypeRadio:
-		s := fmt.Sprintf("%v", value)
+		s, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("the field %q must be text", col.Name)
+		}
 		if len(col.Options) > 0 && !col.AllowCustomValue {
 			found := false
 			for _, opt := range col.Options {
@@ -206,6 +233,33 @@ func checkValueType(col *providerschema.Column, value any) error {
 				return fmt.Errorf("the value of field %q is not allowed", col.Name)
 			}
 		}
+	case providerschema.ValueTypeMultipleSplit:
+		str, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("the field %q must be text", col.Name)
+		}
+		sep := col.Separator
+		if sep == "" {
+			sep = ";"
+		}
+		for _, part := range strings.Split(str, sep) {
+			if strings.TrimSpace(part) == "" {
+				return fmt.Errorf("the field %q contains an empty item", col.Name)
+			}
+		}
+	default:
+		if _, ok := value.(string); !ok {
+			if col.NumericValue == "positiveInteger" && runValidator("positiveInteger", nil, value) {
+				return nil
+			}
+			if col.NumericValue == "integer" {
+				if n, err := toFloat64(value); err == nil && n == float64(int64(n)) {
+					return nil
+				}
+			}
+			return fmt.Errorf("the field %q must be text", col.Name)
+		}
+
 	}
 
 	return nil

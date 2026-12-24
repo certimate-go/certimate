@@ -98,6 +98,9 @@
   },
 
   "errmsg": {
+    "email_invalid": "无效电子邮件地址",
+    "headers_invalid": "每行请求头应包含名称和值",
+    "max_length": "最多输入 {{count}} 个字符",
     "positiveInteger_invalid": "请输入正整数",
     "domain_invalid": "无效域名",
     "host_invalid": "无效主机：不是一个有效的域名或 IP 地址",

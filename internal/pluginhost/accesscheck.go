@@ -201,7 +201,7 @@ func (c *Catalog) knownAccessProvider(providerType string) bool {
 	if domain.IsBuiltInAccessProviderType(domain.AccessProviderType(providerType)) {
 		return true
 	}
-	if schema, err := providerschema.Registries.Get(providerType); err == nil && schema.Category == providerschema.CategoryAccess {
+	if providerschema.Registries.Has(providerType, providerschema.CategoryAccess) {
 		return true
 	}
 	c.mu.RLock()

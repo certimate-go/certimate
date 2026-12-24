@@ -15,40 +15,7 @@ type EnvelopeSchema struct {
 	Columns    []Column `json:"columns"`
 }
 
-type Column struct {
-	AllowClear          bool             `json:"allowClear,omitempty"`
-	AllowCustomValue    bool             `json:"allowCustomValue,omitempty"`
-	Separator           string           `json:"separator,omitempty"`
-	ModalTitleKey       string           `json:"modalTitleKey,omitempty"`
-	ModalPlaceholderKey string           `json:"modalPlaceholderKey,omitempty"`
-	NumericValue        string           `json:"numericValue,omitempty"`
-	InputType           string           `json:"inputType,omitempty"`
-	AutoComplete        string           `json:"autoComplete,omitempty"`
-	Name                string           `json:"name"`
-	ValueType           ValueType        `json:"valueType"`
-	LabelKey            string           `json:"labelKey,omitempty"`
-	PlaceholderKey      string           `json:"placeholderKey,omitempty"`
-	TooltipKey          string           `json:"tooltipKey,omitempty"`
-	ExtraKey            string           `json:"extraKey,omitempty"`
-	TooltipHtml         bool             `json:"tooltipHtml,omitempty"`
-	ExtraHtml           bool             `json:"extraHtml,omitempty"`
-	ExtraWhen           []Condition      `json:"extraWhen,omitempty"`
-	DefaultOnMissing    bool             `json:"defaultOnMissing,omitempty"`
-	Default             any              `json:"default,omitzero"`
-	Secret              bool             `json:"secret,omitempty"`
-	Required            bool             `json:"required,omitempty"`
-	Options             []Option         `json:"options,omitempty"`
-	Min                 *float64         `json:"min,omitempty"`
-	Max                 *float64         `json:"max,omitempty"`
-	Language            string           `json:"language,omitempty"`
-	UnitKey             string           `json:"unitKey,omitempty"`
-	FilterMode          FilterMode       `json:"filterMode,omitempty"`
-	Span                int              `json:"span,omitempty"`
-	Dependencies        []string         `json:"dependencies,omitempty"`
-	VisibleWhen         []Condition      `json:"visibleWhen,omitempty"`
-	RequiredWhen        []Condition      `json:"requiredWhen,omitempty"`
-	ValidateWhen        []ValidationRule `json:"validateWhen,omitempty"`
-}
+type Column = Field
 
 func Emit(s *Schema) *Envelope {
 	columns := make([]Column, len(s.Fields))
@@ -59,38 +26,20 @@ func Emit(s *Schema) *Envelope {
 		SchemaVersion: SchemaVersion,
 		Provider:      s.Provider,
 		Category:      s.Category,
-		Schema:        EnvelopeSchema{Columns: columns},
+		Schema:        EnvelopeSchema{Columns: columns, NoticeKey: s.NoticeKey, NoticeHtml: s.NoticeHtml},
 	}
 }
 
 func emitColumn(f *Field) Column {
-	return Column{
-		Name:           f.Name,
-		ValueType:      f.ValueType,
-		LabelKey:       f.LabelKey,
-		PlaceholderKey: f.PlaceholderKey,
-		TooltipKey:     f.TooltipKey,
-		ExtraKey:       f.ExtraKey,
-		TooltipHtml:    f.TooltipHtml,
-		ExtraHtml:      f.ExtraHtml,
-		Default:        f.Default,
-		Secret:         f.Secret,
-		Required:       f.Required,
-		Options:        emitOptions(f),
-		Min:            f.Min,
-		Max:            f.Max,
-		FilterMode:     f.FilterMode,
-		Span:           f.Span,
-		Dependencies:   dependencies(f),
-		VisibleWhen:    f.VisibleWhen,
-		RequiredWhen:   f.RequiredWhen,
-		ValidateWhen:   f.ValidateWhen,
-	}
+	col := *f
+	col.Dependencies = dependencies(f)
+	col.Options = emitOptions(f)
+	return col
 }
 
 func emitOptions(f *Field) []Option {
 	switch f.ValueType {
-	case ValueTypeSelect, ValueTypeRadio, ValueTypeAutocomplete:
+	case ValueTypeSelect, ValueTypeRadio, ValueTypeAutocomplete, ValueTypeCode:
 		return f.Options
 	}
 	return nil
@@ -110,6 +59,9 @@ func dependencies(f *Field) []string {
 		deps = append(deps, field)
 	}
 	for _, c := range f.VisibleWhen {
+		add(c.Field)
+	}
+	for _, c := range f.ExtraWhen {
 		add(c.Field)
 	}
 	for _, c := range f.RequiredWhen {

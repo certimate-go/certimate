@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { getI18n, useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
 import { IconPlus } from "@tabler/icons-react";
@@ -10,6 +10,7 @@ import AccessNewDrawer from "@/components/access/AccessNewDrawer";
 import AccessSelect from "@/components/access/AccessSelect";
 import DeploymentProviderPicker from "@/components/provider/DeploymentProviderPicker";
 import DeploymentProviderSelect from "@/components/provider/DeploymentProviderSelect";
+import { schemaReadyRule, useProviderSchema } from "@/components/provider/schema/useProviderSchema";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
 import { deploymentProvidersMap } from "@/domain/provider";
@@ -18,8 +19,9 @@ import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 
 import { getAllPreviousNodes } from "../_util";
-import { FormNestedFieldsContextProvider, NodeFormContextProvider } from "./_context";
-import BizDeployNodeConfigFieldsProvider from "./BizDeployNodeConfigFieldsProvider";
+import { FormNestedFieldsContextProvider, NodeFormContextProvider, TemplateContext } from "./_context";
+import SchemaConfigFields from "./SchemaConfigFields";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 export interface BizDeployNodeConfigFormProps {
@@ -60,6 +62,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
     initialValues: initialValues ?? getInitialValues(),
   });
 
+  const template = useContext(TemplateContext);
   const fieldProvider = Form.useWatch("provider", { form: formInst, preserve: true });
   const fieldProviderAccessId = Form.useWatch("providerAccessId", { form: formInst, preserve: true });
 
@@ -72,7 +75,8 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
       };
     });
 
-  const renderNestedFieldProviderComponent = BizDeployNodeConfigFieldsProvider.useComponent(fieldProvider, {});
+  const schemaProvider = fieldProvider;
+  const providerSchema = useProviderSchema(schemaProvider, "deploy");
 
   const showProviderAccess = (() => {
     // 内置的部署提供商（如本地部署）无需显示授权信息字段
@@ -123,7 +127,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
   return (
     <NodeFormContextProvider value={{ node }}>
       <Form {...formProps} clearOnDestroy={true} form={formInst} layout="vertical" preserve={false} scrollToFirstError>
-        <Show when={!fieldProvider}>
+        <Show when={!template && !fieldProvider}>
           <DeploymentProviderPicker
             placeholder={t("workflow_node.deploy.form.provider.search.placeholder")}
             showAvailability
@@ -132,7 +136,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
           />
         </Show>
 
-        <div style={{ display: fieldProvider ? "block" : "none" }}>
+        <div style={{ display: template || fieldProvider ? "block" : "none" }}>
           <div id="parameters" data-anchor="parameters">
             <Form.Item
               name="certificateOutputNodeId"
@@ -160,19 +164,28 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.deploy.form_anchor.deployment.title")}</span>
             </Divider>
 
-            <Form.Item name="provider" label={t("workflow_node.deploy.form.provider.label")} rules={[formRule]}>
+            <TemplateFormItem
+              name="provider"
+              label={t("workflow_node.deploy.form.provider.label")}
+              rules={[formRule, schemaReadyRule(schemaProvider, providerSchema, t)]}
+            >
               <DeploymentProviderSelect
                 allowClear
-                disabled={!!initialValues?.provider}
+                disabled={!template && !!initialValues?.provider}
                 placeholder={t("workflow_node.deploy.form.provider.placeholder")}
                 showAvailability
                 showSearch
                 onSelect={handleProviderSelect}
                 onClear={handleProviderSelect}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item className="relative" hidden={!showProviderAccess} label={t("workflow_node.deploy.form.provider_access.label")}>
+            <TemplateFormItem
+              parameterField="providerAccessId"
+              className="relative"
+              hidden={!showProviderAccess}
+              label={t("workflow_node.deploy.form.provider_access.label")}
+            >
               <div className="absolute -top-1.5 right-0 -translate-y-full">
                 <AccessNewDrawer
                   afterDataCreated={(data) => {
@@ -198,10 +211,10 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
                   onFilter={accessOptionFilter}
                 />
               </Form.Item>
-            </Form.Item>
+            </TemplateFormItem>
 
             <FormNestedFieldsContextProvider value={{ parentNamePath: "providerConfig" }}>
-              {renderNestedFieldProviderComponent && <>{renderNestedFieldProviderComponent}</>}
+              {schemaProvider && <SchemaConfigFields key={schemaProvider} envelope={providerSchema} />}
             </FormNestedFieldsContextProvider>
           </div>
 
@@ -210,7 +223,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.deploy.form_anchor.strategy.title")}</span>
             </Divider>
 
-            <Form.Item label={t("workflow_node.deploy.form.skip_on_last_succeeded.label")}>
+            <TemplateFormItem parameterField="skipOnLastSucceeded" label={t("workflow_node.deploy.form.skip_on_last_succeeded.label")}>
               <span className="me-2 inline-block">{t("workflow_node.deploy.form.skip_on_last_succeeded.prefix")}</span>
               <span className="inline-block">
                 <Form.Item name="skipOnLastSucceeded" noStyle rules={[formRule]}>
@@ -221,7 +234,7 @@ const BizDeployNodeConfigForm = ({ node, ...props }: BizDeployNodeConfigFormProp
                 </Form.Item>
               </span>
               <span className="ms-2 inline-block">{t("workflow_node.deploy.form.skip_on_last_succeeded.suffix")}</span>
-            </Form.Item>
+            </TemplateFormItem>
           </div>
         </div>
       </Form>

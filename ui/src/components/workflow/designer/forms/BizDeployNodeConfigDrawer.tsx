@@ -1,9 +1,11 @@
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
 import { Form } from "antd";
 
 import { type WorkflowNodeConfigForBizDeploy } from "@/domain/workflow";
 
+import { TemplateContext } from "./_context";
 import { NodeConfigDrawer } from "./_shared";
 import BizDeployNodeConfigForm from "./BizDeployNodeConfigForm";
 import { NodeType } from "../nodes/typings";
@@ -25,12 +27,13 @@ const BizDeployNodeConfigDrawer = ({ node, ...props }: BizDeployNodeConfigDrawer
 
   const [formInst] = Form.useForm();
 
+  const template = useContext(TemplateContext);
   const fieldProvider = Form.useWatch<WorkflowNodeConfigForBizDeploy["provider"]>("provider", { form: formInst, preserve: true });
 
   return (
     <NodeConfigDrawer
-      anchor={fieldProvider ? { items: BizDeployNodeConfigForm.getAnchorItems({ i18n }) } : false}
-      footer={fieldProvider ? void 0 : false}
+      anchor={template || fieldProvider ? { items: BizDeployNodeConfigForm.getAnchorItems({ i18n }) } : false}
+      footer={template || fieldProvider ? void 0 : false}
       form={formInst}
       node={node}
       {...props}

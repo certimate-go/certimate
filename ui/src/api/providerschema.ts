@@ -4,7 +4,7 @@ export type SchemaCategory = "deploy" | "access" | "apply" | "notify" | "purge";
 
 export type SchemaFilterMode = "fuzzy" | "prefix" | "none";
 
-export type SchemaConditionOp = "eq" | "ne" | "in" | "notIn";
+export type SchemaConditionOp = "eq" | "ne" | "in" | "notIn" | "present";
 
 export interface SchemaOption {
   value: string;
@@ -13,8 +13,8 @@ export interface SchemaOption {
 
 export interface SchemaCondition {
   field: string;
-  op: SchemaConditionOp;
-  values: string[];
+  op: SchemaConditionOp | "";
+  values?: string[];
 }
 
 export interface SchemaValidationRule extends SchemaCondition {
@@ -24,9 +24,13 @@ export interface SchemaValidationRule extends SchemaCondition {
 
 export interface SchemaColumn {
   name: string;
+  maxLength?: number;
+  widget?: string;
+  target?: string;
+  items?: SchemaColumn[];
   valueType: string;
   numericValue?: "integer" | "positiveInteger";
-  inputType?: "number" | "url";
+  inputType?: "number" | "url" | "email";
   autoComplete?: string;
   allowClear?: boolean;
   separator?: string;
@@ -98,10 +102,17 @@ export const getProviderSchema = (provider: string, category?: SchemaCategory): 
         return getProviderSchema(provider, category);
       }
       const envelope = resp.data;
-      if (envelope && envelope.schemaVersion === CURRENT_SCHEMA_VERSION && (!category || envelope.category === category)) {
+      if (
+        envelope &&
+        envelope.schemaVersion === CURRENT_SCHEMA_VERSION &&
+        envelope.provider === provider &&
+        (!category || envelope.category === category) &&
+        Array.isArray(envelope.schema?.columns)
+      ) {
         cache.set(key, envelope);
+        return envelope;
       }
-      return envelope && (!category || envelope.category === category) ? envelope : null;
+      return null;
     } catch {
       if (generation !== cacheGeneration) {
         return getProviderSchema(provider, category);

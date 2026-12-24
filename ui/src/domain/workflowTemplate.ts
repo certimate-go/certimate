@@ -1,70 +1,75 @@
-import { type WorkflowGraph } from "./workflow";
+import type { WorkflowGraph, WorkflowNode } from "./workflow";
 
-export const WORKFLOW_TEMPLATE_PARAM_KINDS = Object.freeze({
-  DOMAINS: "domains",
-  DEPLOYMENT: "deployment",
-} as const);
-
-export type WorkflowTemplateParamKind = (typeof WORKFLOW_TEMPLATE_PARAM_KINDS)[keyof typeof WORKFLOW_TEMPLATE_PARAM_KINDS];
+export type TemplateBinding = { nodeId: string; field: string };
 
 export interface WorkflowTemplateParam {
   id: string;
-  kind: WorkflowTemplateParamKind;
   title: string;
   description?: string;
-  order: number;
-  applyNodeIds?: string[];
-  deployNodeId?: string;
+  required: boolean;
+  defaultValue?: unknown;
+  bindings: TemplateBinding[];
 }
 
-export interface WorkflowTemplateModel extends BaseModel {
+export interface WorkflowTemplateDraft {
   name: string;
   description?: string;
-  formatVersion: number;
-  revision: number;
   graph: WorkflowGraph;
   params: WorkflowTemplateParam[];
 }
 
-export interface WorkflowTemplateParamValue {
-  domains?: string[];
-  providerAccessId?: string;
-  providerConfig?: Record<string, unknown>;
+export interface WorkflowTemplateModel extends WorkflowTemplateDraft, BaseModel {
+  revision: number;
 }
 
-export interface WorkflowTemplateParamError {
-  paramId: string;
-  code?: string;
-  message: string;
-}
-
-export const sortWorkflowTemplateParams = (params: WorkflowTemplateParam[]): WorkflowTemplateParam[] => {
-  return [...params].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+export const templateNodes = (graph: WorkflowGraph): WorkflowNode[] => {
+  const flatten = (nodes: WorkflowNode[]): WorkflowNode[] => nodes.flatMap((node) => [node, ...flatten(node.blocks ?? [])]);
+  return flatten(graph.nodes);
 };
 
-export const findWorkflowGraphNodeById = (graph: WorkflowGraph | undefined, nodeId: string | undefined) => {
-  if (!graph?.nodes || !nodeId) return undefined;
+export const isProviderField = (field: string) => field === "provider" || field === "caProvider";
+export const coversField = (field: string, key: string) =>
+  field === key || (isProviderField(field) && (key === field + "AccessId" || key === field + "Config" || key.startsWith(field + "Config.")));
 
-  const nodes = [...graph.nodes];
-  while (nodes.length > 0) {
-    const node = nodes.shift()!;
-    if (node.id === nodeId) return node;
-    if (node.blocks?.length) nodes.push(...node.blocks);
-  }
+export const bindingsFor = (params: WorkflowTemplateParam[], nodeId: string) =>
+  params.flatMap((param) => param.bindings.filter((b) => b.nodeId === nodeId).map(({ field }) => ({ field, param })));
 
-  return undefined;
+export const unbindField = (params: WorkflowTemplateParam[], nodeId: string, field: string) =>
+  params.map((p) => ({ ...p, bindings: p.bindings.filter((b) => b.nodeId !== nodeId || !coversField(field, b.field)) })).filter((p) => p.bindings.length);
+
+export const pruneBindings = (params: WorkflowTemplateParam[], graph: WorkflowGraph) => {
+  const nodes = new Set(templateNodes(graph).map((node) => node.id));
+  return params.map((p) => ({ ...p, bindings: p.bindings.filter((b) => nodes.has(b.nodeId)) })).filter((p) => p.bindings.length);
 };
 
-export const listWorkflowGraphNodesByType = (graph: WorkflowGraph | undefined, nodeType: string) => {
-  const results: WorkflowGraph["nodes"] = [];
-
-  const walk = (nodes: WorkflowGraph["nodes"]) => {
-    for (const node of nodes ?? []) {
-      if (node.type === nodeType) results.push(node);
-      if (node.blocks?.length) walk(node.blocks);
+// Also strip on the server. Never send the source workflow's variable values
+// (in particular credentials and private keys) as part of the template.
+export const stripBindings = (graph: WorkflowGraph, params: WorkflowTemplateParam[]) => {
+  const copy: WorkflowGraph = JSON.parse(JSON.stringify(graph));
+  for (const node of templateNodes(copy)) {
+    const config = node.data.config ?? {};
+    for (const { field } of bindingsFor(params, node.id)) {
+      if (field.startsWith("providerConfig.")) {
+        const options = config.providerConfig as Record<string, unknown> | undefined;
+        if (options) delete options[field.slice("providerConfig.".length)];
+      } else {
+        for (const key of Object.keys(config)) if (coversField(field, key)) delete config[key];
+      }
     }
-  };
-  walk(graph?.nodes ?? []);
-
-  return results;
+  }
+  return copy;
 };
+
+export function bindField(params: WorkflowTemplateParam[], binding: TemplateBinding, parameter: WorkflowTemplateParam) {
+  const remaining = unbindField(params, binding.nodeId, binding.field);
+  const existing = remaining.find((p) => p.id === parameter.id);
+  if (!existing) return [...remaining, { ...parameter, bindings: [binding] }];
+  return remaining.map((p) => (p === existing ? { ...p, bindings: [...p.bindings, binding] } : p));
+}
+
+export function moveParameter(params: WorkflowTemplateParam[], from: number, to: number) {
+  if (from < 0 || to < 0 || from >= params.length || to >= params.length || from === to) return params;
+  const result = params.slice();
+  result.splice(to, 0, ...result.splice(from, 1));
+  return result;
+}

@@ -1,11 +1,16 @@
 package workflowtemplate
 
 import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"maps"
 	"testing"
 
+	"github.com/certimate-go/certimate/internal/certmgmt/deployers"
 	"github.com/certimate-go/certimate/internal/domain"
-	"github.com/certimate-go/certimate/internal/domain/dtos"
 	"github.com/certimate-go/certimate/internal/providerschema"
+	"github.com/certimate-go/certimate/internal/repository"
 )
 
 func buildTestGraph() *domain.WorkflowGraph {
@@ -15,85 +20,16 @@ func buildTestGraph() *domain.WorkflowGraph {
 			{
 				Id:   "apply1",
 				Type: domain.WorkflowNodeTypeBizApply,
-				Data: domain.WorkflowNodeData{Name: "apply", Config: domain.WorkflowNodeConfig{"identifier": "domain", "domains": "old.example.com"}},
+				Data: domain.WorkflowNodeData{Name: "apply", Config: domain.WorkflowNodeConfig{"identifier": "domain", "domains": "old.example.com", "keySource": "auto", "keyAlgorithm": "EC384", "contactEmail": "ops@example.org", "challengeType": "dns-01", "provider": "aliyun-dns", "providerAccessId": "old", "providerConfig": map[string]any{"old": "config"}}},
 			},
 			{
 				Id:   "deploy1",
 				Type: domain.WorkflowNodeTypeBizDeploy,
-				Data: domain.WorkflowNodeData{Name: "deploy", Config: domain.WorkflowNodeConfig{"provider": "ssh", "providerAccessId": "acc1"}},
+				Data: domain.WorkflowNodeData{Name: "deploy", Config: domain.WorkflowNodeConfig{"certificateOutputNodeId": "apply1", "provider": "ssh", "providerAccessId": "old", "providerConfig": map[string]any{"fileFormat": "PEM", "filePathForKey": "/tmp/old", "postCommand": "nginx -s reload"}}},
 			},
 			{Id: "end1", Type: domain.WorkflowNodeTypeEnd, Data: domain.WorkflowNodeData{Name: "end"}},
 		},
 	}
-}
-
-func TestCloneGraphPreservesEmptyBranchConfig(t *testing.T) {
-	graph := buildTestGraph()
-	graph.Nodes[1] = &domain.WorkflowNode{
-		Id:   "condition1",
-		Type: domain.WorkflowNodeTypeCondition,
-		Blocks: []*domain.WorkflowNode{
-			{Id: "branch1", Type: domain.WorkflowNodeTypeBranchBlock, Data: domain.WorkflowNodeData{Config: domain.WorkflowNodeConfig{}}},
-		},
-	}
-
-	cloned, err := cloneGraph(graph)
-	if err != nil {
-		t.Fatal(err)
-	}
-	branch, ok := cloned.GetNodeById("branch1")
-	if !ok || branch.Data.Config == nil || len(branch.Data.Config) != 0 {
-		t.Fatal("expected cloned branch to retain its empty config")
-	}
-}
-
-func TestWorkflowTemplateParams_Verify(t *testing.T) {
-	graph := buildTestGraph()
-
-	valid := domain.WorkflowTemplateParams{
-		{Id: "p1", Kind: domain.WorkflowTemplateParamKindDomains, Title: "域名", Order: 0, ApplyNodeIds: []string{"apply1"}},
-		{Id: "p2", Kind: domain.WorkflowTemplateParamKindDeployment, Title: "部署", Order: 1, DeployNodeId: "deploy1"},
-	}
-	if err := valid.Verify(graph); err != nil {
-		t.Errorf("expected valid params to pass, got %v", err)
-	}
-
-	testcases := []struct {
-		name   string
-		params domain.WorkflowTemplateParams
-	}{
-		{"blank param id", domain.WorkflowTemplateParams{{Id: "", Kind: domain.WorkflowTemplateParamKindDomains, Title: "t", ApplyNodeIds: []string{"apply1"}}}},
-		{"blank title", domain.WorkflowTemplateParams{{Id: "p1", Kind: domain.WorkflowTemplateParamKindDomains, Title: "", ApplyNodeIds: []string{"apply1"}}}},
-		{"duplicated param id", domain.WorkflowTemplateParams{
-			{Id: "p1", Kind: domain.WorkflowTemplateParamKindDomains, Title: "t", ApplyNodeIds: []string{"apply1"}},
-			{Id: "p1", Kind: domain.WorkflowTemplateParamKindDeployment, Title: "t", DeployNodeId: "deploy1"},
-		}},
-		{"unknown kind", domain.WorkflowTemplateParams{{Id: "p1", Kind: "bogus", Title: "t"}}},
-		{"domains bound to unknown node", domain.WorkflowTemplateParams{{Id: "p1", Kind: domain.WorkflowTemplateParamKindDomains, Title: "t", ApplyNodeIds: []string{"ghost"}}}},
-		{"domains bound to end node", domain.WorkflowTemplateParams{{Id: "p1", Kind: domain.WorkflowTemplateParamKindDomains, Title: "t", ApplyNodeIds: []string{"end1"}}}},
-		{"domains without bindings", domain.WorkflowTemplateParams{{Id: "p1", Kind: domain.WorkflowTemplateParamKindDomains, Title: "t"}}},
-		{"deployment bound to apply node", domain.WorkflowTemplateParams{{Id: "p1", Kind: domain.WorkflowTemplateParamKindDeployment, Title: "t", DeployNodeId: "apply1"}}},
-	}
-	for _, tc := range testcases {
-		t.Run(tc.name, func(t *testing.T) {
-			if err := tc.params.Verify(graph); err == nil {
-				t.Errorf("expected Verify to fail")
-			}
-		})
-	}
-
-	t.Run("deployment without provider", func(t *testing.T) {
-		g := buildTestGraph()
-		for _, node := range g.Nodes {
-			if node.Id == "deploy1" {
-				node.Data.Config = domain.WorkflowNodeConfig{}
-			}
-		}
-		params := domain.WorkflowTemplateParams{{Id: "p1", Kind: domain.WorkflowTemplateParamKindDeployment, Title: "t", DeployNodeId: "deploy1"}}
-		if err := params.Verify(g); err == nil {
-			t.Errorf("expected Verify to fail")
-		}
-	})
 }
 
 func TestIsValidDomainName(t *testing.T) {
@@ -163,85 +99,213 @@ func buildTestEnvelope() *providerschema.Envelope {
 func TestValidateProviderConfig(t *testing.T) {
 	envelope := buildTestEnvelope()
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "wildcard", "domain": "*.ok.example.com"}); err != nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "wildcard", "domain": "*.ok.example.com"}, nil); err != nil {
 		t.Errorf("expected valid config to pass, got %v", err)
 	}
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "wildcard", "domain": "https://bad"}); err == nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "wildcard", "domain": "https://bad"}, nil); err == nil {
 		t.Errorf("expected invalid domain to fail")
 	}
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact"}); err == nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact"}, nil); err == nil {
 		t.Errorf("expected missing required conditional domain to fail")
 	}
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "bogus", "domain": "x.com"}); err == nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "bogus", "domain": "x.com"}, nil); err == nil {
 		t.Errorf("expected disallowed select option to fail")
 	}
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "certsan"}); err != nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "certsan"}, nil); err != nil {
 		t.Errorf("expected certsan branch without domain to pass, got %v", err)
 	}
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact", "mode": "plain"}); err == nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact", "mode": "plain"}, nil); err == nil {
 		t.Errorf("expected hidden required column to be skipped only when invisible; this config should fail on missing domain")
 	}
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact", "domain": "x.com", "mode": "plain", "accelerateDomain": ""}); err != nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact", "domain": "x.com", "mode": "plain", "accelerateDomain": ""}, nil); err != nil {
 		t.Errorf("expected invisible required column to be skipped, got %v", err)
 	}
 
-	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact", "domain": "x.com", "secretToken": "should-not-be-required-but-may-exist"}); err != nil {
+	if err := validateProviderConfig(envelope, map[string]any{"region": "cn", "domainMatchPattern": "exact", "domain": "x.com", "secretToken": "should-not-be-required-but-may-exist"}, nil); err != nil {
 		t.Errorf("expected non-required secret field to pass, got %v", err)
 	}
 }
 
-func TestApplyDomainsParam_ReportsParamErrors(t *testing.T) {
-	svc := &WorkflowTemplateService{}
+type accesses map[string]*domain.Access
+
+func (a accesses) GetById(_ context.Context, id string) (*domain.Access, error) {
+	if access := a[id]; access != nil {
+		return access, nil
+	}
+	return nil, fmt.Errorf("missing access")
+}
+
+func param(id, node, field string) domain.WorkflowTemplateParam {
+	return domain.WorkflowTemplateParam{Id: id, Title: id, Required: true, Bindings: []domain.WorkflowTemplateBinding{{NodeId: node, Field: field}}}
+}
+
+func fixture() (*WorkflowTemplateService, *domain.WorkflowTemplate) {
+	svc := NewWorkflowTemplateService(nil, nil, accesses{
+		"server": {Provider: "ssh"}, "mail": {Provider: "email", Reserve: "notif"}, "dns": {Provider: "cloudflare"}, "cloud": {Provider: "aliyun"},
+	}, providerschema.NewProviderSchemaService(repository.NewProviderSchemaRepository()))
 	graph := buildTestGraph()
-	param := &domain.WorkflowTemplateParam{Id: "p1", Kind: domain.WorkflowTemplateParamKindDomains, ApplyNodeIds: []string{"apply1"}}
-	paramErrs := &dtos.WorkflowTemplateParamErrors{}
-
-	if err := svc.applyDomainsParam(graph, param, dtos.WorkflowTemplateParamValue{Domains: []string{" "}}, paramErrs); err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	graph.Nodes = append(graph.Nodes[:3], &domain.WorkflowNode{Id: "branch", Type: domain.WorkflowNodeTypeCatchBlock, Blocks: []*domain.WorkflowNode{
+		{Id: "notify", Type: domain.WorkflowNodeTypeBizNotify, Data: domain.WorkflowNodeData{Config: domain.WorkflowNodeConfig{"provider": "email", "providerAccessId": "mail", "subject": "Failed"}}},
+	}}, graph.Nodes[3])
+	params := []domain.WorkflowTemplateParam{
+		param("domains", "apply1", "domains"), param("dns", "apply1", "provider"), param("server", "deploy1", "providerAccessId"), param("key", "deploy1", "providerConfig.filePathForKey"),
+		param("body", "notify", "message"), param("email", "notify", "providerConfig.receiverAddress"),
 	}
-	if len(paramErrs.Items) != 1 || paramErrs.Items[0].Code != ParamErrCodeRequired {
-		t.Errorf("expected required error, got %+v", paramErrs.Items)
-	}
-
-	paramErrs = &dtos.WorkflowTemplateParamErrors{}
-	if err := svc.applyDomainsParam(graph, param, dtos.WorkflowTemplateParamValue{Domains: []string{"*.ok.com"}}, paramErrs); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(paramErrs.Items) != 0 {
-		t.Errorf("expected no errors, got %+v", paramErrs.Items)
-	}
-	if node, ok := graph.GetNodeById("apply1"); !ok || node.Data.Config["domains"] != "*.ok.com" {
-		t.Errorf("expected domains written into apply node, got %+v", node.Data.Config["domains"])
-	}
+	params[4].DefaultValue = "Alert"
+	return svc, &domain.WorkflowTemplate{Graph: graph, Params: params}
 }
 
-func TestProviderNeedsAccess(t *testing.T) {
-	if providerNeedsAccess("ssh") != true {
-		t.Errorf("expected ssh to need access")
+func TestTemplateFieldBindings(t *testing.T) {
+	svc, template := fixture()
+	if err := svc.prepare(t.Context(), template, nil, false); err != nil {
+		t.Fatal(err)
 	}
-	if providerNeedsAccess("aliyun-cdn") != true {
-		t.Errorf("expected aliyun-cdn to need access")
+	apply := template.Graph.Nodes[1].Data.Config
+	ssh := template.Graph.Nodes[2].Data.Config
+	if apply["domains"] != nil || apply["provider"] != nil || apply["providerAccessId"] != nil || apply["providerConfig"] != nil || options(ssh)["filePathForKey"] != nil || ssh["providerAccessId"] != nil {
+		t.Fatal("bound values leaked into template")
 	}
-	if providerNeedsAccess("local") != false {
-		t.Errorf("expected local to not need access")
+	if options(ssh)["postCommand"] != "nginx -s reload" {
+		t.Fatal("lost fixed SSH options")
 	}
-}
-
-func TestDeriveAccessProviderType(t *testing.T) {
-	testcases := map[string]string{
-		"ssh":              "ssh",
-		"aliyun-cdn":       "aliyun",
-		"tencentcloud-clb": "tencentcloud",
+	data, err := json.Marshal(template)
+	if err != nil {
+		t.Fatal(err)
 	}
-	for provider, expected := range testcases {
-		if got := deriveAccessProviderType(provider); got != expected {
-			t.Errorf("deriveAccessProviderType(%q) = %q, expected %q", provider, got, expected)
+	values := map[string]any{"domains": "*.example.org; example.org", "dns": map[string]any{"provider": "cloudflare", "providerAccessId": "dns"}, "server": "server", "key": "/etc/tls/example.key", "email": "ops@example.org"}
+	for _, test := range []struct {
+		key   string
+		value any
+	}{
+		{"server", "dns"}, {"key", ""}, {"key", map[string]any{}}, {"key", true}, {"email", 42}, {"email", "invalid"}, {"domains", "a b"}, {"unknown", "x"}, {"dns", map[string]any{"provider": "cloudflare", "providerAccessId": "server"}},
+	} {
+		var copy domain.WorkflowTemplate
+		if err := json.Unmarshal(data, &copy); err != nil {
+			t.Fatal(err)
 		}
+		v := maps.Clone(values)
+		v[test.key] = test.value
+		if err := svc.prepare(t.Context(), &copy, v, true); err == nil {
+			t.Errorf("accepted invalid %s", test.key)
+		}
+	}
+	if err := svc.prepare(t.Context(), template, values, true); err != nil {
+		t.Fatal(err)
+	}
+	notify, _ := template.Graph.GetNodeById("notify")
+	if notify.Data.Config["message"] != "Alert" || options(notify.Data.Config)["receiverAddress"] != "ops@example.org" || apply["domains"] != "*.example.org;example.org" || apply["provider"] != "cloudflare" || options(ssh)["filePathForKey"] != values["key"] {
+		t.Fatal("missing or incorrect instance values")
+	}
+}
+
+func TestRejectUnsafeBindings(t *testing.T) {
+	for _, extra := range []domain.WorkflowTemplateParam{
+		param("field", "deploy1", "providerConfig.__proto__"), param("path", "deploy1", "providerConfig.filePathForKey.extra"),
+		param("foreign", "deploy1", "providerConfig.receiverAddress"), param("unknown", "missing", "domains"), param("dup", "apply1", "domains"),
+		param("conflict", "apply1", "providerAccessId"), param("graph", "deploy1", "certificateOutputNodeId"),
+	} {
+		svc, template := fixture()
+		template.Params = append(template.Params, extra)
+		if err := svc.prepare(t.Context(), template, nil, false); err == nil {
+			t.Errorf("accepted %s", extra.Id)
+		}
+	}
+	svc, template := fixture()
+	options(template.Graph.Nodes[2].Data.Config)["pfxPassword"] = "secret"
+	if err := svc.prepare(t.Context(), template, nil, false); err == nil {
+		t.Fatal("accepted secret in template graph")
+	}
+}
+
+func TestRejectInvalidDefaults(t *testing.T) {
+	for _, tc := range []struct {
+		field string
+		value any
+	}{
+		{"providerConfig.filePathForCrt", true}, {"providerConfig.filePathForCrt", map[string]any{"untrusted": "object"}}, {"providerConfig.useSCP", "invalid"}, {"providerConfig.pfxPassword", "secret"},
+	} {
+		svc, template := fixture()
+		p := param("badDefault", "deploy1", tc.field)
+		p.DefaultValue = tc.value
+		template.Params = append(template.Params, p)
+		if err := svc.prepare(t.Context(), template, nil, false); err == nil {
+			t.Errorf("accepted invalid default for %s", tc.field)
+		}
+	}
+}
+
+func TestSharedBindingAndConditionalDomain(t *testing.T) {
+	svc, template := fixture()
+	cdn := &domain.WorkflowNode{Id: "cdn", Type: domain.WorkflowNodeTypeBizDeploy, Data: domain.WorkflowNodeData{Config: domain.WorkflowNodeConfig{"provider": "aliyun-cdn", "certificateOutputNodeId": "apply1", "providerAccessId": "cloud"}}}
+	template.Graph.Nodes[3].Blocks = append(template.Graph.Nodes[3].Blocks, cdn)
+	template.Params[5].Bindings = append(template.Params[5].Bindings, domain.WorkflowTemplateBinding{NodeId: "apply1", Field: "contactEmail"})
+	template.Params = append(template.Params, param("domain", "cdn", "providerConfig.domain"), param("mode", "cdn", "providerConfig.domainMatchPattern"))
+	if err := svc.prepare(t.Context(), template, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	v := map[string]any{"domains": "example.org", "dns": map[string]any{"provider": "cloudflare", "providerAccessId": "dns"}, "server": "server", "key": "path", "email": "alerts@example.org", "mode": "certsan"}
+	if err := svc.prepare(t.Context(), template, v, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := options(cdn.Data.Config)["domain"]; ok || template.Graph.Nodes[1].Data.Config["contactEmail"] != v["email"] {
+		t.Fatal("unexpected CDN domain or missing shared value")
+	}
+}
+
+func TestTemplateFollowsInstalledPluginSchema(t *testing.T) {
+	const owner = "template-test"
+	const name = "ssh-fixture"
+	if err := deployers.Registries.SetOwned(name, owner, nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		deployers.Registries.RemoveOwned(name, owner)
+		providerschema.Envelopes.ReplaceOwner(owner, nil)
+	})
+	install := func(column string) {
+		providerschema.Envelopes.ReplaceOwner(owner, []*providerschema.Envelope{
+			{Provider: name, Category: providerschema.CategoryAccess, SchemaVersion: providerschema.SchemaVersion, Schema: providerschema.EnvelopeSchema{Columns: []providerschema.Column{{Name: "accessToken", ValueType: providerschema.ValueTypeSecret}}}},
+			{Provider: name, Category: providerschema.CategoryDeploy, SchemaVersion: providerschema.SchemaVersion, Schema: providerschema.EnvelopeSchema{Columns: []providerschema.Column{{Name: column, ValueType: providerschema.ValueTypeText, Required: true, ValidateWhen: []providerschema.ValidationRule{{Name: providerschema.ValidatorRegex, Params: map[string]any{"pattern": "^resource-[0-9]+$"}}}}}}},
+		})
+	}
+	prepare := func(field string, value any) error {
+		svc, tpl := fixture()
+		config := tpl.Graph.Nodes[2].Data.Config
+		config["provider"] = name
+		delete(config, "providerConfig")
+		tpl.Params[3] = param("key", "deploy1", "providerConfig."+field)
+		if err := svc.prepare(t.Context(), tpl, nil, false); err != nil {
+			return err
+		}
+		return svc.prepare(t.Context(), tpl, map[string]any{
+			"key": value, "domains": "example.org", "dns": map[string]any{"provider": "cloudflare", "providerAccessId": "dns"}, "server": "server", "email": "ops@example.org",
+		}, true)
+	}
+	install("target")
+	if err := prepare("target", "resource-41"); err != nil {
+		t.Fatal(err)
+	}
+	if err := prepare("target", "bad-id"); err == nil {
+		t.Fatal("ignored validation from plugin")
+	}
+	if err := prepare("accessToken", "resource-42"); err == nil {
+		t.Fatal("accepted access field as deployment setting")
+	}
+	install("destination")
+	if err := prepare("target", "resource-41"); err == nil {
+		t.Fatal("accepted removed plugin field")
+	}
+	if err := prepare("destination", "resource-42"); err != nil {
+		t.Fatal(err)
+	}
+	providerschema.Envelopes.ReplaceOwner(owner, nil)
+	if err := prepare("destination", "resource-42"); err == nil {
+		t.Fatal("accepted missing plugin schema")
 	}
 }

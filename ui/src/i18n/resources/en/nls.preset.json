@@ -83,7 +83,7 @@
     "search": {
       "placeholder": "Search templates ..."
     },
-    "empty": "No workflow templates yet. Choose \"Save as template\" in the workflow editor to create one.",
+    "empty": "Create a template from scratch or save an existing workflow as a template.",
     "tag": {
       "domains": "Domains ×{{count}}",
       "deployments": "Deployments ×{{count}}"

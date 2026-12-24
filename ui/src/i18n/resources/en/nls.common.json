@@ -98,6 +98,9 @@
   },
 
   "errmsg": {
+    "email_invalid": "Invalid email address",
+    "headers_invalid": "Each header line must contain a name and a value",
+    "max_length": "Enter at most {{count}} characters",
     "positiveInteger_invalid": "Must be a positive integer",
     "domain_invalid": "Invalid domain name",
     "host_invalid": "Invalid host: not a domain name or IP address",

@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+﻿import { useContext, useEffect } from "react";
 import { getI18n, useTranslation } from "react-i18next";
 import { type FlowNodeEntity } from "@flowgram.ai/fixed-layout-editor";
 import { IconChevronDown, IconPlus } from "@tabler/icons-react";
@@ -12,6 +12,7 @@ import HTMLFragment from "@/components/HTMLFragment";
 import PresetNotifyTemplatesPopselect from "@/components/preset/PresetNotifyTemplatesPopselect";
 import NotificationProviderPicker from "@/components/provider/NotificationProviderPicker";
 import NotificationProviderSelect from "@/components/provider/NotificationProviderSelect";
+import { schemaReadyRule, useProviderSchema } from "@/components/provider/schema/useProviderSchema";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import { type AccessModel } from "@/domain/access";
@@ -21,8 +22,9 @@ import { useAntdForm, useZustandShallowSelector } from "@/hooks";
 import { useAccessesStore } from "@/stores/access";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 
-import { FormNestedFieldsContextProvider, NodeFormContextProvider } from "./_context";
-import BizNotifyNodeConfigFieldsProvider from "./BizNotifyNodeConfigFieldsProvider";
+import { FormNestedFieldsContextProvider, NodeFormContextProvider, TemplateContext } from "./_context";
+import SchemaConfigFields from "./SchemaConfigFields";
+import TemplateFormItem from "./TemplateFormItem";
 import { NodeType } from "../nodes/typings";
 
 export interface BizNotifyNodeConfigFormProps {
@@ -53,7 +55,10 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
     initialValues: initialValues ?? getInitialValues(),
   });
 
+  const template = useContext(TemplateContext);
   const fieldProvider = Form.useWatch<string>("provider", { form: formInst, preserve: true });
+  const schemaProvider = fieldProvider;
+  const providerSchema = useProviderSchema(schemaProvider, "notify");
   const fieldProviderAccessId = Form.useWatch<string>("providerAccessId", { form: formInst, preserve: true });
   usePluginCatalogStore((state) => state.version);
 
@@ -96,7 +101,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
   return (
     <NodeFormContextProvider value={{ node }}>
       <Form {...formProps} clearOnDestroy={true} form={formInst} layout="vertical" preserve={false} scrollToFirstError>
-        <Show when={!fieldProvider}>
+        <Show when={!template && !fieldProvider}>
           <NotificationProviderPicker
             placeholder={t("workflow_node.notify.form.provider.search.placeholder")}
             showAvailability
@@ -105,13 +110,13 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
           />
         </Show>
 
-        <div style={{ display: fieldProvider ? "block" : "none" }}>
+        <div style={{ display: template || fieldProvider ? "block" : "none" }}>
           <div id="parameters" data-anchor="parameters">
-            <Form.Item name="subject" label={t("workflow_node.notify.form.subject.label")} rules={[formRule]}>
+            <TemplateFormItem name="subject" label={t("workflow_node.notify.form.subject.label")} rules={[formRule]}>
               <Input placeholder={t("workflow_node.notify.form.subject.placeholder")} />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item label={t("workflow_node.notify.form.message.label")}>
+            <TemplateFormItem parameterField="message" label={t("workflow_node.notify.form.message.label")}>
               <div className="absolute -top-1.5 right-0 -translate-y-full">
                 <PresetNotifyTemplatesPopselect
                   trigger={["click"]}
@@ -137,7 +142,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
                   placeholder={t("workflow_node.notify.form.message.placeholder")}
                 />
               </Form.Item>
-            </Form.Item>
+            </TemplateFormItem>
 
             <Form.Item>
               <Tips>
@@ -151,19 +156,23 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.notify.form_anchor.channel.title")}</span>
             </Divider>
 
-            <Form.Item name="provider" label={t("workflow_node.notify.form.provider.label")} rules={[formRule]}>
+            <TemplateFormItem
+              name="provider"
+              label={t("workflow_node.notify.form.provider.label")}
+              rules={[formRule, schemaReadyRule(schemaProvider, providerSchema, t)]}
+            >
               <NotificationProviderSelect
                 allowClear
-                disabled={!!initialValues?.provider}
+                disabled={!template && !!initialValues?.provider}
                 placeholder={t("workflow_node.notify.form.provider.placeholder")}
                 showAvailability
                 showSearch
                 onSelect={handleProviderSelect}
                 onClear={handleProviderSelect}
               />
-            </Form.Item>
+            </TemplateFormItem>
 
-            <Form.Item label={t("workflow_node.notify.form.provider_access.label")}>
+            <TemplateFormItem parameterField="providerAccessId" label={t("workflow_node.notify.form.provider_access.label")}>
               <div className="absolute -top-1.5 right-0 -translate-y-full">
                 {fieldProvider && (
                   <AccessNewDrawer
@@ -190,10 +199,10 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
                   onFilter={accessOptionFilter}
                 />
               </Form.Item>
-            </Form.Item>
+            </TemplateFormItem>
 
             <FormNestedFieldsContextProvider value={{ parentNamePath: "providerConfig" }}>
-              <BizNotifyNodeConfigFieldsProvider key={fieldProvider} provider={fieldProvider} />
+              {schemaProvider && <SchemaConfigFields key={schemaProvider} envelope={providerSchema} />}
             </FormNestedFieldsContextProvider>
           </div>
 
@@ -202,7 +211,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
               <span className="text-xs font-normal text-foreground-muted">{t("workflow_node.notify.form_anchor.strategy.title")}</span>
             </Divider>
 
-            <Form.Item label={t("workflow_node.notify.form.skip_on_all_prev_skipped.label")}>
+            <TemplateFormItem parameterField="skipOnAllPrevSkipped" label={t("workflow_node.notify.form.skip_on_all_prev_skipped.label")}>
               <span className="me-2 inline-block">{t("workflow_node.notify.form.skip_on_all_prev_skipped.prefix")}</span>
               <span className="inline-block">
                 <Form.Item name="skipOnAllPrevSkipped" noStyle rules={[formRule]}>
@@ -213,7 +222,7 @@ const BizNotifyNodeConfigForm = ({ node, ...props }: BizNotifyNodeConfigFormProp
                 </Form.Item>
               </span>
               <span className="ms-2 inline-block">{t("workflow_node.notify.form.skip_on_all_prev_skipped.suffix")}</span>
-            </Form.Item>
+            </TemplateFormItem>
           </div>
         </div>
       </Form>

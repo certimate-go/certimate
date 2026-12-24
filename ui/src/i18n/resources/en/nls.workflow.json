@@ -233,7 +233,7 @@
 
   "template": {
     "apply": {
-      "title": "Create workflow from template",
+      "title": "Create workflow from {{name}}",
       "title_loading": "Create workflow from template",
       "button": {
         "create": "Create workflow"
@@ -243,10 +243,6 @@
         "footer_notice": "The workflow will be created as a draft and will not run automatically.",
         "no_params": "This template defines no creation parameters. The template content will be copied as-is.",
         "config_unavailable": "The config form of this deployment provider is unavailable. Make sure the built-in component or plugin is enabled."
-      },
-      "tag": {
-        "domains": "Domains",
-        "deployment": "Deployment"
       },
       "form": {
         "name": {
@@ -280,13 +276,7 @@
         }
       },
       "errmsg": {
-        "required": "This field is required",
-        "invalid_domain": "Invalid domain format",
-        "access_required": "Provider access is required",
-        "access_not_found": "The selected access no longer exists. Please choose another one.",
-        "access_provider_mismatch": "The selected access does not match the deployment provider. Please choose another one.",
-        "provider_unavailable": "The deployment provider required by the template is unavailable. Enable the plugin and retry.",
-        "config_invalid": "Invalid deployment config: {{message}}"
+        "required": "This field is required"
       },
       "revision_conflict": {
         "title": "Template has changed",
@@ -294,26 +284,8 @@
       }
     },
     "save": {
-      "title": "Save as template",
-      "title_update": "Update existing template",
-      "button": {
-        "save": "Save",
-        "update": "Update template"
-      },
       "text": {
-        "saved": "Template saved",
-        "updated": "Template updated",
-        "footer_notice": "Saving a template does not affect the current workflow.",
-        "no_apply_nodes": "No certificate apply node can be parameterized in this workflow.",
-        "no_deploy_nodes": "No deploy node can be parameterized in this workflow.",
-        "expose_domains": "Domains are fillable on creation"
-      },
-      "domains_title": {
-        "default": "Certificate domains"
-      },
-      "section": {
-        "apply_nodes": "Certificate apply nodes",
-        "deploy_nodes": "Deploy nodes"
+        "saved": "Template saved"
       },
       "form": {
         "name": {
@@ -326,36 +298,37 @@
         "description": {
           "label": "Template description",
           "placeholder": "Enter template description"
-        },
-        "target": {
-          "label": "Template to update",
-          "placeholder": "Select a template"
-        },
-        "domains_title": {
-          "label": "Domains parameter title",
-          "placeholder": "Enter parameter title",
-          "errmsg": {
-            "invalid": "Parameter title is required"
-          }
-        },
-        "domains_description": {
-          "label": "Domains parameter description",
-          "placeholder": "Optional, shown to creators"
-        },
-        "deploy_title": {
-          "placeholder": "Enter parameter title"
         }
-      },
-      "preview": {
-        "title": "Creation form preview",
-        "apply_nodes": "Will be written into {{count}} apply node(s)",
-        "deploy_provider": "Deployment type is fixed by the template: {{provider}}",
-        "empty": "No parameters selected. All settings will use template values."
-      },
-      "revision_conflict": {
-        "title": "Template has changed",
-        "description": "This template was updated by another session. Refreshed to the latest revision, please review before submitting."
       }
+    },
+    "editor": {
+      "new": "New workflow template",
+      "instructions": "Choose “Set as parameter” beside a field to ask for it when creating a workflow. Other settings stay fixed.",
+      "provider": "Choose the provider, credentials and related settings when creating the workflow.",
+      "independent": "New parameter",
+      "share": "Reuse “{{name}}”",
+      "title": "Enter a parameter name",
+      "description": "Help text (optional)",
+      "required": "Required",
+      "count": "Parameters · {{count}}",
+      "discard": "Discard changes to this template?",
+      "bind": "Set as parameter",
+      "bind_field": "Set {{field}} as a parameter",
+      "edit_field": "Edit parameter {{name}} for {{field}}",
+      "at_creation": "Ask on creation",
+      "list": "Parameters",
+      "settings": "Parameter settings",
+      "parameter_name": "Parameter name",
+      "default_value": "Default value (optional)",
+      "fixed": "Use fixed value",
+      "split": "Make independent",
+      "incompatible": "The current settings cannot share “{{name}}”. Select the parameter in the affected node and choose “Make independent”.",
+      "shared_hint": "Changes apply to all {{count}} fields using this parameter.",
+      "order": "Select a name to edit it. Use the arrows to change the order in the creation form.",
+      "up": "Move {{name}} up",
+      "down": "Move {{name}} down",
+      "replace": "Choose a provider when creating a workflow?",
+      "replace_hint": "The credentials and settings for this node will follow the selected provider. This removes their individual bindings on this node only."
     }
   }
 }

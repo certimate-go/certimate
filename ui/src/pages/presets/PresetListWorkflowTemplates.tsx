@@ -3,16 +3,16 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { IconDots, IconEdit, IconPlayerPlay, IconSearch, IconTrash } from "@tabler/icons-react";
 import { useMount } from "ahooks";
-import { App, Button, Card, Dropdown, Empty, Input, Modal, Spin, Tag } from "antd";
+import { App, Button, Card, Dropdown, Empty, Input, Spin, Tag } from "antd";
 import { ClientResponseError } from "pocketbase";
 
-import { getWorkflowTemplate, listWorkflowTemplates, removeWorkflowTemplate } from "@/api/workflowtemplates";
+import { getWorkflowTemplate, listWorkflowTemplates, removeWorkflowTemplate } from "@/api/collections/workflowTemplate";
 import HTMLFragment from "@/components/HTMLFragment";
 import Show from "@/components/Show";
 import Tips from "@/components/Tips";
 import WorkflowTemplateApplyDrawer from "@/components/workflow/WorkflowTemplateApplyDrawer";
-import WorkflowTemplateSaveModal from "@/components/workflow/WorkflowTemplateSaveModal";
-import { WORKFLOW_TEMPLATE_PARAM_KINDS, type WorkflowTemplateModel, sortWorkflowTemplateParams } from "@/domain/workflowTemplate";
+import WorkflowTemplateEditor from "@/components/workflow/WorkflowTemplateEditor";
+import { type WorkflowTemplateModel } from "@/domain/workflowTemplate";
 import { useZustandShallowSelector } from "@/hooks";
 import { usePluginCatalogStore } from "@/stores/pluginCatalog";
 import { unwrapErrMsg } from "@/utils/error";
@@ -58,7 +58,7 @@ const PresetListWorkflowTemplates = () => {
   });
 
   const [applyDrawerTemplate, setApplyDrawerTemplate] = useState<WorkflowTemplateModel>();
-  const [editTemplateId, setEditTemplateId] = useState<string>();
+  const [editing, setEditing] = useState<WorkflowTemplateModel | "new">();
   const [previewTemplate, setPreviewTemplate] = useState<WorkflowTemplateModel>();
 
   const handleDeleteClick = (template: WorkflowTemplateModel) => {
@@ -107,6 +107,9 @@ const PresetListWorkflowTemplates = () => {
           placeholder={t("preset.workflow.search.placeholder")}
           onChange={(e) => setKeyword(e.target.value.trim())}
         />
+        <Button type="primary" onClick={() => setEditing("new")}>
+          {t("workflow.template.editor.new")}
+        </Button>
       </div>
 
       <Show
@@ -128,10 +131,6 @@ const PresetListWorkflowTemplates = () => {
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {filteredTemplates!.map((template) => {
-            const params = sortWorkflowTemplateParams(template.params ?? []);
-            const domainsCount = params.filter((p) => p.kind === WORKFLOW_TEMPLATE_PARAM_KINDS.DOMAINS).length;
-            const deployCount = params.filter((p) => p.kind === WORKFLOW_TEMPLATE_PARAM_KINDS.DEPLOYMENT).length;
-
             return (
               <Card key={template.id} className="group/card size-full" hoverable onClick={() => handleUseClick(template)}>
                 <div className="flex items-start justify-between gap-2 overflow-hidden">
@@ -139,16 +138,7 @@ const PresetListWorkflowTemplates = () => {
                     <div className="truncate font-medium transition-colors group-hover/card:text-primary">{template.name}</div>
                     <p className="my-1 min-h-8 text-foreground-muted">{template.description}</p>
                     <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                      {domainsCount > 0 && (
-                        <Tag className="ms-0" color="default">
-                          {t("preset.workflow.tag.domains", { count: domainsCount })}
-                        </Tag>
-                      )}
-                      {deployCount > 0 && (
-                        <Tag className="ms-0" color="default">
-                          {t("preset.workflow.tag.deployments", { count: deployCount })}
-                        </Tag>
-                      )}
+                      <Tag>{t("workflow.template.editor.count", { count: template.params.length })}</Tag>
                     </div>
                   </div>
                   <div
@@ -170,7 +160,7 @@ const PresetListWorkflowTemplates = () => {
                             key: "edit",
                             label: t("preset.workflow.menu.edit"),
                             icon: <IconEdit size="1.25em" />,
-                            onClick: () => setEditTemplateId(template.id),
+                            onClick: () => setEditing(template),
                           },
                           {
                             key: "preview",
@@ -199,82 +189,19 @@ const PresetListWorkflowTemplates = () => {
         </div>
       </Show>
 
-      <WorkflowTemplateApplyDrawer
-        open={!!applyDrawerTemplate}
-        template={applyDrawerTemplate}
-        onInstantiated={(workflowId) => navigate(`/workflows/${workflowId}`, { replace: true })}
-        onOpenChange={(open) => {
-          if (!open) setApplyDrawerTemplate(undefined);
-        }}
-      />
-
-      <PresetListWorkflowTemplatesPreviewModal template={previewTemplate} onOpenChange={(open) => !open && setPreviewTemplate(undefined)} />
-
-      <WorkflowTemplateSaveModal
-        initialTemplateId={editTemplateId}
-        mode="update"
-        open={!!editTemplateId}
-        onOpenChange={(open) => {
-          if (!open) setEditTemplateId(undefined);
-        }}
-        onSaved={() => reload()}
-      />
-    </>
-  );
-};
-
-const PresetListWorkflowTemplatesPreviewModal = ({ template, onOpenChange }: { template?: WorkflowTemplateModel; onOpenChange: (open: boolean) => void }) => {
-  const { t } = useTranslation();
-
-  const params = useMemo(() => (template ? sortWorkflowTemplateParams(template.params) : []), [template]);
-
-  const renderNodes = (nodes: WorkflowTemplateModel["graph"]["nodes"], depth = 0): React.ReactNode => {
-    return (nodes ?? []).map((node) => (
-      <div key={node.id} style={{ paddingLeft: depth * 16 }}>
-        <div className="flex items-center gap-2 py-0.5">
-          <Tag className="ms-0" color="default">
-            {node.type}
-          </Tag>
-          <div className="text-xs">{node.data?.name}</div>
-        </div>
-        {(node.blocks?.length ?? 0) > 0 && renderNodes(node.blocks!, depth + 1)}
-      </div>
-    ));
-  };
-
-  return (
-    <Modal
-      closable
-      destroyOnHidden
-      footer={
-        <Button type="primary" onClick={() => onOpenChange(false)}>
-          {t("common.button.close")}
-        </Button>
-      }
-      open={!!template}
-      title={template ? t("preset.workflow.preview.title", { name: template.name }) : ""}
-      width="560px"
-      onCancel={() => onOpenChange(false)}
-    >
-      {template && (
-        <div className="pt-2">
-          <div className="font-semibold">{t("preset.workflow.preview.params")}</div>
-          {params.length === 0 && <div className="text-foreground-muted">{t("preset.workflow.preview.no_params")}</div>}
-          {params.map((param) => (
-            <div key={param.id} className="mb-1 flex gap-2">
-              <Tag color="default">
-                {param.kind === WORKFLOW_TEMPLATE_PARAM_KINDS.DOMAINS ? t("workflow.template.apply.tag.domains") : t("workflow.template.apply.tag.deployment")}
-              </Tag>
-              <span className="text-sm">{param.title}</span>
-              {param.description && <span className="text-xs text-foreground-muted">{param.description}</span>}
-            </div>
-          ))}
-
-          <div className="font-semibold">{t("preset.workflow.preview.graph")}</div>
-          <div className="rounded-xl border border-gray-200 p-2 dark:border-gray-700">{renderNodes(template.graph?.nodes)}</div>
-        </div>
+      {applyDrawerTemplate && (
+        <WorkflowTemplateApplyDrawer
+          template={applyDrawerTemplate}
+          original={applyDrawerTemplate}
+          onInstantiated={(id) => navigate(`/workflows/${id}`)}
+          onClose={() => setApplyDrawerTemplate(undefined)}
+        />
       )}
-    </Modal>
+      {previewTemplate && <WorkflowTemplateApplyDrawer template={previewTemplate} onClose={() => setPreviewTemplate(undefined)} />}
+      {editing && (
+        <WorkflowTemplateEditor original={editing === "new" ? undefined : editing} onClose={() => setEditing(undefined)} onSaved={() => void reload()} />
+      )}
+    </>
   );
 };
 

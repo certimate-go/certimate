@@ -28,3 +28,4 @@ export const COLLECTION_NAME_WORKFLOW_OUTPUT_CERTIFICATE = "workflow_output_cert
 export const COLLECTION_NAME_WORKFLOW_RUN = "workflow_run";
 export const COLLECTION_NAME_WORKFLOW_OUTPUT = "workflow_output";
 export const COLLECTION_NAME_WORKFLOW_LOG = "workflow_logs";
+export const COLLECTION_NAME_WORKFLOW_TEMPLATE = "workflow_template";
