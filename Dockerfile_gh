@@ -2,11 +2,20 @@
 # and it doesn't support armv7 (see https://github.com/parcel-bundler/lightningcss/issues/988).
 # So we pre-build webui, and just use simple Dockerfile here.
 
-FROM golang:1.27-alpine AS server-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS server-builder
 WORKDIR /app
-COPY ../. /app/
+COPY . .
+
+ARG TARGETOS
+ARG TARGETARCH
+ARG TARGETVARIANT
 ENV CGO_ENABLED=0
-RUN go build -trimpath -ldflags="-s -w" -o certimate
+RUN --mount=type=cache,target=/go/pkg/mod \
+    if [ "$TARGETARCH" = "arm" ]; then \
+        export GOARM="${TARGETVARIANT#v}"; \
+    fi && \
+    GOOS="$TARGETOS" GOARCH="$TARGETARCH" \
+    go build -trimpath -ldflags="-s -w" -o certimate
 
 
 
