@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/basic"
@@ -115,6 +118,12 @@ func (c *Certmgr) Upload(ctx context.Context, certPEM, privkeyPEM string) (*Uplo
 		listCertificatesMarker = listCertificatesResp.PageInfo.NextMarker
 	}
 
+	// 解析证书内容
+	certX509, err := xcert.ParseCertificateFromPEM(certPEM)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse certificate file: %w", err)
+	}
+
 	// 获取项目 ID
 	// REF: https://support.huaweicloud.com/api-iam/iam_06_0001.html
 	projectId, err := getSDKProjectId(c.config.AccessKeyId, c.config.SecretAccessKey, c.config.Region)
@@ -133,6 +142,7 @@ func (c *Certmgr) Upload(ctx context.Context, certPEM, privkeyPEM string) (*Uplo
 				EnterpriseProjectId: lo.EmptyableToPtr(c.config.EnterpriseProjectId),
 				ProjectId:           lo.ToPtr(projectId),
 				Name:                lo.ToPtr(certName),
+				Domain:              getSNIDomain(certX509.DNSNames),
 				Certificate:         lo.ToPtr(certPEM),
 				PrivateKey:          lo.ToPtr(privkeyPEM),
 			},
@@ -148,6 +158,34 @@ func (c *Certmgr) Upload(ctx context.Context, certPEM, privkeyPEM string) (*Uplo
 		CertId:   createCertificateResp.Certificate.Id,
 		CertName: createCertificateResp.Certificate.Name,
 	}, nil
+}
+
+var domainLabel = regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$`)
+
+// 只有全部 DNS SAN 都符合 ELB 限制时才填充，避免截断域名列表或影响普通证书上传。
+// REF: https://support.huaweicloud.com/api-elb/CreateCertificate.html
+func getSNIDomain(dnsNames []string) *string {
+	names := lo.UniqBy(dnsNames, strings.ToLower)
+	if len(names) == 0 || len(names) > 100 {
+		return nil
+	}
+
+	for _, name := range names {
+		if len(name) > 100 || net.ParseIP(name) != nil {
+			return nil
+		}
+		for label := range strings.SplitSeq(strings.TrimPrefix(name, "*."), ".") {
+			if !domainLabel.MatchString(label) {
+				return nil
+			}
+		}
+	}
+
+	domain := strings.Join(names, ",")
+	if len(domain) > 10000 {
+		return nil
+	}
+	return &domain
 }
 
 func (c *Certmgr) Replace(ctx context.Context, certIdOrName string, certPEM, privkeyPEM string) (*ReplaceResult, error) {
