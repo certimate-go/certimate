@@ -132,9 +132,9 @@ This repository is available under the [MIT License](https://opensource.org/lice
 ## 🌐 Join the Community
 
 - [Telegram](https://t.me/+ZXphsppxUg41YmVl)
-- Wechat Group (contact to the author [@usual2970](https://github.com/usual2970) to getting invitation)
+- Scan the QR code in WeChat to join Certimate Group 2. If the code has expired, contact the project author [@usual2970](https://github.com/usual2970) for an invitation.
 
-  <img src="https://i.imgur.com/8xwsLTA.png" width="200"/>
+  <img src="./.github/assets/wechat-group.png" alt="QR code for Certimate WeChat Group 2" width="200"/>
 
 ## ⭐ Star History
 

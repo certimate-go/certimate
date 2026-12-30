@@ -134,9 +134,9 @@ Certimate 遵循 [MIT License](https://opensource.org/licenses/MIT) 开源协议
 ## 🌐 加入社群
 
 - [Telegram](https://t.me/+ZXphsppxUg41YmVl)
-- 微信群聊（因微信自身限制需群主邀请，可先加 [@usual2970](https://github.com/usual2970) 好友）
+- 用微信扫码加入 Certimate 交流群 2 群。若二维码已失效，可联系作者 [@usual2970](https://github.com/usual2970) 邀请入群。
 
-  <img src="https://i.imgur.com/8xwsLTA.png" width="200"/>
+  <img src="./.github/assets/wechat-group.png" alt="Certimate 微信交流群 2 群二维码" width="200"/>
 
 ## ⭐ 星标趋势
 
