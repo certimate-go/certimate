@@ -1,0 +1,145 @@
+name: PR binary build
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  request:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      contains(fromJSON('["OWNER", "MEMBER"]'), github.event.comment.author_association) &&
+      startsWith(github.event.comment.body, '/pr-build')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.request.outputs.sha }}
+      platform: ${{ steps.request.outputs.platform }}
+      artifact: ${{ steps.request.outputs.artifact }}
+    steps:
+      - id: request
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const [command, platform, ...extra] = context.payload.comment.body.trim().split(/\s+/);
+            if (command !== '/pr-build') return;
+
+            const platforms = [
+              'linux/amd64', 'linux/arm64', 'linux/armv7',
+              'darwin/amd64', 'darwin/arm64',
+              'windows/amd64', 'windows/arm64', 'windows/386',
+            ];
+            const number = context.issue.number;
+            if (!platforms.includes(platform) || extra.length) {
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: number,
+                body: 'Specify one platform, e.g. `/pr-build linux/amd64`.\n\n' +
+                      platforms.map(p => '`' + p + '`').join(', '),
+              });
+              return;
+            }
+
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: number });
+            if (pr.state !== 'open') return;
+            core.setOutput('sha', pr.head.sha);
+            core.setOutput('platform', platform);
+            core.setOutput('artifact', `certimate-pr-${number}-${platform.replace('/', '-')}-${pr.head.sha}`);
+
+  build:
+    needs: request
+    if: needs.request.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: gh_pr_build-${{ github.event.issue.number }}-${{ needs.request.outputs.platform }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.request.outputs.sha }}
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build embedded UI
+        run: |
+          npm --prefix=./ui ci --replace-registry-host=always --registry=https://registry.npmjs.org/ --no-audit --no-fund
+          npm --prefix=./ui run build
+      - name: Build ${{ needs.request.outputs.platform }} binary
+        env:
+          PLATFORM: ${{ needs.request.outputs.platform }}
+          CGO_ENABLED: 0
+        run: |
+          export GOOS="${PLATFORM%/*}" GOARCH="${PLATFORM#*/}"
+          if [[ "$GOARCH" == armv7 ]]; then
+            export GOARCH=arm GOARM=7
+          fi
+          if [[ "$GOOS" == windows ]]; then
+            export GOEXPERIMENT=nodwarf5
+          fi
+          go build -mod=readonly -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/pr-build/" .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.request.outputs.artifact }}
+          path: ${{ runner.temp }}/pr-build/${{ startsWith(needs.request.outputs.platform, 'windows/') && 'certimate.exe' || 'certimate' }}
+          if-no-files-found: error
+          retention-days: 1
+
+  report:
+    needs: [request, build]
+    if: >-
+      !cancelled() && needs.request.outputs.sha != '' &&
+      needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          SHA: ${{ needs.request.outputs.sha }}
+          PLATFORM: ${{ needs.request.outputs.platform }}
+          ARTIFACT: ${{ needs.request.outputs.artifact }}
+          RESULT: ${{ needs.build.result }}
+        with:
+          script: |
+            const { SHA, PLATFORM, ARTIFACT, RESULT } = process.env;
+            const number = context.issue.number;
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: number });
+            if (pr.state !== 'open') return;
+
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = 'PR build for `' + PLATFORM + '` at `' + SHA.slice(0, 12) + '`';
+            let body = `${title} failed. [View build log](${run})`;
+            if (pr.head.sha !== SHA) {
+              body = title + ' is outdated. Request `/pr-build ' + PLATFORM + '` again for the latest commit.';
+            } else if (RESULT === 'success') {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                ...context.repo, run_id: context.runId, name: ARTIFACT,
+              });
+              const file = data.artifacts.find(a => a.name === ARTIFACT && !a.expired);
+              const deadline = Date.parse(file?.expires_at);
+              if (deadline > Date.now()) {
+                const launch = PLATFORM.startsWith('windows/') ? '.\\certimate.exe' : 'chmod +x ./certimate\n./certimate';
+                body = `${title} · [Download ZIP](${run}/artifacts/${file.id})\n\n` +
+                  `Sign in to GitHub and download by ${new Date(deadline).toUTCString()} (1 day after upload).\n\n` +
+                  'This workflow skips tests and linting. Only run trusted code. Extract into an empty folder and use test credentials.\n\n' +
+                  '```\n' + launch + ' serve --http 127.0.0.1:18090 --dir ./pb_data\n```\n\n' +
+                  'Open http://127.0.0.1:18090 after starting Certimate.';
+              } else {
+                body = title + ' is unavailable. Request `/pr-build ' + PLATFORM + '` again.';
+              }
+            }
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body });

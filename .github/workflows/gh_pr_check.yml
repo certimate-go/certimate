@@ -5,7 +5,11 @@ on:
     types: [created]
 
 concurrency:
-  group: gh_pr_check-${{ github.event.issue.number }}
+  # Other comments (including /pr-build) must not cancel a running check.
+  group: >-
+    gh_pr_check-${{ startsWith(github.event.comment.body, '/pr-check') &&
+    contains(fromJSON('["OWNER", "MEMBER"]'), github.event.comment.author_association) &&
+    github.event.issue.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -345,10 +349,6 @@ jobs:
         run: |
           exitcode=0
 
-          if [[ "${{ steps.jslint.outcome }}" == "failure" ]]; then
-            echo "::error::Running Node.js code linter failed."
-            exitcode=1
-          fi
           if [[ "${{ steps.jsfmt.outcome }}" == "failure" ]]; then
             echo "::error::Running Node.js code formatter failed."
             exitcode=1

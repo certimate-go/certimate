@@ -18,6 +18,7 @@ Index:
   - [Frontend Code](#frontend-code)
 - [Submitting PR](#submitting-pr)
   - [Pull Request Process](#pull-request-process)
+  - [PR binaries](#pr-binaries)
 - [Getting Help](#getting-help)
 
 ---
@@ -120,6 +121,18 @@ Before opening a Pull Request, please open an issue to discuss the change and ge
 > It is recommended to create a new branch from `main` for each bug fix or feature. If you plan to submit multiple PRs, ensure the changes are in separate branches for easier review and eventual merge.
 >
 > Keep each PR focused on a single feature or fix.
+
+### PR binaries
+
+After reviewing the code, a repository owner or organization member can comment `/pr-build linux/amd64` on an open PR. Specify exactly one target per comment.
+
+- Linux — `linux/amd64`, `linux/arm64`, `linux/armv7`
+- macOS — `darwin/amd64`, `darwin/arm64`
+- Windows — `windows/amd64`, `windows/arm64`, `windows/386`
+
+The workflow builds the PR head with the embedded UI. It skips tests and linting and publishes no container image. Use `/pr-check` separately for checks.
+
+Sign in to GitHub and download the ZIP from the bot's reply within **1 day of upload**. Check the commit and only run trusted code. Extract it into an empty directory and follow the startup command in the reply. Use test credentials and keep production data separate. Request a new build after a push or when the download expires.
 
 ## Reporting issues
 
