@@ -13,6 +13,7 @@ import (
 	"github.com/go-acme/lego/v5/acme"
 	"github.com/go-acme/lego/v5/certcrypto"
 	"github.com/go-acme/lego/v5/certificate"
+	"github.com/go-acme/lego/v5/challenge"
 	"github.com/go-acme/lego/v5/challenge/dns01"
 	"github.com/go-acme/lego/v5/challenge/http01"
 	"github.com/go-acme/lego/v5/log"
@@ -69,6 +70,21 @@ type ObtainCertificateResponse struct {
 	ARIReplaced          bool
 }
 
+// dns01ProviderWithTimeout wraps a DNS-01 challenge provider to enforce a fixed
+// propagation timeout while preserving the provider's polling interval (if any).
+type dns01ProviderWithTimeout struct {
+	challenge.Provider
+	timeout time.Duration
+}
+
+func (p *dns01ProviderWithTimeout) Timeout() (time.Duration, time.Duration) {
+	if tp, ok := p.Provider.(challenge.ProviderTimeout); ok {
+		_, interval := tp.Timeout()
+		return p.timeout, interval
+	}
+	return p.timeout, dns01.DefaultPollingInterval
+}
+
 func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCertificateRequest) (*ObtainCertificateResponse, error) {
 	if request == nil {
 		return nil, fmt.Errorf("the request is nil")
@@ -94,6 +110,16 @@ func (c *ACMEClient) ObtainCertificate(ctx context.Context, request *ObtainCerti
 			})
 			if err != nil {
 				return nil, fmt.Errorf("failed to initialize dns-01 provider '%s': %w", request.Provider, err)
+			}
+
+			// Enforce the configured propagation timeout even when the underlying
+			// provider does not implement challenge.ProviderTimeout, in which case
+			// lego would otherwise fall back to its built-in default timeout.
+			if request.DnsPropagationTimeout > 0 {
+				provider = &dns01ProviderWithTimeout{
+					Provider: provider,
+					timeout:  time.Duration(request.DnsPropagationTimeout) * time.Second,
+				}
 			}
 
 			opts := &dns01.Options{}
